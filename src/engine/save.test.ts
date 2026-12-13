@@ -1,0 +1,164 @@
+import { describe, expect, it } from 'vitest';
+import {
+  validateSaveData,
+  migrateSaveData,
+  loadSave,
+  saveToString,
+  initialSaveData,
+  createBackup,
+  SAVE_SCHEMA_VERSION,
+} from './save';
+
+describe('save system', () => {
+  it('validates correct save data', () => {
+    expect(validateSaveData(initialSaveData)).toBe(true);
+  });
+
+  it('rejects missing schema version', () => {
+    expect(validateSaveData({})).toBe(false);
+  });
+
+  it('rejects wrong schema version', () => {
+    expect(
+      validateSaveData({
+        ...initialSaveData,
+        schemaVersion: 999,
+      }),
+    ).toBe(false);
+  });
+
+  it('rejects invalid timestamp', () => {
+    expect(
+      validateSaveData({
+        ...initialSaveData,
+        timestamp: -1,
+      }),
+    ).toBe(false);
+
+    expect(
+      validateSaveData({
+        ...initialSaveData,
+        timestamp: 0,
+      }),
+    ).toBe(false);
+
+    expect(
+      validateSaveData({
+        ...initialSaveData,
+        timestamp: 0.5,
+      }),
+    ).toBe(false);
+  });
+
+  it('rejects negative resource values', () => {
+    expect(
+      validateSaveData({
+        ...initialSaveData,
+        economy: {
+          ...initialSaveData.economy,
+          resources: { ...initialSaveData.economy.resources, nutrients: -1 },
+        },
+      }),
+    ).toBe(false);
+  });
+
+  it('accepts valid structure counts', () => {
+    const saveData = {
+      ...initialSaveData,
+      economy: {
+        ...initialSaveData.economy,
+        structures: { membrane: 3, ribosome: 5 },
+      },
+    };
+    expect(validateSaveData(saveData)).toBe(true);
+  });
+
+  it('rejects negative structure counts', () => {
+    const saveData = {
+      ...initialSaveData,
+      economy: {
+        ...initialSaveData.economy,
+        structures: { membrane: -1 },
+      },
+    };
+    expect(validateSaveData(saveData)).toBe(false);
+  });
+
+  it('rejects fractional structure counts', () => {
+    const saveData = {
+      ...initialSaveData,
+      economy: {
+        ...initialSaveData.economy,
+        structures: { membrane: 1.5 },
+      },
+    };
+    expect(validateSaveData(saveData)).toBe(false);
+  });
+
+  it('accepts zero allocation counts', () => {
+    const saveData = {
+      ...initialSaveData,
+      economy: {
+        ...initialSaveData.economy,
+        allocations: { growth: 0, gathering: 0, exploration: 0 },
+      },
+    };
+    expect(validateSaveData(saveData)).toBe(true);
+  });
+
+  it('rejects negative allocation counts', () => {
+    const saveData = {
+      ...initialSaveData,
+      economy: {
+        ...initialSaveData.economy,
+        allocations: { growth: -1, gathering: 0, exploration: 0 },
+      },
+    };
+    expect(validateSaveData(saveData)).toBe(false);
+  });
+
+  it('rejects non-integer allocation counts', () => {
+    const saveData = {
+      ...initialSaveData,
+      economy: {
+        ...initialSaveData.economy,
+        allocations: { growth: 1.5, gathering: 0, exploration: 0 },
+      },
+    };
+    expect(validateSaveData(saveData)).toBe(false);
+  });
+
+  it('migrates valid data without changes', () => {
+    const result = migrateSaveData(initialSaveData);
+    expect(result.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
+    expect(result.economy.resources.nutrients).toBe(100);
+  });
+
+  it('throws on invalid data during migration', () => {
+    expect(() => migrateSaveData({})).toThrow('Save data is invalid');
+  });
+
+  it('parses valid JSON save', () => {
+    const json = saveToString(initialSaveData);
+    const result = loadSave(json);
+    expect(result.schemaVersion).toBe(SAVE_SCHEMA_VERSION);
+  });
+
+  it('throws on invalid JSON', () => {
+    expect(() => loadSave('{invalid json}')).toThrow();
+  });
+
+  it('creates a backup with updated timestamp', () => {
+    const backup = createBackup(initialSaveData);
+    expect(backup.timestamp).toBeGreaterThan(initialSaveData.timestamp);
+    expect(backup.economy).toEqual(initialSaveData.economy);
+  });
+
+  it('creates a deep copy in backup', () => {
+    const backup = createBackup(initialSaveData);
+    backup.economy.resources.nutrients = 999;
+
+    expect(initialSaveData.economy.resources.nutrients).toBe(100);
+    expect(backup.economy.resources.nutrients).toBe(999);
+  });
+});

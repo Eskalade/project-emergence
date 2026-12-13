@@ -1,10 +1,21 @@
 import { useState } from 'react';
 import { eras } from '../content/eras';
+import { EconomyView } from './EconomyView';
 
-const views = ['Overview', 'Policies', 'Research', 'Journal'] as const;
+const views = [
+  'Economy',
+  'Overview',
+  'Policies',
+  'Research',
+  'Journal',
+] as const;
 type View = (typeof views)[number];
 
 const descriptions: Record<View, { title: string; text: string }> = {
+  Economy: {
+    title: 'The colony economy',
+    text: 'Manage nutrients, energy, biomass and insight. Buy structures, allocate your population and unlock policies.',
+  },
   Overview: {
     title: 'From first life to the stars',
     text: 'Build a living economy. Shape its behaviour. Guide it into a civilisation.',
@@ -24,7 +35,7 @@ const descriptions: Record<View, { title: string; text: string }> = {
 };
 
 export function App() {
-  const [view, setView] = useState<View>('Overview');
+  const [view, setView] = useState<View>('Economy');
   const description = descriptions[view];
 
   return (
@@ -69,13 +80,15 @@ export function App() {
           <section className="notice" aria-label="Build status">
             <span className="status-dot" aria-hidden="true" />
             <div>
-              <strong>The world is taking shape.</strong>
+              <strong>The colony economy is playable.</strong>
               <p>
-                This is the interface foundation. The playable colony economy is
-                coming next.
+                Use the Economy tab to manage resources, buy structures,
+                allocate your population and unlock policies. Overview,
+                Policies, Research and Journal are coming next.
               </p>
             </div>
           </section>
+          {view === 'Economy' && <EconomyView />}
           {view === 'Overview' && (
             <section aria-labelledby="journey-heading">
               <h3 id="journey-heading">Your civilisation’s journey</h3>
