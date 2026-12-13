@@ -31,8 +31,18 @@ The owner approved these choices after PR #1 was merged:
 | D18 | Accepted           | Use selected Hermes instructions here rather than installing a separate Hermes Agent runtime. Selected files were inspected and pinned during development setup. |
 | D19 | Accepted direction | Build the colony economy first, then demonstrate the transition to a civilisation with buildings, jobs and research.                                             |
 
+## M2 opening slice
+
+The owner approved the plan for the M2 opening slice (M2: expand toward 12 base policies and two upgrades each).
+
+| ID  | Status   | Decision                                                                                                                                                                                                                                                                                                                                                              |
+| --- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D22 | Accepted | Reveal the upgrade tree as earned: a policy prerequisite tree gates tier-2 policies behind their base policy, a deterministic offline-safe milestone event log fires milestones once, and policy upgrades require their base policy plus a milestone event; every upgrade shares the base policy's modifier pipeline and never multiplicatively stacks the same axis. |
+| D23 | Accepted | Cost scaling (roughly 1.15x), proportional production coupling and smart auto-allocate form the resource-accounting baseline for the opening.                                                                                                                                                                                                                         |
+
 ## Still proposed
 
+- The opening balance for the two-upgrades-per-base-policy structure (upgrade and insight costs, event thresholds), and the detailed opening pacing to fit the under-one-hour budget.
 - The exact opening resources, 12-policy/36-node target and detailed first-session timing within the under-one-hour opening.
 - The particular adaptive-learning algorithm.
 - Breakthrough qualification, delegation, respec rules and offline cap.

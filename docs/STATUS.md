@@ -1,6 +1,6 @@
 # Current status
 
-Dated: 13 December 2026.
+Dated: 14 December 2026.
 
 ## State
 
@@ -16,12 +16,23 @@ M1 scope delivered:
 - Interface (`src/ui/EconomyView.tsx`, wired into `App.tsx`): resources with net rates, allocation controls, structures with readable costs/upkeep/prerequisites, policy unlocks from insight, and a live "next objective" bottleneck hint.
 - Tests: engine unit tests plus three Playwright journeys (shell and full scope, keyboard navigation, and a real allocation + purchase).
 
+### M2 — policy prerequisite tree, milestones and upgrades
+
+Branch `feat/m2-policies-upgrades` (committed locally). Extends the first-colony opening so policies read as earned rather than always-on.
+
+- Policy prerequisite tree: tier-2 policies (Selective Uptake, Quorum Sensing, Rapid Reproduction, Parallel Experiments) require their base policy first, forming a prerequisite path through the opening.
+- Milestone event log: deterministic, offline-safe milestones (`first_energy`, `population_10`, `nutrient_surplus`, `energy_surplus`, `first_reproduction`, `population_20`, `insight_50`) fire once on a foreground tick or offline catch-up when a resource/structure threshold is crossed; surfaced in a new panel.
+- Policy upgrades: two upgrades per base policy (18 total), each applying a distinct `PolicyModifier` key so a policy's own upgrades never multiplicatively stack the same axis; a subset is gated behind a milestone event. Upgrades flow through the same modifier pipeline as base policies.
+- Resource accounting: proportional production coupling, ~1.15x cost scaling and smart auto-allocate, keeping rates, costs and allocation yields consistent.
+- Saves: additive schema — `upgrades`/`events` are optional and normalised in `migrateSaveData`, preserving legacy saves with no progress loss.
+- UI: an Upgrades panel (base-policy label, event gate, cost), prerequisite/event gating shown on policies, and a milestone log.
+
 ## Verification
 
 Local run on Node 24 with the committed lockfile:
 
 - `npm ci` → 193 packages, 0 vulnerabilities.
-- `npm run check` → exit 0: formatting clean, lint clean, strict types, 50/50 unit tests, production build.
+- `npm run check` → exit 0: formatting clean, lint clean, strict types, 85/85 unit tests (save 21 + engine 57), production build.
 - `npx playwright test` → 3/3 Chromium journeys pass, no console errors.
 - `npm audit --audit-level=high` → 0 vulnerabilities.
 
@@ -29,19 +40,17 @@ CI on `pull_request`/`push main` runs the same `npm ci`, `npm run check`, `npm a
 
 ## Next work
 
-A first-colony content expansion (nine structures and nine policies across seven families) completes the opening slice: nutrient, energy, biomass and insight tier-ups (Surface Pilus, Chromatophore, Flagellum, Nucleoid) plus Stress Response, Quorum Sensing, Rapid Reproduction, Selective Uptake and Parallel Experiments. The balance targets for all of it remain proposals, not measurements.
-
-Playtest the M1 economy to tune the proposed balance targets (structure costs, upkeep, allocation yields, insight prices, population growth rate). Balance values and the under-one-hour opening pacing are proposals, not measurements. After a playtest-informed tuning pass, consider M2 (civilisation layer, research, offline progression, a non-reset breakthrough). Do not expand content to hide a weak loop; confirm concrete acceptance criteria with the owner before going beyond M1.
+Retune and re-verify the opening under the new policy/upgrade dynamics and confirm the under-one-hour opening pacing (an approved gate). The balance targets for the two-upgrades-per-policy structure, event thresholds and insight prices remain proposals, not measurements; they must be tuned from a playtest. After playtest-informed tuning, consider the remaining M2 layer (additional habitat conditions, research, offline progression, a non-reset breakthrough). Do not expand content to hide a weak loop; confirm concrete acceptance criteria with the owner before going beyond the current M2 increment.
 
 ## Limits and handoff
 
-The owner authorised the development setup and its merge, and (D21) merging approved task branches after confirming CI on the head commit; deployment, new dependencies and material scope changes still need approval. M1 is the focused prototype: no adaptive/RL algorithm, no offline progression beyond clock-guarded catch-up, no multiplayer or cloud saves.
+The owner authorised the development setup and its merge, and (D21) merging approved task branches after confirming CI on the head commit; deployment, new dependencies and material scope changes still need approval. M2 so far is the opening-slice content layer: policy prerequisite tree, milestones and two-upgrades-per-base-policy, on top of the M1 economy. No adaptive/RL algorithm; offline progression remains clock-guarded catch-up.
 
 ## Handoff
 
-- Branch: feat/m1-economy (committed locally; to be pushed and opened as a PR).
-- Completed: M1 economy engine, content, protected saves, playable dashboard UI, and tests (see State).
-- Checks run: `npm ci` (193 packages, 0 vulnerabilities); `npm run check` exit 0 (format, lint, strict types, 50/50 unit tests, production build); `npx playwright test` 3/3; `npm audit --audit-level=high` 0 vulnerabilities.
-- Failures or unverified items: CI not yet observed on the pushed commit.
-- Pending approvals: merge of feat/m1-economy after green CI.
-- Next concrete task: playtest and tune M1 balance; then confirm M2 scope with the owner.
+- Branch: feat/m2-policies-upgrades (committed locally; to be pushed and opened as a PR).
+- Completed: policy prerequisite tree, 18 policy upgrades gated by policy+milestone, deterministic milestone event log, ~1.15x cost scaling and proportional coupling with smart auto-allocate, additive save-schema upgrades/events, and UI panels for upgrades and milestones.
+- Checks run: `npm ci` (193 packages, 0 vulnerabilities); `npm run check` exit 0 (format, lint, strict types, 85/85 unit tests, production build); `npx playwright test` 3/3; `npm audit --audit-level=high` 0 vulnerabilities.
+- Failures or unverified items: CI not yet observed on the pushed commit; opening pacing needs playtest confirmation.
+- Pending approvals: merge of feat/m2-policies-upgrades after green CI.
+- Next concrete task: playtest and tune the M2 opening balance (upgrade/insight/event thresholds, cost scaling, pacing) to proposal level.

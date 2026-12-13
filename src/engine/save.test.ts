@@ -161,4 +161,51 @@ describe('save system', () => {
     expect(initialSaveData.economy.resources.nutrients).toBe(100);
     expect(backup.economy.resources.nutrients).toBe(999);
   });
+
+  it('accepts saves carrying upgrades and events', () => {
+    const saveData = {
+      ...initialSaveData,
+      economy: {
+        ...initialSaveData.economy,
+        upgrades: { efficient_membranes_up1: true },
+        events: { first_energy: true },
+      },
+    };
+    expect(validateSaveData(saveData)).toBe(true);
+  });
+
+  it('rejects non-object upgrades or events', () => {
+    expect(
+      validateSaveData({
+        ...initialSaveData,
+        economy: { ...initialSaveData.economy, upgrades: 'nope' },
+      }),
+    ).toBe(false);
+  });
+
+  it('defaults upgrades and events on migration', () => {
+    // A pre-upgrade save without the fields still migrates cleanly.
+    const legacy = {
+      schemaVersion: SAVE_SCHEMA_VERSION,
+      timestamp: 1234,
+      economy: initialSaveData.economy,
+    };
+    const result = migrateSaveData(legacy);
+    expect(result.economy.upgrades).toEqual({});
+    expect(result.economy.events).toEqual({});
+  });
+
+  it('keeps existing upgrades and events through migration', () => {
+    const saveData = {
+      ...initialSaveData,
+      economy: {
+        ...initialSaveData.economy,
+        upgrades: { curiosity_up1: true },
+        events: { population_10: true },
+      },
+    };
+    const result = migrateSaveData(saveData);
+    expect(result.economy.upgrades).toEqual({ curiosity_up1: true });
+    expect(result.economy.events).toEqual({ population_10: true });
+  });
 });

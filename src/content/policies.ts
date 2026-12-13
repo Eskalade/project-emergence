@@ -32,6 +32,10 @@ export interface PolicyDefinition {
   // prototype's policies do not yet conflict, so ordering is not exercised.
   priority: number;
   modifier: PolicyModifier;
+  // Unlock gate: this policy only becomes available once the named base policy
+  // is already unlocked. Forms a prerequisite tree so later policies read as
+  // earned rather than always-on.
+  requiresPolicy?: string;
 }
 
 // Initial policy subset for the focused prototype. Four cards spanning four
@@ -100,6 +104,7 @@ export const policies: PolicyDefinition[] = [
       'Specialised transport proteins preferentially harvest the richest nutrients, multiplying the output of the colony\u2019s uptake structures.',
     unlockInsight: 14,
     priority: 1,
+    requiresPolicy: 'efficient_membranes',
     modifier: {
       productionMultiplier: {
         villus: { nutrients: 1.5 },
@@ -127,6 +132,7 @@ export const policies: PolicyDefinition[] = [
       'Chemical signals let the colony act as one: coordinated gathering channels every individual\u2019s effort, boosting the nutrients and energy collected per person.',
     unlockInsight: 18,
     priority: 1,
+    requiresPolicy: 'focused_gathering',
     modifier: {
       allocationBonus: {
         gathering: { nutrients: 0.08, energy: 0.04 },
@@ -141,6 +147,7 @@ export const policies: PolicyDefinition[] = [
       'The colony divides faster, multiplying the biomass each reproduction site and genetic store produces.',
     unlockInsight: 16,
     priority: 1,
+    requiresPolicy: 'reserved_feeding',
     modifier: {
       productionMultiplier: {
         colony: { biomass: 1.5 },
@@ -156,6 +163,7 @@ export const policies: PolicyDefinition[] = [
       'Running several lines of inquiry at once turns explorers into researchers, yielding more insight per exploring individual.',
     unlockInsight: 20,
     priority: 1,
+    requiresPolicy: 'curiosity',
     modifier: {
       allocationBonus: {
         exploration: { insight: 0.05 },

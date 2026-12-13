@@ -450,6 +450,141 @@ footer {
   font-variant-numeric: tabular-nums;
 }
 
+.allocation-strategy {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.shift-controls,
+.priority-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.shift-label,
+.priority-label {
+  color: #9fb3a3;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.shift-buttons {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.shift-buttons button {
+  min-width: 42px;
+  padding: 4px 8px;
+  border: 1px solid #526653;
+  background: #24322c;
+  color: #d6efbc;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.shift-buttons button.shift-active {
+  background: #37543f;
+  border-color: #6fae85;
+  color: #eafff1;
+}
+
+.priority-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.priority-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.priority-order {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #37543f;
+  color: #eafff1;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.priority-name {
+  color: #e7eee9;
+  font-size: 13px;
+  min-width: 78px;
+}
+
+.priority-arrow-controls {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.priority-arrow-controls button {
+  width: 22px;
+  height: 22px;
+  border: 1px solid #526653;
+  background: #24322c;
+  color: #d6efbc;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.priority-arrow-controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.priority-target {
+  width: 66px;
+  padding: 3px 6px;
+  border: 1px solid #526653;
+  background: #24322c;
+  color: #b7dd94;
+  border-radius: 6px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.auto-assign {
+  align-self: flex-start;
+  padding: 8px 16px;
+  border: 1px solid #6fae85;
+  background: #37543f;
+  color: #eafff1;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.auto-assign:hover:not(:disabled) {
+  background: #42634d;
+}
+
+.auto-assign:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .structures {
   list-style: none;
   margin: 0;
@@ -672,6 +807,112 @@ footer {
   margin: 4px 0 0;
   color: #a9bab0;
   font-size: 13px;
+}
+
+.policy-gate {
+  margin: 4px 0 0;
+  color: #cee3bc;
+  font-size: 12px;
+}
+
+.upgrades {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.upgrade {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  background: #192823;
+  border: 1px solid #31413d;
+  border-radius: 6px;
+}
+
+.upgrade.locked {
+  opacity: 0.75;
+}
+
+.upgrade.unlocked {
+  border-color: #526653;
+}
+
+.upgrade-info {
+  min-width: 0;
+}
+
+.upgrade-name {
+  color: #e7eee9;
+  font-size: 14px;
+  font-weight: 500;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.upgrade-base {
+  margin-left: auto;
+  padding: 1px 8px;
+  border: 1px solid #3b5341;
+  border-radius: 20px;
+  color: #cee3bc;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.upgrade-desc {
+  margin: 4px 0 0;
+  color: #a9bab0;
+  font-size: 12px;
+}
+
+.upgrade-gate {
+  margin: 4px 0 0;
+  color: #cee3bc;
+  font-size: 12px;
+}
+
+.events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.events:empty::before {
+  content: 'No milestones yet — keep building.';
+  color: #a1b0a7;
+  font-size: 13px;
+}
+
+.event {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px;
+  background: #192823;
+  border: 1px solid #526653;
+  border-radius: 6px;
+}
+
+.event-name {
+  color: #d6efbc;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.event-desc {
+  color: #a9bab0;
+  font-size: 11px;
 }
 
 .mini-era-list {

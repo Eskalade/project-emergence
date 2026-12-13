@@ -61,3 +61,9 @@ export const SIM = {
   growthRate: 0.005,
   biomassPerNewPopulation: 0.2,
 } as const;
+
+// Per-copy structure cost growth. Each additional copy of a structure costs
+// COST_GROWTH times the previous one, so expansion is paced rather than the
+// colony buying everything at once. A shared, gentle factor keeps the whole
+// economy scaling together. Balance target; tune from playtest.
+export const COST_GROWTH = 1.15;
