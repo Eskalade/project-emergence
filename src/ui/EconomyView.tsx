@@ -387,227 +387,233 @@ export function EconomyView() {
 
       <p className="objective">Next: {nextObjective(state)}</p>
 
-      <section className="panel" aria-labelledby="resources-h">
-        <h2 id="resources-h">Resources</h2>
-        <ul className="resources">
-          {Object.values(resources).map((resource) => {
-            const rate = rates[resource.id];
-            return (
-              <li
-                key={resource.id}
-                className="tooltip-wrap"
-                aria-describedby={`${resource.id}-tooltip`}
-              >
-                <span className="resource-name">{resource.name}</span>
-                <span className="resource-value">
-                  {compact(state.resources[resource.id])}{' '}
-                  <span className="resource-rate">
-                    {sign(rate)}
-                    {compact(Math.abs(rate))}/s
+      <div className="economy-layout">
+        <div className="economy-main">
+          <section className="panel" aria-labelledby="allocations-h">
+            <h2 id="allocations-h">Population allocation</h2>
+            <p className="hint">
+              {Math.floor(state.resources.population)} individuals. Assign them
+              to grow, gather, or explore.
+            </p>
+            <div className="allocations">
+              {allocations.map((allocation) => (
+                <div
+                  key={allocation.id}
+                  className="allocation tooltip-wrap"
+                  aria-describedby={`${allocation.id}-tooltip`}
+                >
+                  <span className="allocation-name">{allocation.name}</span>
+                  <span className="allocation-controls">
+                    <button
+                      type="button"
+                      aria-label={`Decrease ${allocation.name}`}
+                      onClick={() => moveAllocation(allocation.id, -1)}
+                    >
+                      −
+                    </button>
+                    <span className="allocation-value">
+                      {state.allocations[allocation.id]}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`Increase ${allocation.name}`}
+                      onClick={() => moveAllocation(allocation.id, 1)}
+                    >
+                      +
+                    </button>
                   </span>
-                </span>
-                <span
-                  id={`${resource.id}-tooltip`}
-                  className="tooltip"
-                  role="tooltip"
-                >
-                  {resource.description}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      <section className="panel" aria-labelledby="allocations-h">
-        <h2 id="allocations-h">Population allocation</h2>
-        <p className="hint">
-          {Math.floor(state.resources.population)} individuals. Assign them to
-          grow, gather, or explore.
-        </p>
-        <div className="allocations">
-          {allocations.map((allocation) => (
-            <div
-              key={allocation.id}
-              className="allocation tooltip-wrap"
-              aria-describedby={`${allocation.id}-tooltip`}
-            >
-              <span className="allocation-name">{allocation.name}</span>
-              <span className="allocation-controls">
-                <button
-                  type="button"
-                  aria-label={`Decrease ${allocation.name}`}
-                  onClick={() => moveAllocation(allocation.id, -1)}
-                >
-                  −
-                </button>
-                <span className="allocation-value">
-                  {state.allocations[allocation.id]}
-                </span>
-                <button
-                  type="button"
-                  aria-label={`Increase ${allocation.name}`}
-                  onClick={() => moveAllocation(allocation.id, 1)}
-                >
-                  +
-                </button>
-              </span>
-              <span
-                id={`${allocation.id}-tooltip`}
-                className="tooltip"
-                role="tooltip"
-              >
-                {allocationYield(allocation.id)}
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="panel" aria-labelledby="structures-h">
-        <h2 id="structures-h">Structures</h2>
-        <ul className="structures">
-          {structures.map((structure) => {
-            const count = state.structures[structure.id] || 0;
-            const { ok, reason } = buyable(state, structure);
-            const maxed =
-              structure.maxCount !== undefined && count >= structure.maxCount;
-
-            const tooltipId = `struct-tooltip-${structure.id}`;
-            const cost = costSpans(structure.cost, ok);
-            const tooltipBits: ReactNode[] = [];
-            if (cost) {
-              tooltipBits.push(
-                <span key="cost" className="tooltip-cost">
-                  {cost}
-                </span>,
-              );
-            }
-            const effect = structureTotalEffect(structure, count);
-            if (effect) {
-              tooltipBits.push(
-                <span key="effect" className="eff">
-                  {effect}
-                </span>,
-              );
-            }
-            const prereq = structure.prerequisite
-              ? structures.find((s) => s.id === structure.prerequisite)
-              : undefined;
-            if (prereq) {
-              tooltipBits.push(
-                <span key="req" className="req">
-                  Requires {prereq.name}
-                </span>,
-              );
-            }
-            if (structure.maxCount !== undefined) {
-              tooltipBits.push(
-                <span key="cap" className="cap">
-                  Max {structure.maxCount}
-                  {maxed ? ' (built)' : ''}
-                </span>,
-              );
-            }
-
-            return (
-              <li
-                key={structure.id}
-                className="structure tooltip-wrap"
-                aria-describedby={tooltipId}
-              >
-                <div className="structure-info">
-                  <span className="structure-name">
-                    {structure.name}{' '}
-                    <span className="structure-count">×{count}</span>
-                  </span>
-                  <p className="structure-desc">{structure.description}</p>
-                  <p className="structure-rates">
-                    {rateTags(structure.production)}{' '}
-                    {rateTags(structure.upkeep)}
-                  </p>
-                </div>
-                <div className="structure-buy">
-                  {cost && (
-                    <div className="structure-costs" aria-hidden="true">
-                      {cost}
-                    </div>
-                  )}
-                  <button
-                    type="button"
-                    disabled={!ok}
-                    title={reason ?? ''}
-                    aria-label={
-                      !ok && reason
-                        ? `Build ${structure.name}: ${reason}`
-                        : undefined
-                    }
-                    aria-describedby={tooltipId}
-                    onClick={() => buy(structure)}
+                  <span
+                    id={`${allocation.id}-tooltip`}
+                    className="tooltip"
+                    role="tooltip"
                   >
-                    {maxed ? 'Maxed' : 'Build'}
-                  </button>
-                </div>
-                <span id={tooltipId} className="tooltip" role="tooltip">
-                  {tooltipBits.length > 0 ? (
-                    tooltipBits
-                  ) : (
-                    <span className="muted">Buy to see its effects.</span>
-                  )}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      <section className="panel" aria-labelledby="policies-h">
-        <h2 id="policies-h">Policies</h2>
-        <p className="hint">
-          Spend insight to unlock. Each changes how the colony behaves; manual
-          strategy stays yours.
-        </p>
-        <ul className="policies">
-          {policies.map((policy) => {
-            const unlocked = state.policies[policy.id];
-            const affordable = state.resources.insight >= policy.unlockInsight;
-            return (
-              <li
-                key={policy.id}
-                className={`policy ${unlocked ? 'unlocked' : 'locked'}`}
-              >
-                <div className="policy-info">
-                  <span className="policy-name">
-                    {policy.name}
-                    <span className="policy-family">{policy.family}</span>
+                    {allocationYield(allocation.id)}
                   </span>
-                  <p className="policy-desc">{policy.description}</p>
                 </div>
-                <button
-                  type="button"
-                  disabled={unlocked || !affordable}
-                  onClick={() => unlock(policy)}
-                >
-                  {unlocked
-                    ? 'Unlocked'
-                    : `Unlock (${compact(policy.unlockInsight)} insight)`}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+              ))}
+            </div>
+          </section>
 
-      <section className="panel" aria-labelledby="era-h">
-        <h2 id="era-h">The journey</h2>
-        <ol className="mini-era-list">
-          {eras.map((era) => (
-            <li key={era.id}>
-              <strong>{era.name}</strong> <span>{era.detail}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+          <section className="panel" aria-labelledby="structures-h">
+            <h2 id="structures-h">Structures</h2>
+            <ul className="structures">
+              {structures.map((structure) => {
+                const count = state.structures[structure.id] || 0;
+                const { ok, reason } = buyable(state, structure);
+                const maxed =
+                  structure.maxCount !== undefined &&
+                  count >= structure.maxCount;
+
+                const tooltipId = `struct-tooltip-${structure.id}`;
+                const cost = costSpans(structure.cost, ok);
+                const tooltipBits: ReactNode[] = [];
+                if (cost) {
+                  tooltipBits.push(
+                    <span key="cost" className="tooltip-cost">
+                      {cost}
+                    </span>,
+                  );
+                }
+                const effect = structureTotalEffect(structure, count);
+                if (effect) {
+                  tooltipBits.push(
+                    <span key="effect" className="eff">
+                      {effect}
+                    </span>,
+                  );
+                }
+                const prereq = structure.prerequisite
+                  ? structures.find((s) => s.id === structure.prerequisite)
+                  : undefined;
+                if (prereq) {
+                  tooltipBits.push(
+                    <span key="req" className="req">
+                      Requires {prereq.name}
+                    </span>,
+                  );
+                }
+                if (structure.maxCount !== undefined) {
+                  tooltipBits.push(
+                    <span key="cap" className="cap">
+                      Max {structure.maxCount}
+                      {maxed ? ' (built)' : ''}
+                    </span>,
+                  );
+                }
+
+                return (
+                  <li
+                    key={structure.id}
+                    className="structure tooltip-wrap"
+                    aria-describedby={tooltipId}
+                  >
+                    <div className="structure-info">
+                      <span className="structure-name">
+                        {structure.name}{' '}
+                        <span className="structure-count">×{count}</span>
+                      </span>
+                      <p className="structure-desc">{structure.description}</p>
+                      <p className="structure-rates">
+                        {rateTags(structure.production)}{' '}
+                        {rateTags(structure.upkeep)}
+                      </p>
+                    </div>
+                    <div className="structure-buy">
+                      {cost && (
+                        <div className="structure-costs" aria-hidden="true">
+                          {cost}
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        disabled={!ok}
+                        title={reason ?? ''}
+                        aria-label={
+                          !ok && reason
+                            ? `Build ${structure.name}: ${reason}`
+                            : undefined
+                        }
+                        aria-describedby={tooltipId}
+                        onClick={() => buy(structure)}
+                      >
+                        {maxed ? 'Maxed' : 'Build'}
+                      </button>
+                    </div>
+                    <span id={tooltipId} className="tooltip" role="tooltip">
+                      {tooltipBits.length > 0 ? (
+                        tooltipBits
+                      ) : (
+                        <span className="muted">Buy to see its effects.</span>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
+          <section className="panel" aria-labelledby="policies-h">
+            <h2 id="policies-h">Policies</h2>
+            <p className="hint">
+              Spend insight to unlock. Each changes how the colony behaves;
+              manual strategy stays yours.
+            </p>
+            <ul className="policies">
+              {policies.map((policy) => {
+                const unlocked = state.policies[policy.id];
+                const affordable =
+                  state.resources.insight >= policy.unlockInsight;
+                return (
+                  <li
+                    key={policy.id}
+                    className={`policy ${unlocked ? 'unlocked' : 'locked'}`}
+                  >
+                    <div className="policy-info">
+                      <span className="policy-name">
+                        {policy.name}
+                        <span className="policy-family">{policy.family}</span>
+                      </span>
+                      <p className="policy-desc">{policy.description}</p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={unlocked || !affordable}
+                      onClick={() => unlock(policy)}
+                    >
+                      {unlocked
+                        ? 'Unlocked'
+                        : `Unlock (${compact(policy.unlockInsight)} insight)`}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
+          <section className="panel" aria-labelledby="era-h">
+            <h2 id="era-h">The journey</h2>
+            <ol className="mini-era-list">
+              {eras.map((era) => (
+                <li key={era.id}>
+                  <strong>{era.name}</strong> <span>{era.detail}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+
+        <aside className="resource-sidebar" aria-labelledby="resources-h">
+          <h2 id="resources-h">Resources</h2>
+          <ul className="resources">
+            {Object.values(resources).map((resource) => {
+              const rate = rates[resource.id];
+              return (
+                <li
+                  key={resource.id}
+                  className="tooltip-wrap"
+                  aria-describedby={`${resource.id}-tooltip`}
+                >
+                  <span className="resource-name">{resource.name}</span>
+                  <span className="resource-value">
+                    {compact(state.resources[resource.id])}{' '}
+                    <span className="resource-rate">
+                      {sign(rate)}
+                      {compact(Math.abs(rate))}/s
+                    </span>
+                  </span>
+                  <span
+                    id={`${resource.id}-tooltip`}
+                    className="tooltip"
+                    role="tooltip"
+                  >
+                    {resource.description}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </aside>
+      </div>
     </div>
   );
 }

@@ -34,7 +34,7 @@ export interface EconomyState {
 export const initialEconomyState: EconomyState = {
   resources: {
     nutrients: 100,
-    energy: 50,
+    energy: 70,
     biomass: 10,
     insight: 0,
     population: 5,

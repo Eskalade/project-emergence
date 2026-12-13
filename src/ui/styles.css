@@ -232,6 +232,13 @@ footer {
   main {
     padding: 28px 24px;
   }
+  .economy-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .resource-sidebar {
+    position: static;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -278,6 +285,67 @@ footer {
   margin: 0 0 12px;
   color: #a1b0a7;
   font-size: 13px;
+}
+
+/* The play panels scroll in the main column while the resource bar sticks to
+   the right edge, so the colony's current state and rates stay in view. */
+.economy-layout {
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  gap: 32px;
+  align-items: start;
+}
+
+.economy-main {
+  min-width: 0;
+}
+
+.resource-sidebar {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  background: #151f1e;
+  border: 1px solid #31413d;
+  border-radius: 8px;
+  padding: 16px 18px;
+}
+
+.resource-sidebar h2 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #b7c6bd;
+  font-weight: 500;
+  margin: 0 0 14px;
+}
+
+.resource-sidebar .resources {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.resource-sidebar .resources li {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+}
+
+.resource-sidebar .resources .resource-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.resource-sidebar .resources .resource-value {
+  text-align: right;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.resource-sidebar .resources .resource-rate {
+  font-size: 11px;
 }
 
 .panel {
