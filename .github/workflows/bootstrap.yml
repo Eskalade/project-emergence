@@ -18,7 +18,7 @@ jobs:
       - name: Resolve exact stable versions
         run: |
           npm install --save-exact react@latest react-dom@latest
-          npm install --save-dev --save-exact vite@latest @vitejs/plugin-react@latest typescript@latest vitest@latest @playwright/test@latest @types/react@latest @types/react-dom@latest @types/node@24 eslint@latest @eslint/js@latest typescript-eslint@latest eslint-plugin-react-hooks@latest globals@latest prettier@latest
+          npm install --save-dev --save-exact vite@latest @vitejs/plugin-react@latest typescript@~6.0.0 vitest@latest @playwright/test@latest @types/react@latest @types/react-dom@latest @types/node@24 eslint@^9 @eslint/js@^9 typescript-eslint@latest eslint-plugin-react-hooks@latest globals@latest prettier@latest
       - name: Format initial files
         run: npm run format
       - name: Package resolved source
