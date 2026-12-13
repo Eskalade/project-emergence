@@ -437,6 +437,120 @@ footer {
   color: #526653;
 }
 
+/* Accessible hover/focus tooltips: triggers own the state via .tooltip-wrap. */
+.tooltip-wrap {
+  position: relative;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 30;
+  bottom: calc(100% + 8px);
+  left: 0;
+  min-width: 150px;
+  max-width: 260px;
+  width: max-content;
+  background: #0a1212;
+  border: 1px solid #5a7560;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #d6efbc;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition:
+    opacity 0.12s ease,
+    transform 0.12s ease,
+    visibility 0.12s;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.tooltip-wrap:hover .tooltip,
+.tooltip-wrap:focus-within .tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.tooltip-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tooltip-cost,
+.eff,
+.req,
+.cap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tooltip .can,
+.tooltip .cost-ok {
+  color: #b7dd94;
+}
+
+.tooltip .cannot,
+.tooltip .cost-no {
+  color: #e08585;
+}
+
+.tooltip .req {
+  color: #cee3bc;
+}
+
+.tooltip .cap,
+.tooltip .muted {
+  color: #a1b0a7;
+}
+
+/* Inline cost beside the build button. */
+.costs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.cost {
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.cost-ok {
+  color: #b7dd94;
+  background: #1d2c25;
+  border: 1px solid #3b5341;
+}
+
+.cost-no {
+  color: #e08585;
+  background: #2b1a1a;
+  border: 1px solid #5a3535;
+}
+
+.structure-buy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.structure-costs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 170px;
+}
+
 .policies {
   list-style: none;
   margin: 0;

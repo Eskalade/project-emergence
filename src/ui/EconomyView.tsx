@@ -23,7 +23,13 @@ import {
 } from '../engine/save';
 import { eras } from '../content/eras';
 import { resources, type ResourceId } from '../content/resources';
-import { allocations, type AllocationType } from '../content/allocations';
+import {
+  allocations,
+  EXPLORATION_RATE,
+  GATHER_RATES,
+  SIM,
+  type AllocationType,
+} from '../content/allocations';
 import { structures } from '../content/structures';
 import { policies, type PolicyDefinition } from '../content/policies';
 
@@ -59,7 +65,11 @@ function buyable(
     structure.prerequisite &&
     (state.structures[structure.prerequisite] || 0) <= 0
   ) {
-    return { ok: false, reason: `Needs ${structure.prerequisite}` };
+    const prereq = structures.find((s) => s.id === structure.prerequisite);
+    return {
+      ok: false,
+      reason: `Needs ${prereq?.name ?? structure.prerequisite}`,
+    };
   }
   for (const [resource, cost] of Object.entries(structure.cost)) {
     const key = resource as ResourceId;
@@ -84,6 +94,94 @@ function rateTags(
     return `${label}${compact(Math.abs(value ?? 0))} ${resource}`;
   });
   return <span className="structure-rate-list">{parts.join(' · ')}</span>;
+}
+
+// A short, lossless number formatter for per-person/per-structure tooltips,
+// where compact()'s rounding would hide values like 0.005.
+function shortNum(n: number): string {
+  return Number.isInteger(n) ? String(n) : n.toFixed(3).replace(/\.0+$/, '');
+}
+
+// The explicit buy cost as standalone spans, reused both inline (wrapped in an
+// aria-hidden container) and inside the tooltip, where it stays accessible to
+// screen readers.
+function costSpans(
+  costs: Partial<Record<ResourceId, number>>,
+  affordable: boolean,
+): ReactNode {
+  const entries = Object.entries(costs);
+  if (entries.length === 0) return null;
+  return (
+    <span className="costs">
+      {entries.map(([resource, value]) => (
+        <span
+          key={resource}
+          className={`cost ${affordable ? 'cost-ok' : 'cost-no'}`}
+        >
+          {compact(value ?? 0)} {resource}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+// The per-second effect of *all* owned copies, which is genuinely new
+// information versus the per-structure rates shown inline. Builds strings so
+// it can be safely joined in a span.
+function structureTotalEffect(
+  structure: (typeof structures)[number],
+  count: number,
+): ReactNode {
+  const parts: string[] = [];
+  for (const [resource, value] of Object.entries(structure.production)) {
+    const v = (value ?? 0) * count;
+    if (v === 0) continue;
+    parts.push(`${v > 0 ? '+' : '−'}${compact(Math.abs(v))} ${resource}/s`);
+  }
+  for (const [resource, value] of Object.entries(structure.upkeep ?? {})) {
+    const v = (value ?? 0) * count;
+    if (v === 0) continue;
+    parts.push(`−${compact(Math.abs(v))} ${resource}/s`);
+  }
+  if (parts.length === 0) return null;
+  return 'Total: ' + parts.join(' · ');
+}
+
+// Per-person yield text for the allocation tooltips.
+function allocationYield(type: AllocationType): ReactNode {
+  if (type === 'gathering') {
+    return (
+      <span className="tooltip-body">
+        Each individual gathers{' '}
+        <span className="can">
+          {shortNum(GATHER_RATES.nutrients)} nutrients/s
+        </span>
+        , <span className="can">{shortNum(GATHER_RATES.energy)} energy/s</span>.
+      </span>
+    );
+  }
+  if (type === 'exploration') {
+    return (
+      <span className="tooltip-body">
+        Each explorer finds{' '}
+        <span className="can">
+          {shortNum(EXPLORATION_RATE.insight)} insight/s
+        </span>
+        .
+      </span>
+    );
+  }
+  return (
+    <span className="tooltip-body">
+      Each contributor grows{' '}
+      <span className="can">{shortNum(SIM.growthRate)} population/s</span>,
+      spending{' '}
+      <span className="cannot">
+        {shortNum(SIM.biomassPerNewPopulation)} biomass/s
+      </span>
+      .
+    </span>
+  );
 }
 
 // The game's own "next objective" hint, derived from the live state so the
@@ -295,7 +393,11 @@ export function EconomyView() {
           {Object.values(resources).map((resource) => {
             const rate = rates[resource.id];
             return (
-              <li key={resource.id}>
+              <li
+                key={resource.id}
+                className="tooltip-wrap"
+                aria-describedby={`${resource.id}-tooltip`}
+              >
                 <span className="resource-name">{resource.name}</span>
                 <span className="resource-value">
                   {compact(state.resources[resource.id])}{' '}
@@ -303,6 +405,13 @@ export function EconomyView() {
                     {sign(rate)}
                     {compact(Math.abs(rate))}/s
                   </span>
+                </span>
+                <span
+                  id={`${resource.id}-tooltip`}
+                  className="tooltip"
+                  role="tooltip"
+                >
+                  {resource.description}
                 </span>
               </li>
             );
@@ -318,7 +427,11 @@ export function EconomyView() {
         </p>
         <div className="allocations">
           {allocations.map((allocation) => (
-            <div key={allocation.id} className="allocation">
+            <div
+              key={allocation.id}
+              className="allocation tooltip-wrap"
+              aria-describedby={`${allocation.id}-tooltip`}
+            >
               <span className="allocation-name">{allocation.name}</span>
               <span className="allocation-controls">
                 <button
@@ -339,6 +452,13 @@ export function EconomyView() {
                   +
                 </button>
               </span>
+              <span
+                id={`${allocation.id}-tooltip`}
+                className="tooltip"
+                role="tooltip"
+              >
+                {allocationYield(allocation.id)}
+              </span>
             </div>
           ))}
         </div>
@@ -352,8 +472,50 @@ export function EconomyView() {
             const { ok, reason } = buyable(state, structure);
             const maxed =
               structure.maxCount !== undefined && count >= structure.maxCount;
+
+            const tooltipId = `struct-tooltip-${structure.id}`;
+            const cost = costSpans(structure.cost, ok);
+            const tooltipBits: ReactNode[] = [];
+            if (cost) {
+              tooltipBits.push(
+                <span key="cost" className="tooltip-cost">
+                  {cost}
+                </span>,
+              );
+            }
+            const effect = structureTotalEffect(structure, count);
+            if (effect) {
+              tooltipBits.push(
+                <span key="effect" className="eff">
+                  {effect}
+                </span>,
+              );
+            }
+            const prereq = structure.prerequisite
+              ? structures.find((s) => s.id === structure.prerequisite)
+              : undefined;
+            if (prereq) {
+              tooltipBits.push(
+                <span key="req" className="req">
+                  Requires {prereq.name}
+                </span>,
+              );
+            }
+            if (structure.maxCount !== undefined) {
+              tooltipBits.push(
+                <span key="cap" className="cap">
+                  Max {structure.maxCount}
+                  {maxed ? ' (built)' : ''}
+                </span>,
+              );
+            }
+
             return (
-              <li key={structure.id} className="structure">
+              <li
+                key={structure.id}
+                className="structure tooltip-wrap"
+                aria-describedby={tooltipId}
+              >
                 <div className="structure-info">
                   <span className="structure-name">
                     {structure.name}{' '}
@@ -365,14 +527,34 @@ export function EconomyView() {
                     {rateTags(structure.upkeep)}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  disabled={!ok}
-                  title={reason ?? ''}
-                  onClick={() => buy(structure)}
-                >
-                  {maxed ? 'Maxed' : 'Build'}
-                </button>
+                <div className="structure-buy">
+                  {cost && (
+                    <div className="structure-costs" aria-hidden="true">
+                      {cost}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    disabled={!ok}
+                    title={reason ?? ''}
+                    aria-label={
+                      !ok && reason
+                        ? `Build ${structure.name}: ${reason}`
+                        : undefined
+                    }
+                    aria-describedby={tooltipId}
+                    onClick={() => buy(structure)}
+                  >
+                    {maxed ? 'Maxed' : 'Build'}
+                  </button>
+                </div>
+                <span id={tooltipId} className="tooltip" role="tooltip">
+                  {tooltipBits.length > 0 ? (
+                    tooltipBits
+                  ) : (
+                    <span className="muted">Buy to see its effects.</span>
+                  )}
+                </span>
               </li>
             );
           })}
