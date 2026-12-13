@@ -62,6 +62,12 @@ Early purchasable structures may include nutrient-processing capacity, energy re
 
 Every purchase explains cost, expected effect, upkeep, prerequisites and the limiting input. Production displays gross income, consumption and net change. Show time-to-afford when rates are sufficiently stable and mark estimates when conditions fluctuate.
 
+### Approved presentation and pacing
+
+Use a compact scientific dashboard with readable resource columns, building lists, research navigation and restrained animations. The completed biological opening should reach the first settlement in under one hour of ordinary mixed active/idle play. This is a gameplay target, not a real evolutionary timescale. Players who step away or experiment may take longer.
+
+Policies should be numerous, including configurable behaviours, passive improvements and upgrades with additional effects. Do not impose a tiny active-policy deck as the game's central restriction. Use sensible defaults, categories and progressive disclosure to keep a large catalogue manageable.
+
 ## 5. Policy progression: breadth with meaningful upgrades
 
 Proposed content scale: 12 base policies in the first playable slice, with 2 subsequent upgrades each: 36 total progression nodes including the base unlocks. These are content targets, not delivery promises. Expand only after the first subset is fun. Longer-term, 8–10 families with multiple era-specific branches can support well over 100 authored unlocks without displaying them all at once.
@@ -101,7 +107,7 @@ These are proposed pacing targets for testing, not measured durations.
 | 0–5 minutes | First useful purchase, growing colony, clear next objective | Can the player explain why output rises? |
 | 5–15 minutes | Gathering versus reserves; first policy effect | Does the policy change a decision? |
 | 15–30 minutes | New habitat and second viable growth approach | Can the player identify a different strategy? |
-| 30–60 minutes | Synergy, research choice and first coordination breakthrough | Is the payoff worth the preparation? |
+| 30–under 60 minutes | Complete biological breakthroughs and establish the first settlement | Does the transition preserve earlier choices and open civilisation management? |
 | Later sessions | Specialisation, linked economies and new frontiers | Does scale increase without repetitive work? |
 
 An example decision: nutrient intake is strong but energy conversion is limiting. The player can purchase conversion capacity, select more efficient allocation, or postpone reproduction while building reserves. Exploration could reveal a habitat where a different build pays off. Each route should be intelligible and viable under some conditions.
@@ -148,7 +154,7 @@ A discovery journal can label established science, simplified simulation and spe
 
 ## 10. Proposed engineering approach
 
-Recommendation for approval: TypeScript in strict mode, React for the interface, Vite for development/builds, Vitest for engine tests and Playwright for browser workflows. These are proposed tools, not installed dependencies. Verify compatible supported versions at setup, pin the selected versions and commit the lockfile. Hosting choice follows later approval.
+Approved technical direction: TypeScript in strict mode, React for the interface, Vite for development/builds, Vitest for engine tests and Playwright for browser workflows. These tools are approved but not installed dependencies. Verify compatible supported versions at setup, pin the selected versions and commit the lockfile. Hosting choice follows later approval.
 
 Start as a client-side game with local saves and manual export/import. Accounts, multiplayer and cloud saving are outside the first slice. The game should be playable without API keys or a server-based AI service.
 
@@ -185,7 +191,7 @@ Accessibility: readable contrast, keyboard operation, visible focus, no colour-o
 
 One concise root AGENTS.md is the project contract. Supporting instructions are selective, versioned and subordinate to approved project decisions. Record source repository, exact revision, licence, selected files, local modifications and compatibility notes. No automatic wholesale skill updates.
 
-Hermes's GitHub skill is the requested source for repo/issue/PR workflow guidance. Its main file was read; individual workflow references must be retrieved and reviewed before the corresponding workflow is used. Running Hermes Agent itself is a separate installation decision. Neither it nor imported skills are installed now.
+Hermes's GitHub skill is the requested source for repo/issue/PR workflow guidance. Its main file was read; individual workflow references must be retrieved and reviewed before the corresponding workflow is used. The owner selected using Hermes instructions here rather than running a separate Hermes Agent. No imported skills are installed; exact files still need review.
 
 Candidate complementary practices: requirements and small plans from Matt Pocock's collection; systematic debugging, test discipline and review practices from Superpowers or Addy Osmani. Exact files still need review and approval. Do not claim an objectively strongest universal policy set or treat star counts as quality measurements. Resolve duplicate and conflicting workflow rules before activation.
 
@@ -216,7 +222,7 @@ If the user runs several agents concurrently: each gets a named task and separat
 | Milestone | Deliverable | Gate |
 |---|---|---|
 | A: Design agreement | Core loop, slice scope, proposed tools and collaboration rules | User reviews this proposal |
-| B: Repository and setup | Private repo created; documentation prepared; review skill files/revisions and dependency choices | Documentation merge and new installations await approval |
+| B: Repository and setup | Private repo created; documentation prepared; review skill files/revisions and dependency choices | Foundation merged; stack approved; exact imported instructions still need review |
 | C: Economy prototype | Small playable economy with a few policies and save protection | Playtest before expanding content |
 | D: Complete opening slice | Proposed policy set, alternate strategies, breakthrough and offline play | User experience review |
 | E: First expansion | Next biological/organisational layer | Scope approved after evidence from slice |
@@ -227,9 +233,9 @@ No reliable calendar estimate is established. A deep multi-era game is an iterat
 
 ## 15. Open decisions and current next action
 
-Next action: review the documentation setup pull request, then approve the concrete tool configuration and first implementation milestone. See STATUS.md and BACKLOG.md for current work. Game coding is not authorised merely by accepting further planning.
+Next action: prepare the approved stack, review the exact external instruction selection and develop the first economy milestone. See STATUS.md and BACKLOG.md for current work. Follow the subsequent owner approvals recorded in DECISIONS; do not treat older proposal wording as a reason to re-ask settled choices.
 
-Open decisions: final game title, licence, desired first-campaign pacing, offline cap, exact adaptive-learning scope, hosting and merge autonomy. Private visibility and mild setbacks are confirmed. Recommend no mandatory reset, reversible policy configuration and player-approved major actions; detailed mechanics remain proposals.
+Open decisions: final game title, licence, post-opening campaign pacing, offline cap, exact adaptive-learning scope, hosting and merge autonomy. Private visibility and mild setbacks are confirmed. Recommend no mandatory reset, reversible policy configuration and player-approved major actions; detailed mechanics remain proposals.
 
 ## 16. Research trail
 

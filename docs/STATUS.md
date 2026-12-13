@@ -4,32 +4,28 @@ Updated: 13 December 2026.
 
 ## State
 
-Private repository Eskalade/project-emergence exists and authenticated read/write access is confirmed. The original main branch contains a short README. Branch `docs/project-foundation` adds the planning and collaboration baseline for review.
+Private repository Eskalade/project-emergence is accessible. PR #1 merged the documentation foundation into main at 75f4d8612d2376cc5dbbf7ce84749a5ce52201ca. The current branch docs/approved-direction records follow-up owner approvals.
 
-No game code, dependencies, external skill installations, deployment or CI workflow exists. No playable preview exists yet.
+No game code, dependency installation, external skill activation, CI workflow or deployment exists yet.
 
-## Completed in this setup
+## Confirmed follow-up
 
-- Confirmed full civilisation/technology/space scope and resource-management requirements.
-- Recorded accepted choices separately from proposals.
-- Added design, decisions, research, backlog and agent workflow documents.
-- Added a clear startup and handoff contract for future agents.
-
-## Verification
-
-Local content validation checks relative Markdown file links, required documents and absence of stale repository-creation blockers before publication. No application build or tests can run yet. Verify PR state and exact branch head through GitHub when resuming; the remote history is authoritative.
+- Biological opening under one hour to first settlement; civilisation and space remain core scope.
+- Broad policy catalogue with upgrades and extra effects, introduced gradually.
+- Scientific-dashboard interface.
+- TypeScript/React/Vite, separate simulation, Vitest/Playwright and protected local saves.
+- Selected Hermes instructions rather than a separate Hermes runtime.
 
 ## Next work
 
-1. Owner reviews documentation setup PR; merge only after approval.
-2. Prepare exact dependency choices and selected external instruction revisions, with licences and compatibility notes.
-3. Agree on M1 scope and begin only after approval.
-4. Build and playtest incrementally, then expand toward civilisation and space.
+Review and pin compatible dependency versions and exact external instruction files; prepare the approved stack and first economy implementation. The external instruction files require concrete review before activation. Do not re-ask the owner to choose the stack, visual direction or opening duration.
 
-## Pending decisions
+Use the backlog for staged implementation. Exact policy counts are planning targets; demonstrate sufficient breadth rather than treating four cards as the intended product. Open the first settlement within the opening pacing target once the full opening is implemented.
 
-See DECISIONS.md. No unresolved technical failure is known; application behaviour is entirely unimplemented.
+## Checks and limits
 
-## Handoff convention
+This change is documentation only. Check document links and consistency, and verify remote content before reporting completion. No application tests exist yet. Verify the actual current branch/PR state at resume.
 
-Future sessions record completed tasks, changed behaviour, tests/checks actually run, known problems, uncommitted work and next authorised task here. Other agents must use the setup branch until it is merged. Do not confuse a proposed milestone with authorisation to code.
+## Handoff
+
+Record completed scope, checks actually run, failures, uncommitted work and the next task. Merging and deployment remain subject to owner approval. No concurrent agents have been launched.
