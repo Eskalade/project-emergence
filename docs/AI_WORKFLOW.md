@@ -13,7 +13,7 @@ AGENTS.md contains project-specific working instructions derived from the owner'
 | [Superpowers](https://github.com/obra/superpowers) | Debugging, testing and review practices | Repository-level research; individual selection pending |
 | [Addy Osmani skills](https://github.com/addyosmani/agent-skills) | Code quality, accessibility and performance | Repository-level research; individual selection pending |
 
-Using Hermes instructions is distinct from installing/running Hermes Agent. Confirm runtime setup separately if requested. Public repository star counts are discovery signals, not performance evidence.
+The owner approved using selected Hermes instructions here instead of installing/running Hermes Agent. Exact external files still need inspection, pinning and review. Public repository star counts are discovery signals, not performance evidence.
 
 ## Adoption gate
 

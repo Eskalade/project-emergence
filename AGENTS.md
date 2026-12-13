@@ -15,7 +15,7 @@ Read docs/STATUS.md, docs/DECISIONS.md and the relevant docs/DESIGN.md and docs/
 
 ## Work boundaries
 
-Current authorisation covers documentation setup on a branch and a reviewable PR. Game implementation, dependencies, external skill activation, merging and deployment require the applicable approval. Carry forward user approvals; do not repeatedly request permission for the same agreed work. Within an approved task, perform routine edits, checks and fixes without per-edit confirmation.
+The owner has approved the technical stack (TypeScript/React/Vite, Vitest/Playwright), local saves, scientific dashboard, an under-one-hour opening and broad policy progression. Proceed with preparation for this agreed direction; do not ask again about those choices. Exact external skill files still need inspection and review before activation. Obtain approval for merging, deployment and material scope changes. See DECISIONS for details. Carry forward user approvals; do not repeatedly request permission for the same agreed work. Within an approved task, perform routine edits, checks and fixes without per-edit confirmation.
 
 Use small branches and PRs. Never overwrite unrelated work. If multiple agents work concurrently, use separate worktrees/branches, defined task ownership and a single integration owner. Availability of agents is not permission to spawn them.
 

@@ -26,10 +26,10 @@ For another session or agent, use:
 
 > Read AGENTS.md, docs/STATUS.md and docs/DECISIONS.md on the active work branch, then the relevant design and backlog sections. Verify the actual repository state. Continue only the next authorised task, preserving player control and the full cell-to-space vision.
 
-Until the documentation setup is merged, use branch `docs/project-foundation`.
+The documentation foundation was merged through PR #1. Read the latest active task branch for subsequent changes.
 
 ## Development
 
-Proposed stack: TypeScript, React, Vite, Vitest and Playwright. Tool selection and installation await approval. Run/build/test commands will be documented when they exist.
+Approved stack: TypeScript, React, Vite, Vitest and Playwright. Dependencies are not installed yet; compatible versions will be verified and pinned during setup. Run/build/test commands will be documented when they exist.
 
 No licence has been selected. Do not add one or publish the project without the owner's decision.

@@ -18,10 +18,22 @@ Recorded 13 December 2026. Accepted entries reflect the owner's instructions; pr
 | D12 | Accepted | Prepare repository documentation on a setup branch and open a PR for review. |
 | D13 | Requested, selection pending | Use Hermes GitHub guidance and selected strong engineering practices; exact imported files and setup need review. |
 
+## Follow-up approvals
+
+The owner approved these choices after PR #1 was merged:
+
+| ID | Status | Decision |
+|---|---|---|
+| D14 | Accepted | Biological opening should reach the first settlement in under one hour of ordinary mixed play. Exact pacing must be tested. |
+| D15 | Accepted | A broad policy catalogue with many upgrades/effects; do not restrict the game to a tiny configurable set. Reveal complexity gradually. |
+| D16 | Accepted | Compact scientific-dashboard interface: resource columns, building lists, research view and restrained animations. |
+| D17 | Accepted | TypeScript, React, Vite, separate simulation engine, Vitest and Playwright; local saves with backup and import/export. |
+| D18 | Accepted | Use selected Hermes instructions here rather than installing a separate Hermes Agent runtime. Exact imported files still require inspection, pinning and review. |
+| D19 | Accepted direction | Build the colony economy first, then demonstrate the transition to a civilisation with buildings, jobs and research. |
+
 ## Still proposed
 
-- TypeScript/React/Vite and Vitest/Playwright.
-- The exact opening resources, 12-policy/36-node target and first-session timing.
+- The exact opening resources, 12-policy/36-node target and detailed first-session timing within the under-one-hour opening.
 - The particular adaptive-learning algorithm.
 - Breakthrough qualification, delegation, respec rules and offline cap.
 - Final title, licence, hosting and broader merge autonomy.
