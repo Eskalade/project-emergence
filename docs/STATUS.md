@@ -31,3 +31,12 @@ Opening target: first settlement under one hour of ordinary mixed play, broad po
 No economy, adaptive algorithm, save system, offline progression, deployment or playable release exists yet. The owner authorised this development setup and its merge; future merges and deployment need applicable approval. No other agents were launched.
 
 Read AGENTS and DECISIONS, inspect branches and open PRs, and verify CI. Verify local tooling and authentication before relying on either.
+
+## Handoff
+
+- Branch: docs/agent-workflow (pushed; PR not yet opened).
+- Completed: operating workflow doc, PR template, README/AGENTS links, stale-claim corrections.
+- Checks run: `npm ci` (193 packages, 0 vulnerabilities); `npm run check` exit 0 (format, lint, strict types, 7/7 unit tests, production build); relative doc links resolve.
+- Failures or unverified items: no PR opened (no gh CLI or token); CI not yet observed for this branch.
+- Pending approvals: merge of the agent-workflow docs branch.
+- Next concrete task: confirm M1 economy acceptance criteria with the owner.
