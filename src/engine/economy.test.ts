@@ -308,3 +308,240 @@ describe('policy unlocks and modifiers', () => {
     expect(withPolicy.nutrients - withoutPolicy.nutrients).toBeCloseTo(0.05, 5);
   });
 });
+
+describe('opening progression', () => {
+  // Guards the early-game loop: a fresh colony should be able to buy the first
+  // Membrane, gather its way to the Ribosome, and have energy recover once it
+  // is built. This is a regression test for an opening deadlock.
+  it('the opening is solvable: the Ribosome is reachable and fixes energy', () => {
+    const membrane = structures.find((s) => s.id === 'membrane')!;
+    const ribosome = structures.find((s) => s.id === 'ribosome')!;
+    expect(membrane).toBeDefined();
+    expect(ribosome).toBeDefined();
+
+    // Buy the prerequisite from the fresh start, then dedicate the population
+    // to gathering so nutrients and energy are banked.
+    let state = tryPurchase(initialEconomyState, membrane).newState;
+    expect(state.resources.nutrients).toBe(50);
+    state = {
+      ...state,
+      allocations: { growth: 0, gathering: 5, exploration: 0 },
+    };
+
+    const affordable = (s: EconomyState) =>
+      Object.entries(ribosome.cost).every(
+        ([resource, cost]) =>
+          ((s.resources as Record<string, number>)[resource] ?? 0) >=
+          (cost ?? 0),
+      );
+
+    // Simulate the player gathering second by second until the Ribosome is
+    // affordable. The colony must reach that point rather than being locked.
+    const maxSeconds = 60;
+    let simulated = state;
+    let steps = 0;
+    while (!affordable(simulated) && steps < maxSeconds) {
+      simulated = calculateTick(simulated, structures, 1);
+      steps += 1;
+    }
+
+    expect(
+      affordable(simulated),
+      'the Ribosome should become affordable within ' + maxSeconds + 's',
+    ).toBe(true);
+
+    // Building it flips energy to net-positive, so it stops being the
+    // bottleneck the opening hint warns about.
+    const built = tryPurchase(simulated, ribosome);
+    expect(built.success).toBe(true);
+    const rates = getEffectiveProductionRates(built.newState, structures);
+    expect(rates.energy).toBeGreaterThan(0);
+  });
+});
+
+describe('first-colony content', () => {
+  // Integrity guard: a typo in a prerequisite id would silently disable a
+  // structure, so every prerequisite must name a real structure and every
+  // structure must cost something.
+  it('every structure has a valid prerequisite, a cost and an open chain', () => {
+    const ids = structures.map((s) => s.id);
+    for (const structure of structures) {
+      if (structure.prerequisite) {
+        expect(ids, `${structure.id} requires an unknown structure`).toContain(
+          structure.prerequisite,
+        );
+      }
+      const costTotal = Object.values(structure.cost).reduce(
+        (sum, value) => sum + (value ?? 0),
+        0,
+      );
+      expect(costTotal, `${structure.id} must cost something`).toBeGreaterThan(
+        0,
+      );
+    }
+  });
+
+  // Guards against new structures being unreachable. A sensible colony builds
+  // its energy producer first (the Ribosome), then under positive energy
+  // greedily expands through the rest of the first-colony chain.
+  it('the full first-colony chain is reachable from a fresh colony', () => {
+    const byId = (id: string) => structures.find((s) => s.id === id)!;
+
+    const affordable = (
+      state: EconomyState,
+      structure: (typeof structures)[number],
+    ) =>
+      Object.entries(structure.cost).every(
+        ([resource, cost]) =>
+          ((state.resources as Record<string, number>)[resource] ?? 0) >=
+          (cost ?? 0),
+      );
+
+    const prereqMet = (
+      state: EconomyState,
+      structure: (typeof structures)[number],
+    ) =>
+      !structure.prerequisite ||
+      (state.structures[structure.prerequisite!] || 0) > 0;
+
+    // Phase 1: the opening — buy a Membrane, gather to the Ribosome, and build
+    // it so energy turns net-positive. Mirrors the opening-solvability test and
+    // avoids wasting the little starting energy on structures before it is
+    // positive.
+    let state = tryPurchase(initialEconomyState, byId('membrane')).newState;
+    state = {
+      ...state,
+      allocations: { growth: 0, gathering: 5, exploration: 0 },
+    };
+    let steps = 0;
+    while (!affordable(state, byId('ribosome')) && steps < 3000) {
+      state = calculateTick(state, structures, 1, []);
+      steps += 1;
+    }
+    expect(
+      affordable(state, byId('ribosome')),
+      'the Ribosome should become affordable in the opening',
+    ).toBe(true);
+    state = tryPurchase(state, byId('ribosome')).newState;
+
+    // Phase 2: with energy positive, expand through the rest of the chain.
+    const targets = [
+      'villus',
+      'pilus',
+      'chromatophore',
+      'flagellum',
+      'colony',
+      'nucleoid',
+    ];
+    steps = 0;
+    while (
+      targets.some((id) => (state.structures[id] || 0) === 0) &&
+      steps < 3000
+    ) {
+      for (const id of targets) {
+        const structure = byId(id);
+        if (prereqMet(state, structure) && affordable(state, structure)) {
+          state = tryPurchase(state, structure).newState;
+        }
+      }
+      state = calculateTick(state, structures, 1, []);
+      steps += 1;
+    }
+
+    for (const id of targets) {
+      expect(
+        state.structures[id] || 0,
+        `the colony should reach ${id}`,
+      ).toBeGreaterThan(0);
+    }
+    expect(state.structures.ribosome).toBe(1);
+  });
+
+  // Each new policy changes exactly the stream it claims to, measured as the
+  // production-rate delta with and without it unlocked.
+  it('selective_uptake multiplies uptake-structure nutrient output', () => {
+    const policy = policies.find((p) => p.id === 'selective_uptake')!;
+    const state: EconomyState = {
+      ...initialEconomyState,
+      structures: { villus: 1, pilus: 1 },
+      policies: { selective_uptake: true },
+    };
+    const withPolicy = getEffectiveProductionRates(state, structures, [policy]);
+    const withoutPolicy = getEffectiveProductionRates(
+      { ...state, policies: {} },
+      structures,
+      [],
+    );
+    // villus 1.2 + pilus 1.5 = 2.7; +50% is +1.35/sec.
+    expect(withPolicy.nutrients - withoutPolicy.nutrients).toBeCloseTo(1.35, 5);
+  });
+
+  it('stress_response cuts per-capita nutrient and energy upkeep', () => {
+    const policy = policies.find((p) => p.id === 'stress_response')!;
+    const withPolicy = getEffectiveProductionRates(
+      { ...initialEconomyState, policies: { stress_response: true } },
+      structures,
+      [policy],
+    );
+    const withoutPolicy = getEffectiveProductionRates(
+      initialEconomyState,
+      structures,
+    );
+    // Keeps 15% of 0.04 * 5 population = 0.03 nutrients/sec, and 10% of
+    // 0.02 * 5 = 0.01 energy/sec.
+    expect(withPolicy.nutrients - withoutPolicy.nutrients).toBeCloseTo(0.03, 5);
+    expect(withPolicy.energy - withoutPolicy.energy).toBeCloseTo(0.01, 5);
+  });
+
+  it('quorum_sensing boosts gathered nutrients and energy per person', () => {
+    const policy = policies.find((p) => p.id === 'quorum_sensing')!;
+    const state: EconomyState = {
+      ...initialEconomyState,
+      allocations: { growth: 0, gathering: 5, exploration: 0 },
+      policies: { quorum_sensing: true },
+    };
+    const withPolicy = getEffectiveProductionRates(state, structures, [policy]);
+    const withoutPolicy = getEffectiveProductionRates(
+      { ...state, policies: {} },
+      structures,
+      [],
+    );
+    // 5 gatherers * 0.08 = 0.4 nutrients, * 0.04 = 0.2 energy.
+    expect(withPolicy.nutrients - withoutPolicy.nutrients).toBeCloseTo(0.4, 5);
+    expect(withPolicy.energy - withoutPolicy.energy).toBeCloseTo(0.2, 5);
+  });
+
+  it('rapid_reproduction multiplies biomass from reproduction sites', () => {
+    const policy = policies.find((p) => p.id === 'rapid_reproduction')!;
+    const state: EconomyState = {
+      ...initialEconomyState,
+      structures: { colony: 1, nucleoid: 1 },
+      policies: { rapid_reproduction: true },
+    };
+    const withPolicy = getEffectiveProductionRates(state, structures, [policy]);
+    const withoutPolicy = getEffectiveProductionRates(
+      { ...state, policies: {} },
+      structures,
+      [],
+    );
+    // colony 1 + nucleoid 0.8 = 1.8; +50% is +0.9 biomass/sec.
+    expect(withPolicy.biomass - withoutPolicy.biomass).toBeCloseTo(0.9, 5);
+  });
+
+  it('parallel_experiments boosts insight per exploring individual', () => {
+    const policy = policies.find((p) => p.id === 'parallel_experiments')!;
+    const state: EconomyState = {
+      ...initialEconomyState,
+      allocations: { growth: 0, gathering: 0, exploration: 4 },
+      policies: { parallel_experiments: true },
+    };
+    const withPolicy = getEffectiveProductionRates(state, structures, [policy]);
+    const withoutPolicy = getEffectiveProductionRates(
+      { ...state, policies: {} },
+      structures,
+      [],
+    );
+    // 4 explorers * 0.05 = 0.2 insight/sec.
+    expect(withPolicy.insight - withoutPolicy.insight).toBeCloseTo(0.2, 5);
+  });
+});
