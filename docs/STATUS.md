@@ -48,9 +48,9 @@ The owner authorised the development setup and its merge, and (D21) merging appr
 
 ## Handoff
 
-- Branch: feat/m2-policies-upgrades (committed locally; to be pushed and opened as a PR).
-- Completed: policy prerequisite tree, 18 policy upgrades gated by policy+milestone, deterministic milestone event log, ~1.15x cost scaling and proportional coupling with smart auto-allocate, additive save-schema upgrades/events, and UI panels for upgrades and milestones.
-- Checks run: `npm ci` (193 packages, 0 vulnerabilities); `npm run check` exit 0 (format, lint, strict types, 85/85 unit tests, production build); `npx playwright test` 3/3; `npm audit --audit-level=high` 0 vulnerabilities.
-- Failures or unverified items: CI not yet observed on the pushed commit; opening pacing needs playtest confirmation.
-- Pending approvals: merge of feat/m2-policies-upgrades after green CI.
-- Next concrete task: playtest and tune the M2 opening balance (upgrade/insight/event thresholds, cost scaling, pacing) to proposal level.
+- Branch: feat/m2-policies-upgrades — squash-merged into `main` as #7 (branch deleted).
+- Completed: M2 opening-slice policy prerequisite tree, 18 policy upgrades gated by policy+milestone, deterministic milestone event log, ~1.15x cost scaling and proportional coupling with smart auto-allocate, additive save-schema upgrades/events, and UI panels for upgrades and milestones. (M1 and M2 are now on `main`; verify the merged GitHub Actions run rather than trusting this document.)
+- Checks run: `npm ci` (193 packages, 0 vulnerabilities); `npm run check` exit 0 (format, lint, strict types, 85/85 unit tests, production build); `npx playwright test` 3/3; `npm audit --audit-level=high` 0 vulnerabilities; CI `verify` green on the merged commit #7.
+- Failures or unverified items: opening pacing needs playtest confirmation.
+- Pending approvals: none for #7. Next scope changes still need owner approval (deployment, new dependencies, material scope).
+- Next concrete task: playtest and tune the M2 opening balance (upgrade/insight/event thresholds, cost scaling, pacing) to proposal level, then confirm the remaining M2 layer (habitat conditions, research, offline progression, non-reset breakthrough) with the owner.
