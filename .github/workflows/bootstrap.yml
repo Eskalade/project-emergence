@@ -1,0 +1,44 @@
+name: Bootstrap dependency lock
+on:
+  push:
+    branches: [chore/development-setup]
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Resolve exact stable versions
+        run: |
+          npm install --save-exact react@latest react-dom@latest
+          npm install --save-dev --save-exact vite@latest @vitejs/plugin-react@latest typescript@latest vitest@latest @playwright/test@latest @types/react@latest @types/react-dom@latest @types/node@24 eslint@latest @eslint/js@latest typescript-eslint@latest eslint-plugin-react-hooks@latest globals@latest prettier@latest
+      - name: Format initial files
+        run: npm run format
+      - name: Package resolved source
+        run: |
+          mkdir -p /tmp/emergence-bootstrap
+          git ls-files -z | tar --null -T - -cf /tmp/emergence-bootstrap/source.tar
+          tar -rf /tmp/emergence-bootstrap/source.tar package-lock.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: resolved-source
+          path: /tmp/emergence-bootstrap/source.tar
+          retention-days: 3
+      - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: browser-results
+          path: |
+            playwright-report
+            test-results
+          retention-days: 3
