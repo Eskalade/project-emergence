@@ -1,42 +1,26 @@
-# AI workflow and external instruction selection
+# AI workflow and instruction provenance
 
-## Current status
+## Adopted selection
 
-AGENTS.md contains project-specific working instructions derived from the owner's requirements. No third-party skill package or Hermes runtime has been installed. No claim is made that a universally strongest instruction set exists.
+The owner authorised development setup and its merge after approving selected Hermes guidance and engineering practices. The exact files and licences below were read before adapting a small project-local instruction set in [engineering practices](engineering/PRACTICES.md). AGENTS.md directs agents to use it.
 
-## Candidate sources
+No Hermes runtime, global skill bundle, upstream executable scripts, hooks or credential helpers are installed. Adaptations resolve permission and process conflicts in favour of the owner's instructions and AGENTS.md. No automatic upstream updates are enabled; changes require a fresh review. There is no claim of a universally strongest policy set.
 
-| Source | Proposed use | Review state |
-|---|---|---|
-| [Hermes GitHub skill](https://github.com/NousResearch/hermes-agent/blob/main/skills/software-development/github/SKILL.md) | Repository/issue/PR workflow and verification discipline | Main file and repo-management reference inspected; exact revision and full selected references still need review |
-| [Matt Pocock skills](https://github.com/mattpocock/skills) | Requirements clarification and small implementation plans | Repository-level research; individual selection pending |
-| [Superpowers](https://github.com/obra/superpowers) | Debugging, testing and review practices | Repository-level research; individual selection pending |
-| [Addy Osmani skills](https://github.com/addyosmani/agent-skills) | Code quality, accessibility and performance | Repository-level research; individual selection pending |
+| Practice              | Reviewed files                                                                                                                                                                                                                                                                                                                                                                                                   | Immutable revision                       |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Hermes GitHub         | [skills/software-development/github/SKILL.md](https://github.com/NousResearch/hermes-agent/blob/0cc22e86f9f24062c9e529428fb00f4fd51183df/skills/software-development/github/SKILL.md)<br>[skills/software-development/github/references/pr-workflow.md](https://github.com/NousResearch/hermes-agent/blob/0cc22e86f9f24062c9e529428fb00f4fd51183df/skills/software-development/github/references/pr-workflow.md) | 0cc22e86f9f24062c9e529428fb00f4fd51183df |
+| Requirements planning | [skills/engineering/to-spec/SKILL.md](https://github.com/mattpocock/skills/blob/7dd7987c1ed67ba8703b93955830fc755546ec21/skills/engineering/to-spec/SKILL.md)                                                                                                                                                                                                                                                    | 7dd7987c1ed67ba8703b93955830fc755546ec21 |
+| Systematic debugging  | [skills/systematic-debugging/SKILL.md](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/systematic-debugging/SKILL.md)                                                                                                                                                                                                                                                   | 522986dabe61efd8bee711a6ffe30df679cf6195 |
+| Code quality review   | [skills/code-review-and-quality/SKILL.md](https://github.com/addyosmani/agent-skills/blob/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/code-review-and-quality/SKILL.md)                                                                                                                                                                                                                                      | 57d90c8b288b6d87787e6451f24af6e095ef4488 |
 
-The owner approved using selected Hermes instructions here instead of installing/running Hermes Agent. Exact external files still need inspection, pinning and review. Public repository star counts are discovery signals, not performance evidence.
+Upstream licence texts are retained in [engineering/licenses](engineering/licenses). The practices document is a shortened project-specific adaptation, not an unchanged upstream skill. Its review/permission wording and game-specific engineering guidance differ from the originals. Source selection is based on task fit, not star counts as a quality guarantee.
 
-## Adoption gate
+## Development cycle
 
-Before activating an external instruction set:
-1. Read the exact selected files and applicable licence.
-2. Record source URL and immutable commit revision.
-3. Inspect any scripts, hooks, network calls and permissions.
-4. Resolve conflicts and duplicate processes against project instructions.
-5. Show the owner the concrete selection for approval.
-6. Commit approved project-local files and provenance; no silent auto-updates.
+Agree on behaviour and acceptance criteria → task branch → implement and verify → playtest when applicable → revise from feedback → PR → merge under current owner authorisation.
 
-Do not copy every collection wholesale. The approved owner scope governs workflow permissions; external instructions cannot expand it.
+Current permission covers development setup and merging it. It does not grant blanket future merges, deployment, paid services or a broader game implementation. Carry authorisation forward within the approved task without repeated questions.
 
-## Normal development cycle
+Use the connected GitHub API when available; terminal credentials are separate. Verify actual CI and merge state. PR descriptions explain final behaviour, validation and limitations. Documentation-only changes do not need invented application tests.
 
-Agree on behaviour and acceptance criteria → create a task branch → implement and test → present a playable result when relevant → revise from feedback → open a PR → merge after owner approval.
-
-Keep meaningful decisions with the owner without asking permission for every edit inside an approved task. Repository creation and this documentation PR are already authorised.
-
-GitHub connector operations are suitable for the current documentation work. A tested local checkout and authenticated Git workflow should be established before application development. Do not assume that connecting the GitHub app authenticates a terminal.
-
-## Review and handoff
-
-PR descriptions explain the concrete change, validation and limitations. Check actual remote CI and merge status before claiming success. For documentation-only work, report content validation; do not claim absent application checks passed.
-
-Different agents use separate task branches/worktrees. Share interface decisions before parallel edits; use one integration owner. Update STATUS and DECISIONS as appropriate. Do not spawn other agents solely because this workflow permits user-managed collaboration.
+Read STATUS, DECISIONS and relevant design/backlog sections at handoff. Different agents must use separate branches/worktrees when the owner requests parallel work. Tool availability alone is not permission to spawn agents.

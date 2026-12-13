@@ -48,13 +48,13 @@ Do not describe all automation as RL. The first playable slice should prove fixe
 
 Provisional resource design; specific biology needs research before implementation.
 
-| Element | Role | Main decision |
-|---|---|---|
-| Nutrients | Material feedstock for growth and conversion | Consume now or reserve for development |
-| Usable energy | Operating budget with ongoing production and upkeep | Reproduce, explore, maintain or store |
-| Biomass | Built biological material | Expand capacity or specialise |
-| Insight | Explicit game abstraction earned from discoveries and milestones | Unlock a capability or policy refinement |
-| Population | Productive capacity with upkeep | Allocate among growth, gathering and exploration |
+| Element       | Role                                                             | Main decision                                    |
+| ------------- | ---------------------------------------------------------------- | ------------------------------------------------ |
+| Nutrients     | Material feedstock for growth and conversion                     | Consume now or reserve for development           |
+| Usable energy | Operating budget with ongoing production and upkeep              | Reproduce, explore, maintain or store            |
+| Biomass       | Built biological material                                        | Expand capacity or specialise                    |
+| Insight       | Explicit game abstraction earned from discoveries and milestones | Unlock a capability or policy refinement         |
+| Population    | Productive capacity with upkeep                                  | Allocate among growth, gathering and exploration |
 
 Start with fewer visible quantities; introduce the full set only when each has a purpose. Energy labels and units change appropriately by era; ATP is not a universal civilisation currency. Insight is not presented as a literal molecule or proof of microbial consciousness.
 
@@ -72,18 +72,18 @@ Policies should be numerous, including configurable behaviours, passive improvem
 
 Proposed content scale: 12 base policies in the first playable slice, with 2 subsequent upgrades each: 36 total progression nodes including the base unlocks. These are content targets, not delivery promises. Expand only after the first subset is fun. Longer-term, 8–10 families with multiple era-specific branches can support well over 100 authored unlocks without displaying them all at once.
 
-| Family | Example progression | Strategic character |
-|---|---|---|
-| Acquisition | Opportunistic gathering → selective uptake → coordinated resource search | Output and input efficiency |
-| Reserves | Emergency storage → reserve thresholds → predictive provisioning | Stability and delayed investment |
-| Expansion | Rapid reproduction → resource-aware reproduction → specialised growth | Speed versus sustainability |
-| Exploration | Local search → scouting allocation → knowledge-guided exploration | Discovery versus immediate returns |
-| Protection | Repair priority → stress response → coordinated resilience | Upkeep versus tolerance |
-| Cooperation | Resource sharing → division of labour → distributed coordination | Synergies and coordination costs |
-| Learning | Outcome tracking → context-sensitive preferences → knowledge transfer | Adaptability and information costs |
-| Industry | Production targets → bottleneck response → integrated logistics | Throughput and supply reliability |
-| Research | Focused inquiry → parallel experiments → cross-disciplinary synthesis | Specialisation versus breadth |
-| Frontier | Survey protocols → settlement support → autonomous local administration | Reach and local flexibility |
+| Family      | Example progression                                                      | Strategic character                |
+| ----------- | ------------------------------------------------------------------------ | ---------------------------------- |
+| Acquisition | Opportunistic gathering → selective uptake → coordinated resource search | Output and input efficiency        |
+| Reserves    | Emergency storage → reserve thresholds → predictive provisioning         | Stability and delayed investment   |
+| Expansion   | Rapid reproduction → resource-aware reproduction → specialised growth    | Speed versus sustainability        |
+| Exploration | Local search → scouting allocation → knowledge-guided exploration        | Discovery versus immediate returns |
+| Protection  | Repair priority → stress response → coordinated resilience               | Upkeep versus tolerance            |
+| Cooperation | Resource sharing → division of labour → distributed coordination         | Synergies and coordination costs   |
+| Learning    | Outcome tracking → context-sensitive preferences → knowledge transfer    | Adaptability and information costs |
+| Industry    | Production targets → bottleneck response → integrated logistics          | Throughput and supply reliability  |
+| Research    | Focused inquiry → parallel experiments → cross-disciplinary synthesis    | Specialisation versus breadth      |
+| Frontier    | Survey protocols → settlement support → autonomous local administration  | Reach and local flexibility        |
 
 Example branch, with all numbers deliberately left unbalanced:
 
@@ -102,13 +102,13 @@ The UI shows why a policy triggered, what it affected, its cost, and which prior
 
 These are proposed pacing targets for testing, not measured durations.
 
-| Time | Experience | Design question |
-|---|---|---|
-| 0–5 minutes | First useful purchase, growing colony, clear next objective | Can the player explain why output rises? |
-| 5–15 minutes | Gathering versus reserves; first policy effect | Does the policy change a decision? |
-| 15–30 minutes | New habitat and second viable growth approach | Can the player identify a different strategy? |
+| Time                | Experience                                                           | Design question                                                                |
+| ------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| 0–5 minutes         | First useful purchase, growing colony, clear next objective          | Can the player explain why output rises?                                       |
+| 5–15 minutes        | Gathering versus reserves; first policy effect                       | Does the policy change a decision?                                             |
+| 15–30 minutes       | New habitat and second viable growth approach                        | Can the player identify a different strategy?                                  |
 | 30–under 60 minutes | Complete biological breakthroughs and establish the first settlement | Does the transition preserve earlier choices and open civilisation management? |
-| Later sessions | Specialisation, linked economies and new frontiers | Does scale increase without repetitive work? |
+| Later sessions      | Specialisation, linked economies and new frontiers                   | Does scale increase without repetitive work?                                   |
 
 An example decision: nutrient intake is strong but energy conversion is limiting. The player can purchase conversion capacity, select more efficient allocation, or postpone reproduction while building reserves. Exploration could reveal a habitat where a different build pays off. Each route should be intelligible and viable under some conditions.
 
@@ -201,15 +201,15 @@ Proposed GitHub flow: approved task → dedicated branch → small changes → t
 
 GitHub becomes the source of truth once the repo exists. Chat history is supplementary. Proposed minimum documents:
 
-| File | Contents |
-|---|---|
-| README.md | Project purpose, setup, run and check commands |
-| AGENTS.md | Working rules and required reading |
-| docs/DESIGN.md | Current approved design and clearly marked proposals |
-| docs/STATUS.md | Current commit, completed work, blockers, checks and next task |
-| docs/DECISIONS.md | Decision log with date, status and reason |
-| docs/BACKLOG.md | Small tasks with acceptance criteria and dependencies |
-| docs/RESEARCH.md | Sources and science-to-game interpretations |
+| File              | Contents                                                       |
+| ----------------- | -------------------------------------------------------------- |
+| README.md         | Project purpose, setup, run and check commands                 |
+| AGENTS.md         | Working rules and required reading                             |
+| docs/DESIGN.md    | Current approved design and clearly marked proposals           |
+| docs/STATUS.md    | Current commit, completed work, blockers, checks and next task |
+| docs/DECISIONS.md | Decision log with date, status and reason                      |
+| docs/BACKLOG.md   | Small tasks with acceptance criteria and dependencies          |
+| docs/RESEARCH.md  | Sources and science-to-game interpretations                    |
 
 Do not create many empty process documents. Start with useful content and split only when needed. Issues may later replace the backlog; avoid two competing task lists.
 
@@ -219,13 +219,13 @@ If the user runs several agents concurrently: each gets a named task and separat
 
 ## 14. Milestones and approval gates
 
-| Milestone | Deliverable | Gate |
-|---|---|---|
-| A: Design agreement | Core loop, slice scope, proposed tools and collaboration rules | User reviews this proposal |
-| B: Repository and setup | Private repo created; documentation prepared; review skill files/revisions and dependency choices | Foundation merged; stack approved; exact imported instructions still need review |
-| C: Economy prototype | Small playable economy with a few policies and save protection | Playtest before expanding content |
-| D: Complete opening slice | Proposed policy set, alternate strategies, breakthrough and offline play | User experience review |
-| E: First expansion | Next biological/organisational layer | Scope approved after evidence from slice |
+| Milestone                 | Deliverable                                                                                       | Gate                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| A: Design agreement       | Core loop, slice scope, proposed tools and collaboration rules                                    | User reviews this proposal                                                       |
+| B: Repository and setup   | Private repo created; documentation prepared; review skill files/revisions and dependency choices | Foundation merged; stack approved; exact imported instructions still need review |
+| C: Economy prototype      | Small playable economy with a few policies and save protection                                    | Playtest before expanding content                                                |
+| D: Complete opening slice | Proposed policy set, alternate strategies, breakthrough and offline play                          | User experience review                                                           |
+| E: First expansion        | Next biological/organisational layer                                                              | Scope approved after evidence from slice                                         |
 
 Prototype C can use only 4 policies and a few structures. Slice D expands toward 12 policies with meaningful upgrades only after the foundation works. Do not interpret the content target as a demand to implement dozens of nodes before testing the loop.
 
