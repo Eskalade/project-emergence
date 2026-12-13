@@ -26,6 +26,7 @@ Run `npm run check` for formatting, linting, types, unit tests and production bu
 - [Current status and handoff](docs/STATUS.md)
 - [Backlog](docs/BACKLOG.md)
 - [Research](docs/RESEARCH.md)
+- [Agent workflow](docs/AGENT_WORKFLOW.md): operating cycle, task briefs and handoff.
 - [AI workflow and provenance](docs/AI_WORKFLOW.md)
 - [Agent instructions](AGENTS.md)
 

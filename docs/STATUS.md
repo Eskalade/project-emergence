@@ -1,10 +1,10 @@
 # Current status
 
-Updated: 13 December 2026.
+Upmal dated: 13 December 2026.
 
 ## State
 
-Private repository Eskalade/project-emergence. Documentation PRs #1 and #2 are merged. Development setup is prepared on chore/development-setup; verify its live PR/merge state at resume.
+Private repository Eskalade/project-emergence. Documentation PRs #1 and #2 are merged. PR #3 merged the development environment at a0fe4d0. The docs/agent-workflow branch adds reusable operating steps in [AGENT_WORKFLOW](AGENT_WORKFLOW.md) and a PR evidence template at .github/pull_request_template.md.
 
 The React scientific-dashboard shell supports Overview, Policies, Research and Journal navigation. Era labels preserve cell-to-space scope. It is explicitly a development shell, not a playable economy.
 
@@ -16,7 +16,9 @@ Setup run 49096515243 passed clean installation, formatting, lint, strict types,
 
 Dependency resolution exposed unsupported TypeScript 7 / typescript-eslint compatibility; the setup uses supported TypeScript 6. Strict optional-property checking also caught a Playwright configuration issue, corrected by using an explicit worker count.
 
-The setup PR must pass clean installation, formatting, lint, types, unit tests, production build, dependency audit and browser tests before merge. Use GitHub Actions for the actual result on the final commit; this document does not substitute for a green run.
+PR #3 merged after that setup, so its regression checks now run on main. Use GitHub Actions for the result on any given commit; this document does not substitute for a green run.
+
+On the agent-workflow branch, `npm ci` and `npm run check` succeeded locally on Node 24 with the committed lockfile: formatting, lint, strict types, 7/7 unit tests and the production build all passed. The earlier note that this workspace blocked git transport and npm downloads no longer holds here; the stale clone first had to be fast-forwarded to origin/main. Test the local environment rather than assuming either state. The agent-workflow change itself is documentation only; no application tests were added or needed.
 
 ## Next work
 
@@ -28,4 +30,4 @@ Opening target: first settlement under one hour of ordinary mixed play, broad po
 
 No economy, adaptive algorithm, save system, offline progression, deployment or playable release exists yet. The owner authorised this development setup and its merge; future merges and deployment need applicable approval. No other agents were launched.
 
-Read AGENTS and DECISIONS, inspect branches/open PRs and verify CI. This setup used the GitHub connector and Actions because the workspace blocked git transport and npm downloads. Do not assume terminal authentication.
+Read AGENTS and DECISIONS, inspect branches and open PRs, and verify CI. Verify local tooling and authentication before relying on either.
