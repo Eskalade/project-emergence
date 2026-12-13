@@ -92,4 +92,74 @@ export const policies: PolicyDefinition[] = [
       },
     },
   },
+  {
+    id: 'selective_uptake',
+    name: 'Selective Uptake',
+    family: 'Acquisition',
+    description:
+      'Specialised transport proteins preferentially harvest the richest nutrients, multiplying the output of the colony\u2019s uptake structures.',
+    unlockInsight: 14,
+    priority: 1,
+    modifier: {
+      productionMultiplier: {
+        villus: { nutrients: 1.5 },
+        pilus: { nutrients: 1.5 },
+      },
+    },
+  },
+  {
+    id: 'stress_response',
+    name: 'Stress Response',
+    family: 'Protection',
+    description:
+      'When resources run low, the colony shuts down non-essential work and tolerates scarcity, cutting per-capita upkeep of feedstock and energy.',
+    unlockInsight: 16,
+    priority: 1,
+    modifier: {
+      upkeepReduction: { nutrients: 0.15, energy: 0.1 },
+    },
+  },
+  {
+    id: 'quorum_sensing',
+    name: 'Quorum Sensing',
+    family: 'Cooperation',
+    description:
+      'Chemical signals let the colony act as one: coordinated gathering channels every individual\u2019s effort, boosting the nutrients and energy collected per person.',
+    unlockInsight: 18,
+    priority: 1,
+    modifier: {
+      allocationBonus: {
+        gathering: { nutrients: 0.08, energy: 0.04 },
+      },
+    },
+  },
+  {
+    id: 'rapid_reproduction',
+    name: 'Rapid Reproduction',
+    family: 'Expansion',
+    description:
+      'The colony divides faster, multiplying the biomass each reproduction site and genetic store produces.',
+    unlockInsight: 16,
+    priority: 1,
+    modifier: {
+      productionMultiplier: {
+        colony: { biomass: 1.5 },
+        nucleoid: { biomass: 1.5 },
+      },
+    },
+  },
+  {
+    id: 'parallel_experiments',
+    name: 'Parallel Experiments',
+    family: 'Research',
+    description:
+      'Running several lines of inquiry at once turns explorers into researchers, yielding more insight per exploring individual.',
+    unlockInsight: 20,
+    priority: 1,
+    modifier: {
+      allocationBonus: {
+        exploration: { insight: 0.05 },
+      },
+    },
+  },
 ];

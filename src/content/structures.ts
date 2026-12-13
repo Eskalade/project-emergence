@@ -47,7 +47,7 @@ export const structures: StructureDefinition[] = [
     name: 'Energy Ribosome',
     description:
       'A synthesis site that converts stored nutrients into usable energy. Building one lets energy stop being the thing that runs out first.',
-    cost: { nutrients: 60, energy: 30 },
+    cost: { nutrients: 60, energy: 15 },
     prerequisite: 'membrane',
     upkeep: { nutrients: 1 },
     production: { energy: 3 },
@@ -72,6 +72,46 @@ export const structures: StructureDefinition[] = [
     prerequisite: 'ribosome',
     upkeep: { energy: 1 },
     production: { insight: 0.4 },
+    maxCount: 3,
+  },
+  {
+    id: 'pilus',
+    name: 'Surface Pilus',
+    description:
+      'Hair-like appendages that anchor the colony to surfaces and scrape additional nutrients from them. Cheap to run, and gathers on its own without spending operating energy.',
+    cost: { nutrients: 45, energy: 20 },
+    prerequisite: 'villus',
+    production: { nutrients: 1.5 },
+    maxCount: 5,
+  },
+  {
+    id: 'chromatophore',
+    name: 'Chromatophore',
+    description:
+      'Light-harvesting compartments that synthesise energy from sunlight and chemicals, with no nutrient feedstock to burn. Energy that does not compete with the colony\u2019s own feeding.',
+    cost: { nutrients: 80, energy: 40 },
+    prerequisite: 'ribosome',
+    production: { energy: 2.2 },
+    maxCount: 4,
+  },
+  {
+    id: 'flagellum',
+    name: 'Flagellum',
+    description:
+      'A rotary propulsion tail that carries part of the colony to richer patches of habitat, discovering new ground as it moves. Combines mobility with exploration.',
+    cost: { nutrients: 60, energy: 35 },
+    prerequisite: 'ribosome',
+    production: { insight: 0.3, nutrients: 0.5 },
+    maxCount: 3,
+  },
+  {
+    id: 'nucleoid',
+    name: 'Nucleoid',
+    description:
+      'An organised store of genetic material that scales reproduction and preserves hereditary variation, so the colony grows its biomass faster as it matures.',
+    cost: { nutrients: 80, energy: 45 },
+    prerequisite: 'colony',
+    production: { biomass: 0.8 },
     maxCount: 3,
   },
 ];
