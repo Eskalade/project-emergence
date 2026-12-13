@@ -240,3 +240,276 @@ footer {
     scroll-behavior: auto !important;
   }
 }
+
+.economy-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.economy-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.toast {
+  margin: 16px 0;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: #25382c;
+  border: 1px solid #526653;
+  color: #d6efbc;
+  font-size: 13px;
+}
+
+.objective {
+  margin: 4px 0 24px;
+  padding: 12px 16px;
+  background: #192823;
+  border-left: 3px solid #b7dd94;
+  border-radius: 4px;
+  color: #cee3bc;
+  font-size: 14px;
+}
+
+.hint {
+  margin: 0 0 12px;
+  color: #a1b0a7;
+  font-size: 13px;
+}
+
+.panel {
+  margin-bottom: 28px;
+}
+
+.panel h2 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #b7c6bd;
+  font-weight: 500;
+  margin: 0 0 12px;
+}
+
+.resources {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.resources li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background: #192823;
+  border: 1px solid #31413d;
+  border-radius: 6px;
+}
+
+.resource-name {
+  color: #b7c6bd;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.resource-value {
+  color: #e7eee9;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.resource-rate {
+  color: #b7dd94;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.allocations {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.allocation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #192823;
+  border: 1px solid #31413d;
+  border-radius: 6px;
+}
+
+.allocation-name {
+  color: #e7eee9;
+  font-size: 14px;
+}
+
+.allocation-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.allocation-controls button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #526653;
+  background: #24322c;
+  color: #d6efbc;
+  border-radius: 6px;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.allocation-controls button:hover:not(:disabled) {
+  background: #2f4237;
+}
+
+.allocation-value {
+  min-width: 32px;
+  text-align: center;
+  color: #b7dd94;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.structures {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.structure {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: #192823;
+  border: 1px solid #31413d;
+  border-radius: 6px;
+}
+
+.structure-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.structure-name {
+  color: #e7eee9;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.structure-count {
+  color: #b7dd94;
+  font-size: 13px;
+  margin-left: 6px;
+}
+
+.structure-desc {
+  margin: 4px 0 6px;
+  color: #a9bab0;
+  font-size: 13px;
+}
+
+.structure-rates {
+  margin: 0;
+  color: #b7c6bd;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.structure-rate-list + .structure-rate-list::before {
+  content: '·';
+  margin-right: 8px;
+  color: #526653;
+}
+
+.policies {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.policy {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: #192823;
+  border: 1px solid #31413d;
+  border-radius: 6px;
+}
+
+.policy.locked {
+  opacity: 0.75;
+}
+
+.policy.unlocked {
+  border-color: #526653;
+}
+
+.policy-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.policy-name {
+  color: #e7eee9;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.policy-family {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border: 1px solid #526653;
+  border-radius: 20px;
+  color: #cee3bc;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.policy-desc {
+  margin: 4px 0 0;
+  color: #a9bab0;
+  font-size: 13px;
+}
+
+.mini-era-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.mini-era-list li {
+  padding: 10px 14px;
+  background: #192823;
+  border: 1px solid #31413d;
+  border-radius: 6px;
+  color: #b7c6bd;
+  font-size: 14px;
+}
+
+.mini-era-list li strong {
+  color: #d6efbc;
+  font-weight: 500;
+}
