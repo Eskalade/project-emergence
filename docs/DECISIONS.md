@@ -16,7 +16,7 @@ Recorded 13 December 2026. Accepted entries reflect the owner's instructions; pr
 | D10 | Accepted | Owner directs and playtests; agents handle code and technical work. |
 | D11 | Accepted | Repository name project-emergence, under Eskalade, private. |
 | D12 | Accepted | Prepare repository documentation on a setup branch and open a PR for review. |
-| D13 | Requested, selection pending | Use Hermes GitHub guidance and selected strong engineering practices; exact imported files and setup need review. |
+| D13 | Accepted; selection recorded in AI_WORKFLOW | Use Hermes GitHub guidance and selected strong engineering practices; selected files have been reviewed and pinned for this setup. |
 
 ## Follow-up approvals
 
@@ -28,7 +28,7 @@ The owner approved these choices after PR #1 was merged:
 | D15 | Accepted | A broad policy catalogue with many upgrades/effects; do not restrict the game to a tiny configurable set. Reveal complexity gradually. |
 | D16 | Accepted | Compact scientific-dashboard interface: resource columns, building lists, research view and restrained animations. |
 | D17 | Accepted | TypeScript, React, Vite, separate simulation engine, Vitest and Playwright; local saves with backup and import/export. |
-| D18 | Accepted | Use selected Hermes instructions here rather than installing a separate Hermes Agent runtime. Exact imported files still require inspection, pinning and review. |
+| D18 | Accepted | Use selected Hermes instructions here rather than installing a separate Hermes Agent runtime. Selected files were inspected and pinned during development setup. |
 | D19 | Accepted direction | Build the colony economy first, then demonstrate the transition to a civilisation with buildings, jobs and research. |
 
 ## Still proposed
@@ -41,3 +41,10 @@ The owner approved these choices after PR #1 was merged:
 ## Approval handling
 
 Repository creation and documentation preparation were authorised; do not reopen those permission questions. Review of this documentation does not silently approve every suggestion. New owner decisions supersede earlier proposals and should be recorded here alongside affected design changes.
+
+## Development setup authorisation
+
+| ID | Status | Decision |
+| --- | --- | --- |
+| D20 | Accepted | Owner explicitly authorised preparing the development setup and merging it. Includes the scaffold, compatible pinned tooling, automated verification and selected project-local engineering instructions. Does not authorise deployment or blanket future merges. |
+

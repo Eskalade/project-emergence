@@ -9,16 +9,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '24'
-      - name: Resolve exact stable versions
-        run: |
-          npm install --save-exact react@latest react-dom@latest
-          npm install --save-dev --save-exact vite@latest @vitejs/plugin-react@latest typescript@~6.0.0 vitest@latest @playwright/test@latest @types/react@latest @types/react-dom@latest @types/node@24 eslint@^9 @eslint/js@^9 typescript-eslint@latest eslint-plugin-react-hooks@latest globals@latest prettier@latest
+      - run: npm ci
       - name: Format initial files
         run: npm run format
       - name: Package resolved source
@@ -26,15 +23,16 @@ jobs:
           mkdir -p /tmp/emergence-bootstrap
           git ls-files -z | tar --null -T - -cf /tmp/emergence-bootstrap/source.tar
           tar -rf /tmp/emergence-bootstrap/source.tar package-lock.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: resolved-source
           path: /tmp/emergence-bootstrap/source.tar
           retention-days: 3
       - run: npm run check
+      - run: npm audit --audit-level=high
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:
           name: browser-results

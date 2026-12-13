@@ -4,28 +4,27 @@ Updated: 13 December 2026.
 
 ## State
 
-Private repository Eskalade/project-emergence is accessible. PR #1 merged the documentation foundation into main at 75f4d8612d2376cc5dbbf7ce84749a5ce52201ca. The current branch docs/approved-direction records follow-up owner approvals.
+Private repository Eskalade/project-emergence. Documentation PRs #1 and #2 are merged. Development setup is prepared on chore/development-setup; verify its live PR/merge state at resume.
 
-No game code, dependency installation, external skill activation, CI workflow or deployment exists yet.
+The React scientific-dashboard shell supports Overview, Policies, Research and Journal navigation. Era labels preserve cell-to-space scope. It is explicitly a development shell, not a playable economy.
 
-## Confirmed follow-up
+Node 24, exact dependency versions, a lockfile, strict TypeScript, formatting, lint, unit tests, production build and Chromium browser checks are configured. Selected project-local engineering instructions are reviewed and pinned in AI_WORKFLOW. No Hermes runtime is installed.
 
-- Biological opening under one hour to first settlement; civilisation and space remain core scope.
-- Broad policy catalogue with upgrades and extra effects, introduced gradually.
-- Scientific-dashboard interface.
-- TypeScript/React/Vite, separate simulation, Vitest/Playwright and protected local saves.
-- Selected Hermes instructions rather than a separate Hermes runtime.
+## Verification
+
+Dependency resolution exposed unsupported TypeScript 7 / typescript-eslint compatibility; the setup uses supported TypeScript 6. Strict optional-property checking also caught a Playwright configuration issue, corrected by using an explicit worker count.
+
+The setup PR must pass clean installation, formatting, lint, types, unit tests, production build, dependency audit and browser tests before merge. Use GitHub Actions for the actual result on the final commit; this document does not substitute for a green run.
 
 ## Next work
 
-Review and pin compatible dependency versions and exact external instruction files; prepare the approved stack and first economy implementation. The external instruction files require concrete review before activation. Do not re-ask the owner to choose the stack, visual direction or opening duration.
+The next proposed implementation milestone is the first playable colony economy: explicit resource production, player purchases, meaningful policy choices and protected saves. Use the backlog and confirm its concrete acceptance criteria with the owner before expanding beyond setup.
 
-Use the backlog for staged implementation. Exact policy counts are planning targets; demonstrate sufficient breadth rather than treating four cards as the intended product. Open the first settlement within the opening pacing target once the full opening is implemented.
+Opening target: first settlement under one hour of ordinary mixed play, broad policies introduced gradually, then civilisation, technology and space. Policy counts and balance values remain proposals. Research science before implementing related content.
 
-## Checks and limits
+## Limits and handoff
 
-This change is documentation only. Check document links and consistency, and verify remote content before reporting completion. No application tests exist yet. Verify the actual current branch/PR state at resume.
+No economy, adaptive algorithm, save system, offline progression, deployment or playable release exists yet. The owner authorised this development setup and its merge; future merges and deployment need applicable approval. No other agents were launched.
 
-## Handoff
+Read AGENTS and DECISIONS, inspect branches/open PRs and verify CI. This setup used the GitHub connector and Actions because the workspace blocked git transport and npm downloads. Do not assume terminal authentication.
 
-Record completed scope, checks actually run, failures, uncommitted work and the next task. Merging and deployment remain subject to owner approval. No concurrent agents have been launched.

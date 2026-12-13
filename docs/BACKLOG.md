@@ -13,6 +13,7 @@ Acceptance: repository remains private; project direction is recorded; agents ca
 Proposed scope: a small desktop interface, nutrients/energy/biomass/population introduced gradually, several purchasable biological structures, manual allocations and an initial policy subset, expanding toward 12 base policies with upgrades in the first complete playable slice. Four cards may be used internally to test the engine, but are not the intended policy breadth. Include reliable saving and a clear next objective. Validate the resource model against the researched mechanics.
 
 Acceptance:
+
 - Purchases and upkeep reconcile with displayed production.
 - Player can diagnose a bottleneck and choose between investment routes.
 - Policies visibly affect behaviour; manual strategy stays authoritative.

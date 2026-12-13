@@ -4,8 +4,15 @@
  * Offline caps and simulation stepping belong to the consuming system.
  */
 export function elapsedMilliseconds(previous: number, current: number): number {
-  if (!Number.isSafeInteger(previous) || !Number.isSafeInteger(current) || previous < 0 || current < 0) {
-    throw new RangeError('Timestamps must be non-negative safe integer milliseconds.');
+  if (
+    !Number.isSafeInteger(previous) ||
+    !Number.isSafeInteger(current) ||
+    previous < 0 ||
+    current < 0
+  ) {
+    throw new RangeError(
+      'Timestamps must be non-negative safe integer milliseconds.',
+    );
   }
   return Math.max(0, current - previous);
 }
