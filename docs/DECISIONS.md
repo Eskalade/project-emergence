@@ -50,9 +50,8 @@ Repository creation and documentation preparation were authorised; do not reopen
 
 ## Merge autonomy
 
-| ID  | Status   | Decision |
-| --- | -------- | -------- |
+| ID  | Status   | Decision                                                                                                                                                                                                                                                                             |
+| --- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | D21 | Accepted | The owner authorised merging approved task branches without per-PR confirmation. Agents open a PR, confirm CI on the head commit, merge it, and verify the remote result. Deployment, hosting, licence, new dependencies and material scope changes still require explicit approval. |
 
 D21 grants merge autonomy, not scope autonomy: work must still fall inside an approved task and its acceptance criteria.
-

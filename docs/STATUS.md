@@ -9,6 +9,7 @@ Private repository Eskalade/project-emergence. Documentation PRs #1–#4 are mer
 The development environment (Node 24, exact pinned dependencies, lockfile, strict TypeScript, Prettier, ESLint, Vitest, Playwright, GitHub Actions CI, local saves) was merged in PR #3. M1 turns that shell into an actual playable economy: a deterministic simulation engine, typed content, protected saves, and a dashboard the owner can read and drive.
 
 M1 scope delivered:
+
 - Simulation engine (`src/engine/economy.ts`): per-tick production/consumption, purchases with cost/prerequisite/max-count, population allocation (growth/gathering/exploration) with real effects, policy modifiers, biomass-throttled population growth, and clamped negatives.
 - Content (`src/content/`): resources, five biological structures, four policies across families, and allocation definitions, all with stable IDs.
 - Saves (`src/engine/save.ts`): schema version, validation and migrations; the UI auto-loads, debounced-saves to localStorage, and supports export/import with invalid-import protection.
@@ -18,6 +19,7 @@ M1 scope delivered:
 ## Verification
 
 Local run on Node 24 with the committed lockfile:
+
 - `npm ci` → 193 packages, 0 vulnerabilities.
 - `npm run check` → exit 0: formatting clean, lint clean, strict types, 42/42 unit tests, production build.
 - `npx playwright test` → 3/3 Chromium journeys pass, no console errors.
