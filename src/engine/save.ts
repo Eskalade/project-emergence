@@ -26,6 +26,8 @@ export const initialSaveData: SaveData = {
       exploration: 0,
     },
     policies: {},
+    upgrades: {},
+    events: {},
   },
 };
 
@@ -88,6 +90,17 @@ function validateEconomyState(data: unknown): data is EconomyState {
     return false;
   }
 
+  // Upgrades and events are new; treat them as optional so existing saves
+  // validate, then normalize them to empty maps on load.
+  for (const field of ['upgrades', 'events'] as const) {
+    if (
+      economy[field] !== undefined &&
+      (typeof economy[field] !== 'object' || economy[field] === null)
+    ) {
+      return false;
+    }
+  }
+
   return true;
 }
 
@@ -96,7 +109,16 @@ export function migrateSaveData(data: unknown): SaveData {
     throw new Error('Save data is invalid and cannot be migrated');
   }
 
-  return data as SaveData;
+  // Canonicalize the new optional fields so loaded state always carries them.
+  const economy = data.economy;
+  return {
+    ...data,
+    economy: {
+      ...economy,
+      upgrades: economy.upgrades ?? {},
+      events: economy.events ?? {},
+    },
+  };
 }
 
 export function loadSave(json: string): SaveData {
