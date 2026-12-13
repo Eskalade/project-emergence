@@ -2,34 +2,34 @@
 
 Recorded 13 December 2026. Accepted entries reflect the owner's instructions; proposed entries are not implementation approval.
 
-| ID | Status | Decision |
-|---|---|---|
-| D01 | Accepted | Desktop-browser incremental game inspired by Evolve Idle, with an original identity. |
-| D02 | Accepted | Full progression includes cells, complex life, civilisation, technology and space. |
-| D03 | Accepted | Resource management, buying structures and research remain strategic player actions. |
-| D04 | Accepted | Many policies and upgrades, including additional effects; start with policy cards and adjustable priorities. |
-| D05 | Accepted | Bounded adaptation is welcome; the player keeps strategic control. |
-| D06 | Accepted | Hybrid active/idle play and substantial gradually introduced complexity. |
-| D07 | Accepted | Avoid mandatory prestige; develop alternatives through breakthroughs and delegation. Exact mechanics remain proposed. |
-| D08 | Accepted | Mild setbacks may reduce efficiency or stall growth; ordinary absence should not destroy achievements. |
-| D09 | Accepted | Grounded science with restrained fiction, researched before major content implementation. |
-| D10 | Accepted | Owner directs and playtests; agents handle code and technical work. |
-| D11 | Accepted | Repository name project-emergence, under Eskalade, private. |
-| D12 | Accepted | Prepare repository documentation on a setup branch and open a PR for review. |
+| ID  | Status                                      | Decision                                                                                                                           |
+| --- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| D01 | Accepted                                    | Desktop-browser incremental game inspired by Evolve Idle, with an original identity.                                               |
+| D02 | Accepted                                    | Full progression includes cells, complex life, civilisation, technology and space.                                                 |
+| D03 | Accepted                                    | Resource management, buying structures and research remain strategic player actions.                                               |
+| D04 | Accepted                                    | Many policies and upgrades, including additional effects; start with policy cards and adjustable priorities.                       |
+| D05 | Accepted                                    | Bounded adaptation is welcome; the player keeps strategic control.                                                                 |
+| D06 | Accepted                                    | Hybrid active/idle play and substantial gradually introduced complexity.                                                           |
+| D07 | Accepted                                    | Avoid mandatory prestige; develop alternatives through breakthroughs and delegation. Exact mechanics remain proposed.              |
+| D08 | Accepted                                    | Mild setbacks may reduce efficiency or stall growth; ordinary absence should not destroy achievements.                             |
+| D09 | Accepted                                    | Grounded science with restrained fiction, researched before major content implementation.                                          |
+| D10 | Accepted                                    | Owner directs and playtests; agents handle code and technical work.                                                                |
+| D11 | Accepted                                    | Repository name project-emergence, under Eskalade, private.                                                                        |
+| D12 | Accepted                                    | Prepare repository documentation on a setup branch and open a PR for review.                                                       |
 | D13 | Accepted; selection recorded in AI_WORKFLOW | Use Hermes GitHub guidance and selected strong engineering practices; selected files have been reviewed and pinned for this setup. |
 
 ## Follow-up approvals
 
 The owner approved these choices after PR #1 was merged:
 
-| ID | Status | Decision |
-|---|---|---|
-| D14 | Accepted | Biological opening should reach the first settlement in under one hour of ordinary mixed play. Exact pacing must be tested. |
-| D15 | Accepted | A broad policy catalogue with many upgrades/effects; do not restrict the game to a tiny configurable set. Reveal complexity gradually. |
-| D16 | Accepted | Compact scientific-dashboard interface: resource columns, building lists, research view and restrained animations. |
-| D17 | Accepted | TypeScript, React, Vite, separate simulation engine, Vitest and Playwright; local saves with backup and import/export. |
-| D18 | Accepted | Use selected Hermes instructions here rather than installing a separate Hermes Agent runtime. Selected files were inspected and pinned during development setup. |
-| D19 | Accepted direction | Build the colony economy first, then demonstrate the transition to a civilisation with buildings, jobs and research. |
+| ID  | Status             | Decision                                                                                                                                                         |
+| --- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D14 | Accepted           | Biological opening should reach the first settlement in under one hour of ordinary mixed play. Exact pacing must be tested.                                      |
+| D15 | Accepted           | A broad policy catalogue with many upgrades/effects; do not restrict the game to a tiny configurable set. Reveal complexity gradually.                           |
+| D16 | Accepted           | Compact scientific-dashboard interface: resource columns, building lists, research view and restrained animations.                                               |
+| D17 | Accepted           | TypeScript, React, Vite, separate simulation engine, Vitest and Playwright; local saves with backup and import/export.                                           |
+| D18 | Accepted           | Use selected Hermes instructions here rather than installing a separate Hermes Agent runtime. Selected files were inspected and pinned during development setup. |
+| D19 | Accepted direction | Build the colony economy first, then demonstrate the transition to a civilisation with buildings, jobs and research.                                             |
 
 ## Still proposed
 
@@ -44,7 +44,6 @@ Repository creation and documentation preparation were authorised; do not reopen
 
 ## Development setup authorisation
 
-| ID | Status | Decision |
-| --- | --- | --- |
+| ID  | Status   | Decision                                                                                                                                                                                                                                                          |
+| --- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | D20 | Accepted | Owner explicitly authorised preparing the development setup and merging it. Includes the scaffold, compatible pinned tooling, automated verification and selected project-local engineering instructions. Does not authorise deployment or blanket future merges. |
-

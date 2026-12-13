@@ -36,4 +36,3 @@ The owner directs design and playtests; agents research, implement and verify ag
 For a new session, read AGENTS.md, STATUS and DECISIONS, verify the actual repository state, and continue the next authorised task. Keep the full cell-to-space vision and player control.
 
 No project licence has been selected. Third-party instruction notices apply only to the named upstream material. Do not publish the project without the owner's decision.
-

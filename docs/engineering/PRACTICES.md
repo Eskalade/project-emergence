@@ -21,4 +21,3 @@ Review correctness, error paths, maintainability, accessibility and performance 
 ## Completion evidence
 
 Run formatting, lint, type checks, relevant tests and the production build. Inspect actual browser behaviour for UI changes. Report failures and checks that could not run. Record the next task and accepted decisions for another agent. Popularity is not proof that a practice is useful; keep only practices that improve this project.
-

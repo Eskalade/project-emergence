@@ -12,6 +12,8 @@ Node 24, exact dependency versions, a lockfile, strict TypeScript, formatting, l
 
 ## Verification
 
+Setup run 49096515243 passed clean installation, formatting, lint, strict types, all 7 unit tests, production build, dependency audit and both Chromium browser tests. The final CI workflow uses the committed lockfile without rewriting source. Check its current result on PR #3 before merge.
+
 Dependency resolution exposed unsupported TypeScript 7 / typescript-eslint compatibility; the setup uses supported TypeScript 6. Strict optional-property checking also caught a Playwright configuration issue, corrected by using an explicit worker count.
 
 The setup PR must pass clean installation, formatting, lint, types, unit tests, production build, dependency audit and browser tests before merge. Use GitHub Actions for the actual result on the final commit; this document does not substitute for a green run.
@@ -27,4 +29,3 @@ Opening target: first settlement under one hour of ordinary mixed play, broad po
 No economy, adaptive algorithm, save system, offline progression, deployment or playable release exists yet. The owner authorised this development setup and its merge; future merges and deployment need applicable approval. No other agents were launched.
 
 Read AGENTS and DECISIONS, inspect branches/open PRs and verify CI. This setup used the GitHub connector and Actions because the workspace blocked git transport and npm downloads. Do not assume terminal authentication.
-

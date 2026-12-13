@@ -1,12 +1,16 @@
-name: Bootstrap dependency lock
+name: CI
 on:
+  pull_request:
   push:
-    branches: [chore/development-setup]
+    branches: [main]
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  prepare:
-    runs-on: ubuntu-latest
+  verify:
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -15,19 +19,8 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '24'
+          cache: npm
       - run: npm ci
-      - name: Format initial files
-        run: npm run format
-      - name: Package resolved source
-        run: |
-          mkdir -p /tmp/emergence-bootstrap
-          git ls-files -z | tar --null -T - -cf /tmp/emergence-bootstrap/source.tar
-          tar -rf /tmp/emergence-bootstrap/source.tar package-lock.json
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: resolved-source
-          path: /tmp/emergence-bootstrap/source.tar
-          retention-days: 3
       - run: npm run check
       - run: npm audit --audit-level=high
       - run: npx playwright install --with-deps chromium
@@ -39,4 +32,4 @@ jobs:
           path: |
             playwright-report
             test-results
-          retention-days: 3
+          retention-days: 7
