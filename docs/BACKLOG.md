@@ -2,6 +2,22 @@
 
 This is the task source of truth until explicitly migrated to GitHub Issues. The technical stack, UI direction and broad game direction are approved. Exact counts and detailed mechanics below remain planning targets.
 
+## Immediate sequence — recovery, UI and first Living Policy
+
+D24/D25 accept the direction. D27 authorises P1/R1, D28 authorises P2/R2 and D30 authorises P3/U1 and D31 authorises P4/L1 and D32 authorises P5/L2 implementation; D34 authorises P6/L3 progression and conditional adoption, superseding the earlier documentation-only boundary for that package. Detailed task briefs, acceptance and touch points live in [IMPLEMENTATION_PLAN](IMPLEMENTATION_PLAN.md), avoiding a second competing specification.
+
+| Ref | Package                                               | Dependencies              | Current status / completion gate                                                                                                                                                                                               |
+| --- | ----------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| R1  | P1: save and lifecycle recovery                       | Coding authorisation      | Implemented locally; save/lifecycle validation, backups, single-writer handling and regression coverage. See STATUS.                                                                                                           |
+| R2  | P2: accounting, simulation time and truthful feedback | R1                        | Implemented locally; fixed active-play stepping, no offline progress (D29), accounting invariants, accurate rates/upkeep and zero caps. See STATUS for checks.                                                                 |
+| U1  | P3: compact dashboard                                 | R1/R2                     | Implemented locally; compact structure buttons, persistent resources/activity, docked/pinnable details, current-condition preview and responsive keyboard/touch inspection. See STATUS for checks.                             |
+| L1  | P4: Tidal Shallows and fixed baseline                 | R2; U1 for UI integration | Implemented locally: seeded tide, bounded team, paid exploration, reserves, manual/fixed baseline and metrics. Coefficients remain provisional; see STATUS and P4 plan notes.                                                  |
+| L2  | P5: tabular learning experiment                       | L1                        | Implemented locally: actual tabular Q-learning, saved isolated rehearsals, gamma-zero ablation and held-out comparison. Candidate fails promotion; see LEARNING_EXPERIMENT.                                                    |
+| L3  | P6: player-facing trials and adoption                 | U1/L2                     | Implemented locally under D34: unique surveys/lagoon, 15s dwell, faster worker training, strict adoption/reversion. D35 v3 repair qualifies sustainable/opening/lagoon policies; others remain rejected. See LEARNING_RESULTS. |
+| L4  | P7: fun and pacing review                             | L3                        | Planned; owner understands learned behaviour and makes meaningful investment choices. Do not expand content before this gate.                                                                                                  |
+
+Current work: verify and hand off D35 useful learning with P1–P6 preserved. Three v3 contexts qualify under unchanged gates; scarce/ample/unsustainable cases remain rejected. Next: owner playtests learned reserve habits and the lagoon investment; any further behavioral tuning needs another untouched holdout. See [learning results](LEARNING_RESULTS.md). Offline progression is removed by D29. Do not jump straight to learning or treat the new UI as sufficient to fix the save lifecycle.
+
 ## M0 — Project foundation
 
 Status: completed and merged in PR #1.
@@ -10,7 +26,9 @@ Acceptance: repository remains private; project direction is recorded; agents ca
 
 ## M1 — Economy prototype
 
-Proposed scope: a small desktop interface, nutrients/energy/biomass/population introduced gradually, several purchasable biological structures, manual allocations and an initial policy subset, expanding toward 12 base policies with upgrades in the first complete playable slice. Four cards may be used internally to test the engine, but are not the intended policy breadth. Include reliable saving and a clear next objective. Validate the resource model against the researched mechanics.
+Status: initial implementation merged; recovery findings R1/R2 mean the acceptance below is not fully satisfied.
+
+Original scope: a small desktop interface, nutrients/energy/biomass/population introduced gradually, several purchasable biological structures, manual allocations and an initial policy subset, expanding toward 12 base policies with upgrades in the first complete playable slice. Four cards may be used internally to test the engine, but are not the intended policy breadth. Include reliable saving and a clear next objective. Validate the resource model against the researched mechanics.
 
 Acceptance:
 
@@ -25,7 +43,9 @@ Sequence: verify approved tool versions and review selected external instruction
 
 ## M2 — Complete opening slice
 
-Proposed scope: expand toward 12 base policies and two upgrades each, additional habitat conditions, research, offline progression and one non-reset breakthrough. Counts are adjustable targets.
+Status: fixed-policy prerequisites, 18 upgrades and milestone increment merged in #7. Actual learning, robust offline behaviour and the full breakthrough/settlement opening remain incomplete. Immediate work follows R1–L4 above.
+
+Remaining proposed scope: expand toward 12 base policies and two upgrades each, additional habitat conditions, research, offline progression and one non-reset breakthrough. Counts are adjustable targets.
 
 Acceptance: multiple viable strategy profiles; upgrades add meaningful effects; the first breakthrough preserves progress; idle return is understandable and safe; forecasts explain uncertainty.
 
@@ -41,7 +61,9 @@ Acceptance: transition introduces new decisions and reduces repetitive micromana
 
 Proposed scope: energy systems, supply chains, research institutions, logistics, planetary conditions and expansion. Research each system and agree on scope before implementation.
 
-## Supporting tasks before M1
+## Supporting tasks from foundation planning
+
+Development setup and instruction review are complete; keep current tool versions/lockfile intact. Remaining relevant items are save/time recovery and measured opening pacing, tracked above. Original checklist follows for context.
 
 - Review and pin selected external instructions; record provenance and conflicts.
 - Confirm dependency versions, numerical range and save format.
@@ -50,4 +72,8 @@ Proposed scope: energy systems, supply chains, research institutions, logistics,
 
 ## Later decisions
 
-Actual adaptive learning should be a bounded experiment after fixed policies work. Multiplayer, accounts, cloud saves and paid services are outside the first playable scope.
+Living Policies are the accepted direction for a bounded experiment after recovery and baseline validation; exact mechanics and algorithm remain proposed, and coding is deferred. Multiplayer, accounts, cloud saves and paid services are outside the first playable scope.
+
+D29 supersedes older milestone acceptance references to offline progression: the game must preserve saves without granting absence rewards. Visible idle play remains supported.
+
+P5 follow-up gate: the experiment demonstrates learning, not a finished fun loop. Retain basic exploration under D33. Unique habitat discoveries/progression are accepted direction; exact mechanic remains to be defined. See [measured results and playtest checklist](LEARNING_EXPERIMENT.md).

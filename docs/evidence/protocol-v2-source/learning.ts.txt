@@ -1,0 +1,521 @@
+import { EXPLORATION_RATE } from '../content/allocations';
+import { actions, tidalPhases, type ForageAction } from '../content/habitat';
+import { policies } from '../content/policies';
+import { upgradeDefinitions } from '../content/upgradeDefinitions';
+import { structures } from '../content/structures';
+import { advanceEconomy } from './advance';
+import type { EconomyState } from './economy';
+import {
+  fixedDecision,
+  surveyDecision,
+  initialHabitat,
+  tideAt,
+  discoveryCount,
+} from './habitat';
+import { validateSaveData } from './save';
+import {
+  observation,
+  contextKey,
+  legalActions,
+  selectAction,
+  validModel,
+  modelHash,
+  evidenceFailures,
+  policyMismatch,
+  prepareLivePolicy,
+  POLICY_DWELL_MS,
+  type PolicyModel,
+  type Evidence,
+  type Scorecard,
+} from './policyModel';
+export { observation, contextKey, legalActions } from './policyModel';
+export const LEARNING_VERSION = 2;
+export const TRAINING_EPISODES = 1000;
+export const DISCOUNT = 0.85; // A 15-second action: comparable ~90s future horizon.
+export const ALPHA = 0.1;
+export const TRAIN_START = 10000,
+  VALIDATION_START = 20000,
+  HOLDOUT_START = 90000;
+export interface Learner extends PolicyModel {
+  rng: number;
+  episodes: number;
+  updates: number;
+}
+export interface TrainingJob {
+  version: 2;
+  snapshot: EconomyState;
+  context: string;
+  learner: Learner;
+}
+export interface Outcome extends Scorecard {
+  nutrientCost: number;
+  energyCost: number;
+  fallback: number;
+  actions: number[];
+  phaseActions: number[];
+}
+export type PolicyName =
+  | 'learned'
+  | 'untrained'
+  | 'fixed'
+  | 'survey'
+  | 'established'
+  | 'legacy'
+  | ForageAction;
+export const CONTROLLERS: PolicyName[] = [
+  'learned',
+  'untrained',
+  'fixed',
+  'survey',
+  'established',
+  'gather',
+  'mixed',
+  'explore',
+  'legacy',
+];
+export function newLearner(seed = 123456789): Learner {
+  return {
+    version: 2,
+    q: {},
+    visits: {},
+    rng: seed >>> 0,
+    episodes: 0,
+    updates: 0,
+  };
+}
+export function random(rng: { rng: number }) {
+  rng.rng = (Math.imul(rng.rng, 1664525) + 1013904223) >>> 0;
+  return rng.rng / 4294967296;
+}
+export function startTraining(snapshot: EconomyState): TrainingJob {
+  if (!snapshot.habitat?.team)
+    throw new Error('Assign a habitat team before rehearsing.');
+  if (!validateSaveData({ schemaVersion: 1, timestamp: 1, economy: snapshot }))
+    throw new Error('Invalid training snapshot.');
+  return {
+    version: 2,
+    snapshot: structuredClone(snapshot),
+    context: contextKey(snapshot),
+    learner: newLearner(),
+  };
+}
+export function chooseAction(
+  learner: Learner,
+  state: EconomyState,
+  epsilon = 0,
+) {
+  const legal = legalActions(state.habitat!.team, state);
+  if (epsilon > 0 && random(learner) < epsilon)
+    return {
+      action: legal[Math.floor(random(learner) * legal.length)]!,
+      fallback: false,
+    };
+  return selectAction(learner, state);
+}
+const row = (table: Record<string, number[]>, key: string) =>
+  table[key] ?? [0, 0, 0];
+export function updateValue(
+  learner: Learner,
+  key: string,
+  action: ForageAction,
+  reward: number,
+  nextKey: string,
+  terminal: boolean,
+  legal: ForageAction[],
+  gamma = DISCOUNT,
+) {
+  const values = [...row(learner.q, key)],
+    visits = [...row(learner.visits, key)],
+    i = actions.indexOf(action);
+  const future = terminal
+    ? 0
+    : Math.max(
+        ...legal.map((a) => row(learner.q, nextKey)[actions.indexOf(a)]!),
+      );
+  values[i] = values[i]! + ALPHA * (reward + gamma * future - values[i]!);
+  visits[i] = visits[i]! + 1;
+  learner.q[key] = values;
+  learner.visits[key] = visits;
+  learner.updates++;
+}
+export function scenario(snapshot: EconomyState, id: number) {
+  const state = structuredClone(snapshot),
+    h = state.habitat!;
+  const rng = { rng: (Math.imul(id + 1, 2654435761) ^ 0x91e10da5) >>> 0 };
+  h.seed = Math.floor(random(rng) * 4294967296);
+  h.elapsedMs =
+    Math.floor(random(rng) * Math.floor(tideAt(h).cycleMs / 5000)) * 5000;
+  h.mode = 'manual';
+  h.action = 'gather';
+  h.metrics = initialHabitat().metrics;
+  h.interrupted = false;
+  state.resources.nutrients =
+    h.nutrientFloor +
+    Math.max(10, snapshot.resources.nutrients - h.nutrientFloor) *
+      (0.25 + 1.5 * random(rng));
+  state.resources.energy =
+    h.energyFloor +
+    Math.max(5, snapshot.resources.energy - h.energyFloor) *
+      (0.25 + 1.5 * random(rng));
+  state.history = [];
+  state.remainderMs = 0;
+  return state;
+}
+function modifiers(s: EconomyState) {
+  return [
+    ...policies.filter((p) => s.policies[p.id]),
+    ...upgradeDefinitions.filter((p) => s.upgrades?.[p.id]),
+  ];
+}
+export function transition(
+  state: EconomyState,
+  action: ForageAction,
+  onStep?: (s: EconomyState) => void,
+  preserveControl = false,
+) {
+  let next: EconomyState = preserveControl
+    ? state
+    : {
+        ...state,
+        habitat: { ...state.habitat!, mode: 'manual', action },
+      };
+  const active = modifiers(state);
+  for (let i = 0; i < 20; i++) {
+    next = advanceEconomy(next, structures, 250, active);
+    onStep?.(next);
+  }
+  return next;
+}
+export function intervalReward(before: EconomyState, after: EconomyState) {
+  const a = before.habitat!,
+    b = after.habitat!;
+  const penalty =
+    a.goal === 'discovery' ? 0.1 : a.goal === 'reserves' ? 0.8 : 0.4;
+  return (
+    b.metrics.insight -
+    a.metrics.insight +
+    12 * (discoveryCount(b) - discoveryCount(a)) -
+    penalty * (b.metrics.interruptedSeconds - a.metrics.interruptedSeconds)
+  );
+}
+export function runEpisode(
+  start: EconomyState,
+  learner: Learner,
+  controller: PolicyName,
+  training = false,
+  gamma = DISCOUNT,
+): Outcome {
+  let state = structuredClone(start);
+  state.habitat!.metrics = initialHabitat().metrics;
+  const initialDiscoveries = discoveryCount(state.habitat!);
+  const legacyTeam = controller === 'legacy' ? state.habitat!.team : 0;
+  const legacyRate =
+    legacyTeam *
+    (EXPLORATION_RATE.insight +
+      modifiers(state).reduce(
+        (n, m) => n + (m.modifier.allocationBonus?.exploration?.insight ?? 0),
+        0,
+      ));
+  if (controller === 'legacy') {
+    state.allocations.exploration += legacyTeam;
+    state.habitat!.team = 0;
+  }
+  const established =
+    start.learnedPolicy && !policyMismatch(start, start.learnedPolicy)
+      ? start.learnedPolicy.model
+      : null;
+  const replayEstablished = controller === 'established' && !!established;
+  if (replayEstablished)
+    state.habitat = {
+      ...state.habitat!,
+      mode: 'learned',
+      decisionUntilMs: state.habitat!.elapsedMs,
+    };
+  const length = (3 * tideAt(state.habitat!).cycleMs) / 5000;
+  const out: Outcome = {
+    score: 0,
+    insight: 0,
+    discoveries: 0,
+    interrupted: 0,
+    switches: 0,
+    endingNutrients: 0,
+    endingEnergy: 0,
+    minimumNutrients: state.resources.nutrients,
+    minimumEnergy: state.resources.energy,
+    maxPopulation: state.resources.population,
+    nutrientCost: 0,
+    energyCost: 0,
+    fallback: 0,
+    actions: [0, 0, 0],
+    phaseActions: Array(9).fill(0),
+  };
+  let action: ForageAction = 'gather',
+    previous: ForageAction = 'gather',
+    pendingKey = '',
+    pendingReward = 0;
+  const dwell = POLICY_DWELL_MS / 5000;
+  for (let step = 0; step < length; step++) {
+    const modelController =
+      controller === 'learned' || controller === 'untrained';
+    if (replayEstablished) {
+      state = prepareLivePolicy(state);
+      action = state.habitat!.action;
+    } else if (!modelController || step % dwell === 0) {
+      if (controller === 'learned') {
+        const choice = chooseAction(
+          learner,
+          state,
+          training
+            ? Math.max(0.08, 0.3 * (1 - learner.episodes / TRAINING_EPISODES))
+            : 0,
+        );
+        action = choice.action;
+        if (choice.fallback) out.fallback++;
+      } else if (controller === 'untrained') {
+        action = selectAction(newLearner(), state).action;
+        out.fallback++;
+      } else if (controller === 'survey') {
+        action = surveyDecision(state.habitat!, state.resources).action;
+        out.fallback++;
+      } else if (controller === 'fixed')
+        action = fixedDecision(state.habitat!, state.resources).action;
+      else if (controller === 'established')
+        action = surveyDecision(state.habitat!, state.resources).action;
+      else action = controller === 'legacy' ? 'gather' : controller;
+      if (controller === 'learned') {
+        pendingKey = observation(state);
+        pendingReward = 0;
+      }
+    }
+    let intervalSwitches =
+      !replayEstablished && step > 0 && action !== previous ? 1 : 0;
+    if (!replayEstablished || step === 0) previous = action;
+    out.actions[actions.indexOf(action)]!++;
+    out.phaseActions[
+      tidalPhases.findIndex((p) => p.id === tideAt(state.habitat!).phase.id) *
+        3 +
+        actions.indexOf(action)
+    ]!++;
+    const next = transition(
+      state,
+      action,
+      (s) => {
+        if (replayEstablished && s.habitat!.action !== previous) {
+          intervalSwitches++;
+          previous = s.habitat!.action;
+        }
+        out.minimumNutrients = Math.min(
+          out.minimumNutrients,
+          s.resources.nutrients,
+        );
+        out.minimumEnergy = Math.min(out.minimumEnergy, s.resources.energy);
+        out.maxPopulation = Math.max(out.maxPopulation, s.resources.population);
+      },
+      replayEstablished,
+    );
+    out.switches += intervalSwitches;
+    const reward =
+      (controller === 'legacy' ? legacyRate * 5 : intervalReward(state, next)) -
+      intervalSwitches * 0.25;
+    out.score += reward;
+    pendingReward += reward;
+    if (
+      training &&
+      controller === 'learned' &&
+      ((step + 1) % dwell === 0 || step === length - 1)
+    )
+      updateValue(
+        learner,
+        pendingKey,
+        action,
+        pendingReward,
+        observation(next),
+        false,
+        legalActions(next.habitat!.team, next),
+        gamma,
+      );
+    state = next;
+  }
+  const m = state.habitat!.metrics;
+  return {
+    ...out,
+    insight: controller === 'legacy' ? legacyRate * length * 5 : m.insight,
+    discoveries: discoveryCount(state.habitat!) - initialDiscoveries,
+    interrupted: m.interruptedSeconds,
+    nutrientCost: m.nutrientsSpent,
+    energyCost: m.energySpent,
+    endingNutrients: state.resources.nutrients,
+    endingEnergy: state.resources.energy,
+  };
+}
+export function trainEpisode(job: TrainingJob, gamma = DISCOUNT): TrainingJob {
+  if (job.learner.episodes >= TRAINING_EPISODES) return job;
+  const next: TrainingJob = {
+    ...job,
+    learner: {
+      ...job.learner,
+      q: { ...job.learner.q },
+      visits: { ...job.learner.visits },
+    },
+  };
+  runEpisode(
+    scenario(next.snapshot, TRAIN_START + next.learner.episodes),
+    next.learner,
+    'learned',
+    true,
+    gamma,
+  );
+  next.learner.episodes++;
+  return next;
+}
+export interface Evaluation {
+  protocol: 2;
+  split: 'validation' | 'holdout';
+  rows: { id: number; outcomes: Record<PolicyName, Outcome> }[];
+  means: Record<PolicyName, Outcome>;
+  improved: boolean;
+  failures: string[];
+  evidence: Evidence;
+}
+export function evaluateScenario(
+  job: TrainingJob,
+  id: number,
+): Evaluation['rows'][number] {
+  const start = scenario(job.snapshot, id);
+  return {
+    id,
+    outcomes: Object.fromEntries(
+      CONTROLLERS.map((name) => [name, runEpisode(start, job.learner, name)]),
+    ) as Record<PolicyName, Outcome>,
+  };
+}
+export function summarizeEvaluation(
+  rows: Evaluation['rows'],
+  split: Evaluation['split'],
+  job: TrainingJob,
+): Evaluation {
+  if (rows.length !== 12)
+    throw new Error('Evaluation requires all paired scenarios');
+  const means = Object.fromEntries(
+    CONTROLLERS.map((name) => {
+      const result = {
+        ...rows[0]!.outcomes[name],
+        actions: [0, 0, 0],
+        phaseActions: Array(9).fill(0),
+      };
+      for (const key of Object.keys(result) as (keyof Outcome)[]) {
+        if (key === 'actions' || key === 'phaseActions')
+          result[key] = result[key].map(
+            (_, i) =>
+              rows.reduce((n, r) => n + r.outcomes[name][key][i]!, 0) / 12,
+          );
+        else
+          result[key] =
+            rows.reduce((n, r) => n + r.outcomes[name][key], 0) / 12;
+      }
+      return [name, result];
+    }),
+  ) as Record<PolicyName, Outcome>;
+  const starts = rows.map((r) => scenario(job.snapshot, r.id));
+  const range = (key: 'nutrients' | 'energy'): [number, number] => [
+    Math.min(...starts.map((s) => s.resources[key])),
+    Math.max(...starts.map((s) => s.resources[key])),
+  ];
+  const evidence: Evidence = {
+    version: 2,
+    context: job.context,
+    modelHash: modelHash(job.learner),
+    ids: rows.map((r) => r.id),
+    trainingEpisodes: job.learner.episodes,
+    trainingUpdates: job.learner.updates,
+    nutrientFloor: job.snapshot.habitat!.nutrientFloor,
+    energyFloor: job.snapshot.habitat!.energyFloor,
+    population: [
+      job.snapshot.resources.population,
+      Math.max(
+        ...rows.flatMap((r) =>
+          Object.values(r.outcomes).map((o) => o.maxPopulation),
+        ),
+      ),
+    ],
+    nutrients: range('nutrients'),
+    energy: range('energy'),
+    pairs: rows.map((r) => ({
+      candidate: r.outcomes.learned,
+      baseline: r.outcomes.survey,
+      established: r.outcomes.established,
+    })),
+  };
+  // Development data can diagnose metrics but can never authorize adoption.
+  const forAssessment = {
+    ...evidence,
+    ids: Array.from({ length: 12 }, (_, i) => HOLDOUT_START + i),
+  };
+  const failures = evidenceFailures(
+    split === 'validation' ? forAssessment : evidence,
+  );
+  return {
+    protocol: 2,
+    split,
+    rows,
+    means,
+    evidence,
+    improved: failures.length === 0,
+    failures,
+  };
+}
+export function evaluate(
+  job: TrainingJob,
+  split: Evaluation['split'] = 'holdout',
+) {
+  return summarizeEvaluation(
+    Array.from({ length: 12 }, (_, i) =>
+      evaluateScenario(
+        job,
+        (split === 'validation' ? VALIDATION_START : HOLDOUT_START) + i,
+      ),
+    ),
+    split,
+    job,
+  );
+}
+export function serializeJob(job: TrainingJob) {
+  return JSON.stringify(job);
+}
+export function loadJob(raw: string): TrainingJob {
+  if (raw.length > 2000000) throw new Error('Rehearsal too large');
+  const j = JSON.parse(raw) as TrainingJob;
+  if (
+    !j ||
+    j.version !== 2 ||
+    !validModel(j.learner) ||
+    !validateSaveData({
+      schemaVersion: 1,
+      timestamp: 1,
+      economy: j.snapshot,
+    }) ||
+    !j.snapshot.habitat?.team ||
+    j.context !== contextKey(j.snapshot)
+  )
+    throw new Error(
+      'Incompatible rehearsal; version-1 data is preserved separately.',
+    );
+  const l = j.learner;
+  if (
+    !Number.isSafeInteger(l.rng) ||
+    l.rng < 0 ||
+    l.rng > 0xffffffff ||
+    !Number.isSafeInteger(l.episodes) ||
+    l.episodes < 0 ||
+    l.episodes > TRAINING_EPISODES ||
+    !Number.isSafeInteger(l.updates) ||
+    l.updates < 0 ||
+    l.updates > l.episodes * 24 ||
+    l.updates < l.episodes * 18 ||
+    Object.values(l.visits)
+      .flat()
+      .reduce((a, b) => a + b, 0) !== l.updates
+  )
+    throw new Error('Invalid learner counters');
+  return j;
+}

@@ -1,3 +1,5 @@
+import { validSlot } from './policyModel';
+import { validHabitat } from './habitat';
 import type { EconomyState } from './economy';
 
 export const SAVE_SCHEMA_VERSION = 1;
@@ -32,7 +34,8 @@ export const initialSaveData: SaveData = {
 };
 
 export function validateSaveData(data: unknown): data is SaveData {
-  if (typeof data !== 'object' || data === null) return false;
+  if (typeof data !== 'object' || data === null || Array.isArray(data))
+    return false;
 
   const saveData = data as SaveData;
 
@@ -47,11 +50,63 @@ export function validateSaveData(data: unknown): data is SaveData {
 }
 
 function validateEconomyState(data: unknown): data is EconomyState {
-  if (typeof data !== 'object' || data === null) return false;
+  if (typeof data !== 'object' || data === null || Array.isArray(data))
+    return false;
 
   const economy = data as EconomyState;
+  if (
+    (economy.learnedPolicy !== undefined &&
+      !validSlot(economy.learnedPolicy)) ||
+    (economy.previousLearnedPolicy !== undefined &&
+      !validSlot(economy.previousLearnedPolicy))
+  )
+    return false;
+  if (economy.habitat?.mode === 'learned' && !economy.learnedPolicy)
+    return false;
+  if (economy.habitat !== undefined && !validHabitat(economy.habitat))
+    return false;
+  if (
+    economy.simulationSeconds !== undefined &&
+    (!Number.isFinite(economy.simulationSeconds) ||
+      economy.simulationSeconds < 0 ||
+      economy.simulationSeconds > Number.MAX_SAFE_INTEGER)
+  )
+    return false;
+  if (
+    economy.history !== undefined &&
+    (!Array.isArray(economy.history) ||
+      economy.history.length > 60 ||
+      economy.history.some(
+        (entry) =>
+          !entry ||
+          typeof entry.message !== 'string' ||
+          entry.message.length > 500 ||
+          ![
+            'milestone',
+            'construction',
+            'policy',
+            'upgrade',
+            'habitat',
+          ].includes(entry.kind) ||
+          (entry.time !== null &&
+            (!Number.isFinite(entry.time) || entry.time < 0)),
+      ))
+  )
+    return false;
 
-  if (typeof economy.resources !== 'object' || economy.resources === null)
+  if (
+    economy.remainderMs !== undefined &&
+    (!Number.isInteger(economy.remainderMs) ||
+      economy.remainderMs < 0 ||
+      economy.remainderMs >= 250)
+  )
+    return false;
+
+  if (
+    typeof economy.resources !== 'object' ||
+    economy.resources === null ||
+    Array.isArray(economy.resources)
+  )
     return false;
   const resourceKeys = [
     'nutrients',
@@ -62,43 +117,55 @@ function validateEconomyState(data: unknown): data is EconomyState {
   ] as const;
   for (const key of resourceKeys) {
     if (typeof economy.resources[key] !== 'number') return false;
-    if (economy.resources[key] < 0) return false;
+    if (
+      !Number.isFinite(economy.resources[key]) ||
+      economy.resources[key] > Number.MAX_SAFE_INTEGER ||
+      economy.resources[key] < 0
+    )
+      return false;
   }
 
-  if (typeof economy.structures !== 'object' || economy.structures === null)
+  if (
+    typeof economy.structures !== 'object' ||
+    economy.structures === null ||
+    Array.isArray(economy.structures)
+  )
     return false;
   for (const [id, count] of Object.entries(economy.structures)) {
     if (typeof id !== 'string') return false;
     const numCount = count as number;
-    if (!Number.isInteger(numCount) || numCount < 0) return false;
+    if (!Number.isSafeInteger(numCount) || numCount < 0) return false;
   }
 
-  if (typeof economy.allocations !== 'object' || economy.allocations === null)
+  if (
+    typeof economy.allocations !== 'object' ||
+    economy.allocations === null ||
+    Array.isArray(economy.allocations)
+  )
     return false;
   const allocationKeys = ['growth', 'gathering', 'exploration'] as const;
   for (const key of allocationKeys) {
     if (typeof economy.allocations[key] !== 'number') return false;
     const numAlloc = economy.allocations[key] as number;
-    if (!Number.isInteger(numAlloc) || numAlloc < 0) return false;
+    if (!Number.isSafeInteger(numAlloc) || numAlloc < 0) return false;
   }
 
-  // Policies are optional so earlier saves without the field still migrate.
   if (
-    economy.policies !== undefined &&
-    (typeof economy.policies !== 'object' || economy.policies === null)
-  ) {
+    allocationKeys.reduce((sum, key) => sum + economy.allocations[key], 0) +
+      (economy.habitat?.team ?? 0) >
+    Math.floor(economy.resources.population)
+  )
     return false;
-  }
-
-  // Upgrades and events are new; treat them as optional so existing saves
-  // validate, then normalize them to empty maps on load.
-  for (const field of ['upgrades', 'events'] as const) {
+  for (const field of ['policies', 'upgrades', 'events'] as const) {
+    const map = economy[field];
     if (
-      economy[field] !== undefined &&
-      (typeof economy[field] !== 'object' || economy[field] === null)
-    ) {
+      map !== undefined &&
+      (typeof map !== 'object' ||
+        map === null ||
+        Array.isArray(map) ||
+        Object.values(map).some((value) => typeof value !== 'boolean'))
+    )
       return false;
-    }
   }
 
   return true;
@@ -115,6 +182,9 @@ export function migrateSaveData(data: unknown): SaveData {
     ...data,
     economy: {
       ...economy,
+      history: economy.history ?? [],
+      simulationSeconds: economy.simulationSeconds ?? 0,
+      policies: economy.policies ?? {},
       upgrades: economy.upgrades ?? {},
       events: economy.events ?? {},
     },

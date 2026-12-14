@@ -1,10 +1,12 @@
+import { structureFlow, populationUpkeep, type StructureFlow } from './flows';
+import { prepareLivePolicy, type PolicySlot } from './policyModel';
+import { applyHabitat, type HabitatState } from './habitat';
 import type { ResourceId } from '../content/resources';
 import type { StructureDefinition } from '../content/structures';
 import {
   COST_GROWTH,
   EXPLORATION_RATE,
   GATHER_RATES,
-  POPULATION_UPKEEP,
   SIM,
   type AllocationType,
 } from '../content/allocations';
@@ -19,7 +21,7 @@ import {
 // The colony economy engine. Pure and deterministic: given a state, a set of
 // structures, an elapsed time and the unlocked policies, it returns the next
 // state. There is no UI or browser dependency here, so the same logic runs in
-// the foreground tick and in offline catch-up.
+// active-play stepping and isolated trials.
 
 export type { AllocationType };
 
@@ -38,7 +40,33 @@ const RESOURCE_KEYS: ResourceId[] = [
   'population',
 ];
 
+export interface ActivityEntry {
+  message: string;
+  kind: 'milestone' | 'construction' | 'policy' | 'upgrade' | 'habitat';
+  time: number | null;
+}
+
+export function withActivity(
+  state: EconomyState,
+  message: string,
+  kind: ActivityEntry['kind'],
+): EconomyState {
+  return {
+    ...state,
+    history: [
+      ...(state.history ?? []),
+      { message, kind, time: state.simulationSeconds ?? 0 },
+    ].slice(-60),
+  };
+}
+
 export interface EconomyState {
+  habitat?: HabitatState;
+  learnedPolicy?: PolicySlot;
+  previousLearnedPolicy?: PolicySlot;
+  history?: ActivityEntry[];
+  simulationSeconds?: number;
+  remainderMs?: number;
   resources: Record<ResourceId, number>;
   structures: Record<string, number>;
   allocations: Record<AllocationType, number>;
@@ -80,6 +108,14 @@ function emptyRates(): Record<ResourceId, number> {
 
 function cloneState(state: EconomyState): EconomyState {
   return {
+    ...(state.learnedPolicy ? { learnedPolicy: state.learnedPolicy } : {}),
+    ...(state.previousLearnedPolicy
+      ? { previousLearnedPolicy: state.previousLearnedPolicy }
+      : {}),
+    ...(state.habitat ? { habitat: state.habitat } : {}),
+    history: [...(state.history ?? [])],
+    simulationSeconds: state.simulationSeconds ?? 0,
+    remainderMs: state.remainderMs ?? 0,
     resources: { ...state.resources },
     structures: { ...state.structures },
     allocations: { ...state.allocations },
@@ -87,66 +123,6 @@ function cloneState(state: EconomyState): EconomyState {
     upgrades: { ...state.upgrades },
     events: { ...state.events },
   };
-}
-
-// The operating inputs (consumed) and outputs (produced) of one owned
-// structure, per second. Inputs are what a structure burns to run; outputs are
-// what it makes. Both derive from the same production/upkeep maps so there is
-// one source of truth: a negative production value is an input (an operating
-// cost), a positive one is an output, and upkeep is always an input.
-interface StructureFlow {
-  inputs: Record<ResourceId, number>;
-  outputs: Record<ResourceId, number>;
-}
-
-function structureFlow(
-  structure: StructureDefinition,
-  count: number,
-  modifiers: ActiveModifier[],
-): StructureFlow {
-  const production = { ...structure.production };
-  const upkeep = { ...structure.upkeep };
-
-  for (const mod of modifiers) {
-    const pm = mod.modifier.productionMultiplier?.[structure.id];
-    if (pm) {
-      for (const [resource, factor] of Object.entries(pm)) {
-        const key = resource as ResourceId;
-        production[key] = (production[key] ?? 0) * factor;
-      }
-    }
-  }
-  for (const mod of modifiers) {
-    const um = mod.modifier.upkeepMultiplier?.[structure.id];
-    if (um) {
-      for (const [resource, factor] of Object.entries(um)) {
-        const key = resource as ResourceId;
-        upkeep[key] = (upkeep[key] ?? 0) * factor;
-      }
-    }
-  }
-
-  const inputs = emptyRates();
-  const outputs = emptyRates();
-  for (const [resource, value] of Object.entries(production)) {
-    const key = resource as ResourceId;
-    const amount = value ?? 0;
-    if (amount > 0) outputs[key] += amount;
-    else if (amount < 0) inputs[key] += -amount;
-  }
-  for (const [resource, value] of Object.entries(upkeep ?? {})) {
-    const key = resource as ResourceId;
-    const amount = value ?? 0;
-    if (amount > 0) inputs[key] += amount;
-    else if (amount < 0) outputs[key] += -amount;
-  }
-
-  // Scale to the number of owned copies.
-  for (const key of RESOURCE_KEYS) {
-    inputs[key] *= count;
-    outputs[key] *= count;
-  }
-  return { inputs, outputs };
 }
 
 // Operating speed in [0,1] given the resources in stock now. Each input is
@@ -181,7 +157,7 @@ function structureRates(
 ): GrossRates {
   // First pass: full-speed demand per input resource, so consumers can be
   // rationed against shared stock.
-  const demandRates = emptyRates();
+  const demandRates = populationUpkeep(state, modifiers);
   const rows: StructureFlow[] = [];
   for (const structure of structures) {
     const count = state.structures[structure.id] || 0;
@@ -253,36 +229,6 @@ function allocationRates(
   return rates;
 }
 
-// Per-capita population upkeep, reduced by any upkeep-reduction policy or
-// upgrade.
-function populationUpkeep(
-  state: EconomyState,
-  modifiers: ActiveModifier[],
-): Record<ResourceId, number> {
-  const population = state.resources.population || 0;
-
-  const rates: Record<ResourceId, number> = {
-    nutrients: POPULATION_UPKEEP.nutrients * population,
-    energy: POPULATION_UPKEEP.energy * population,
-    biomass: 0,
-    insight: 0,
-    population: 0,
-  };
-
-  for (const mod of modifiers) {
-    const reduction = mod.modifier.upkeepReduction;
-    if (!reduction) continue;
-    if (reduction.nutrients) {
-      rates.nutrients *= 1 - reduction.nutrients;
-    }
-    if (reduction.energy) {
-      rates.energy *= 1 - reduction.energy;
-    }
-  }
-
-  return rates;
-}
-
 function grossRates(
   state: EconomyState,
   elapsedSeconds: number,
@@ -311,12 +257,15 @@ function grossRates(
   return { production, consumption };
 }
 
+// Low-level interval accounting evaluator. Application frame durations must use
+// advanceEconomy so arbitrary frame partitioning cannot alter results.
 export function calculateTick(
-  state: EconomyState,
+  input: EconomyState,
   structures: StructureDefinition[],
   elapsedSeconds: number,
   modifiers: ActiveModifier[] = [],
 ): EconomyState {
+  const state = prepareLivePolicy(input);
   const elapsed = Math.max(0, elapsedSeconds);
   if (elapsed === 0) {
     return cloneState(state);
@@ -331,19 +280,24 @@ export function calculateTick(
   const totalAllocated =
     (state.allocations.growth || 0) +
     (state.allocations.gathering || 0) +
-    (state.allocations.exploration || 0);
+    (state.allocations.exploration || 0) +
+    (state.habitat?.team ?? 0);
   const unallocated = Math.max(0, state.resources.population - totalAllocated);
   const contributors = unallocated + (state.allocations.growth || 0);
 
   let growthTotal = contributors * SIM.growthRate * elapsed;
   let biomassConsumed = growthTotal * SIM.biomassPerNewPopulation;
-  const biomassAvailable = state.resources.biomass;
+  const biomassAvailable = Math.max(
+    0,
+    state.resources.biomass - gross.consumption.biomass * elapsed,
+  );
   if (biomassConsumed > biomassAvailable) {
     growthTotal = biomassAvailable / SIM.biomassPerNewPopulation;
     biomassConsumed = biomassAvailable;
   }
 
   const newState = cloneState(state);
+  newState.simulationSeconds = (state.simulationSeconds ?? 0) + elapsed;
   newState.resources.population += growthTotal;
 
   for (const resource of RESOURCE_KEYS) {
@@ -369,8 +323,9 @@ export function calculateTick(
     newState.resources.biomass + biomassNet,
   );
 
-  // Record any milestones now true. This runs on every tick, including offline
-  // catch-up, so events fire exactly once and stay deterministic.
+  applyHabitat(state, newState, elapsed);
+
+  // Record milestones on logical active-play steps; they fire once.
   recordFiredEvents(newState, events);
 
   return newState;
@@ -406,40 +361,55 @@ export function recordFiredEvents(
     if (conditionMet(def.condition, state)) {
       fired[def.id] = true;
       newly.push(def.id);
+      state.history = [
+        ...(state.history ?? []),
+        {
+          message: `${def.name}: ${def.description}`,
+          kind: 'milestone' as const,
+          time: state.simulationSeconds ?? 0,
+        },
+      ].slice(-60);
     }
   }
   state.events = fired;
   return newly;
 }
 
-// Per-second net rates across structures, allocations and upkeep, used by the
-// UI to show production, consumption and bottlenecks. Growth is shown
-// unthrottled (assumes biomass is ample); the per-tick calculation clamps it.
+// Actual next logical step, expressed per second. This includes scarcity,
+// growth throttling and stock-limited consumption rather than potential yields.
 export function getEffectiveProductionRates(
   state: EconomyState,
   structures: StructureDefinition[],
   modifiers: ActiveModifier[] = [],
 ): Record<ResourceId, number> {
-  // Display uses a one-second interval so the shown rate is per second; the
-  // tick uses the real elapsed time. Same coupling, different window.
-  const gross = grossRates(state, 1, structures, modifiers);
-
-  const totalAllocated =
-    (state.allocations.growth || 0) +
-    (state.allocations.gathering || 0) +
-    (state.allocations.exploration || 0);
-  const unallocated = Math.max(0, state.resources.population - totalAllocated);
-  const contributors = unallocated + (state.allocations.growth || 0);
-  const populationGrowth = contributors * SIM.growthRate;
-
+  const next = calculateTick(state, structures, 0.25, modifiers);
   const rates = emptyRates();
-  for (const resource of RESOURCE_KEYS) {
-    rates[resource] = gross.production[resource] - gross.consumption[resource];
-  }
-  rates.population += populationGrowth;
-  rates.biomass -= populationGrowth * SIM.biomassPerNewPopulation;
-
+  for (const key of RESOURCE_KEYS)
+    rates[key] = (next.resources[key] - state.resources[key]) / 0.25;
   return rates;
+}
+
+export function getStructureRates(
+  state: EconomyState,
+  structure: StructureDefinition,
+  definitions: StructureDefinition[],
+  modifiers: ActiveModifier[] = [],
+) {
+  const demand = populationUpkeep(state, modifiers);
+  for (const def of definitions) {
+    const flow = structureFlow(def, state.structures[def.id] ?? 0, modifiers);
+    for (const key of RESOURCE_KEYS) demand[key] += flow.inputs[key];
+  }
+  const flow = structureFlow(
+    structure,
+    state.structures[structure.id] ?? 0,
+    modifiers,
+  );
+  const speed = structureSpeed(flow.inputs, demand, state.resources, 0.25);
+  const net = emptyRates();
+  for (const key of RESOURCE_KEYS)
+    net[key] = (flow.outputs[key] - flow.inputs[key]) * speed;
+  return net;
 }
 
 // Cost to buy the next copy of a structure when owning `count` already: each
@@ -553,7 +523,10 @@ export function autoAllocate(
     (state.allocations.growth || 0) +
     (state.allocations.gathering || 0) +
     (state.allocations.exploration || 0);
-  const free = Math.floor(state.resources.population) - placed;
+  const free =
+    Math.floor(state.resources.population) -
+    placed -
+    (state.habitat?.team ?? 0);
   if (free <= 0) {
     return { success: false, newState: state, moved: 0, unallocated: 0 };
   }

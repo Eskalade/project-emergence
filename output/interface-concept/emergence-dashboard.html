@@ -1,0 +1,949 @@
+<div id="emergence-concept" aria-label="Emergence game interface concept">
+  <style>
+    #emergence-concept {
+      --em-bg: light-dark(#eef2ef, #101919);
+      --em-panel: light-dark(#fbfcfa, #172322);
+      --em-raise: light-dark(#ffffff, #1e2e2c);
+      --em-text: light-dark(#20332f, #e4ede7);
+      --em-sub: light-dark(#536b63, #9eafa6);
+      --em-line: light-dark(#d2ded7, #334641);
+      --em-teal: light-dark(#196c5a, #90d8bd);
+      --em-soft: light-dark(#e0eee6, #233e34);
+      --em-warn: light-dark(#895911, #dfbd7f);
+      color: var(--em-text);
+      font:
+        14px/1.5 system-ui,
+        sans-serif;
+      max-width: 100%;
+      color-scheme: light dark;
+    }
+    #emergence-concept * {
+      box-sizing: border-box;
+    }
+    #emergence-concept button {
+      font: inherit;
+      cursor: pointer;
+      color: inherit;
+    }
+    #emergence-concept button:focus-visible {
+      outline: 2px solid var(--em-teal);
+      outline-offset: 3px;
+    }
+    #emergence-concept [hidden] {
+      display: none !important;
+    }
+    #emergence-concept h2,
+    #emergence-concept h3,
+    #emergence-concept p {
+      margin: 0;
+    }
+    #emergence-concept h2 {
+      font-size: 18px;
+      font-weight: 500;
+    }
+    #emergence-concept h3 {
+      font-size: 14px;
+      font-weight: 500;
+    }
+    #emergence-concept .em-shell {
+      background: var(--em-bg);
+      border: 1px solid var(--em-line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    #emergence-concept .em-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 18px 110px 18px 22px;
+      border-bottom: 1px solid var(--em-line);
+    }
+    #emergence-concept .em-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--em-teal);
+      border-radius: 50%;
+      color: var(--em-teal);
+    }
+    #emergence-concept .em-brand {
+      font-size: 18px;
+      letter-spacing: 3px;
+      font-weight: 500;
+    }
+    #emergence-concept .em-micro {
+      font-size: 11px;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      color: var(--em-sub);
+    }
+    #emergence-concept .em-header-meta {
+      margin-left: auto;
+      color: var(--em-sub);
+      font-size: 12px;
+    }
+    #emergence-concept .em-layout {
+      display: grid;
+      grid-template-columns: 186px minmax(0, 1fr) 216px;
+      min-height: 650px;
+    }
+    #emergence-concept .em-rail {
+      padding: 22px 16px;
+      background: var(--em-panel);
+    }
+    #emergence-concept .em-left {
+      border-right: 1px solid var(--em-line);
+    }
+    #emergence-concept .em-right {
+      border-left: 1px solid var(--em-line);
+    }
+    #emergence-concept .em-main {
+      padding: 18px;
+      min-width: 0;
+    }
+    #emergence-concept .em-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    #emergence-concept .em-resource {
+      padding: 17px 0;
+      border-bottom: 1px solid var(--em-line);
+    }
+    #emergence-concept .em-resource strong {
+      font-size: 22px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    #emergence-concept .em-rate {
+      color: var(--em-teal);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    #emergence-concept .em-small {
+      font-size: 12px;
+      color: var(--em-sub);
+    }
+    #emergence-concept .em-rule {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--em-line);
+    }
+    #emergence-concept .em-tabs {
+      display: flex;
+      gap: 18px;
+      border-bottom: 1px solid var(--em-line);
+      margin-bottom: 20px;
+    }
+    #emergence-concept .em-tab {
+      border: 0;
+      background: none;
+      padding: 5px 0 13px;
+      color: var(--em-sub);
+    }
+    #emergence-concept .em-tab[aria-selected='true'] {
+      color: var(--em-teal);
+      box-shadow: inset 0 -2px var(--em-teal);
+    }
+    #emergence-concept .em-context {
+      margin: 12px 0 20px;
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--em-sub);
+    }
+    #emergence-concept .em-dot {
+      color: var(--em-teal);
+    }
+    #emergence-concept .em-group {
+      margin-top: 18px;
+    }
+    #emergence-concept .em-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 9px;
+    }
+    #emergence-concept .em-structure {
+      background: var(--em-panel);
+      border: 1px solid var(--em-line);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: left;
+      min-width: 0;
+      transition: background 0.12s;
+    }
+    #emergence-concept .em-structure:hover,
+    #emergence-concept .em-structure[data-active='true'] {
+      background: var(--em-soft);
+      border-color: var(--em-teal);
+    }
+    #emergence-concept .em-structure .em-name {
+      display: block;
+      font-weight: 500;
+      margin: 9px 0 3px;
+    }
+    #emergence-concept .em-structure i {
+      color: var(--em-teal);
+    }
+    #emergence-concept .em-count {
+      color: var(--em-sub);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+    }
+    #emergence-concept .em-tag {
+      font-size: 11px;
+      color: var(--em-warn);
+    }
+    #emergence-concept .em-detail {
+      position: relative;
+      background: var(--em-raise);
+      border: 1px solid var(--em-teal);
+      border-radius: 9px;
+      margin-top: 16px;
+      padding: 16px;
+      box-shadow: 0 8px 24px #00000012;
+    }
+    #emergence-concept .em-detail p {
+      margin: 9px 0;
+      font-size: 13px;
+      color: var(--em-sub);
+    }
+    #emergence-concept .em-detail dl {
+      margin: 12px 0;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 7px;
+      font-size: 12px;
+    }
+    #emergence-concept .em-detail dt {
+      color: var(--em-sub);
+    }
+    #emergence-concept .em-detail dd {
+      margin: 0;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    #emergence-concept .em-impact {
+      padding: 10px 0;
+      border-top: 1px solid var(--em-line);
+      font-size: 12px;
+    }
+    #emergence-concept .em-button {
+      border: 1px solid var(--em-line);
+      background: var(--em-panel);
+      border-radius: 6px;
+      padding: 7px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    #emergence-concept .em-primary {
+      background: var(--em-teal);
+      color: var(--em-bg);
+      border-color: var(--em-teal);
+    }
+    #emergence-concept .em-button[aria-pressed='true'] {
+      background: var(--em-soft);
+      border-color: var(--em-teal);
+    }
+    #emergence-concept .em-goal {
+      margin: 12px 0 24px;
+    }
+    #emergence-concept .em-goal h3 {
+      margin-bottom: 7px;
+    }
+    #emergence-concept .em-track {
+      height: 4px;
+      background: var(--em-line);
+      margin: 12px 0 7px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    #emergence-concept .em-track span {
+      display: block;
+      background: var(--em-teal);
+      height: 100%;
+      width: 66%;
+    }
+    #emergence-concept .em-log {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0;
+    }
+    #emergence-concept .em-log li {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--em-line);
+      font-size: 12px;
+    }
+    #emergence-concept .em-log time {
+      display: block;
+      color: var(--em-sub);
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+    #emergence-concept .em-log b {
+      font-weight: 500;
+      color: var(--em-teal);
+    }
+    #emergence-concept .em-allocation {
+      display: flex;
+      gap: 13px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      padding: 12px 0;
+      border-top: 1px solid var(--em-line);
+      font-size: 12px;
+    }
+    #emergence-concept .em-footer {
+      padding: 10px 18px;
+      border-top: 1px solid var(--em-line);
+      font-size: 11px;
+      color: var(--em-sub);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    #emergence-concept .em-policy {
+      background: var(--em-panel);
+      border: 1px solid var(--em-line);
+      border-radius: 9px;
+      padding: 16px;
+      margin-top: 17px;
+    }
+    #emergence-concept .em-policy p {
+      color: var(--em-sub);
+      font-size: 13px;
+      margin: 10px 0;
+    }
+    #emergence-concept .em-scenarios {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    #emergence-concept .em-response {
+      border-left: 2px solid var(--em-teal);
+      padding-left: 12px;
+      margin-top: 16px;
+    }
+    #emergence-concept .em-path {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 18px 0;
+      color: var(--em-teal);
+      font-size: 12px;
+    }
+    @media (max-width: 850px) {
+      #emergence-concept .em-layout {
+        grid-template-columns: 155px minmax(0, 1fr);
+      }
+      #emergence-concept .em-right {
+        grid-column: 1/-1;
+        border-left: 0;
+        border-top: 1px solid var(--em-line);
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 24px;
+      }
+      #emergence-concept .em-log {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 18px;
+      }
+    }
+    @media (max-width: 540px) {
+      #emergence-concept .em-layout {
+        display: block;
+      }
+      #emergence-concept .em-header {
+        padding: 15px;
+        gap: 10px;
+      }
+      #emergence-concept .em-header-meta {
+        margin-left: 0;
+        width: 100%;
+      }
+      #emergence-concept .em-left {
+        border: 0;
+        border-bottom: 1px solid var(--em-line);
+      }
+      #emergence-concept .em-resources {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0 20px;
+      }
+      #emergence-concept .em-main {
+        padding: 15px;
+      }
+      #emergence-concept .em-right {
+        display: block;
+      }
+      #emergence-concept .em-grid {
+        gap: 7px;
+      }
+      #emergence-concept .em-structure {
+        padding: 10px;
+      }
+      #emergence-concept .em-log {
+        display: block;
+      }
+      #emergence-concept .em-tabs {
+        gap: 15px;
+      }
+      #emergence-concept .em-button {
+        min-height: 44px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #emergence-concept * {
+        transition: none !important;
+      }
+    }
+  </style>
+  <div class="em-shell">
+    <header class="em-header">
+      <span class="em-mark"
+        ><i data-lucide="orbit" aria-hidden="true"></i
+      ></span>
+      <div>
+        <div class="em-brand">EMERGENCE</div>
+        <div class="em-micro">Life learns. Worlds change.</div>
+      </div>
+      <div class="em-header-meta">First colony · Tidal shallows</div>
+    </header>
+    <div class="em-layout">
+      <aside class="em-rail em-left" aria-label="Resource dashboard">
+        <div class="em-micro">Colony resources</div>
+        <div class="em-resources">
+          <div class="em-resource">
+            <span class="em-small">Nutrients</span>
+            <div class="em-row">
+              <strong data-stock="nutrients">420</strong
+              ><span class="em-rate" data-rate="nutrients">+1.60/s</span>
+            </div>
+          </div>
+          <div class="em-resource">
+            <span class="em-small">Usable energy</span>
+            <div class="em-row">
+              <strong data-stock="energy">180</strong
+              ><span class="em-rate" data-rate="energy">+3.80/s</span>
+            </div>
+          </div>
+          <div class="em-resource">
+            <span class="em-small">Biomass</span>
+            <div class="em-row">
+              <strong data-stock="biomass">64</strong
+              ><span class="em-rate" data-rate="biomass">+0.80/s</span>
+            </div>
+          </div>
+          <div class="em-resource">
+            <span class="em-small">Insight</span>
+            <div class="em-row">
+              <strong data-stock="insight">18</strong
+              ><span class="em-rate" data-rate="insight">+0.40/s</span>
+            </div>
+          </div>
+          <div class="em-resource">
+            <span class="em-small">Population</span>
+            <div class="em-row">
+              <strong>24</strong><span class="em-small">4 unassigned</span>
+            </div>
+          </div>
+        </div>
+        <div class="em-rule">
+          <div class="em-micro">Habitat</div>
+          <p style="margin-top: 9px">Tidal shallows</p>
+          <p class="em-small">Bright water · steady nutrients</p>
+        </div>
+      </aside>
+      <main class="em-main">
+        <div class="em-tabs" role="tablist" aria-label="Colony views">
+          <button
+            class="em-tab"
+            id="em-build-tab"
+            role="tab"
+            aria-selected="true"
+            aria-controls="em-build"
+          >
+            Structures</button
+          ><button
+            class="em-tab"
+            id="em-policy-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="em-policies"
+          >
+            Living policies
+          </button>
+        </div>
+        <section id="em-build" role="tabpanel" aria-labelledby="em-build-tab">
+          <div class="em-row">
+            <h2>Build your colony</h2>
+            <span class="em-small">Build ×1</span>
+          </div>
+          <div class="em-context">
+            <span class="em-dot">●</span>Stable supply<span> / </span>Next
+            frontier: changing tides
+          </div>
+          <div class="em-group">
+            <div class="em-micro">Capture & conversion</div>
+            <div class="em-grid">
+              <button
+                class="em-structure"
+                data-id="membrane"
+                aria-describedby="em-detail"
+              >
+                <div class="em-row">
+                  <i data-lucide="shield" aria-hidden="true"></i
+                  ><span class="em-count"
+                    >Owned <span data-count="membrane">2</span></span
+                  >
+                </div>
+                <span class="em-name">Protective membrane</span
+                ><span class="em-small">+2 nutrients/s</span>
+              </button>
+              <button
+                class="em-structure"
+                data-id="ribosome"
+                data-active="true"
+                aria-describedby="em-detail"
+              >
+                <div class="em-row">
+                  <i data-lucide="zap" aria-hidden="true"></i
+                  ><span class="em-count"
+                    >Owned <span data-count="ribosome">1</span></span
+                  >
+                </div>
+                <span class="em-name">Energy converter</span
+                ><span class="em-small">+3 energy/s</span>
+              </button>
+              <button
+                class="em-structure"
+                data-id="villus"
+                aria-describedby="em-detail"
+              >
+                <div class="em-row">
+                  <i data-lucide="sprout" aria-hidden="true"></i
+                  ><span class="em-count"
+                    >Owned <span data-count="villus">1</span></span
+                  >
+                </div>
+                <span class="em-name">Nutrient villus</span
+                ><span class="em-small">+1.2 nutrients/s · no upkeep</span>
+              </button>
+              <button
+                class="em-structure"
+                data-id="cilia"
+                aria-describedby="em-detail"
+              >
+                <div class="em-row">
+                  <i data-lucide="radar" aria-hidden="true"></i
+                  ><span class="em-count"
+                    >Owned <span data-count="cilia">0</span></span
+                  >
+                </div>
+                <span class="em-name">Scouting cilia</span
+                ><span class="em-small">+0.4 insight/s</span>
+              </button>
+            </div>
+          </div>
+          <section
+            class="em-detail"
+            id="em-detail"
+            aria-label="Structure hover details"
+          >
+            <div class="em-row">
+              <span class="em-micro" id="em-detail-mode">Hover details</span
+              ><button class="em-button" id="em-pin" aria-pressed="false">
+                <i data-lucide="pin" aria-hidden="true"></i>Pin
+              </button>
+            </div>
+            <h3 id="em-detail-name" style="margin-top: 10px">
+              Energy converter
+            </h3>
+            <p id="em-detail-desc">
+              Converts stored nutrients into usable energy. Supports a colony
+              with growing energy needs.
+            </p>
+            <dl>
+              <dt>Build one</dt>
+              <dd id="em-cost">69 nutrients · 17 energy</dd>
+              <dt>Produces</dt>
+              <dd id="em-production">+3 energy / second</dd>
+              <dt>Consumes</dt>
+              <dd id="em-upkeep">1 nutrient / second</dd>
+            </dl>
+            <div class="em-impact" id="em-impact">
+              After building: energy +3.80 → +6.80/s<br />Nutrients +1.60 →
+              +0.60/s
+            </div>
+            <div class="em-row" style="margin-top: 9px">
+              <span class="em-small" id="em-afford">Ready to build</span
+              ><button class="em-button em-primary" id="em-build-one">
+                Build one
+              </button>
+            </div>
+          </section>
+          <div class="em-allocation">
+            <span class="em-small">Population</span><span>Growth 6</span
+            ><span>Gathering 10</span><span>Exploration 4</span>
+          </div>
+        </section>
+        <section
+          id="em-policies"
+          role="tabpanel"
+          aria-labelledby="em-policy-tab"
+          hidden
+        >
+          <h2>Teach a response. Keep the knowledge.</h2>
+          <div class="em-context">
+            Policy concept · illustrative outcomes, not a trained model
+          </div>
+          <div class="em-policy">
+            <div class="em-row">
+              <h3>Adaptive foraging</h3>
+              <span class="em-tag">Trial candidate</span>
+            </div>
+            <p>
+              Learn when to feed, store reserves, or explore as the tide
+              changes.
+            </p>
+            <div class="em-small">Your goal</div>
+            <p style="color: var(--em-text)">
+              Discover new habitat while keeping the colony supplied.
+            </p>
+            <div class="em-small">Your limits</div>
+            <p>
+              May redirect up to 4 assigned scouts. Cannot spend building
+              resources or touch your protected reserve.
+            </p>
+            <div class="em-rule">
+              <div class="em-micro">Inspect a learned response</div>
+              <div class="em-scenarios">
+                <button
+                  class="em-button"
+                  data-scenario="calm"
+                  aria-pressed="true"
+                >
+                  Calm water</button
+                ><button
+                  class="em-button"
+                  data-scenario="pulse"
+                  aria-pressed="false"
+                >
+                  Nutrient pulse</button
+                ><button
+                  class="em-button"
+                  data-scenario="lean"
+                  aria-pressed="false"
+                >
+                  Lean period
+                </button>
+              </div>
+              <div class="em-response" aria-live="polite">
+                <h3 id="em-response-name">Send 3 scouts; keep 1 gathering.</h3>
+                <p id="em-response-why">
+                  Reserves cover current needs. Previous trials found useful
+                  discoveries without a supply interruption.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="em-path">
+            <span>Set goal</span>→<span>Run trials</span
+            >→<span>Compare</span>→<span>Adopt</span>
+          </div>
+          <p class="em-small">
+            Established policies remain available. New habitats test how well
+            their knowledge transfers.
+          </p>
+        </section>
+      </main>
+      <aside class="em-rail em-right" aria-label="Objective and event log">
+        <div>
+          <div class="em-micro">On the horizon</div>
+          <div class="em-goal">
+            <h3>Survive the changing tide</h3>
+            <p class="em-small">
+              Establish supply, build reserves, then test a response.
+            </p>
+            <div
+              class="em-track"
+              role="progressbar"
+              aria-label="Frontier preparations"
+              aria-valuenow="2"
+              aria-valuemin="0"
+              aria-valuemax="3"
+            >
+              <span></span>
+            </div>
+            <span class="em-small">2 of 3 preparations</span>
+          </div>
+        </div>
+        <div>
+          <div class="em-row">
+            <h3>Event log</h3>
+            <span class="em-small">Latest first</span>
+          </div>
+          <ol class="em-log" id="em-log">
+            <li>
+              <time>Just now · Discovery</time><b>Tides change the rules.</b
+              ><br />A variable habitat is now within reach.
+            </li>
+            <li>
+              <time>2 min ago · Policy</time>Adaptive foraging trials available.
+              Choose what your colony should learn.
+            </li>
+            <li>
+              <time>4 min ago · Milestone</time><b>A thriving colony.</b
+              ><br />Population reached 20.
+            </li>
+            <li>
+              <time>6 min ago · Construction</time>Energy converter built.
+              Energy production increased.
+            </li>
+          </ol>
+        </div>
+      </aside>
+    </div>
+    <footer class="em-footer">
+      <span>DESIGN PREVIEW · Sample economy and proposed gameplay</span
+      ><span id="em-status" role="status"
+        >Hover to inspect · Click a structure to build</span
+      >
+    </footer>
+  </div>
+  <script>
+    (() => {
+      const root = document.getElementById('emergence-concept');
+      const q = (s) => root.querySelector(s);
+      const all = (s) => [...root.querySelectorAll(s)];
+      const defs = {
+        membrane: {
+          name: 'Protective membrane',
+          desc: 'Filters nutrients from the surrounding water. Needs energy to keep uptake running.',
+          base: { nutrients: 50, energy: 20 },
+          production: '+2 nutrients / second',
+          upkeep: '1 energy / second',
+          delta: { nutrients: 2, energy: -1 },
+        },
+        ribosome: {
+          name: 'Energy converter',
+          desc: 'Converts stored nutrients into usable energy. Supports a colony with growing energy needs.',
+          base: { nutrients: 60, energy: 15 },
+          production: '+3 energy / second',
+          upkeep: '1 nutrient / second',
+          delta: { energy: 3, nutrients: -1 },
+        },
+        villus: {
+          name: 'Nutrient villus',
+          desc: 'Increases the surface available for nutrient uptake. A modest supply increase without operating upkeep.',
+          base: { nutrients: 40, energy: 25 },
+          production: '+1.2 nutrients / second',
+          upkeep: 'None',
+          delta: { nutrients: 1.2 },
+        },
+        cilia: {
+          name: 'Scouting cilia',
+          desc: 'Samples the surrounding habitat and turns discoveries into insight.',
+          base: { nutrients: 70, energy: 50, insight: 5 },
+          production: '+0.4 insight / second',
+          upkeep: '1 energy / second',
+          delta: { insight: 0.4, energy: -1 },
+        },
+      };
+      let selected = 'ribosome',
+        pinned = false;
+      const stocks = { nutrients: 420, energy: 180, biomass: 64, insight: 18 },
+        counts = { membrane: 2, ribosome: 1, villus: 1, cilia: 0 },
+        rates = { nutrients: 1.6, energy: 3.8, biomass: 0.8, insight: 0.4 };
+      const signed = (n) => (n >= 0 ? '+' : '') + n.toFixed(2);
+      const costs = (id) =>
+        Object.fromEntries(
+          Object.entries(defs[id].base).map(([k, v]) => [
+            k,
+            Math.round(v * Math.pow(1.15, counts[id])),
+          ]),
+        );
+      function persist() {
+        if (window.openai?.setWidgetState)
+          window.openai
+            .setWidgetState({
+              modelContent: {
+                selectedStructure: defs[selected].name,
+                detailsPinned: pinned,
+                activeView:
+                  q('#em-policy-tab').getAttribute('aria-selected') === 'true'
+                    ? 'Living policies'
+                    : 'Structures',
+              },
+              privateContent: { selected, pinned },
+            })
+            .catch(() => {});
+      }
+      function render() {
+        const d = defs[selected],
+          c = costs(selected);
+        q('#em-detail-name').textContent = d.name;
+        q('#em-detail-desc').textContent = d.desc;
+        q('#em-cost').textContent = Object.entries(c)
+          .map(([k, v]) => v + ' ' + k)
+          .join(' · ');
+        q('#em-production').textContent = d.production;
+        q('#em-upkeep').textContent = d.upkeep;
+        q('#em-impact').replaceChildren(
+          ...Object.entries(d.delta).map(([k, v]) => {
+            const row = document.createElement('div');
+            row.textContent =
+              k[0].toUpperCase() +
+              k.slice(1) +
+              ': ' +
+              signed(rates[k]) +
+              ' → ' +
+              signed(rates[k] + v) +
+              '/s';
+            return row;
+          }),
+        );
+        const missing = Object.entries(c).filter(([k, v]) => stocks[k] < v);
+        q('#em-afford').textContent = missing.length
+          ? 'Needs ' +
+            missing.map(([k, v]) => v - stocks[k] + ' more ' + k).join(', ')
+          : 'Ready to build';
+        q('#em-build-one').disabled = !!missing.length;
+        q('#em-pin').setAttribute('aria-pressed', String(pinned));
+        q('#em-detail-mode').textContent = pinned
+          ? 'Pinned details'
+          : 'Hover details';
+        all('[data-id]').forEach(
+          (b) => (b.dataset.active = String(b.dataset.id === selected)),
+        );
+        Object.keys(stocks).forEach((k) => {
+          q('[data-stock="' + k + '"]').textContent = stocks[k];
+          q('[data-rate="' + k + '"]').textContent = signed(rates[k]) + '/s';
+        });
+        Object.keys(counts).forEach(
+          (k) => (q('[data-count="' + k + '"]').textContent = counts[k]),
+        );
+      }
+      function build(id) {
+        selected = id;
+        const c = costs(id);
+        if (Object.entries(c).some(([k, v]) => stocks[k] < v)) {
+          q('#em-status').textContent =
+            'Not enough resources for ' + defs[id].name;
+          render();
+          return;
+        }
+        Object.entries(c).forEach(([k, v]) => (stocks[k] -= v));
+        Object.entries(defs[id].delta).forEach(([k, v]) => (rates[k] += v));
+        counts[id]++;
+        const li = document.createElement('li'),
+          t = document.createElement('time');
+        t.textContent = 'Just now · Construction';
+        li.append(
+          t,
+          document.createTextNode(
+            defs[id].name + ' built. Resource balance updated.',
+          ),
+        );
+        q('#em-log').prepend(li);
+        while (q('#em-log').children.length > 4)
+          q('#em-log').lastElementChild.remove();
+        q('#em-status').textContent = 'Preview: built ' + defs[id].name;
+        render();
+        persist();
+      }
+      all('[data-id]').forEach((b) => {
+        const inspect = () => {
+          if (!pinned) {
+            selected = b.dataset.id;
+            render();
+          }
+        };
+        b.addEventListener('mouseenter', inspect);
+        b.addEventListener('focus', inspect);
+        b.addEventListener('click', () => build(b.dataset.id));
+      });
+      q('#em-pin').onclick = () => {
+        pinned = !pinned;
+        render();
+        persist();
+      };
+      q('#em-build-one').onclick = () => build(selected);
+      all('.em-tab').forEach(
+        (b) =>
+          (b.onclick = () => {
+            all('.em-tab').forEach((t) => {
+              const active = t === b;
+              t.setAttribute('aria-selected', String(active));
+              q('#' + t.getAttribute('aria-controls')).hidden = !active;
+            });
+            persist();
+          }),
+      );
+      const scenarios = {
+        calm: [
+          'Send 3 scouts; keep 1 gathering.',
+          'Reserves cover current needs. Previous trials found useful discoveries without a supply interruption.',
+        ],
+        pulse: [
+          'Gather with all 4 while the pulse lasts.',
+          'Trials found that brief nutrient surpluses can support longer exploration after the tide turns.',
+        ],
+        lean: [
+          'Recall scouts; gather with all 4.',
+          'Protecting reserves now prevents a later supply interruption. Exploration resumes when the habitat recovers.',
+        ],
+      };
+      all('[data-scenario]').forEach(
+        (b) =>
+          (b.onclick = () => {
+            all('[data-scenario]').forEach((x) =>
+              x.setAttribute('aria-pressed', String(x === b)),
+            );
+            q('#em-response-name').textContent =
+              scenarios[b.dataset.scenario][0];
+            q('#em-response-why').textContent =
+              scenarios[b.dataset.scenario][1];
+          }),
+      );
+      function restore(s) {
+        const p = s?.privateContent;
+        if (p && defs[p.selected]) selected = p.selected;
+        if (typeof p?.pinned === 'boolean') pinned = p.pinned;
+        render();
+      }
+      restore(window.openai?.widgetState);
+      window.addEventListener('openai:set_globals', (e) =>
+        restore(e.detail?.globals?.widgetState),
+      );
+      const design = { buttonPadding: 12 };
+      if (globalThis.Tweak) {
+        const tweak = new Tweak({
+          container: root,
+          onChange: () =>
+            all('.em-structure').forEach(
+              (b) => (b.style.padding = design.buttonPadding + 'px'),
+            ),
+        });
+        tweak.addSlider(design, 'buttonPadding', {
+          label: 'Structure button spacing',
+          min: 8,
+          max: 20,
+          unit: 'px',
+        });
+      }
+    })();
+  </script>
+</div>

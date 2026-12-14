@@ -1,11 +1,11 @@
 # Project Emergence — game design
 
-Date: 13 December 2026. Working description, not a final game title.
-Status: planning baseline for review. The private Eskalade/project-emergence repository exists and access is verified. This documentation setup does not implement the game or install external skills.
+Updated: 15 December 2026. Working description, not a final game title.
+Status: long-term design with a playable M1/M2 opening increment and known defects; see [STATUS](STATUS.md). The current task is D35 useful learning repair, preserving P1–P6. Version3 qualifies sustainable/opening/lagoon policies under unchanged adoption checks; see LEARNING_RESULTS. D29 explicitly removes offline progress. The immediate recovery, dashboard and Living Policies sequence is in [IMPLEMENTATION_PLAN](IMPLEMENTATION_PLAN.md); D24–D26 distinguish accepted direction from unapproved implementation.
 
 ## 1. Confirmed direction
 
-The user wants a desktop-browser incremental game inspired by Evolve Idle's breadth and resource management, with its own mechanics and identity. Play should combine active sessions and useful idle progress. The player buys structures, manages resources and retains strategic control. Progress begins with a cell and eventually reaches civilisation, advanced technology and space. Complexity should accumulate gradually and support many policies, policy upgrades and additional effects. Ready-made policy cards with adjustable priorities are accepted; optional conditional rules can arrive later. Limited adaptive learning is welcome if strategic control stays with the player. Mandatory prestige is unwanted. Mastery, delegation and breakthroughs are approved for further proposal development, not yet as final mechanics.
+The user wants a desktop-browser incremental game inspired by Evolve Idle's breadth and resource management, with its own mechanics and identity. Play should combine active sessions and useful idle progress. The player buys structures, manages resources and retains strategic control. Progress begins with a cell and eventually reaches civilisation, advanced technology and space. Complexity should accumulate gradually and support many policies, policy upgrades and additional effects. Ready-made policy cards with adjustable priorities are accepted; optional conditional rules can arrive later. Living Policies are now the accepted design direction for a bounded adaptive-learning experiment, with strategic control retained by the player; P1–P6 and the D35 bounded learning repair are authorised. Mandatory prestige is unwanted. Mastery, delegation and breakthroughs are approved for further proposal development, not yet as final mechanics.
 
 Science should inform the game, with restrained fiction and understandable explanations. The user supplies direction and playtest feedback; AI handles research, engineering and implementation. Multiple sessions and potentially multiple independent AI agents must be supported. The user wants selected strong coding practices and Hermes GitHub instructions, with review before employing the concrete setup.
 
@@ -42,7 +42,7 @@ Distinguish three mechanisms in the implementation and writing:
 - Adaptive allocation: estimated returns guide a bounded allocation decision.
 - Reinforcement learning: actions update learned values from experienced rewards, potentially including delayed outcomes.
 
-Do not describe all automation as RL. The first playable slice should prove fixed policies and resource decisions first. A subsequent small experiment can compare a simple adaptive allocator against fixed allocation. An algorithm whose reward depends only on the immediate choice is closer to a bandit than a full sequential RL system. No external language-model calls are proposed for ordinary gameplay.
+Do not describe all automation as RL. The existing M1/M2 increment implements fixed modifiers. After save/accounting recovery and dashboard improvements, the next proposed experiment is Adaptive Foraging in Tidal Shallows, compared against fixed and reserve-aware baselines. An algorithm whose reward depends only on the immediate choice is closer to a bandit than a full sequential RL system. No external language-model calls are proposed for ordinary gameplay.
 
 ## 4. Proposed opening economy
 
@@ -63,6 +63,8 @@ Early purchasable structures may include nutrient-processing capacity, energy re
 Every purchase explains cost, expected effect, upkeep, prerequisites and the limiting input. Production displays gross income, consumption and net change. Show time-to-afford when rates are sufficiently stable and mark estimates when conditions fluctuate.
 
 ### Approved presentation and pacing
+
+The owner requested compact structure buttons, persistent resources and a side event log, with an original visual identity (D24). The preferred first pass uses one hover/focus detail layer with pinning, not a required Shift tier. Details show costs, actual output/upkeep, prerequisites and purchase consequences; touch and keyboard inspection must remain available. P3 implements the mockup direction with a docked structure inspector, resource breakdowns, separate existing-policy/upgrade views and saved chronological activity. The mockup is still only a reference for style, not measured balance or implemented learning. See [UI specification](IMPLEMENTATION_PLAN.md#5-ui-specification-without-requiring-the-mockup-file).
 
 Use a compact scientific dashboard with readable resource columns, building lists, research navigation and restrained animations. The completed biological opening should reach the first settlement in under one hour of ordinary mixed active/idle play. This is a gameplay target, not a real evolutionary timescale. Players who step away or experiment may take longer.
 
@@ -97,6 +99,16 @@ Upgrade vocabulary: numerical improvement, extra condition, additional effect, s
 Unlocking and operating are separate. Knowledge unlocks a policy permanently. Operating it may require population, energy or coordination capacity. More advanced policies are not automatically better in every environment. Introduce coordination limits only when choices justify them; do not impose arbitrary slots that prevent obvious basic behaviour.
 
 The UI shows why a policy triggered, what it affected, its cost, and which priority wins when rules conflict. Policy presets are reversible. Permanent specialisations require an explicit preview. Potential respec cost should be mild enough to encourage experimentation; exact rules remain unapproved.
+
+### Living Policies: next experiment
+
+Accepted direction under D25: build a civilisation that develops useful behaviours through experience. The first proposed habitat is Tidal Shallows, cycling through incoming tide, calm water and receding tide. The player experiences gathering/exploration manually, then chooses a goal, a bounded team and protected reserves for Adaptive Foraging. Short trials produce evidence; the player adopts, keeps training or retains established behaviour. Ordinary shortages interrupt optional activity rather than erase achievements.
+
+Research unlocks capabilities; learning improves when and how those capabilities are used. New habitats should create different trade-offs. Mature policies remain useful as new frontiers open, avoiding mandatory resets and repeated micromanagement. Future complex-life/civilisation/space applications are direction only.
+
+The exact algorithm and mechanics remain proposed. [IMPLEMENTATION_PLAN](IMPLEMENTATION_PLAN.md) recommends small tabular Q-learning, seeded simulated rehearsals from frozen colony snapshots, paired held-out evaluation and frozen established policies while idle. Simulated training is a new planning recommendation, not a recorded owner selection. The current exploration economy needs a meaningful temporal cost/trade-off before learning can be useful; candidate expedition costs are new mechanic scope. Do not silently implement them as fixes.
+
+Preserve current passive-policy/upgrade IDs and earned benefits. Do not relabel existing multipliers as learned behaviours. D27 authorises save recovery; the detailed learning mechanics remain proposed.
 
 ## 6. First-session experience
 
@@ -134,6 +146,8 @@ The source of dramatic acceleration is capability: new conversion routes, specia
 
 ## 8. Growth, active play and idle play
 
+**D29 update:** no offline progress. Closed, hidden or suspended game time does not advance the economy. Saved timestamps are metadata; no catch-up rewards, offline cap or return payout is planned. This overrides older offline wording below and in earlier milestone descriptions. Idle means letting the visible game run; saving still preserves achievements.
+
 Population can grow approximately exponentially under abundant resources, then slow as food, energy or habitat capacity becomes limiting. Buildings expand throughput, policies improve utilisation, and breakthroughs change constraints. This is a gameplay model, not a claim to faithfully simulate an ecosystem.
 
 Keep units explicit. Balance in terms of time-to-goal and meaningful choices, not just magnitude of numbers. Stacking order is documented; multiplicative effects have sources and intentional bounds. Avoid hidden runaway loops and avoid soft caps that are unexplained to the player.
@@ -142,7 +156,7 @@ Active play: configure a build, inspect a bottleneck, fund an experiment, choose
 
 Idle play: execute approved queues, gather resources and continue bounded adaptation. Present an understandable return summary with changes, completed goals and bottlenecks. Ordinary absence should not erase achievements. Unattended scarcity should throttle optional consumption or pause expansion before causing cascading collapse. Optional challenge modes can be considered later.
 
-Offline duration cap and catch-up method remain open. Research and test long gaps before promising unlimited simulation. Economy and unlock results should be consistent between foreground and offline calculation within documented tolerances.
+Active-play elapsed time uses fixed logical steps and a saved remainder so frame partitioning does not change economy/unlock results. No offline simulation is performed.
 
 ## 9. Science and fiction workflow
 
@@ -154,7 +168,7 @@ A discovery journal can label established science, simplified simulation and spe
 
 ## 10. Proposed engineering approach
 
-Approved technical direction: TypeScript in strict mode, React for the interface, Vite for development/builds, Vitest for engine tests and Playwright for browser workflows. These tools are approved but not installed dependencies. Verify compatible supported versions at setup, pin the selected versions and commit the lockfile. Hosting choice follows later approval.
+Approved technical direction: TypeScript in strict mode, React for the interface, Vite for development/builds, Vitest for engine tests and Playwright for browser workflows. These tools are installed and pinned in the existing development setup. Preserve the lockfile; new dependencies require a concrete reason and applicable approval. Hosting/deployment still requires owner approval.
 
 Start as a client-side game with local saves and manual export/import. Accounts, multiplayer and cloud saving are outside the first slice. The game should be playable without API keys or a server-based AI service.
 
@@ -233,9 +247,9 @@ No reliable calendar estimate is established. A deep multi-era game is an iterat
 
 ## 15. Open decisions and current next action
 
-Next action: prepare the approved stack, review the exact external instruction selection and develop the first economy milestone. See STATUS.md and BACKLOG.md for current work. Follow the subsequent owner approvals recorded in DECISIONS; do not treat older proposal wording as a reason to re-ask settled choices.
+Next action: finish authorised save/lifecycle recovery (R1/P1, D27), then accounting/time consistency and the UI before adding learning. See STATUS, BACKLOG and IMPLEMENTATION_PLAN. Carry forward accepted decisions; do not reopen the approved stack or full campaign scope.
 
-Open decisions: final game title, licence, post-opening campaign pacing, offline cap, exact adaptive-learning scope, hosting and merge autonomy. Private visibility and mild setbacks are confirmed. Recommend no mandatory reset, reversible policy configuration and player-approved major actions; detailed mechanics remain proposals.
+Open decisions: final game title, licence, post-opening campaign pacing, further adaptive-learning mechanics and hosting. Offline progress is excluded under D29. D21 already defines merge autonomy for authorised tasks after verified CI. Private visibility and mild setbacks are confirmed. Recommend no mandatory reset, reversible policy configuration and player-approved major actions; detailed mechanics remain proposals.
 
 ## 16. Research trail
 
@@ -253,3 +267,23 @@ Sources consulted across the planning discussion; partial reading where relevant
 - Proposed build and test tools: https://vite.dev/guide/ ; https://vitest.dev/guide/ ; https://playwright.dev/docs/intro
 
 Game concepts, pacing targets, content counts and architecture recommendations in this document are our proposals, not findings proven by these sources.
+
+## P4 current playable habitat
+
+Tidal Shallows now exists locally as an opt-in habitat after a membrane. It has seeded repeatable tide phases, an explicitly delegated team, three manual actions, paid exploration, resource floors and a fixed reserve-aware baseline. This supersedes earlier “not implemented” habitat wording; actual learning is still future work. The exact implemented rule and provisional rates are recorded in [IMPLEMENTATION_PLAN](IMPLEMENTATION_PLAN.md#p4-implemented-baseline-specification). See [RESEARCH](RESEARCH.md) for the real mechanism versus simplification/fiction distinction. D29 prohibits offline progress.
+
+## P5 measured learning and progression direction
+
+The local v1 experiment now performs actual tabular Q-learning in isolated snapshots, with deterministic save/resume, seven frozen comparisons and held-out evidence. It is not the live colony controller. The reference candidate learns a useful temporal trade-off but fails its adoption gate because of interruptions, score improvement and excessive switching. [LEARNING_EXPERIMENT](LEARNING_EXPERIMENT.md) records the protocol, failed approaches, raw results and limitations; it supersedes older “no learning implemented” wording.
+
+D33 accepts two exploration roles: basic exploration remains the simple insight route; habitat expeditions should earn unique discoveries and progression. These new payoffs are not yet implemented. Preserve earned content/IDs and player construction/research authority. Before adoption, make the expedition payoff meaningful and the learned responses calm enough to trust. There is no requirement that every candidate beat fixed/manual play, and no test suite can establish enjoyment without owner playtesting.
+
+## P6 implemented progression and conditional adoption
+
+D34 authorises unique tide surveys, a player-funded lagoon sidegrade, smoother decisions, faster rehearsals and live adoption only with passing evidence. [P6_RESULTS](P6_RESULTS.md) is the current implemented specification and measured outcome; older P4/P5 “not implemented” and insight-only descriptions are historical. Basic free exploration is unchanged. Three paid phase surveys unlock an optional 80/40/5 lagoon project; location choice changes the operating trade-off rather than granting a permanent multiplier. Numeric tuning remains provisional.
+
+The v2 learner holds choices for 15 seconds, includes previous action and completed surveys in observations, and pays a switching cost. A separate authored budget restricts actions; do not attribute that protection to learned foresight. Training/evaluation runs in a pausable worker, never offline. Frozen live use is explicitly reversible, context-bound and gated on paired results against both survey-aware fixed and established control. All reference candidates fail, so the practical current play modes remain manual/fixed. Positive adoption tests use synthetic evidence only to verify safeguards; they are not evidence of a qualified policy. The next design challenge is a useful adaptive advantage, not more currencies or a mandatory rehearsal loop.
+
+## D35 useful learning implementation
+
+[LEARNING_RESULTS](LEARNING_RESULTS.md) supersedes v2's failed-candidate status. A compact episodic policy-search learner fits seven phase-specific supply preferences, starting from phase-neutral values. It generalizes across continuous stocks and uses whole-trajectory feedback; the controller structure and spending guard remain authored. Real gains over the same untrained structure are distinguished from gains over fixed control. Three reference contexts pass the unchanged fresh-holdout gate; three remain rejected. Learned preferences are inspectable and adoption remains explicit, frozen, reversible and context-bound. Preserve old saves/experiments and the full economy. Current holdout is known; further tuning requires a new reservation. Fun/pacing remains an owner playtest question.
