@@ -844,3 +844,92 @@ details li + li {
 .learned-habits th:first-child {
   min-width: 0;
 }
+
+.opening-guide {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid #476755;
+  border-radius: 8px;
+  background: #1a2c26;
+}
+.opening-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 0;
+  margin: 0 0 8px;
+  list-style: none;
+  font-size: 11px;
+  color: #a4b7ab;
+}
+.opening-steps [data-complete='true'] {
+  color: #b4e7c6;
+}
+.opening-focus {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.opening-focus h2 {
+  font-size: 14px;
+  margin: 0 0 4px;
+}
+.opening-focus p {
+  font-size: 12px;
+  margin: 0;
+  color: #c2d3c6;
+}
+.opening-focus a {
+  color: #b4e7c6;
+  flex-shrink: 0;
+  max-width: 150px;
+  font-size: 12px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.habitat-entry {
+  margin-top: 18px;
+}
+.habitat-panel details {
+  margin-top: 10px;
+}
+.habitat-panel summary {
+  cursor: pointer;
+  color: #cce6d5;
+}
+.habitat-panel .habitat-response {
+  margin-bottom: 8px;
+}
+.survey-opportunity {
+  padding: 8px 10px;
+  background: #21382c;
+  border-left: 2px solid #a1c9a9;
+  font-size: 12px;
+}
+.lagoon-project {
+  border-top: 1px solid #476755;
+  margin-top: 12px;
+  padding-top: 8px;
+}
+.lagoon-project h3 {
+  font-size: 14px;
+  margin: 4px 0;
+}
+@media (max-width: 600px) {
+  .opening-focus {
+    display: block;
+  }
+  .opening-focus a,
+  .opening-focus button {
+    display: inline-block;
+    margin-top: 8px;
+    max-width: 100%;
+  }
+}

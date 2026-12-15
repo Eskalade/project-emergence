@@ -1,7 +1,7 @@
 # Project Emergence — game design
 
 Updated: 15 December 2026. Working description, not a final game title.
-Status: long-term design with a playable M1/M2 opening increment and known defects; see [STATUS](STATUS.md). The current task is D35 useful learning repair, preserving P1–P6. Version3 qualifies sustainable/opening/lagoon policies under unchanged adoption checks; see LEARNING_RESULTS. D29 explicitly removes offline progress. The immediate recovery, dashboard and Living Policies sequence is in [IMPLEMENTATION_PLAN](IMPLEMENTATION_PLAN.md); D24–D26 distinguish accepted direction from unapproved implementation.
+Status: long-term design with a playable M1/M2 opening increment and known defects; see [STATUS](STATUS.md). The current task is P7/D37 opening playtest and clarity, preserving P1–P6/D35. Version3 qualifies sustainable/opening/lagoon policies under unchanged adoption checks; see LEARNING_RESULTS. D29 explicitly removes offline progress. The immediate recovery, dashboard and Living Policies sequence is in [IMPLEMENTATION_PLAN](IMPLEMENTATION_PLAN.md); D24–D26 distinguish accepted direction from unapproved implementation.
 
 ## 1. Confirmed direction
 
@@ -287,3 +287,7 @@ The v2 learner holds choices for 15 seconds, includes previous action and comple
 ## D35 useful learning implementation
 
 [LEARNING_RESULTS](LEARNING_RESULTS.md) supersedes v2's failed-candidate status. A compact episodic policy-search learner fits seven phase-specific supply preferences, starting from phase-neutral values. It generalizes across continuous stocks and uses whole-trajectory feedback; the controller structure and spending guard remain authored. Real gains over the same untrained structure are distinguished from gains over fixed control. Three reference contexts pass the unchanged fresh-holdout gate; three remain rejected. Learned preferences are inspectable and adoption remains explicit, frozen, reversible and context-bound. Preserve old saves/experiments and the full economy. Current holdout is known; further tuning requires a new reservation. Fun/pacing remains an owner playtest question.
+
+## P7 opening clarity and review gate
+
+[P7_PLAYTEST](P7_PLAYTEST.md) records isolated before/after UI journeys and the implemented pass. Opening guidance now follows actual supply/growth/survey needs; a healthy biomass stock is not labelled a stall. Current capability indicators and jump links add no unlock gates or rewards. Construction/visible prices come before the habitat, whose team/actions precede optional goals/reserves/survey details. Projects preview remaining stocks; trial summaries expose practical trade-offs with all exact comparisons/checks retained. Same-policy adoption history now preserves manual return correctly. Economy/training/scoring/qualification and15s dwell are unchanged. The current loop is quick in scripted active time, so no artificial delay or output boost was added. Owner fun and understanding still need feedback; do not expand until that review.

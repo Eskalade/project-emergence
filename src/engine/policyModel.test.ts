@@ -152,7 +152,12 @@ describe('evaluated policy deployment', () => {
     const state = fixture(),
       { model, evidence } = proof(state);
     const first = adoptPolicy(state, model, evidence);
-    const second = adoptPolicy(first, model, evidence);
+    const distinct = structuredClone(model);
+    distinct.q[observation(state)]![1] = 11;
+    const second = adoptPolicy(first, distinct, {
+      ...evidence,
+      modelHash: modelHash(distinct),
+    });
     expect(revertPolicy(second).learnedPolicy).toBe(first.learnedPolicy);
     const loaded = loadSave(
       saveToString({ schemaVersion: 1, timestamp: 1, economy: second }),
@@ -321,10 +326,32 @@ it('runs an actually qualified v3 model identically in frozen trials and live qu
   expect(after.habitat!.metrics.insight).toBeCloseTo(expected.insight, 8);
   expect(after.habitat!.metrics.interruptedSeconds).toBe(expected.interrupted);
   expect(after.learnedPolicy).toBe(live.learnedPolicy);
+  const resumed = adoptPolicy(
+    configureHabitat(live, { mode: 'manual', action: 'gather' }),
+    measured.job.learner,
+    measured.report.evidence,
+  );
+  expect(resumed.previousLearnedPolicy).toBeUndefined();
+  expect(revertPolicy(resumed).habitat!.mode).toBe('manual');
   const established = runEpisode(live, newLearner(), 'established');
   expect(established.endingNutrients).toBeCloseTo(expected.endingNutrients, 8);
   expect(established.insight).toBeCloseTo(expected.insight, 8);
   expect(
     configureHabitat(after, { mode: 'manual', action: 'gather' }).habitat!.mode,
   ).toBe('manual');
+});
+
+it('keeps manual takeover recoverable when the same evaluated policy is resumed', () => {
+  const state = fixture(),
+    { model, evidence } = proof(state);
+  const adopted = adoptPolicy(state, model, evidence);
+  expect(adoptPolicy(adopted, model, evidence)).toBe(adopted);
+  const manual = configureHabitat(adopted, {
+    mode: 'manual',
+    action: 'explore',
+  });
+  const resumed = adoptPolicy(manual, model, evidence);
+  expect(resumed.previousLearnedPolicy).toBeUndefined();
+  expect(revertPolicy(resumed).habitat!.mode).toBe('manual');
+  expect(revertPolicy(resumed).habitat!.action).toBe('explore');
 });

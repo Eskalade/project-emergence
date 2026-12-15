@@ -1,3 +1,5 @@
+import { OpeningGuide } from './OpeningGuide';
+import { openingAdvice } from './openingAdvice';
 import { HabitatPanel } from './HabitatPanel';
 import {
   useCallback,
@@ -140,7 +142,10 @@ function buyable(
     const key = resource as ResourceId;
     const available = state.resources[key] ?? Infinity;
     if (available < cost!) {
-      return { ok: false, reason: `Needs ${cost} ${resource}` };
+      return {
+        ok: false,
+        reason: `Needs ${compact(cost! - available)} more ${resource}`,
+      };
     }
   }
   return { ok: true };
@@ -219,28 +224,6 @@ function allocationYield(type: AllocationType): ReactNode {
       .
     </span>
   );
-}
-
-// The game's own "next objective" hint, derived from the live state so the
-// player can always read the current bottleneck.
-function nextObjective(
-  state: EconomyState,
-  modifiers: ActiveModifier[],
-): string {
-  if (Object.keys(state.structures).length === 0) {
-    return 'Buy a Protective Membrane to start gathering nutrients.';
-  }
-  const rates = getEffectiveProductionRates(state, structures, modifiers);
-  if (rates.energy < 0 && !state.structures.ribosome) {
-    return 'Energy is running low. Build a Ribosome to convert nutrients into energy.';
-  }
-  if (rates.biomass < 0 && !state.structures.colony) {
-    return 'Population is stalling on biomass. Build a Colony Cluster to keep growing.';
-  }
-  if (state.resources.insight < 10) {
-    return 'Send explorers to gather insight for policies.';
-  }
-  return 'Unlock a policy, expand gathering, or grow the population.';
 }
 
 // The browser lock is held for the lifetime of this mounted game session.
@@ -589,7 +572,7 @@ function OwnedEconomyView() {
 
   const importRef = useRef<HTMLInputElement>(null);
   const [view, setView] = useState('Structures');
-  const [selectedId, setSelectedId] = useState<string | null>('membrane');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [pinned, setPinned] = useState(false);
   const selected = structures.find((item) => item.id === selectedId);
   const selectStructure = (id: string) => {
@@ -745,6 +728,16 @@ function OwnedEconomyView() {
             ))}
           </nav>
 
+          <div hidden={view !== 'Structures'}>
+            <OpeningGuide
+              state={state}
+              inspect={(id) => {
+                setSelectedId(id);
+                setPinned(true);
+              }}
+              showPolicies={() => setView('Policies')}
+            />
+          </div>
           <section
             className="panel allocation-panel"
             hidden={view !== 'Structures'}
@@ -892,9 +885,6 @@ function OwnedEconomyView() {
             </details>
           </section>
 
-          <div hidden={view !== 'Structures'}>
-            <HabitatPanel state={state} update={setState} />
-          </div>
           <section
             className="panel"
             hidden={view !== 'Structures'}
@@ -932,7 +922,11 @@ function OwnedEconomyView() {
                         {rateTags(structure.upkeep, -1)}
                       </span>
                       <span className="structure-state">
-                        {ok ? 'Build one' : reason}
+                        {ok
+                          ? Object.entries(structureCost(structure, count))
+                              .map(([id, n]) => `${compact(n!)} ${id}`)
+                              .join(' · ')
+                          : reason}
                       </span>
                     </button>
                     <button
@@ -1049,6 +1043,9 @@ function OwnedEconomyView() {
             )}
           </section>
 
+          <div hidden={view !== 'Structures'}>
+            <HabitatPanel state={state} update={setState} />
+          </div>
           <section
             className="panel"
             hidden={view !== 'Policies'}
@@ -1197,9 +1194,7 @@ function OwnedEconomyView() {
           <section>
             <p className="eyebrow">On the horizon</p>
             <h2>Next objective</h2>
-            <p className="objective">
-              {nextObjective(state, activeModifiers(state))}
-            </p>
+            <p className="objective">{openingAdvice(state).text}</p>
           </section>
           <section aria-labelledby="events-h">
             <h2 id="events-h">Event log</h2>

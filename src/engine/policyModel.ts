@@ -469,18 +469,33 @@ export function adoptPolicy(
   model: PolicyModel,
   evidence: Evidence,
 ): EconomyState {
-  if (!state.habitat?.team) return state;
+  if (!state.habitat?.team || !evidence) return state;
+  const existing = state.learnedPolicy;
+  const samePolicy =
+    !!existing &&
+    existing.evidence.modelHash === evidence.modelHash &&
+    existing.evidence.context === evidence.context;
+  const continuing = samePolicy && state.habitat.mode === 'learned';
   const slot: PolicySlot = {
     model,
     evidence,
-    returnMode: state.habitat.mode === 'manual' ? 'manual' : 'fixed',
-    returnAction: state.habitat.action,
+    returnMode: continuing
+      ? existing.returnMode
+      : state.habitat.mode === 'manual'
+        ? 'manual'
+        : 'fixed',
+    returnAction: continuing ? existing.returnAction : state.habitat.action,
   };
   if (!validSlot(slot) || policyMismatch(state, slot, true)) return state;
+  if (
+    continuing &&
+    JSON.stringify(existing.evidence) === JSON.stringify(evidence)
+  )
+    return state;
   const frozen = structuredClone(slot);
   return {
     ...state,
-    ...(state.learnedPolicy
+    ...(state.learnedPolicy && !samePolicy
       ? { previousLearnedPolicy: state.learnedPolicy }
       : {}),
     learnedPolicy: frozen,

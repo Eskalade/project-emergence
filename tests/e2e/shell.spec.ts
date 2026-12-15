@@ -560,6 +560,26 @@ test('learning rehearsal runs in isolation, persists on pause and presents an ho
     job: JSON.parse(localStorage.getItem('emergence/rehearsal/v3')!),
   }));
   expect(raw.job.learner.experiences).toBeGreaterThan(1000);
+  const detailed = page.getByRole('table', {
+    name: 'Detailed policy comparison',
+  });
+  await expect(detailed).not.toBeVisible();
+  await page
+    .getByText('Full comparison and decision checks', { exact: true })
+    .click();
+  await expect(
+    detailed.getByRole('rowheader', {
+      name: 'Original fixed reserve policy',
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(detailed.getByRole('rowheader')).toHaveCount(9);
+  await expect(page.locator('.learning-lab')).toContainText('at most 2 extra');
+  await expect(page.locator('.learning-lab')).toContainText('at most 1 extra');
+  await page
+    .getByText('Full comparison and decision checks', { exact: true })
+    .click();
+
   expect(raw.live.habitat.mode).toBe('manual');
   expect(raw.live.habitat.action).toBe('gather');
   expect(raw.live.habitat.metrics.insight).toBe(0);
@@ -573,9 +593,10 @@ test('learning rehearsal runs in isolation, persists on pause and presents an ho
     }),
   ).toBeVisible();
   await page.screenshot({
-    path: 'output/p6/learning-desktop.png',
+    path: 'output/p7/regression/learning-desktop.png',
     fullPage: true,
   });
+  await page.getByText('Goals and protected supplies', { exact: true }).click();
   await page
     .getByRole('spinbutton', { name: 'Protected energy', exact: true })
     .fill('15');
@@ -673,7 +694,7 @@ test('paid habitat surveys unlock a player-funded lagoon and persist its locatio
     page.getByRole('button', { name: 'Sheltered lagoon', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await page.screenshot({
-    path: 'output/p6/lagoon-desktop.png',
+    path: 'output/p7/regression/lagoon-desktop.png',
     fullPage: true,
   });
   for (const width of [390, 320]) {
@@ -685,7 +706,7 @@ test('paid habitat surveys unlock a player-funded lagoon and persist its locatio
     ).toBe(true);
     if (width === 390)
       await page.screenshot({
-        path: 'output/p6/lagoon-phone.png',
+        path: 'output/p7/regression/lagoon-phone.png',
         fullPage: true,
       });
   }
@@ -825,12 +846,18 @@ test('a genuinely qualified candidate can be adopted, survives reload, and yield
   });
   await expect(adopt).toBeEnabled();
   await adopt.click();
+  await expect(
+    page.getByRole('button', {
+      name: 'Policy controlling this team',
+      exact: true,
+    }),
+  ).toBeDisabled();
   await expect(page.locator('.habitat-response')).toContainText(
     'Learned policy',
   );
   await page.getByText('What the candidate learned', { exact: true }).click();
   await page.screenshot({
-    path: 'output/learning-fix/adopted-desktop.png',
+    path: 'output/p7/regression/adopted-desktop.png',
     fullPage: true,
   });
   for (const width of [390, 320]) {
@@ -842,7 +869,7 @@ test('a genuinely qualified candidate can be adopted, survives reload, and yield
     ).toBe(true);
     if (width === 390)
       await page.screenshot({
-        path: 'output/learning-fix/adopted-phone.png',
+        path: 'output/p7/regression/adopted-phone.png',
         fullPage: true,
       });
   }
@@ -850,6 +877,26 @@ test('a genuinely qualified candidate can be adopted, survives reload, and yield
   await expect(page.locator('.habitat-response')).toContainText(
     'Learned policy',
   );
+  await page.getByRole('button', { name: 'Explore', exact: true }).click();
+  await expect(page.locator('.habitat-response')).toContainText(
+    'Manual · explore',
+  );
+  await page
+    .getByText('Learning experiment · simulated rehearsals', { exact: true })
+    .click();
+  await page
+    .getByRole('button', { name: 'Evaluate frozen candidate', exact: true })
+    .click();
+  await expect(adopt).toBeEnabled();
+  await adopt.click();
+  await page
+    .getByRole('button', { name: 'Revert learned policy', exact: true })
+    .click();
+  await expect(page.locator('.habitat-response')).toContainText(
+    'Manual · explore',
+  );
+  await adopt.click();
+  await page.getByText('Goals and protected supplies', { exact: true }).click();
   await page
     .getByRole('spinbutton', { name: 'Protected nutrients', exact: true })
     .fill('25');
@@ -859,11 +906,151 @@ test('a genuinely qualified candidate can be adopted, survives reload, and yield
     'Manual · gather',
   );
   await page
-    .getByText('Learning experiment · simulated rehearsals', { exact: true })
-    .click();
-  await page
     .getByRole('button', { name: 'Revert learned policy', exact: true })
     .click();
   await expect(page.locator('.habitat-response')).toContainText('Manual');
   expect(errors).toEqual([]);
+});
+
+test('opening guide follows the real bottleneck and links inspect without spending supplies', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.clock.pauseAt(new Date());
+  await page.goto('/');
+  const guide = page.getByRole('region', { name: 'Opening guide' });
+  await expect(guide).toContainText('Start a nutrient supply');
+  await expect(
+    page.getByRole('region', { name: 'Structure details' }),
+  ).toHaveCount(0);
+  await page
+    .getByRole('link', { name: 'Show Protective Membrane', exact: true })
+    .click();
+  await expect(page.locator('.structure-count').first()).toHaveText('×0');
+  await expect(
+    page.getByRole('region', { name: 'Structure details' }),
+  ).toContainText('50 nutrients');
+  await page
+    .getByRole('button', { name: 'Build one Protective Membrane', exact: true })
+    .click();
+  await expect(guide).toContainText('Make energy sustainable');
+  await page
+    .getByRole('button', { name: 'Enter Tidal Shallows', exact: true })
+    .click();
+  await page
+    .getByRole('spinbutton', { name: 'Delegated team', exact: true })
+    .fill('4');
+  await page.clock.runFor(2500);
+  await page
+    .getByRole('button', { name: 'Build Energy Ribosome', exact: true })
+    .click();
+  await expect(guide).toContainText('Build an expedition buffer');
+  await page.clock.runFor(4000);
+  await expect(guide).toContainText('Chart this tide');
+  await expect(page.locator('.objective')).not.toContainText('stalling');
+  await expect(
+    page.getByRole('spinbutton', { name: 'Protected energy', exact: true }),
+  ).toHaveCount(0);
+  await page.getByText('Goals and protected supplies', { exact: true }).click();
+  await expect(
+    page.getByRole('spinbutton', { name: 'Protected energy', exact: true }),
+  ).toHaveValue('10');
+  await page.getByText('Goals and protected supplies', { exact: true }).click();
+  await page.getByText('Field surveys · 0/3 charted', { exact: true }).click();
+  await expect(
+    page.getByRole('progressbar', {
+      name: 'Nutrient pulse mapped',
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(guide).toContainText('Chart this tide');
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+});
+
+test('lagoon funding explains the operating buffer trade-off and remains an explicit purchase', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.clock.pauseAt(new Date());
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'emergence/economy/v1',
+      JSON.stringify({
+        schemaVersion: 1,
+        timestamp: 1,
+        economy: {
+          resources: {
+            nutrients: 85,
+            energy: 60,
+            biomass: 5,
+            insight: 5,
+            population: 5,
+          },
+          structures: { membrane: 1, ribosome: 1 },
+          allocations: { growth: 0, gathering: 1, exploration: 0 },
+          policies: {},
+          upgrades: {},
+          events: {},
+          habitat: {
+            id: 'tidal_shallows',
+            seed: 271828,
+            elapsedMs: 0,
+            team: 4,
+            mode: 'manual',
+            action: 'gather',
+            goal: 'steady',
+            nutrientFloor: 20,
+            energyFloor: 10,
+            reason: 'Manual gathering selected.',
+            interrupted: false,
+            metrics: {
+              insight: 0,
+              nutrientsGathered: 0,
+              energyGathered: 0,
+              nutrientsSpent: 0,
+              energySpent: 0,
+              interruptedSeconds: 0,
+            },
+            progress: {
+              zone: 'shallows',
+              lagoonUnlocked: false,
+              surveys: { incoming: 8, calm: 8, receding: 8 },
+            },
+          },
+        },
+      }),
+    ),
+  );
+  await page.goto('/');
+  const investment = page.getByRole('region', {
+    name: 'Sheltered lagoon investment',
+  });
+  await expect(investment).toContainText('After funding: 5.0 nutrients');
+  await expect(investment).toContainText('below your expedition reserves');
+  await expect(
+    page.getByRole('button', { name: 'Sheltered lagoon', exact: true }),
+  ).toHaveCount(0);
+  await page
+    .getByRole('button', { name: 'Establish sheltered lagoon', exact: true })
+    .click();
+  await expect(
+    page.getByRole('button', { name: 'Tidal shallows', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  const saved = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('emergence/economy/v1')!).economy,
+  );
+  expect(saved.resources.nutrients).toBe(5);
+  expect(saved.resources.energy).toBe(20);
+  expect(saved.resources.biomass).toBe(0);
+  expect(saved.habitat.progress.lagoonUnlocked).toBe(true);
+  expect(saved.habitat.progress.zone).toBe('shallows');
 });

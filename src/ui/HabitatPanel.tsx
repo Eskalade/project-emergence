@@ -16,6 +16,7 @@ import {
   chooseHabitatZone,
 } from '../engine/habitat';
 import type { EconomyState } from '../engine/economy';
+import { surveyOpportunity } from './openingAdvice';
 
 export function HabitatPanel({
   state,
@@ -29,12 +30,17 @@ export function HabitatPanel({
     update((current) => configureHabitat(current, patch));
   if (!h)
     return (
-      <section className="habitat-panel" aria-labelledby="habitat-h">
-        <h2 id="habitat-h">Tidal Shallows</h2>
-        <p className="hint">
-          A changing habitat for a small gathering and exploration team. Your
-          existing colony keeps running.
-        </p>
+      <section
+        className="habitat-panel habitat-entry"
+        aria-labelledby="habitat-h"
+      >
+        <div>
+          <h2 id="habitat-h">Tidal Shallows</h2>
+          <p className="hint">
+            A small expedition with changing tides, unique field surveys and
+            optional learned control.
+          </p>
+        </div>
         <button
           disabled={!state.structures.membrane}
           onClick={() => configure({})}
@@ -46,10 +52,11 @@ export function HabitatPanel({
         )}
       </section>
     );
-  const tide = tideAt(h);
-  const progress = h.progress ?? initialProgress();
+  const tide = tideAt(h),
+    progress = h.progress ?? initialProgress(),
+    charted = discoveryCount(h);
   const canFund =
-    discoveryCount(h) === 3 &&
+    charted === 3 &&
     Object.entries(lagoonProjectCost).every(
       ([key, cost]) =>
         state.resources[key as keyof typeof lagoonProjectCost] >= cost,
@@ -58,6 +65,11 @@ export function HabitatPanel({
     Math.floor(state.resources.population) -
     Object.values(state.allocations).reduce((a, b) => a + b, 0) -
     h.team;
+  const afterNutrients =
+      state.resources.nutrients - lagoonProjectCost.nutrients,
+    afterEnergy = state.resources.energy - lagoonProjectCost.energy;
+  const crossesFloor =
+    afterNutrients < h.nutrientFloor || afterEnergy < h.energyFloor;
   return (
     <section className="habitat-panel" aria-labelledby="habitat-h">
       <div className="habitat-heading">
@@ -69,67 +81,6 @@ export function HabitatPanel({
       <p className="hint">
         {tide.phase.cue} Tide bonuses affect this team only.
       </p>
-      <section aria-label="Habitat discoveries">
-        <h3>Chart a sheltered lagoon</h3>
-        <p className="hint">
-          Fund exploration in each tide phase to chart a route. Basic
-          exploration earns insight; these field surveys belong to the habitat
-          team. Bigger teams chart faster; interrupted expeditions count only
-          funded effort.
-        </p>
-        {fieldSurveys.map((s) => (
-          <div key={s.phase}>
-            <label>
-              {s.name} ·{' '}
-              {Math.floor(
-                (100 * progress.surveys[s.phase]) / surveyEffortRequired,
-              )}
-              % surveyed{' '}
-              <progress
-                aria-label={s.name}
-                max={surveyEffortRequired}
-                value={progress.surveys[s.phase]}
-              />
-            </label>
-            <p className="hint">{s.detail}</p>
-          </div>
-        ))}
-        {!progress.lagoonUnlocked ? (
-          <>
-            <button
-              disabled={!canFund}
-              onClick={() => update(completeLagoonProject)}
-            >
-              Establish sheltered lagoon · 80 nutrients / 40 energy / 5 biomass
-            </button>
-            <p className="hint">
-              Requires all three surveys. Pay once when you choose; nothing is
-              spent automatically.
-            </p>
-          </>
-        ) : (
-          <div
-            className="habitat-actions"
-            role="group"
-            aria-label="Foraging location"
-          >
-            {(['shallows', 'lagoon'] as const).map((zone) => (
-              <button
-                key={zone}
-                aria-pressed={progress.zone === zone}
-                onClick={() => update((s) => chooseHabitatZone(s, zone))}
-              >
-                {zone === 'shallows' ? 'Tidal shallows' : 'Sheltered lagoon'}
-              </button>
-            ))}
-            <p className="hint">
-              The lagoon offers steadier gathering and cheaper exploration, with
-              lower peak insight yields. The shallows retain stronger tidal
-              opportunities.
-            </p>
-          </div>
-        )}
-      </section>
       <div className="habitat-controls">
         <label>
           Delegated team{' '}
@@ -141,27 +92,10 @@ export function HabitatPanel({
             onChange={(e) => configure({ team: Number(e.target.value) })}
           />
         </label>
-        <span className="hint">{free} unassigned · up to 4 delegated</span>
-        <label>
-          Protected nutrients{' '}
-          <input
-            type="number"
-            min="0"
-            value={h.nutrientFloor}
-            onChange={(e) =>
-              configure({ nutrientFloor: Number(e.target.value) })
-            }
-          />
-        </label>
-        <label>
-          Protected energy{' '}
-          <input
-            type="number"
-            min="0"
-            value={h.energyFloor}
-            onChange={(e) => configure({ energyFloor: Number(e.target.value) })}
-          />
-        </label>
+        <span className="hint">
+          {h.team} on expedition · {free} unassigned · ordinary allocations stay
+          separate
+        </span>
       </div>
       <div
         className="habitat-actions"
@@ -181,19 +115,6 @@ export function HabitatPanel({
                 : 'Explore'}
           </button>
         ))}
-      </div>
-      <div className="habitat-controls">
-        <label>
-          Foraging goal{' '}
-          <select
-            value={h.goal}
-            onChange={(e) => configure({ goal: e.target.value as ForageGoal })}
-          >
-            <option value="steady">Steady discoveries</option>
-            <option value="discovery">Rapid discovery</option>
-            <option value="reserves">Reliable reserves</option>
-          </select>
-        </label>
         <button
           aria-pressed={h.mode === 'fixed'}
           onClick={() =>
@@ -206,19 +127,164 @@ export function HabitatPanel({
       <p className="habitat-response">
         {h.team === 0
           ? 'No team assigned. Assign unallocated population to begin.'
-          : `${h.mode === 'fixed' ? 'Fixed rule' : h.mode === 'learned' ? 'Learned policy' : 'Manual'} · ${h.action}. ${h.reason}`}
-      </p>
-      <p className="hint">
-        Fixed rules reconsider every 5 seconds. Split assigns half the team
-        (rounded down) to exploration. Learned control, when qualified and
-        explicitly adopted, holds choices for 15 seconds. Manual controls take
-        over immediately.
+          : h.mode === 'learned'
+            ? `Learned policy · ${h.action}. Next decision in ${Math.max(0, Math.ceil(((h.decisionUntilMs ?? h.elapsedMs) - h.elapsedMs) / 1000))}s. Manual actions take over immediately.`
+            : h.mode === 'manual'
+              ? `Manual · ${h.action}. You choose when to change jobs.`
+              : `Fixed rule · ${h.action}. ${h.reason}`}
       </p>
       {h.interrupted && (
         <p className="cannot" role="status">
-          Exploration is supply-limited. Gather or reduce the expedition team to
-          replenish supplies.
+          Exploration is supply-limited. Gather to rebuild supplies; colony
+          upkeep continues and no individuals are lost.
         </p>
+      )}
+      <p className="survey-opportunity">{surveyOpportunity(state)}</p>
+      <details className="habitat-options">
+        <summary>Goals and protected supplies</summary>
+        <div className="habitat-controls">
+          <label>
+            Foraging goal{' '}
+            <select
+              value={h.goal}
+              onChange={(e) =>
+                configure({ goal: e.target.value as ForageGoal })
+              }
+            >
+              <option value="steady">Steady discoveries</option>
+              <option value="discovery">Rapid discovery</option>
+              <option value="reserves">Reliable reserves</option>
+            </select>
+          </label>
+          <label>
+            Protected nutrients{' '}
+            <input
+              type="number"
+              min="0"
+              value={h.nutrientFloor}
+              onChange={(e) =>
+                configure({ nutrientFloor: Number(e.target.value) })
+              }
+            />
+          </label>
+          <label>
+            Protected energy{' '}
+            <input
+              type="number"
+              min="0"
+              value={h.energyFloor}
+              onChange={(e) =>
+                configure({ energyFloor: Number(e.target.value) })
+              }
+            />
+          </label>
+        </div>
+        <p className="hint">
+          Explorers spend only supplies above these limits. Purchases and colony
+          upkeep can use them. Fixed rules reconsider every 5 seconds; adopted
+          learned decisions last 15 seconds. Manual buttons take over
+          immediately. Changing these settings pauses learned control until the
+          new setup is evaluated.
+        </p>
+      </details>
+      <details className="survey-details">
+        <summary>Field surveys · {charted}/3 charted</summary>
+        <section aria-label="Habitat discoveries">
+          <p className="hint">
+            Paid exploration charts the current tide. Bigger teams chart faster;
+            interrupted expeditions count only funded effort. Basic exploration
+            earns insight without these surveys.
+          </p>
+          {fieldSurveys.map((s) => (
+            <div key={s.phase}>
+              <label>
+                {s.name} ·{' '}
+                {Math.floor(
+                  (100 * progress.surveys[s.phase]) / surveyEffortRequired,
+                )}
+                % surveyed
+                <progress
+                  aria-label={s.name}
+                  max={surveyEffortRequired}
+                  value={progress.surveys[s.phase]}
+                />
+              </label>
+              <p className="hint">{s.detail}</p>
+            </div>
+          ))}
+        </section>
+      </details>
+      {charted === 3 && !progress.lagoonUnlocked && (
+        <section
+          className="lagoon-project"
+          aria-label="Sheltered lagoon investment"
+        >
+          <h3>Choose a calmer foraging ground</h3>
+          <p className="hint">
+            Steadier gathering and at least 25% cheaper expeditions, with lower
+            peak insight than the shallows. You keep access to both locations.
+          </p>
+          <p>Cost: 80 nutrients · 40 energy · 5 biomass</p>
+          <button
+            disabled={!canFund}
+            onClick={() => update(completeLagoonProject)}
+          >
+            Establish sheltered lagoon
+          </button>
+          {canFund ? (
+            <>
+              <p className="hint">
+                After funding: {afterNutrients.toFixed(1)} nutrients ·{' '}
+                {afterEnergy.toFixed(1)} energy ·{' '}
+                {(state.resources.biomass - 5).toFixed(1)} biomass.
+              </p>
+              {crossesFloor && (
+                <p className="cannot">
+                  This purchase leaves supplies below your expedition reserves.
+                  Gathering first keeps a larger operating buffer; funding now
+                  may pause exploration.
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="hint">
+              Still needed:{' '}
+              {Object.entries(lagoonProjectCost)
+                .filter(
+                  ([key, cost]) =>
+                    state.resources[key as keyof typeof lagoonProjectCost] <
+                    cost,
+                )
+                .map(
+                  ([key, cost]) =>
+                    `${(cost - state.resources[key as keyof typeof lagoonProjectCost]).toFixed(1)} ${key}`,
+                )
+                .join(' · ')}
+              . Pay once when you choose.
+            </p>
+          )}
+        </section>
+      )}
+      {progress.lagoonUnlocked && (
+        <div
+          className="habitat-actions"
+          role="group"
+          aria-label="Foraging location"
+        >
+          {(['shallows', 'lagoon'] as const).map((zone) => (
+            <button
+              key={zone}
+              aria-pressed={progress.zone === zone}
+              onClick={() => update((s) => chooseHabitatZone(s, zone))}
+            >
+              {zone === 'shallows' ? 'Tidal shallows' : 'Sheltered lagoon'}
+            </button>
+          ))}
+          <p className="hint">
+            Lagoon: steadier gathering and cheaper expeditions. Shallows: higher
+            tidal peaks. Location changes pause learned control.
+          </p>
+        </div>
       )}
       <details>
         <summary>Costs and results</summary>
@@ -229,13 +295,8 @@ export function HabitatPanel({
           nutrients and {(expedition.energy * tide.phase.cost).toFixed(2)}{' '}
           energy. Per gatherer/s:{' '}
           {(expedition.gatherNutrients * tide.phase.gather).toFixed(2)}{' '}
-          nutrients + {expedition.gatherEnergy} energy.
-        </p>
-        <p className="hint">
-          Reserves restrict expedition spending only. Colony upkeep and your
-          purchases may cross them. Supply shortage slows or pauses exploration
-          without deaths; paused explorers stay assigned until you redirect
-          them.
+          nutrients + {expedition.gatherEnergy} energy. Split sends half the
+          team, rounded down, exploring.
         </p>
         <dl className="habitat-metrics">
           <dt>Team insight earned</dt>
@@ -254,8 +315,8 @@ export function HabitatPanel({
           <dd>{h.metrics.interruptedSeconds.toFixed(1)}s</dd>
         </dl>
         <p className="hint">
-          Totals since entering this habitat; changing modes does not reset
-          them. These are live results, not a controlled policy comparison.
+          Totals since entering this habitat; settings do not reset them. These
+          live totals are separate from controlled simulated comparisons.
         </p>
       </details>
       <details>
@@ -263,8 +324,9 @@ export function HabitatPanel({
         <p className="hint">
           Real tides replenish pools and alter conditions. This fast three-phase
           cycle, insight resource and centrally directed team simplify that
-          ecology; fixed rules are authored automation, not microbial
-          intelligence or reinforcement learning.
+          ecology. Fixed rules are authored automation; the learning experiment
+          fits responses from simulated outcomes, rather than modelling
+          microbial intelligence.
         </p>
       </details>
       <LearningLab state={state} update={update} />

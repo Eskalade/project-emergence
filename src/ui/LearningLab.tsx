@@ -1,3 +1,5 @@
+import { gatheringBalance } from './openingAdvice';
+import { trialReasons, insightComparison } from './learningPresentation';
 import { useEffect, useRef, useState } from 'react';
 import { tidalPhases } from '../content/habitat';
 import type { EconomyState } from '../engine/economy';
@@ -157,18 +159,46 @@ export function LearningLab({
           returnAction: 'gather' as const,
         }
       : null;
-  const mismatch = slot ? policyMismatch(state, slot, true) : null;
+  const controlling =
+    !!slot &&
+    state.habitat?.mode === 'learned' &&
+    state.learnedPolicy?.evidence.modelHash === slot.evidence.modelHash &&
+    !policyMismatch(state, state.learnedPolicy);
+  const mismatch =
+    slot && !controlling ? policyMismatch(state, slot, true) : null;
+  const balance = gatheringBalance(state);
   const canAdopt =
-    !!slot && validSlot(slot) && !mismatch && !running && !!state.habitat?.team;
+    !!slot &&
+    validSlot(slot) &&
+    !mismatch &&
+    !running &&
+    !controlling &&
+    !!state.habitat?.team;
   return (
     <details className="learning-lab">
       <summary>Learning experiment · simulated rehearsals</summary>
       <p className="hint">
-        Train on a frozen copy of your colony, then compare nine controllers on
-        12 matching unseen scenarios. It learns supply targets for each tide
-        from whole expedition outcomes. Surveys, insight, shortages and
-        switching all count. Nothing here spends live resources. Training pauses
-        when this page is hidden; resume it explicitly.
+        Try a learned foraging approach on a copy of your colony, then decide
+        whether it is worth adopting. Trials spend no live supplies and award no
+        live discoveries. Manual and fixed control keep working.
+      </p>
+      {balance.energy < -0.001 && (
+        <p className="cannot" role="status">
+          Even while the team gathers, full operating energy use exceeds income.
+          Consider energy production before training; learning cannot create a
+          missing supply.
+        </p>
+      )}
+      {balance.nutrients < -0.001 && (
+        <p className="cannot" role="status">
+          This tide's gathering cannot cover full operating nutrient demand. Add
+          supply, reduce demand or build a buffer before relying on a trial.
+        </p>
+      )}
+      <p className="hint">
+        Finish your current build first: structures, allocations and goal
+        changes make the earlier comparison stale. Training pauses when hidden;
+        resume it explicitly.
       </p>
       <div className="habitat-actions">
         <button
@@ -226,9 +256,7 @@ export function LearningLab({
                 : 'Comparing frozen policies'
               : 'Experiment paused / completed'}{' '}
             · {job.learner.episodes}/{TRAINING_EPISODES} rehearsals ·{' '}
-            {job.learner.experiences} experienced decisions ·{' '}
-            {job.learner.generations} policy updates · {comparisons}/12
-            comparisons
+            {comparisons}/12 comparisons
           </p>
           <progress
             max={TRAINING_EPISODES}
@@ -293,31 +321,30 @@ export function LearningLab({
               ? 'Candidate passed the comparison gate'
               : 'Candidate has not cleared the comparison gate'}
           </h3>
+          <p className="trial-result-lead">{insightComparison(report)}</p>
           <p className="hint">
-            Mean per three-cycle rehearsal. Score = team insight + 12 per new
-            survey − goal-dependent supply interruption penalty − 0.25 per
-            switch. This score is an evaluation tool, not a currency.
+            Mean per simulated three-cycle expedition. Compare discoveries,
+            supply pauses and job changes as well as insight; a larger score is
+            not a resource payout.
           </p>
           <div className="comparison-scroll">
-            <table>
+            <table aria-label="Practical trial comparison">
               <thead>
                 <tr>
                   <th>Controller</th>
-                  <th>Score</th>
                   <th>Insight</th>
                   <th>Surveys</th>
-                  <th>Interrupted (s)</th>
-                  <th>Switches</th>
+                  <th>Supply pauses (s)</th>
+                  <th>Job changes</th>
                 </tr>
               </thead>
               <tbody>
-                {CONTROLLERS.map((name) => (
+                {(['learned', 'survey', 'established'] as const).map((name) => (
                   <tr key={name}>
                     <th>{names[name]}</th>
-                    <td>{report.means[name].score.toFixed(2)}</td>
-                    <td>{report.means[name].insight.toFixed(2)}</td>
+                    <td>{report.means[name].insight.toFixed(1)}</td>
                     <td>{report.means[name].discoveries.toFixed(2)}</td>
-                    <td>{report.means[name].interrupted.toFixed(2)}</td>
+                    <td>{report.means[name].interrupted.toFixed(1)}</td>
                     <td>{report.means[name].switches.toFixed(1)}</td>
                   </tr>
                 ))}
@@ -326,18 +353,15 @@ export function LearningLab({
           </div>
           {report.failures.length > 0 && (
             <ul className="cannot">
-              {report.failures.map((f) => (
+              {trialReasons(report.failures).map((f) => (
                 <li key={f}>{f}</li>
               ))}
             </ul>
           )}
           <p className="hint">
-            Adoption requires 5% more score than both survey-aware fixed and
-            established control, no survey loss, at least 95% of their insight,
-            bounded interruptions and switching, no major paired regression, and
-            every ending above protected reserves. Your current build,
-            population and starting supplies must also match the evaluated
-            range. Passing is limited evidence, not a promise of optimal play.
+            {report.improved
+              ? 'The candidate cleared every decision check for its snapshot. Adopt it only if the trade-offs below suit your next investment.'
+              : 'This trial cost no live supplies. Keep manual or fixed control, or change the colony before trying again.'}
           </p>
           {mismatch && (
             <p className="cannot">
@@ -351,7 +375,9 @@ export function LearningLab({
                 update((s) => adoptPolicy(s, job.learner, report.evidence));
             }}
           >
-            Adopt evaluated policy
+            {controlling
+              ? 'Policy controlling this team'
+              : 'Adopt evaluated policy'}
           </button>
           <p className="hint">
             Live learning is frozen: no random experiments. Decisions last 15
@@ -359,6 +385,60 @@ export function LearningLab({
             unsupported colony settings restore fixed rules. Quarter-second
             spending protection remains active. Manual takeover is immediate.
           </p>
+          <details>
+            <summary>Full comparison and decision checks</summary>
+            <p className="hint">
+              Score = team insight + 12 per new survey − goal-dependent
+              supply-interruption penalty − 0.25 per switch. This score is an
+              evaluation tool, not a currency. All nine controllers use the same
+              starting worlds; candidate policies are frozen during scoring.
+            </p>{' '}
+            <div className="comparison-scroll">
+              <table aria-label="Detailed policy comparison">
+                <thead>
+                  <tr>
+                    <th>Controller</th>
+                    <th>Score</th>
+                    <th>Insight</th>
+                    <th>Surveys</th>
+                    <th>Interrupted (s)</th>
+                    <th>Switches</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {CONTROLLERS.map((name) => (
+                    <tr key={name}>
+                      <th>{names[name]}</th>
+                      <td>{report.means[name].score.toFixed(2)}</td>
+                      <td>{report.means[name].insight.toFixed(2)}</td>
+                      <td>{report.means[name].discoveries.toFixed(2)}</td>
+                      <td>{report.means[name].interrupted.toFixed(2)}</td>
+                      <td>{report.means[name].switches.toFixed(1)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="hint">
+              Adoption requires at least 5% more score than both survey-aware
+              fixed and established control, no survey loss, at least 95% of
+              their insight, at most 2 extra supply-pause seconds, and at most 1
+              extra job change. Every ending must stay above protected reserves,
+              with no paired score loss greater than 20%. Your current build,
+              population and starting supplies must also match the evaluated
+              range. Passing is limited evidence, not a promise of optimal play.
+            </p>
+            <ul className="cannot">
+              {report.failures.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+            <p className="hint">
+              {job?.learner.experiences} experienced decisions and{' '}
+              {job?.learner.generations} completed fitting generations. Exact
+              diagnostic evidence is retained with this comparison.
+            </p>
+          </details>
           <details>
             <summary>Paired results and trade-offs</summary>
             <p className="hint">
