@@ -1,6 +1,6 @@
 import { gatheringBalance } from './openingAdvice';
 import { trialReasons, insightComparison } from './learningPresentation';
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { tidalPhases } from '../content/habitat';
 import type { EconomyState } from '../engine/economy';
 import {
@@ -60,7 +60,7 @@ export function LearningLab({
   const [error, setError] = useState(saved.error);
   const worker = useRef<Worker | null>(null);
   const active = useRef(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const w = new Worker(
       new URL('../engine/learning.worker.ts', import.meta.url),
       { type: 'module' },
@@ -131,6 +131,8 @@ export function LearningLab({
     document.addEventListener('visibilitychange', visibility);
     window.addEventListener('pagehide', pause);
     return () => {
+      w.onmessage = null;
+      w.onerror = null;
       w.terminate();
       worker.current = null;
       document.removeEventListener('visibilitychange', visibility);

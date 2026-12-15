@@ -12,6 +12,14 @@ Public development repository, retained for GitHub Pages under D38. The M1/M2 op
 
 Implemented work covers save recovery, active-play timing and the compact dashboard under D27–D34; see [recovery, dashboard and first Living Policy plan](docs/IMPLEMENTATION_PLAN.md). P1–P7 are merged and deployed. Tidal Shallows adds an opt-in manual/fixed foraging team with visible tide changes and reserve-limited expeditions; a separate background learning lab trains/evaluates experimental policies. P6 adds habitat-only surveys and a player-funded sheltered lagoon, smoother learned decisions and conditional reversible adoption. The v3 repair learns tide-specific reserve preferences from whole-expedition outcomes. Qualified sustainable/opening/lagoon policies can be explicitly adopted; weaker candidates remain rejected. Manual/fixed play remains available. See [learning results](docs/LEARNING_RESULTS.md). The interface now has compact structure buttons, a resource dashboard, inspectable purchase details and a saved event log. Progress pauses while closed or hidden; no offline rewards are planned. P7 adds an opening guide, clearer expedition/trial controls and project buffer previews; [playtest results](docs/P7_PLAYTEST.md) distinguish scripted timings from human enjoyment. See [current status](docs/STATUS.md) for evidence and handoff.
 
+## Saves and replaying
+
+Progress is stored locally in this browser/profile for this site, without an account or server. The game autosaves roughly every second and on hide/leave; hidden/closed time earns no progress. Another tab waits for the active game tab to close. Clearing browser site data can erase saves.
+
+**Export save** downloads a JSON backup of the colony, including adopted policies. **Load save** validates that file before replacing the colony; invalid imports keep current progress. Unfinished learning rehearsals are stored separately and are not included in the colony export. Use export/load to transfer progress between devices or between localhost and Pages.
+
+**Reset game** opens a confirmation before starting a fresh colony. It clears progress, allocation preferences and all saved rehearsal versions in this browser. There is no prestige reward. The previous colony is kept as a safety copy: open Reset game again and choose **Export previous colony**, then cancel and use Load save to restore that file. This copy is replaced by the next reset; export it for a permanent backup. No reset occurs merely by opening or cancelling the dialog.
+
 ## Development
 
 Use Node.js 24 and npm. From a checkout:

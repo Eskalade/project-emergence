@@ -1,3 +1,9 @@
+import {
+  GAME_KEY as STORAGE_KEY,
+  PREFS_KEY as PREFS_STORAGE_KEY,
+  PRE_RESET_KEY,
+  resetGame,
+} from './gameStorage';
 import { OpeningGuide } from './OpeningGuide';
 import { openingAdvice } from './openingAdvice';
 import { HabitatPanel } from './HabitatPanel';
@@ -48,9 +54,7 @@ import { events } from '../content/events';
 const POLICY_BY_ID = Object.fromEntries(policies.map((p) => [p.id, p]));
 const EVENT_BY_ID = Object.fromEntries(events.map((e) => [e.id, e]));
 
-const STORAGE_KEY = 'emergence/economy/v1';
 const TICK_MS = 250;
-const PREFS_STORAGE_KEY = 'emergence/economy/prefs/v1';
 
 type AllocationTargets = Record<AllocationType, number | null>;
 
@@ -288,6 +292,15 @@ function OwnedEconomyView() {
     latestState.current = state;
   }, [state]);
 
+  const resetDialog = useRef<HTMLDialogElement>(null);
+  const [resetError, setResetError] = useState('');
+  const [hasResetBackup, setHasResetBackup] = useState(() => {
+    try {
+      return Boolean(localStorage.getItem(PRE_RESET_KEY));
+    } catch {
+      return false;
+    }
+  });
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
 
@@ -539,6 +552,51 @@ function OwnedEconomyView() {
     URL.revokeObjectURL(url);
   }
 
+  function startOver() {
+    try {
+      const fresh = resetGame(localStorage, latestState.current);
+      // Update before React renders: lifecycle autosaves must never write the
+      // discarded colony back over the newly committed save.
+      latestState.current = fresh;
+      setState(fresh);
+      setPriority(DEFAULT_PRIORITY);
+      setTargets(defaultTargets());
+      setShift('1');
+      setView('Structures');
+      setSelectedId(null);
+      setPinned(false);
+      setSaveError('');
+      setHasResetBackup(true);
+      resetDialog.current?.close();
+      showToast(
+        'New colony started. Your previous colony can be exported from Reset game.',
+      );
+    } catch (error) {
+      setResetError(
+        error instanceof Error
+          ? error.message
+          : 'Reset failed. Export your colony before closing.',
+      );
+    }
+  }
+
+  function exportResetBackup() {
+    try {
+      const raw = localStorage.getItem(PRE_RESET_KEY);
+      if (!raw) throw new Error('Missing backup');
+      const url = URL.createObjectURL(
+        new Blob([raw], { type: 'application/json' }),
+      );
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'emergence-before-reset.json';
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setResetError('The previous colony could not be exported.');
+    }
+  }
+
   function importSave(file: File) {
     const reader = new FileReader();
     reader.onload = () => {
@@ -632,6 +690,15 @@ function OwnedEconomyView() {
           <button type="button" onClick={() => importRef.current?.click()}>
             Load save
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              setResetError('');
+              resetDialog.current?.showModal();
+            }}
+          >
+            Reset game
+          </button>
           <input
             ref={importRef}
             type="file"
@@ -645,6 +712,45 @@ function OwnedEconomyView() {
           />
         </div>
       </header>
+      <dialog
+        ref={resetDialog}
+        className="reset-dialog"
+        aria-labelledby="reset-title"
+        aria-describedby="reset-description"
+      >
+        <h2 id="reset-title">Start a new colony?</h2>
+        <p id="reset-description">
+          This resets all colony progress, policies, discoveries, allocation
+          preferences and learning rehearsals in this browser. There is no
+          prestige reward.
+        </p>
+        <p>
+          A safety copy of your current colony will be kept here. It is replaced
+          the next time you reset. Export a save to keep a permanent copy;
+          unfinished rehearsals are not included.
+        </p>
+        {resetError && <p role="alert">{resetError}</p>}
+        <div className="reset-actions">
+          <button
+            type="button"
+            autoFocus
+            onClick={() => resetDialog.current?.close()}
+          >
+            Cancel
+          </button>
+          <button type="button" onClick={exportSave}>
+            Export save
+          </button>
+          {hasResetBackup && (
+            <button type="button" onClick={exportResetBackup}>
+              Export previous colony
+            </button>
+          )}
+          <button type="button" className="danger-button" onClick={startOver}>
+            Reset and start over
+          </button>
+        </div>
+      </dialog>
       {toast && (
         <div className="toast" role="status">
           {toast}

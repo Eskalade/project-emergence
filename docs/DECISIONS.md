@@ -149,3 +149,7 @@ Scope selected from baseline observations is in [P7_PLAYTEST](P7_PLAYTEST.md). I
 | D38 | Accepted repository/release task | The owner explicitly requested committing P7, merging everything to main and deploying GitHub Pages. This authorises publishing the accumulated local history (including the prior owner commits/checkpoint), a reviewed PR merge after exact-head CI, and Pages deployment/verification. GitHub already reports the repository as public. The owner clarified that public visibility is needed for Pages; after explaining that GitHub Free requires public source while paid plans support private source, the existing public repository is retained for this release. This supersedes D11’s private-source requirement for this repository. Do not change visibility without further approval. |
 
 Release outcome: PR #8 merged after exact-head CI; Pages deployed and live-verified. See [release evidence](RELEASE_2026-12-15.md).
+
+## Optional replay reset — 15 December 2026
+
+D39 — Accepted: the owner requested a reset button for browser playtesting, then explicitly requested commit, merge and Pages redeployment after implementation. Add confirmed voluntary replay reset, clearing the current colony, allocation preferences and saved rehearsals. Preserve an exportable pre-reset colony snapshot; cancellation/storage failure must retain current progress. No prestige reward, forced reset, learner/balance change or dependency is included. D21 exact-head CI still applies.
