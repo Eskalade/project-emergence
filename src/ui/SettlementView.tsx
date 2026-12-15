@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { HumanCamp } from '../engine/campaign';
 import {
   CAMP,
@@ -43,6 +43,18 @@ export function SettlementView({
 }) {
   const [selected, setSelected] = useState<Selection | null>(null),
     [pinned, setPinned] = useState(false);
+  useEffect(() => {
+    // A completed purchase can disable the focused button and return focus to
+    // the document. Escape must still close this mounted chapter's inspector.
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSelected(null);
+        setPinned(false);
+      }
+    };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, []);
   const rates = campRates(camp),
     supply = campSupply(camp),
     arrival = arrivalStatus(camp),
@@ -110,15 +122,7 @@ export function SettlementView({
       />
     ));
   return (
-    <div
-      className="origins-layout settlement-layout"
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') {
-          setSelected(null);
-          setPinned(false);
-        }
-      }}
-    >
+    <div className="origins-layout settlement-layout">
       <aside className="resource-sidebar" aria-label="Settlement resources">
         <h2>Resources</h2>
         <ul className="settlement-resources">

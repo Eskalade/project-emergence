@@ -360,6 +360,14 @@ test('touch discovery inspection shows costs without spending and requires the e
   await expect(
     page.getByRole('button', { name: 'Build Stone Camp', exact: true }),
   ).toBeVisible();
+  // Chromium can release focus when the just-used research button disables.
+  // Escape must still close the inspector when focus has returned to the body.
+  await page.evaluate(() =>
+    (document.activeElement as HTMLElement | null)?.blur(),
+  );
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe(
+    'BODY',
+  );
   await page.keyboard.press('Escape');
   await expect(detail).toHaveCount(0);
 });

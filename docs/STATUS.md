@@ -170,6 +170,8 @@ The plan proposes tabular Q-learning and isolated seeded rehearsals from frozen 
 
 Sequence: R1 save safety → R2 accounting/time → U1 dashboard → L1 habitat/manual baseline → L2 learning experiment → L3 training/adoption UI → L4 fun/pacing review. See [BACKLOG](BACKLOG.md) and the plan's task briefs.
 
+S4 CI follow-up: initial run49598545429 passed all code/audit checks and40/41 browser journeys but failed Escape after touch research on Linux Chromium. Reproduced locally by blurring the newly disabled research button; the inspector only listened inside its own view. It now registers a cleaned-up window key handler while the settlement is mounted, so Escape also works after focus returns to the document. The original close assertion is retained and explicitly exercises body focus. The strengthened regression and full41/41 browser suite now pass locally in28.8s; full check again passes161 units. Exact-head CI follow-up is recorded in the PR.
+
 ## Handoff
 
 - Branch / commit: `codex/s4-discoveries`, based on S3 merge `1afec69`; git history/PR record implementation and merge identity. Historical research/reset-report worktrees remain untouched.
