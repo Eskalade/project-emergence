@@ -45,3 +45,7 @@ After publication, confirm the Pages build/deployment status and published branc
 ## Campaign compatibility (S1)
 
 Read [S1_CAMPAIGN](S1_CAMPAIGN.md) before editing save/session code. The existing `emergence/economy/v1` storage and Web Lock key is deliberately retained for schema2 payloads. Both schema1 and2 load through one validator/migrator; future versions fail non-destructively. `economy` remains the full biological state; `campaign` holds chapter metadata and a separate human foundation. Do not rename biological resource IDs into human materials, adopt tidal models into humanity, run two chapter clocks or replace protected original archives. Human initial assignments do not generate resources until S3 is implemented.
+
+## S2 origin profiles
+
+Read [S2_ORIGINS](S2_ORIGINS.md) before changing campaign origins. Schema2's additive originsVersion marker distinguishes new short-route starts from established colonies; missing/future values must never silently erase old content. Protected pre-S2 raw copies live alongside schema1 originals. All application purchases use campaignPurchase; the recovery view and simulation use the same originDefinitions. Existing learning fixtures exercise legacy accounting and must not inherit the short route's paused-producer recovery mode. Browser tests for legacy systems explicitly import a legacy colony; origins.spec.ts covers the true fresh route.

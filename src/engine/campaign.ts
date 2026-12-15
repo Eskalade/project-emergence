@@ -28,13 +28,27 @@ export interface CampaignState {
   activeChapter: Chapter;
   originRoute: 'standard' | 'legacy';
   originsComplete: boolean;
+  originsVersion?: 1;
+  originsResting?: boolean;
   human: HumanCamp | null;
+}
+export function extendedOrigins(economy: EconomyState): boolean {
+  return (
+    !!economy.habitat ||
+    economy.allocations.exploration > 0 ||
+    Object.entries(economy.structures).some(
+      ([id, n]) => n > 0 && !['membrane', 'ribosome', 'colony'].includes(id),
+    ) ||
+    Object.values(economy.policies ?? {}).some(Boolean) ||
+    Object.values(economy.upgrades ?? {}).some(Boolean)
+  );
 }
 export function newCampaign(legacy = false): CampaignState {
   return {
     activeChapter: 'origins',
     originRoute: legacy ? 'legacy' : 'standard',
     originsComplete: false,
+    ...(legacy ? {} : { originsVersion: 1 as const, originsResting: false }),
     human: null,
   };
 }
@@ -176,6 +190,13 @@ export function validCampaign(value: unknown): value is CampaignState {
     (value.activeChapter !== 'origins' && value.activeChapter !== 'human') ||
     (value.originRoute !== 'standard' && value.originRoute !== 'legacy') ||
     typeof value.originsComplete !== 'boolean'
+  )
+    return false;
+  if (value.originsVersion !== undefined && value.originsVersion !== 1)
+    return false;
+  if (
+    value.originsResting !== undefined &&
+    typeof value.originsResting !== 'boolean'
   )
     return false;
   if (value.human !== null && !validHumanCamp(value.human)) return false;

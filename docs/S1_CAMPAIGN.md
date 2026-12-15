@@ -2,6 +2,8 @@
 
 Implemented under D43 on15 December2026. This is the save/chapter foundation, not completed settlement gameplay or the final Evolve-inspired evolution sequence. S2 presents the shorter origins; S3 supplies human simulation/buildings. No deployment is included.
 
+S2 update: [S2_ORIGINS](S2_ORIGINS.md) adds optional route metadata and protects pre-S2 schema2 originals. Existing campaigns retain legacy access; new/reset ones use the short route. The notes below record S1's original foundation and verification.
+
 ## Contract
 
 - Canonical exports/writes use schema2. Schema1 files still validate and migrate through the same loader; they become Legacy origins and may explicitly continue without satisfying the new three-structure gate. Unsupported versions and invalid nested human/model data are rejected before replacement.

@@ -1,4 +1,13 @@
 import {
+  shortOrigins,
+  originNames,
+  campaignPurchase,
+  advanceChapter,
+  gatherOrigins,
+} from '../engine/origins';
+import { OriginsView } from './OriginsView';
+import { StructureButton } from './StructureButton';
+import {
   enterHuman,
   originsReady,
   type CampaignState,
@@ -11,10 +20,9 @@ import {
   persistGame,
   importGame,
   recoverGame,
-  ORIGINAL_KEY,
+  originalSave,
 } from './gameStorage';
 import { OpeningGuide } from './OpeningGuide';
-import { openingAdvice } from './openingAdvice';
 import { HabitatPanel } from './HabitatPanel';
 import {
   useCallback,
@@ -25,7 +33,6 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { advanceEconomy } from '../engine/advance';
 import {
   autoAllocate,
   withActivity,
@@ -298,7 +305,7 @@ function OwnedEconomyView() {
   const [saveError, setSaveError] = useState(loaded.error);
   const [originalAvailable, setOriginalAvailable] = useState(() => {
     try {
-      return Boolean(localStorage.getItem(ORIGINAL_KEY));
+      return Boolean(originalSave(localStorage));
     } catch {
       return false;
     }
@@ -321,7 +328,7 @@ function OwnedEconomyView() {
     setState(next.economy);
     setCampaign(next.campaign);
     try {
-      setOriginalAvailable(Boolean(localStorage.getItem(ORIGINAL_KEY)));
+      setOriginalAvailable(Boolean(originalSave(localStorage)));
     } catch {
       /* Recovery export stays optional if storage becomes unreadable. */
     }
@@ -415,21 +422,21 @@ function OwnedEconomyView() {
       const elapsed = Math.floor(total);
       fractionalMs = total - elapsed;
       setState((current) =>
-        advanceEconomy(current, structures, elapsed, activeModifiers(current)),
+        advanceChapter(current, campaign, elapsed, activeModifiers(current)),
       );
     }, TICK_MS);
     return () => {
       window.clearInterval(handle);
       document.removeEventListener('visibilitychange', reset);
     };
-  }, [activeModifiers, blocked, campaign.activeChapter]);
+  }, [activeModifiers, blocked, campaign]);
 
   // A cadence cannot be starved by the simulation's continuous updates.
   const persist = useCallback(() => {
     if (blocked) return;
     try {
       persistGame(localStorage, currentSave());
-      setOriginalAvailable(Boolean(localStorage.getItem(ORIGINAL_KEY)));
+      setOriginalAvailable(Boolean(originalSave(localStorage)));
       setSaveError('');
     } catch {
       setSaveError(
@@ -533,18 +540,26 @@ function OwnedEconomyView() {
   }
 
   function buy(structure: (typeof structures)[number]) {
-    const { success, newState, reason } = tryPurchase(state, structure);
+    const { success, newState, reason } = campaignPurchase(
+      latestState.current,
+      latestCampaign.current,
+      structure,
+    );
     if (success) {
-      setState(
-        withActivity(newState, `Built ${structure.name}.`, 'construction'),
-      );
-      showToast(`Built ${structure.name}.`);
+      const name = shortOrigins(latestCampaign.current)
+        ? originNames[structure.id]
+        : structure.name;
+      const next = withActivity(newState, `Built ${name}.`, 'construction');
+      latestState.current = next;
+      setState(next);
+      showToast(`Built ${name}.`);
     } else if (reason) {
       showToast(reason);
     }
   }
 
   function unlock(policy: (typeof policies)[number]) {
+    if (shortOrigins(campaign)) return;
     const { success, newState, reason } = tryUnlockPolicy(state, policy);
     if (success) {
       setState(withActivity(newState, `Unlocked ${policy.name}.`, 'policy'));
@@ -555,6 +570,7 @@ function OwnedEconomyView() {
   }
 
   function unlockUpgrade(upgrade: (typeof upgradeDefinitions)[number]) {
+    if (shortOrigins(campaign)) return;
     const { success, newState, reason } = tryUnlockUpgrade(state, upgrade);
     if (success) {
       setState(withActivity(newState, `Upgraded ${upgrade.name}.`, 'upgrade'));
@@ -623,7 +639,7 @@ function OwnedEconomyView() {
 
   function exportOriginalSave() {
     try {
-      const raw = localStorage.getItem(ORIGINAL_KEY);
+      const raw = originalSave(localStorage);
       if (!raw) {
         showToast('No original-format save is available.');
         return;
@@ -633,7 +649,7 @@ function OwnedEconomyView() {
       );
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'emergence-original-schema-1.json';
+      link.download = 'emergence-original-save.json';
       link.click();
       URL.revokeObjectURL(url);
     } catch {
@@ -724,7 +740,9 @@ function OwnedEconomyView() {
           <h2>
             {campaign.activeChapter === 'human'
               ? 'Human camp'
-              : 'The colony economy'}
+              : shortOrigins(campaign)
+                ? 'First life'
+                : 'The colony economy'}
           </h2>
         </div>
         <div className="economy-actions">
@@ -803,6 +821,7 @@ function OwnedEconomyView() {
       )}
       <section className="campaign-chapter" aria-label="Campaign chapters">
         {campaign.activeChapter === 'origins' &&
+          !shortOrigins(campaign) &&
           originsReady(campaign, state) && (
             <>
               <h2>
@@ -863,6 +882,37 @@ function OwnedEconomyView() {
             Return to colony
           </button>
         </section>
+      ) : shortOrigins(campaign) ? (
+        <OriginsView
+          state={state}
+          campaign={campaign}
+          buy={buy}
+          gather={() => {
+            const next = gatherOrigins(
+              latestState.current,
+              latestCampaign.current,
+            );
+            try {
+              const saved = createCampaignSave(next.state, next.campaign);
+              persistGame(localStorage, saved, {
+                backupRaw: saveToString(currentSave()),
+              });
+              applyLoadedSave(saved);
+            } catch {
+              showToast(
+                'Gathering mode could not be saved. Export your progress before closing.',
+              );
+            }
+          }}
+          resume={() =>
+            switchChapter({ ...latestCampaign.current, originsResting: false })
+          }
+          continueHuman={() =>
+            switchChapter(
+              enterHuman(latestCampaign.current, latestState.current),
+            )
+          }
+        />
       ) : (
         <div className="economy-layout">
           <aside className="resource-sidebar" aria-labelledby="resources-h">
@@ -945,14 +995,17 @@ function OwnedEconomyView() {
             </nav>
 
             <div hidden={view !== 'Structures'}>
-              <OpeningGuide
-                state={state}
-                inspect={(id) => {
-                  setSelectedId(id);
-                  setPinned(true);
-                }}
-                showPolicies={() => setView('Policies')}
-              />
+              <details className="legacy-guide">
+                <summary>Guide</summary>
+                <OpeningGuide
+                  state={state}
+                  inspect={(id) => {
+                    setSelectedId(id);
+                    setPinned(true);
+                  }}
+                  showPolicies={() => setView('Policies')}
+                />
+              </details>
             </div>
             <section
               className="panel allocation-panel"
@@ -1112,50 +1165,20 @@ function OwnedEconomyView() {
                   const count = state.structures[structure.id] ?? 0;
                   const { ok, reason } = buyable(state, structure);
                   return (
-                    <li
+                    <StructureButton
                       key={structure.id}
-                      className="structure"
-                      data-selected={selectedId === structure.id}
-                    >
-                      <button
-                        className="structure-action"
-                        aria-disabled={!ok}
-                        aria-label={`Build ${structure.name}${!ok ? `: ${reason}` : ''}`}
-                        onMouseEnter={() => selectStructure(structure.id)}
-                        onFocus={() => selectStructure(structure.id)}
-                        onClick={() => {
-                          if (matchMedia('(pointer: coarse)').matches) {
-                            setSelectedId(structure.id);
-                            return;
-                          }
-                          if (ok) buy(structure);
-                        }}
-                      >
-                        <span className="structure-name">{structure.name}</span>
-                        <span className="structure-count">×{count}</span>
-                        <span className="structure-rates">
-                          {rateTags(structure.production)}{' '}
-                          {rateTags(structure.upkeep, -1)}
-                        </span>
-                        <span className="structure-state">
-                          {ok
-                            ? Object.entries(structureCost(structure, count))
-                                .map(([id, n]) => `${compact(n!)} ${id}`)
-                                .join(' · ')
-                            : reason}
-                        </span>
-                      </button>
-                      <button
-                        className="inspect-action"
-                        aria-label={`Inspect ${structure.name}`}
-                        onClick={() => {
+                      structure={structure}
+                      count={count}
+                      ok={ok}
+                      reason={reason}
+                      onInspect={(pin) => {
+                        if (pin) {
                           setSelectedId(structure.id);
                           setPinned(true);
-                        }}
-                      >
-                        Details
-                      </button>
-                    </li>
+                        } else selectStructure(structure.id);
+                      }}
+                      onBuild={() => buy(structure)}
+                    />
                   );
                 })}
               </ul>
@@ -1185,7 +1208,10 @@ function OwnedEconomyView() {
                     </button>
                   </div>
                   <h3>{selected.name}</h3>
-                  <p>{selected.description}</p>
+                  <details>
+                    <summary>About</summary>
+                    <p>{selected.description}</p>
+                  </details>
                   <dl>
                     <dt>Build one</dt>
                     <dd>
@@ -1223,7 +1249,17 @@ function OwnedEconomyView() {
                   {(() => {
                     const result = tryPurchase(state, selected);
                     if (!result.success)
-                      return <p>{buyable(state, selected).reason}</p>;
+                      return (
+                        <p>
+                          {buyable(state, selected).reason?.startsWith(
+                            'Needs ',
+                          ) &&
+                          selected.prerequisite &&
+                          !state.structures[selected.prerequisite]
+                            ? 'Prerequisite not yet built'
+                            : 'Not available'}
+                        </p>
+                      );
                     const nextRates = getEffectiveProductionRates(
                       result.newState,
                       structures,
@@ -1409,11 +1445,6 @@ function OwnedEconomyView() {
           </div>
 
           <aside className="activity-sidebar" aria-label="Colony activity">
-            <section>
-              <p className="eyebrow">On the horizon</p>
-              <h2>Next objective</h2>
-              <p className="objective">{openingAdvice(state).text}</p>
-            </section>
             <section aria-labelledby="events-h">
               <h2 id="events-h">Event log</h2>
               <p className="hint">Latest first · colony time</p>

@@ -1,3 +1,4 @@
+import { extendedOrigins } from '../engine/campaign';
 import { initialEconomyState } from '../engine/economy';
 import {
   createCampaignSave,
@@ -11,6 +12,10 @@ export const GAME_KEY = 'emergence/economy/v1';
 export const PREFS_KEY = 'emergence/economy/prefs/v1';
 export const PRE_RESET_KEY = `${GAME_KEY}/before-reset`;
 export const ORIGINAL_KEY = `${GAME_KEY}/schema-1-original`;
+export const PRE_S2_KEY = `${GAME_KEY}/pre-s2-original`;
+export function originalSave(storage: Pick<Storage, 'getItem'>) {
+  return storage.getItem(ORIGINAL_KEY) ?? storage.getItem(PRE_S2_KEY);
+}
 type SaveStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 type Change = [string, string | null];
 
@@ -29,7 +34,12 @@ function transaction(storage: SaveStorage, changes: Change[]) {
       // If rollback itself fails, keep the newest recovery copies. Replacing
       // the pre-reset snapshot with an older one could otherwise strand the
       // live campaign if the primary could not be restored.
-      if (!restored && (key === PRE_RESET_KEY || key.startsWith(ORIGINAL_KEY)))
+      if (
+        !restored &&
+        (key === PRE_RESET_KEY ||
+          key.startsWith(ORIGINAL_KEY) ||
+          key.startsWith(PRE_S2_KEY))
+      )
         continue;
       try {
         const value = before.get(key);
@@ -53,8 +63,19 @@ function legacyArchives(
 ): Change[] {
   const changes: Change[] = [];
   for (const raw of new Set(raws)) {
-    if (!raw || JSON.parse(raw).schemaVersion !== 1) continue;
-    let key = ORIGINAL_KEY,
+    if (!raw) continue;
+    const parsed = JSON.parse(raw);
+    const prefix =
+      parsed.schemaVersion === 1
+        ? ORIGINAL_KEY
+        : parsed.schemaVersion === 2 &&
+            parsed.campaign?.originRoute === 'standard' &&
+            (parsed.campaign.originsVersion === undefined ||
+              extendedOrigins(parsed.economy))
+          ? PRE_S2_KEY
+          : null;
+    if (!prefix) continue;
+    let key = prefix,
       suffix = 1;
     while (true) {
       const previous =
@@ -64,7 +85,7 @@ function legacyArchives(
         changes.push([key, raw]);
         break;
       }
-      key = `${ORIGINAL_KEY}/${++suffix}`;
+      key = `${prefix}/${++suffix}`;
     }
   }
   return changes;
@@ -139,7 +160,14 @@ export function resetGame(storage: SaveStorage, current: CampaignSaveData) {
     raw &&
     (() => {
       try {
-        return JSON.parse(raw).schemaVersion === 1;
+        const value = JSON.parse(raw);
+        return (
+          value.schemaVersion === 1 ||
+          (value.schemaVersion === 2 &&
+            value.campaign?.originRoute === 'standard' &&
+            (value.campaign.originsVersion === undefined ||
+              extendedOrigins(value.economy)))
+        );
       } catch {
         return false;
       }
