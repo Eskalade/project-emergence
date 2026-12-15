@@ -1,5 +1,7 @@
 # Recovery, dashboard and first living policy — implementation plan
 
+> Current direction: D41 makes human civilisation the main game. D42 requests planning only, explicitly no coding. Read [SETTLEMENT_PLAN](SETTLEMENT_PLAN.md) first for the proposed short biological opening, first settlement and S1–S6 briefs. This P1–P7 document is historical scope/evidence where it conflicts; surveys, lagoon and training are not required gates in the new proposal.
+
 Updated: 15 December 2026. Owner: project owner; P1–P6 authorised under D27–D34.
 
 ## 1. Read this before continuing

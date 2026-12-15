@@ -6,6 +6,8 @@ Guide life from a cell into a civilisation and eventually a spacefaring society.
 
 ## Status
 
+The latest design direction puts most play in human civilisation, with a short biological prologue. The [origins, first settlement and tutorial plan](docs/SETTLEMENT_PLAN.md) proposes buildings and practical discoveries. Development now implements [S1 campaign/save compatibility](docs/S1_CAMPAIGN.md), including a saved human-camp foundation; human production and the final evolution sequence come later. The live Pages release still runs the earlier biological slice until another deployment is authorised.
+
 [Play on GitHub Pages](https://eskalade.github.io/project-emergence/) · [Verified release](docs/RELEASE_2026-12-15.md)
 
 Public development repository, retained for GitHub Pages under D38. The M1/M2 opening increment includes a playable colony economy, fixed policies/upgrades, milestones and save/import/export code. P1/P2 fixes cover save/lifecycle recovery and consistent active-play simulation. P3 adds a compact dashboard and saved activity log; these changes are included in the approved release merge. Offline progression is intentionally excluded. Civilisation, technology and space remain core scope, not completed content.
@@ -16,9 +18,9 @@ Implemented work covers save recovery, active-play timing and the compact dashbo
 
 Progress is stored locally in this browser/profile for this site, without an account or server. The game autosaves roughly every second and on hide/leave; hidden/closed time earns no progress. Another tab waits for the active game tab to close. Clearing browser site data can erase saves.
 
-**Export save** downloads a JSON backup of the colony, including adopted policies. **Load save** validates that file before replacing the colony; invalid imports keep current progress. Unfinished learning rehearsals are stored separately and are not included in the colony export. Use export/load to transfer progress between devices or between localhost and Pages.
+**Export save** downloads a JSON backup of the full campaign, including the biological colony, adopted policies and any saved human camp. **Load save** validates that file before replacing the colony; invalid imports keep current progress. Unfinished learning rehearsals are stored separately and are not included in the colony export. Use export/load to transfer progress between devices or between localhost and Pages.
 
-**Reset game** opens a confirmation before starting a fresh colony. It clears progress, allocation preferences and all saved rehearsal versions in this browser. There is no prestige reward. The previous colony is kept as a safety copy: open Reset game again and choose **Export previous colony**, then cancel and use Load save to restore that file. This copy is replaced by the next reset; export it for a permanent backup. No reset occurs merely by opening or cancelling the dialog.
+**Reset game** opens a confirmation before starting a fresh colony. It clears progress, allocation preferences and all saved rehearsal versions in this browser. There is no prestige reward. The previous colony is kept as a safety copy: open Reset game again and choose **Export previous colony**, then cancel and use Load save to restore that file. This whole-campaign copy is replaced by the next reset; export it for a permanent backup. Original-format recovery files are separately protected across resets; Export original save appears after a legacy save has been archived. No reset occurs merely by opening or cancelling the dialog.
 
 ## Development
 

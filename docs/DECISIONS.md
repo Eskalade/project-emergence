@@ -153,3 +153,21 @@ Release outcome: PR #8 merged after exact-head CI; Pages deployed and live-verif
 ## Optional replay reset — 15 December 2026
 
 D39 — Accepted: the owner requested a reset button for browser playtesting, then explicitly requested commit, merge and Pages redeployment after implementation. Add confirmed voluntary replay reset, clearing the current colony, allocation preferences and saved rehearsals. Preserve an exportable pre-reset colony snapshot; cancellation/storage failure must retain current progress. No prestige reward, forced reset, learner/balance change or dependency is included. D21 exact-head CI still applies.
+
+## Quieter UI and tutorial direction — 15 December 2026
+
+D40 — Accepted direction/research request: the owner finds expedition onboarding complex and the interface too wordy. They request a tutorial, concise buttons without inline descriptions or Needs X more text, white purchase text when affordable and red when unaffordable, plus a renewed Evolve game/code/player-feedback review. [EVOLVE_UI_REVIEW](EVOLVE_UI_REVIEW.md) records observed evidence and proposed implementation. Exact tutorial sequence, staged controls and optional short labels remain design recommendations, not tested mechanics. This pass changes documentation only. No new content, economy/learning tuning, offline progress or prestige is implied.
+
+## Human civilisation is the main game — 15 December 2026
+
+D41 — Accepted campaign emphasis: the owner wants the majority of play to focus on the human era: civilisation, constructing buildings and gradually discovering science, inspired by Evolve. They are open to removing content from the current biological phase. Preserve cell-to-space continuity, but treat early biology as a short prologue rather than the main game. This supersedes any assumption that the current habitat/learning milestone must become an elaborate mandatory opening. Exact cuts, timing, human-era sequence and placement of Living Policies remain proposals; existing saves/earned progress must be accounted for before removal. No production content is removed in this discussion.
+
+## Short origins and first settlement plan — 15 December 2026
+
+D42 — Accepted documentation-only task: the owner requests a detailed shorter biological opening, first human settlement, building/science unlocks, tutorial and updated context, and explicitly says “dont code yet”. [SETTLEMENT_PLAN](SETTLEMENT_PLAN.md) is the current proposal. D40's concise UI and D41's human-era emphasis are confirmed direction; the plan's three-structure route, eight-building/five-discovery roster, rates, pacing, chapter/save schema and package order are recommendations awaiting implementation authorisation and testing. Preserve existing colony saves, historical learning results and D29 no-offline rules. This request does not authorise code, content removal or deployment.
+
+## S1 campaign saves and transition — 15 December 2026
+
+D43 — Accepted implementation task: the owner requests S1 save compatibility and campaign transition from SETTLEMENT_PLAN, preserving existing saves and ongoing context. This supersedes D42's no-code boundary for S1 only. Implement validated schema1→2 migration, protected original-save archival, full-campaign import/export/backup/reset/recovery, an explicit one-time human-camp transition and paused earlier-chapter behavior. Human construction/simulation, shortened-origin presentation, tutorial redesign and learning/balance changes remain S2–S5. No new deployment is authorised. D21 permits merge after exact-head CI.
+
+D43 clarification: during S1 the owner reiterated an Evolve-like brief cell-to-people sequence and most content after human arrival. S1 establishes the saved chapter boundary; its simple camp foundation is not the finished evolution sequence or settlement gameplay. Those remain S2/S3. No species-branch tree or extra biological content is inferred.

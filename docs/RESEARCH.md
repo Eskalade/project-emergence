@@ -67,3 +67,9 @@ Read Deisenroth, Neumann and Peters' [Policy Search Review](https://www.ias.tu-d
 ## P7 observational limits — 15 December 2026
 
 [P7_PLAYTEST](P7_PLAYTEST.md) records actual isolated UI routes with accelerated active waiting and separately measured worker latency. This is an agent usability/accounting check, not a human-subject study or proof of enjoyment. Different routes use different investment timings, so their frontier times are not causal evidence for one controller. No new biological mechanisms, output coefficients, scoring/adoption thresholds or training behavior were introduced. Prior references remain background; owner playtest feedback is still needed for the fun/expansion gate.
+
+## D42 origins and settlement science-to-game record
+
+Sources reviewed on15 December2026: [Smithsonian human evolution](https://humanorigins.si.edu/education/introduction-human-evolution), [Smithsonian Tools & Food](https://humanorigins.si.edu/human-characteristics/tools-food), [OpenStax regional agriculture](https://openstax.org/books/world-history-volume-1/pages/8-1-populating-and-settling-the-americas). These support separating long biological evolution from much later agriculture, the importance of tools/food processing and diverse regional development. No source establishes the plan's economic coefficients or unlock order.
+
+[SETTLEMENT_PLAN](SETTLEMENT_PLAN.md) explicitly treats the lineage jump as fiction/time compression, the first three structures as abstractions and the settlement tree as one designed route. Hearth does not mean humans first invent fire after housing; Stoneworking means organised local production, not humanity's first stone tool. Knowledge points, arrivals, output/cost/storage numbers and work slots are untested game simplifications. Brief optional Help carries the science; no upstream prose/assets are copied. Human policy learning is deferred until a meaningful temporal problem and new evaluation protocol exist.
