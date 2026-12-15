@@ -1,0 +1,59 @@
+{
+  "route": "wood-knowledge",
+  "originSeconds": 71.5,
+  "humanSeconds": 210,
+  "records": [
+    { "action": "Increase Woodcutters ×3", "seconds": 0 },
+    { "action": "Build Shelter", "seconds": 0 },
+    { "action": "Build Wood Camp", "seconds": 5 },
+    { "action": "Build Hearth", "seconds": 10 },
+    { "action": "Decrease Woodcutters ×1", "seconds": 10 },
+    { "action": "Increase Observer ×1", "seconds": 10 },
+    { "action": "Discover Stoneworking", "seconds": 50 },
+    { "action": "Build Stone Camp", "seconds": 50 },
+    { "action": "Increase Stoneworkers ×1", "seconds": 50 },
+    { "action": "Increase Stoneworkers ×1", "seconds": 90 },
+    { "action": "Discover Toolmaking", "seconds": 150 },
+    { "action": "Build Workshop", "seconds": 150 },
+    { "action": "Decrease Woodcutters ×1", "seconds": 150 },
+    { "action": "Increase Study ×1", "seconds": 150 },
+    { "action": "Discover Cultivation", "seconds": 175 },
+    { "action": "Build Farm", "seconds": 175 },
+    { "action": "Decrease Foragers ×1", "seconds": 175 },
+    { "action": "Increase Farmers ×1", "seconds": 175 },
+    { "action": "Discover Cooperation", "seconds": 210 },
+    { "action": "Build Meeting Hall", "seconds": 210 }
+  ],
+  "resources": {
+    "food": 82.25000000000051,
+    "wood": 70,
+    "stone": 6.799999999999461,
+    "knowledge": 0.599999999999886,
+    "population": 8
+  },
+  "workers": {
+    "foraging": 1,
+    "woodcutting": 2,
+    "stoneworking": 2,
+    "farming": 1,
+    "observing": 1,
+    "studying": 1
+  },
+  "buildings": {
+    "human.shelter": 1,
+    "human.wood_camp": 1,
+    "human.hearth": 1,
+    "human.stone_camp": 1,
+    "human.workshop": 1,
+    "human.farm": 1,
+    "human.meeting_hall": 1
+  },
+  "discoveries": {
+    "human.stoneworking": true,
+    "human.toolmaking": true,
+    "human.cultivation": true,
+    "human.cooperation": true
+  },
+  "pageErrors": [],
+  "note": "Disposable scripted playthrough with accelerated active time; not a human pace or enjoyment measurement."
+}

@@ -3,6 +3,11 @@ import type { EconomyState, ActivityEntry } from './economy';
 export type Chapter = 'origins' | 'human';
 export interface HumanCamp {
   history?: ActivityEntry[];
+  settlementProgress?: {
+    revealedDiscoveries: Record<string, boolean>;
+    populationPeak: number;
+    villageEstablished: boolean;
+  };
   resources: Record<
     'food' | 'wood' | 'stone' | 'knowledge' | 'population',
     number
@@ -201,6 +206,19 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
       ))
   )
     return false;
+  if (value.settlementProgress !== undefined) {
+    const progress = value.settlementProgress;
+    if (
+      !record(progress) ||
+      !integer(progress.populationPeak) ||
+      typeof progress.villageEstablished !== 'boolean' ||
+      !record(progress.revealedDiscoveries) ||
+      !Object.values(progress.revealedDiscoveries).every(
+        (v) => typeof v === 'boolean',
+      )
+    )
+      return false;
+  }
   return (
     value.learnedPolicy === undefined &&
     value.previousLearnedPolicy === undefined

@@ -181,3 +181,7 @@ S2 engineering interpretation: new campaigns use an additive origin-version mark
 ## S3 human settlement economy — 16 December 2026
 
 D45 — Accepted implementation task: the owner requests S3 food, wood, housing and worker assignments, with existing saves preserved and ongoing context. Implement a pure active-only fixed-step human camp economy, Shelter/Wood Camp, whole-worker conservation, food/storage accounting, housing-gated arrivals, recoverable shortages and compact accurate UI. Use the plan's provisional coefficients as a first prototype; distinguish observations from tested fun/balance. S4 discoveries/advanced buildings, human learning and deployment remain outside scope. D21 permits merge after exact-head CI.
+
+## S4 practical settlement discoveries — 16 December 2026
+
+D46 — Accepted implementation task: the owner requests S4 Hearth, Knowledge and practical discoveries from SETTLEMENT_PLAN, preserving existing saves and ongoing context. Implement player-directed Hearth/Observer, Stoneworking/Cultivation/Toolmaking/Food Storage/Cooperation, specialist buildings/workers, saved production/reveal progress and a permanent village milestone. Use the existing plan’s provisional coefficients and demonstrate both food/housing-first and wood/knowledge-first routes. Resource management, construction and research stay manual. S5 saved tutorial, human learning, later eras, deployment and new dependencies are excluded. D21 permits merge after exact-head CI.
