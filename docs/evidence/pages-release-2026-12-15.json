@@ -1,0 +1,60 @@
+{
+  "url": "https://eskalade.github.io/project-emergence/?release=7f625126663b8e0a59187e8392a70f28d51efa2f",
+  "expectedAsset": "index-D8tdiaZu.js",
+  "errors": [],
+  "assetResponses": [
+    {
+      "url": "https://eskalade.github.io/project-emergence/assets/index-EmLEXdET.css",
+      "status": 200
+    },
+    {
+      "url": "https://eskalade.github.io/project-emergence/assets/index-D8tdiaZu.js",
+      "status": 200
+    },
+    {
+      "url": "https://eskalade.github.io/project-emergence/assets/learning.worker-9BJrD0VQ.js",
+      "status": 200
+    },
+    {
+      "url": "https://eskalade.github.io/project-emergence/assets/index-D8tdiaZu.js",
+      "status": 200
+    },
+    {
+      "url": "https://eskalade.github.io/project-emergence/assets/index-EmLEXdET.css",
+      "status": 200
+    },
+    {
+      "url": "https://eskalade.github.io/project-emergence/assets/learning.worker-9BJrD0VQ.js",
+      "status": 200
+    }
+  ],
+  "reportHeading": "Candidate passed the comparison gate",
+  "adoptable": true,
+  "trainingEpisodes": 1000,
+  "trainingGenerations": 10,
+  "reloadedStructures": {
+    "membrane": 1,
+    "ribosome": 1
+  },
+  "reloadedTeam": 4,
+  "mobileWidths": [390, 320],
+  "sourceCommit": "7f625126663b8e0a59187e8392a70f28d51efa2f",
+  "pagesCommit": "1e4e380c2ae0d700d4ecb8d89edec1b0748a144e",
+  "assetChecks": [
+    {
+      "file": "assets/index-D8tdiaZu.js",
+      "sha256": "e496fa5fc100250d65cf700d434cb65d886dbf6e1ff8494c1a6cfa58edf9d578",
+      "matches_main_build": true
+    },
+    {
+      "file": "assets/index-EmLEXdET.css",
+      "sha256": "0a987616d5d689ea48c6cc2dd99dbb830b2f9b67f0d3ed43f418a8adf38d389b",
+      "matches_main_build": true
+    },
+    {
+      "file": "assets/learning.worker-9BJrD0VQ.js",
+      "sha256": "c8d169e4bd83b0d12e6349ce8e4574e654379290977f01a75f43e8082074e227",
+      "matches_main_build": true
+    }
+  ]
+}
