@@ -6,6 +6,8 @@ Guide life from a cell into a civilisation and eventually a spacefaring society.
 
 ## Status
 
+The latest design direction puts most play in human civilisation, with a short biological prologue. The [origins, first settlement and tutorial plan](docs/SETTLEMENT_PLAN.md) proposes buildings, practical discoveries and a safe transition; it is documentation only, and the live game still runs the earlier biological slice.
+
 [Play on GitHub Pages](https://eskalade.github.io/project-emergence/) · [Verified release](docs/RELEASE_2026-12-15.md)
 
 Public development repository, retained for GitHub Pages under D38. The M1/M2 opening increment includes a playable colony economy, fixed policies/upgrades, milestones and save/import/export code. P1/P2 fixes cover save/lifecycle recovery and consistent active-play simulation. P3 adds a compact dashboard and saved activity log; these changes are included in the approved release merge. Offline progression is intentionally excluded. Civilisation, technology and space remain core scope, not completed content.

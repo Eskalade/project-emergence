@@ -2,7 +2,22 @@
 
 This is the task source of truth until explicitly migrated to GitHub Issues. The technical stack, UI direction and broad game direction are approved. Exact counts and detailed mechanics below remain planning targets.
 
-## Immediate sequence — recovery, UI and first Living Policy
+## Current priority — human-focused campaign and quieter UI
+
+D41 moves most intended play into human civilisation. D42 authorises planning only; explicit no-code boundary remains active. [SETTLEMENT_PLAN](SETTLEMENT_PLAN.md) is the current specification proposal and holds complete briefs, acceptance and touch points.
+
+| Ref | Proposed package                                     | Current state                                        |
+| --- | ---------------------------------------------------- | ---------------------------------------------------- |
+| S1  | Campaign/save compatibility and one-time transition  | Planned; first implementation package if authorised  |
+| S2  | Short origins and compact purchase interface         | Planned; depends on S1                               |
+| S3  | Human camp kernel, workers, food, wood and shelter   | Planned; depends on S1                               |
+| S4  | Practical discoveries and village buildings          | Planned; depends on S3                               |
+| S5  | Contextual tutorial and progressive disclosure       | Planned; depends on S2/S4                            |
+| S6  | Measured pacing/comprehension refinement and release | Planned; depends on S1–S5; deployment needs approval |
+
+Exact early cuts, eight buildings/five discoveries, chapter rules and numbers remain proposals. Preserve existing saves/earned progress and cell-to-space continuity. P1–P7 below record delivered foundations, not a requirement to retain all opening complexity.
+
+## Delivered sequence — recovery, UI and first Living Policy
 
 D24/D25 accept the direction. D27 authorises P1/R1, D28 authorises P2/R2 and D30 authorises P3/U1 and D31 authorises P4/L1 and D32 authorises P5/L2 implementation; D34 authorises P6/L3 progression and conditional adoption, superseding the earlier documentation-only boundary for that package. Detailed task briefs, acceptance and touch points live in [IMPLEMENTATION_PLAN](IMPLEMENTATION_PLAN.md), avoiding a second competing specification.
 

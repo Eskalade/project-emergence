@@ -1,7 +1,11 @@
 # Project Emergence — game design
 
 Updated: 15 December 2026. Working description, not a final game title.
-Status: long-term design with a playable M1/M2 opening increment and known defects; see [STATUS](STATUS.md). The current task is P7/D37 opening playtest and clarity, preserving P1–P6/D35. Version3 qualifies sustainable/opening/lagoon policies under unchanged adoption checks; see LEARNING_RESULTS. D29 explicitly removes offline progress. The immediate recovery, dashboard and Living Policies sequence is in [IMPLEMENTATION_PLAN](IMPLEMENTATION_PLAN.md); D24–D26 distinguish accepted direction from unapproved implementation.
+Status: P1–P7 and optional reset are merged; see [STATUS](STATUS.md). Current D42 work is documentation only: [short origins and first settlement plan](SETTLEMENT_PLAN.md), following D40 concise UI and D41 human-era emphasis. Historical biology/learning milestones do not define the mandatory future opening. No offline progress (D29).
+
+## Current campaign emphasis — D41
+
+The human era is the main game: settlements, buildings, population, resource chains and gradually discovered science. Early biology is a short prologue, with content reduction acceptable. The full cell-to-space arc remains, but scope breadth does not imply equal time or complexity per era. Do not build an elaborate mandatory expedition/training tutorial before defining this shorter route. Living Policies can become a later civilisation feature; precise placement is still proposed. [SETTLEMENT_PLAN](SETTLEMENT_PLAN.md) now proposes concrete cuts, transition, settlement buildings/discoveries, tutorial and save compatibility. These details are not implementation authorisation or measured balance.
 
 ## 1. Confirmed direction
 
@@ -13,7 +17,7 @@ Science should inform the game, with restrained fiction and understandable expla
 
 - Full civilisation development and eventual space progression are core scope, not optional additions. The cell-to-colony prototype is only an implementation milestone.
 - Setbacks may temporarily reduce efficiency or stall growth; ordinary offline absence should not destroy achievements.
-- Repository visibility: PUBLIC for Pages under D38, superseding the original private preference. Repository creation is complete; do not request that permission again. Name confirmed: project-emergence under account Eskalade. The private repository exists; creation is complete.
+- Repository visibility: PUBLIC for Pages under D38, superseding the original private preference. Repository creation is complete; do not request that permission again. Name confirmed: project-emergence under account Eskalade. The public repository exists; creation is complete.
 - Creating the repository does not approve every proposed mechanic, dependency or external skill installation.
 
 ## 2. Game promise
