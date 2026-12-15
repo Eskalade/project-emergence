@@ -2,7 +2,7 @@
 
 Design and implementation plan · 15 December 2026 · D40–D42
 
-**Implementation status:** D43 authorises S1, D44 S2 and D45 S3; [S1 implementation](S1_CAMPAIGN.md) has passed local verification. S2 and [S3 settlement](S3_SETTLEMENT.md) have passed local checks; S4–S6 remain planned; exact later costs/pacing are untested. The original D42 planning boundary is superseded for the authorised S1–S3 packages.
+**Implementation status:** D43 authorises S1, D44 S2, D45 S3 and D46 S4; [S1 implementation](S1_CAMPAIGN.md) has passed local verification. S1–S3 are merged. [S4 practical discoveries](S4_DISCOVERIES.md) passes local verification; S5–S6 remain planned; exact later costs/pacing are untested. The original D42 planning boundary is superseded for the authorised S1–S4 packages.
 
 **Original planning brief.** D41 confirms that the majority of play belongs in human civilisation. D42 requests this detailed plan and context updates, explicitly without coding. The concrete gates, buildings, numbers and implementation packages below are proposals, not shipped mechanics or tested balance. This plan takes precedence over the old mandatory opening/tutorial proposals where they conflict; historical P1–P7 and learning evidence remain valid for their original rulesets.
 
@@ -211,4 +211,4 @@ Knowledge points, arrival timers, uniform yields, cost scaling, storage caps and
 
 Recommended first prototype: the three-structure prologue; one fixed human site; the eight-building/five-discovery roster above; no human learner yet; full preservation of legacy biology. Exact costs/rates/timing and whether Workshop/Granary arrive early enough to be attractive need playtesting. If the prologue still feels like an obstacle, propose a first-start Skip origins option that records no bonus rather than adding more biological mechanics. That option is not yet selected.
 
-S1 is now implemented under D43; see its contract, STATUS and PR for verification. S2 supplies the short route and S3 the playable camp; next, when requested, build S4 practical discoveries; do not ship only hidden controls on top of the unchanged mandatory expedition gate.
+S1 is now implemented under D43; see its contract, STATUS and PR for verification. S2 supplies the short route and S3 the playable camp; S4 now adds practical discoveries; next, when requested, implement the S5 saved contextual tutorial; do not ship only hidden controls on top of the unchanged mandatory expedition gate.

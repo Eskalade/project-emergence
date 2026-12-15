@@ -2,6 +2,8 @@ import type { StructureDefinition } from '../content/structures';
 export function StructureButton({
   structure,
   count,
+  verb = 'Build',
+  showCount = true,
   label = structure.name,
   ok,
   reason,
@@ -10,6 +12,8 @@ export function StructureButton({
 }: {
   structure: Pick<StructureDefinition, 'id' | 'name' | 'maxCount'>;
   count: number;
+  verb?: 'Build' | 'Discover';
+  showCount?: boolean;
   label?: string;
   ok: boolean;
   reason?: string | undefined;
@@ -32,7 +36,7 @@ export function StructureButton({
                 : 'unaffordable'
         }
         aria-disabled={!ok}
-        aria-label={`Build ${label}${!ok ? `: ${maxed ? 'Maxed' : locked ? reason : 'Not affordable'}` : ''}`}
+        aria-label={`${verb} ${label}${!ok ? `: ${maxed ? 'Maxed' : locked ? reason : 'Not affordable'}` : ''}`}
         onMouseEnter={() => onInspect(false)}
         onFocus={() => onInspect(false)}
         onClick={() => {
@@ -44,7 +48,9 @@ export function StructureButton({
         }}
       >
         <span className="structure-name">{label}</span>
-        <span className="structure-count">{`×${count}${maxed ? ' ✓' : ''}`}</span>
+        {showCount && (
+          <span className="structure-count">{`×${count}${maxed ? ' ✓' : ''}`}</span>
+        )}
       </button>
       <button
         className="inspect-action"

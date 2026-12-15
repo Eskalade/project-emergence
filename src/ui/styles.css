@@ -1248,3 +1248,18 @@ details li + li {
     min-width: 115px;
   }
 }
+
+.settlement-resources > li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+}
+.settlement-resources > li > details {
+  grid-column: 1 / -1;
+}
+.camp-job {
+  grid-template-columns: minmax(90px, 1fr) 40px minmax(30px, auto) 40px;
+}
+.camp-discoveries {
+  margin-top: 20px;
+}

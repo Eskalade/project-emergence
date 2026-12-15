@@ -1,0 +1,56 @@
+{
+  "route": "food-housing",
+  "originSeconds": 71.5,
+  "humanSeconds": 300,
+  "records": [
+    { "action": "Increase Foragers ×1", "seconds": 0 },
+    { "action": "Increase Woodcutters ×2", "seconds": 0 },
+    { "action": "Build Shelter", "seconds": 0 },
+    { "action": "Build Shelter", "seconds": 10 },
+    { "action": "Build Hearth", "seconds": 20 },
+    { "action": "Decrease Woodcutters ×1", "seconds": 20 },
+    { "action": "Increase Observer ×1", "seconds": 20 },
+    { "action": "Discover Stoneworking", "seconds": 60 },
+    { "action": "Build Stone Camp", "seconds": 60 },
+    { "action": "Increase Stoneworkers ×1", "seconds": 60 },
+    { "action": "Discover Cultivation", "seconds": 135 },
+    { "action": "Build Farm", "seconds": 135 },
+    { "action": "Decrease Foragers ×1", "seconds": 135 },
+    { "action": "Increase Farmers ×1", "seconds": 135 },
+    { "action": "Discover Food Storage", "seconds": 200 },
+    { "action": "Build Granary", "seconds": 200 },
+    { "action": "Discover Cooperation", "seconds": 300 },
+    { "action": "Build Meeting Hall", "seconds": 300 }
+  ],
+  "resources": {
+    "food": 165.00000000000352,
+    "wood": 62,
+    "stone": 4.399999999999402,
+    "knowledge": 0.39999999999984226,
+    "population": 10
+  },
+  "workers": {
+    "foraging": 2,
+    "woodcutting": 2,
+    "stoneworking": 1,
+    "farming": 1,
+    "observing": 1,
+    "studying": 0
+  },
+  "buildings": {
+    "human.shelter": 2,
+    "human.hearth": 1,
+    "human.stone_camp": 1,
+    "human.farm": 1,
+    "human.granary": 1,
+    "human.meeting_hall": 1
+  },
+  "discoveries": {
+    "human.stoneworking": true,
+    "human.cultivation": true,
+    "human.food_storage": true,
+    "human.cooperation": true
+  },
+  "pageErrors": [],
+  "note": "Disposable scripted playthrough with accelerated active time; not a human pace or enjoyment measurement."
+}

@@ -3,22 +3,35 @@ import type { HumanCamp } from '../engine/campaign';
 import {
   CAMP,
   campBuildings,
+  campJobs,
+  discoveries,
   type CampBuildingId,
+  type DiscoveryId,
+  type CampResource,
 } from '../content/settlement';
 import {
   assignWorker,
   arrivalStatus,
   buildCamp,
+  canBuildCamp,
   campBuildingAvailable,
   campBuildingCost,
   campHousing,
   campRates,
   campSupply,
   freeWorkers,
+  workerSlots,
+  campCapacity,
+  canDiscover,
+  discoverCamp,
+  discoveryAvailable,
 } from '../engine/settlement';
 import { StructureButton } from './StructureButton';
 const n = (value: number) => Number(value.toFixed(2)).toString();
 const rate = (value: number) => `${value > 0 ? '+' : ''}${n(value)}/s`;
+type Selection =
+  | { kind: 'building'; id: CampBuildingId }
+  | { kind: 'discovery'; id: DiscoveryId };
 export function SettlementView({
   camp,
   update,
@@ -28,13 +41,27 @@ export function SettlementView({
   update: (change: (camp: HumanCamp) => HumanCamp) => void;
   returnOrigins: () => void;
 }) {
-  const [selected, setSelected] = useState<CampBuildingId | null>(null),
+  const [selected, setSelected] = useState<Selection | null>(null),
     [pinned, setPinned] = useState(false);
   const rates = campRates(camp),
     supply = campSupply(camp),
     arrival = arrivalStatus(camp),
-    free = freeWorkers(camp);
-  const detail = campBuildings.find((b) => b.id === selected);
+    free = freeWorkers(camp),
+    caps = campCapacity(camp);
+  const hasHearth = (camp.buildings['human.hearth'] ?? 0) > 0;
+  const visibleResources: CampResource[] = ['food', 'wood'];
+  if (
+    camp.discoveries['human.stoneworking'] ||
+    workerSlots(camp, 'stoneworking') > 0 ||
+    camp.resources.stone > 0
+  )
+    visibleResources.push('stone');
+  if (
+    hasHearth ||
+    workerSlots(camp, 'studying') > 0 ||
+    camp.resources.knowledge > 0
+  )
+    visibleResources.push('knowledge');
   const built = campBuildings.filter(
     (b) =>
       b.maxCount !== undefined && (camp.buildings[b.id] ?? 0) >= b.maxCount,
@@ -42,32 +69,46 @@ export function SettlementView({
   const choices = campBuildings.filter(
     (b) => campBuildingAvailable(camp, b.id) && !built.includes(b),
   );
-  const buy = (id: CampBuildingId) =>
-    update((current) => buildCamp(current, id).camp);
-  const inspect = (id: CampBuildingId, pin: boolean) => {
+  const research = discoveries.filter(
+    (d) => discoveryAvailable(camp, d.id) && !camp.discoveries[d.id],
+  );
+  const known = discoveries.filter((d) => camp.discoveries[d.id]);
+  const other = Object.entries(camp.workers).filter(
+    ([job, count]) => workerSlots(camp, job) === 0 && count > 0,
+  );
+  const inspect = (selection: Selection, pin: boolean) => {
     if (pin || !pinned) {
-      setSelected(id);
+      setSelected(selection);
       setPinned(pin);
     }
   };
-  const render = (ids: typeof campBuildings) =>
-    ids.map((b) => (
+  const buy = (id: CampBuildingId) => update((c) => buildCamp(c, id).camp);
+  const learn = (id: DiscoveryId) => update((c) => discoverCamp(c, id).camp);
+  const building =
+    selected?.kind === 'building'
+      ? campBuildings.find((b) => b.id === selected.id)
+      : undefined;
+  const discovery =
+    selected?.kind === 'discovery'
+      ? discoveries.find((d) => d.id === selected.id)
+      : undefined;
+  const buildingOwned =
+    !!building &&
+    building.maxCount !== undefined &&
+    (camp.buildings[building.id] ?? 0) >= building.maxCount;
+  const detail = building ?? discovery;
+  const renderBuildings = (entries: typeof campBuildings) =>
+    entries.map((b) => (
       <StructureButton
         key={b.id}
         structure={b}
         count={camp.buildings[b.id] ?? 0}
-        ok={
-          camp.resources.wood >= campBuildingCost(camp, b.id) &&
-          !built.includes(b)
-        }
+        ok={canBuildCamp(camp, b.id)}
         reason={built.includes(b) ? 'Maxed' : undefined}
-        onInspect={(pin) => inspect(b.id, pin)}
+        onInspect={(pin) => inspect({ kind: 'building', id: b.id }, pin)}
         onBuild={() => buy(b.id)}
       />
     ));
-  const other = Object.entries(camp.workers).filter(
-    ([job, count]) => !['foraging', 'woodcutting'].includes(job) && count > 0,
-  );
   return (
     <div
       className="origins-layout settlement-layout"
@@ -81,27 +122,24 @@ export function SettlementView({
       <aside className="resource-sidebar" aria-label="Settlement resources">
         <h2>Resources</h2>
         <ul className="settlement-resources">
-          {(['food', 'wood'] as const).map((id) => (
+          {visibleResources.map((id) => (
             <li key={id}>
               <details>
                 <summary>
-                  <span>{id === 'food' ? 'Food' : 'Wood'}</span>
+                  <span>{id[0]!.toUpperCase() + id.slice(1)}</span>
                   <strong>{n(camp.resources[id])}</strong>
                   <small className={rates[id] < 0 ? 'cannot' : ''}>
                     {rate(rates[id])}
                   </small>
                 </summary>
                 <p>
-                  Storage {id === 'food' ? CAMP.foodCap : CAMP.woodCap}
-                  {camp.resources[id] >=
-                  (id === 'food' ? CAMP.foodCap : CAMP.woodCap)
-                    ? ' · Full'
-                    : ''}
+                  Storage {caps[id]}
+                  {camp.resources[id] >= caps[id] ? ' · Full' : ''}
                 </p>
                 <p>
                   {id === 'food'
-                    ? `Foraging +${n(supply.food)}/s · Food demand −${n(supply.demand)}/s`
-                    : `Woodcutting +${n(supply.wood)}/s · ${Math.round(supply.fulfillment * 100)}% fed`}
+                    ? `Food work +${n(supply.food)}/s · Food demand −${n(supply.demand)}/s`
+                    : `Production +${n(supply[id])}/s · ${Math.round(supply.fulfillment * 100)}% fed`}
                 </p>
               </details>
             </li>
@@ -114,31 +152,30 @@ export function SettlementView({
             <small>Housing</small>
           </li>
         </ul>
-        {(camp.resources.stone > 0 || camp.resources.knowledge > 0) && (
-          <details>
-            <summary>Other saved supplies</summary>
-            <p>
-              Stone {n(camp.resources.stone)} · Knowledge{' '}
-              {n(camp.resources.knowledge)}
-            </p>
-          </details>
-        )}
       </aside>
       <section className="origins-main" aria-labelledby="human-h">
-        <h2 id="human-h">A human community begins</h2>
+        <h2 id="human-h">
+          {camp.settlementProgress?.villageEstablished
+            ? 'Your village'
+            : 'A human community begins'}
+        </h2>
         <p className="origin-prompt">
-          {!(camp.buildings['human.shelter'] ?? 0)
-            ? 'Build a Shelter to welcome more people.'
-            : !(camp.buildings['human.wood_camp'] ?? 0)
-              ? 'Improve woodcutting, or make room for more people.'
-              : 'Grow your camp. Practical discoveries come next.'}
+          {camp.settlementProgress?.villageEstablished
+            ? 'Village established. Keep shaping your community.'
+            : !(camp.buildings['human.shelter'] ?? 0)
+              ? 'Build a Shelter to welcome more people.'
+              : !hasHearth
+                ? 'Improve woodcutting, or build a Hearth for Knowledge.'
+                : camp.workers.observing === 0 && camp.resources.knowledge === 0
+                  ? 'Assign an Observer to explore practical discoveries.'
+                  : 'Balance food, materials and Knowledge.'}
         </p>
         {supply.foodNet < -1e-10 && (
           <p className="cannot" role="status">
             {supply.fulfillment < 1
-              ? 'Food short. Woodcutting is slowed.'
+              ? 'Food short. Material gathering and study are slowed.'
               : 'Food is falling.'}{' '}
-            <a href="#human-workers">Assign foragers</a>
+            <a href="#human-workers">Assign food workers</a>
           </p>
         )}
         <section aria-labelledby="human-workers">
@@ -146,27 +183,52 @@ export function SettlementView({
             Workers <span className="hint">{free} unassigned</span>
           </h3>
           <div className="camp-workers">
-            {(['foraging', 'woodcutting'] as const).map((job) => (
-              <div className="camp-job" key={job}>
-                <span>{job === 'foraging' ? 'Foragers' : 'Woodcutters'}</span>
-                <button
-                  aria-label={`Decrease ${job === 'foraging' ? 'Foragers' : 'Woodcutters'}`}
-                  disabled={camp.workers[job] === 0}
-                  onClick={() => update((c) => assignWorker(c, job, -1))}
-                >
-                  −
-                </button>
-                <strong>{camp.workers[job]}</strong>
-                <button
-                  aria-label={`Increase ${job === 'foraging' ? 'Foragers' : 'Woodcutters'}`}
-                  disabled={free === 0}
-                  onClick={() => update((c) => assignWorker(c, job, 1))}
-                >
-                  +
-                </button>
-              </div>
-            ))}
+            {campJobs
+              .filter((job) => workerSlots(camp, job.id) > 0)
+              .map((job) => {
+                const slots = workerSlots(camp, job.id),
+                  limited = slots !== Number.MAX_SAFE_INTEGER;
+                return (
+                  <div className="camp-job" key={job.id}>
+                    <span>{job.name}</span>
+                    <button
+                      aria-label={`Decrease ${job.name}`}
+                      disabled={camp.workers[job.id] === 0}
+                      onClick={() => update((c) => assignWorker(c, job.id, -1))}
+                    >
+                      −
+                    </button>
+                    <strong
+                      aria-label={
+                        limited
+                          ? `${camp.workers[job.id]} of ${slots} slots`
+                          : undefined
+                      }
+                    >
+                      {camp.workers[job.id]}
+                      {limited ? `/${slots}` : ''}
+                    </strong>
+                    <button
+                      aria-label={`Increase ${job.name}`}
+                      disabled={free === 0 || camp.workers[job.id] >= slots}
+                      onClick={() => update((c) => assignWorker(c, job.id, 1))}
+                    >
+                      +
+                    </button>
+                  </div>
+                );
+              })}
           </div>
+          {campJobs.some(
+            (job) =>
+              workerSlots(camp, job.id) > 0 &&
+              camp.workers[job.id] > workerSlots(camp, job.id),
+          ) && (
+            <p className="hint">
+              Saved assignments above job capacity are retained. Only staffed
+              slots produce; release spare workers with −.
+            </p>
+          )}
           {other.length > 0 && (
             <details>
               <summary>Other saved assignments</summary>
@@ -182,31 +244,87 @@ export function SettlementView({
                 </p>
               ))}
               <p>
-                Preserved from your save; these jobs are not productive in this
-                version.
+                Preserved from your save; these jobs need their buildings before
+                producing.
               </p>
             </details>
           )}
         </section>
         <section aria-labelledby="camp-buildings">
           <h3 id="camp-buildings">Buildings</h3>
-          <ul className="structures">{render(choices)}</ul>
+          <ul className="structures">{renderBuildings(choices)}</ul>
           {built.length > 0 && (
             <details className="camp-built">
               <summary>Built · {built.length}</summary>
-              <ul className="structures">{render(built)}</ul>
+              <ul className="structures">{renderBuildings(built)}</ul>
             </details>
           )}
         </section>
+        {(hasHearth || research.length > 0 || known.length > 0) && (
+          <section
+            className="camp-discoveries"
+            aria-labelledby="camp-discoveries"
+          >
+            <h3 id="camp-discoveries">Discoveries</h3>
+            <ul className="structures">
+              {research.map((d) => (
+                <StructureButton
+                  key={d.id}
+                  structure={{ ...d, maxCount: 1 }}
+                  count={0}
+                  verb="Discover"
+                  showCount={false}
+                  ok={canDiscover(camp, d.id)}
+                  onInspect={(pin) =>
+                    inspect({ kind: 'discovery', id: d.id }, pin)
+                  }
+                  onBuild={() => learn(d.id)}
+                />
+              ))}
+            </ul>
+            {research.length === 0 &&
+              !camp.settlementProgress?.villageEstablished && (
+                <p className="hint">
+                  Gather materials and grow your community to find new
+                  opportunities.
+                </p>
+              )}
+            {known.length > 0 && (
+              <details className="camp-built">
+                <summary>Discovered · {known.length}</summary>
+                <ul className="structures">
+                  {known.map((d) => (
+                    <StructureButton
+                      key={d.id}
+                      structure={{ ...d, maxCount: 1 }}
+                      count={1}
+                      verb="Discover"
+                      showCount={false}
+                      ok={false}
+                      onInspect={(pin) =>
+                        inspect({ kind: 'discovery', id: d.id }, pin)
+                      }
+                      onBuild={() => learn(d.id)}
+                    />
+                  ))}
+                </ul>
+              </details>
+            )}
+          </section>
+        )}
         {detail && (
           <section
             className="structure-inspector compact-inspector"
-            aria-label="Building details"
+            aria-label={building ? 'Building details' : 'Discovery details'}
           >
             <div className="inspector-header">
               <h3>{detail.name}</h3>
               <button
-                aria-label="Close building details"
+                aria-label={
+                  building
+                    ? 'Close building details'
+                    : 'Close discovery details'
+                }
                 onClick={() => {
                   setSelected(null);
                   setPinned(false);
@@ -215,26 +333,56 @@ export function SettlementView({
                 Close
               </button>
             </div>
-            <p
-              className={
-                camp.resources.wood >= campBuildingCost(camp, detail.id)
-                  ? 'cost-ready'
-                  : 'cannot'
-              }
-            >
-              {n(campBuildingCost(camp, detail.id))} wood
-            </p>
+            {building && !buildingOwned ? (
+              <p>
+                {Object.entries(campBuildingCost(camp, building.id))
+                  .filter(([, value]) => value > 0)
+                  .map(([id, value]) => (
+                    <span
+                      className={
+                        camp.resources[id as 'wood' | 'stone'] >= value
+                          ? 'cost-ready'
+                          : 'cannot'
+                      }
+                      key={id}
+                    >
+                      {n(value)} {id}{' '}
+                    </span>
+                  ))}
+              </p>
+            ) : (
+              discovery && (
+                <p
+                  className={
+                    camp.resources.knowledge >= discovery.knowledge
+                      ? 'cost-ready'
+                      : 'cannot'
+                  }
+                >
+                  {discovery.knowledge} Knowledge
+                </p>
+              )
+            )}
             <p>{detail.effect}</p>
-            <button
-              disabled={
-                !campBuildingAvailable(camp, detail.id) ||
-                camp.resources.wood < campBuildingCost(camp, detail.id) ||
-                built.includes(detail)
-              }
-              onClick={() => buy(detail.id)}
-            >
-              Build one {detail.name}
-            </button>
+            {building ? (
+              <button
+                disabled={!canBuildCamp(camp, building.id)}
+                onClick={() => buy(building.id)}
+              >
+                {buildingOwned ? 'Built' : `Build one ${building.name}`}
+              </button>
+            ) : (
+              discovery && (
+                <button
+                  disabled={!canDiscover(camp, discovery.id)}
+                  onClick={() => learn(discovery.id)}
+                >
+                  {camp.discoveries[discovery.id]
+                    ? 'Discovered'
+                    : `Discover ${discovery.name}`}
+                </button>
+              )
+            )}
           </section>
         )}
         <p className="arrival-note">
@@ -244,15 +392,36 @@ export function SettlementView({
               ? 'Arrivals paused · build a food surplus'
               : `Next arrival in ${Math.ceil((CAMP.arrivalMs - camp.arrivalProgressMs) / 1000)}s`}
         </p>
+        {camp.settlementProgress?.villageEstablished && (
+          <details className="origin-help">
+            <summary>Beyond the village</summary>
+            <p>
+              Record keeping, exchange and better construction are future
+              possibilities. This version ends here; your economy can keep
+              running.
+            </p>
+          </details>
+        )}
         <details className="origin-help">
           <summary>Help</summary>
           <p>
-            Everyone eats, including unassigned people. Foragers supply food;
-            woodcutters supply buildings. A Shelter adds room, not workers. New
-            people arrive while fed and housed, then wait for your assignment.
-            Shortages slow work and arrivals, without deaths or lost buildings.
-            Progress pauses when hidden or closed.
+            Everyone eats, including unassigned people. Foragers and Farmers
+            supply food. Materials and Knowledge require assigned workers and
+            food; buildings open specialist slots. A Shelter adds room, not
+            workers. New people arrive fed and housed, then wait for your
+            assignment. Discoveries are permanent and spend Knowledge only when
+            you choose them. Shortages slow work without deaths or lost
+            buildings. Progress pauses when hidden or closed.
           </p>
+          <details>
+            <summary>Science note</summary>
+            <p>
+              This is a compressed game, not a historical timeline. People
+              already use fire and basic tools; the Hearth represents shared
+              study, and Stoneworking organises local production. Knowledge
+              points and fixed yields are game simplifications.
+            </p>
+          </details>
         </details>
         <button className="return-origins" onClick={returnOrigins}>
           Return to colony

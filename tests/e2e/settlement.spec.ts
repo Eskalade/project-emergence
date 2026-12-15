@@ -189,10 +189,12 @@ test('legacy human stocks, history and unsupported holdings are retained with no
     page.getByRole('heading', { name: 'Human camp', exact: true }),
   ).toBeVisible();
   expect(await camp(page)).toEqual(next);
-  await page.getByText('Other saved supplies', { exact: true }).click();
   await expect(
-    page.getByText('Stone 80 · Knowledge 75', { exact: true }),
-  ).toBeVisible();
+    page.getByRole('complementary', { name: 'Settlement resources' }),
+  ).toContainText('Stone80');
+  await expect(
+    page.getByRole('complementary', { name: 'Settlement resources' }),
+  ).toContainText('Knowledge75');
 });
 
 test('full human progress exports, resets safely and imports with its workers, houses and timer intact', async ({

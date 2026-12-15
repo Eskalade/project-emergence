@@ -73,7 +73,10 @@ describe('human settlement economy', () => {
     expect(shelter.success).toBe(true);
     expect(shelter.camp.resources.wood).toBe(8);
     expect(campHousing(shelter.camp)).toBe(8);
-    expect(campBuildingCost(shelter.camp, 'human.shelter')).toBe(14);
+    expect(campBuildingCost(shelter.camp, 'human.shelter')).toEqual({
+      wood: 14,
+      stone: 0,
+    });
     expect(buildCamp(shelter.camp, 'human.wood_camp').success).toBe(false);
     const funded = advanceCamp(shelter.camp, 8000);
     const built = buildCamp(funded, 'human.wood_camp');
@@ -91,7 +94,12 @@ describe('human settlement economy', () => {
     const next = advanceCamp(camp, 250);
     expect(next.resources.food).toBe(120);
     expect(next.resources.wood).toBe(100);
-    expect(campRates(next)).toEqual({ food: 0, wood: 0 });
+    expect(campRates(next)).toEqual({
+      food: 0,
+      wood: 0,
+      stone: 0,
+      knowledge: 0,
+    });
     camp.resources.food = 500;
     camp.resources.wood = 700;
     camp.resources.stone = 80;
