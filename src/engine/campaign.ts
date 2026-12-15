@@ -1,7 +1,8 @@
-import type { EconomyState } from './economy';
+import type { EconomyState, ActivityEntry } from './economy';
 
 export type Chapter = 'origins' | 'human';
 export interface HumanCamp {
+  history?: ActivityEntry[];
   resources: Record<
     'food' | 'wood' | 'stone' | 'knowledge' | 'population',
     number
@@ -177,6 +178,27 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
       (v) => typeof v !== 'string' || v.length > 100,
     ) ||
     new Set(value.tutorial.completed).size !== value.tutorial.completed.length
+  )
+    return false;
+  if (
+    value.history !== undefined &&
+    (!Array.isArray(value.history) ||
+      value.history.length > 60 ||
+      value.history.some(
+        (entry) =>
+          !record(entry) ||
+          typeof entry.message !== 'string' ||
+          entry.message.length > 500 ||
+          typeof entry.kind !== 'string' ||
+          ![
+            'construction',
+            'milestone',
+            'policy',
+            'upgrade',
+            'habitat',
+          ].includes(entry.kind) ||
+          (entry.time !== null && !finite(entry.time)),
+      ))
   )
     return false;
   return (

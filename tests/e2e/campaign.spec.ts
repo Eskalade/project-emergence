@@ -29,6 +29,10 @@ async function seed(page: Page, raw: string) {
 test('a rich legacy campaign retains its colony and qualified models through transition, reload, export, reset and import', async ({
   page,
 }) => {
+  // Freeze active time for exact save-preservation assertions. S3's separate
+  // settlement suite advances time and verifies real production/arrivals.
+  await page.clock.install();
+  await page.clock.pauseAt(new Date());
   const proof = JSON.parse(
     readFileSync('docs/evidence/learning-v3-holdout.json', 'utf8'),
   ) as { results: { name: string; job: TrainingJob; report: Evaluation }[] };
@@ -44,6 +48,10 @@ test('a rich legacy campaign retains its colony and qualified models through tra
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
+  await expect(
+    page.getByRole('heading', { name: 'The colony economy', exact: true }),
+  ).toBeVisible();
+  await page.clock.runFor(1000);
   await expect
     .poll(() => page.evaluate((k) => localStorage.getItem(k), original))
     .toBe(raw);
@@ -70,7 +78,7 @@ test('a rich legacy campaign retains its colony and qualified models through tra
     wood: 20,
     population: 6,
   });
-  await page.waitForTimeout(1600);
+  await page.evaluate(() => dispatchEvent(new Event('pagehide')));
   await page.reload();
   await expect(
     page.getByRole('heading', { name: 'Human camp', exact: true }),
@@ -129,6 +137,10 @@ test('a rich legacy campaign retains its colony and qualified models through tra
 test('standard campaigns require origins completion and rapid transition clicks never refill an existing camp', async ({
   page,
 }) => {
+  // Freeze active time for exact save-preservation assertions. S3's separate
+  // settlement suite advances time and verifies real production/arrivals.
+  await page.clock.install();
+  await page.clock.pauseAt(new Date());
   await page.goto('/');
   await expect(
     page.getByRole('button', { name: 'Continue to humanity', exact: true }),
@@ -270,6 +282,10 @@ test('newer saves are preserved untouched and full-campaign backup recovery rest
   page,
   context,
 }) => {
+  // Freeze active time for exact save-preservation assertions. S3's separate
+  // settlement suite advances time and verifies real production/arrivals.
+  await page.clock.install();
+  await page.clock.pauseAt(new Date());
   const economy = structuredClone(initialEconomyState);
   const full = createCampaignSave(
     economy,
@@ -304,6 +320,8 @@ test('newer saves are preserved untouched and full-campaign backup recovery rest
     ),
   ).toContain(newer);
   const waiting = await context.newPage();
+  await waiting.clock.install();
+  await waiting.clock.pauseAt(new Date());
   await waiting.goto('/');
   await expect(waiting.getByRole('status')).toContainText('another tab');
   await page.close();

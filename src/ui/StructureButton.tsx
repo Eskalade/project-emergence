@@ -8,7 +8,7 @@ export function StructureButton({
   onInspect,
   onBuild,
 }: {
-  structure: StructureDefinition;
+  structure: Pick<StructureDefinition, 'id' | 'name' | 'maxCount'>;
   count: number;
   label?: string;
   ok: boolean;

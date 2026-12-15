@@ -1169,3 +1169,82 @@ details li + li {
   display: inline-block;
   margin-right: 8px;
 }
+
+.settlement-resources {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.settlement-resources > li {
+  padding: 10px 0;
+}
+.settlement-resources summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  cursor: pointer;
+}
+.settlement-resources strong {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.settlement-resources small {
+  display: block;
+  color: #b9cfc0;
+  grid-column: 1 / -1;
+  text-align: right;
+}
+.settlement-resources .cannot {
+  color: #ff9999;
+}
+.settlement-resources p {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 8px 0;
+}
+.camp-workers {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 20px;
+}
+.camp-job {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) 40px 30px 40px;
+  align-items: center;
+  gap: 8px;
+  max-width: 360px;
+}
+.camp-job button {
+  min-height: 40px;
+  padding: 4px;
+}
+.camp-job strong {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.camp-built {
+  margin: 12px 0;
+  color: #b9cfc0;
+}
+.arrival-note {
+  color: #b9cfc0;
+  margin-top: 20px;
+}
+.return-origins {
+  margin-top: 20px;
+  background: transparent;
+}
+.settlement-layout h3 .hint {
+  font-size: 12px;
+  font-weight: 400;
+}
+@media (max-width: 600px) {
+  .settlement-resources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+  }
+  .settlement-resources > li {
+    min-width: 115px;
+  }
+}
