@@ -6,7 +6,9 @@ Guide life from a cell into a civilisation and eventually a spacefaring society.
 
 ## Status
 
-Private development repository. A React dashboard shell and automated checks are available; the economy, policies, saves and playable progression are not implemented yet. The initial colony is a milestone, while civilisation, technology and space remain core scope.
+Public development repository, retained for GitHub Pages under D38. The M1/M2 opening increment includes a playable colony economy, fixed policies/upgrades, milestones and save/import/export code. Local P1/P2 fixes cover save/lifecycle recovery and consistent active-play simulation. P3 adds a compact dashboard and saved activity log; these changes are included in the approved release merge. Offline progression is intentionally excluded. Civilisation, technology and space remain core scope, not completed content.
+
+Current work covers save recovery, active-play timing and the compact dashboard under D27–D34; see [recovery, dashboard and first Living Policy plan](docs/IMPLEMENTATION_PLAN.md). The owner has authorised P1–P6. Tidal Shallows adds an opt-in manual/fixed foraging team with visible tide changes and reserve-limited expeditions; a separate background learning lab trains/evaluates experimental policies. P6 adds habitat-only surveys and a player-funded sheltered lagoon, smoother learned decisions and conditional reversible adoption. The v3 repair learns tide-specific reserve preferences from whole-expedition outcomes. Qualified sustainable/opening/lagoon policies can be explicitly adopted; weaker candidates remain rejected. Manual/fixed play remains available. See [learning results](docs/LEARNING_RESULTS.md). The interface now has compact structure buttons, a resource dashboard, inspectable purchase details and a saved event log. Progress pauses while closed or hidden; no offline rewards are planned. P7 adds an opening guide, clearer expedition/trial controls and project buffer previews; [playtest results](docs/P7_PLAYTEST.md) distinguish scripted timings from human enjoyment. See [current status](docs/STATUS.md) for evidence and handoff.
 
 ## Development
 
@@ -24,6 +26,8 @@ Run `npm run check` for formatting, linting, types, unit tests and production bu
 - [Design](docs/DESIGN.md)
 - [Decisions](docs/DECISIONS.md)
 - [Current status and handoff](docs/STATUS.md)
+- [Learning experiment: protocol, results and fun gate](docs/LEARNING_EXPERIMENT.md)
+- [Implementation plan and next-agent checklist](docs/IMPLEMENTATION_PLAN.md)
 - [Backlog](docs/BACKLOG.md)
 - [Research](docs/RESEARCH.md)
 - [Agent workflow](docs/AGENT_WORKFLOW.md): operating cycle, task briefs and handoff.

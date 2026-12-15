@@ -209,3 +209,56 @@ describe('save system', () => {
     expect(result.economy.events).toEqual({ population_10: true });
   });
 });
+
+describe('save boundary regressions', () => {
+  it('normalizes every missing legacy policy map', () => {
+    const raw = JSON.parse(JSON.stringify(initialSaveData));
+    delete raw.economy.policies;
+    delete raw.economy.upgrades;
+    delete raw.economy.events;
+    expect(loadSave(JSON.stringify(raw)).economy).toMatchObject({
+      policies: {},
+      upgrades: {},
+      events: {},
+    });
+  });
+
+  it('rejects nonfinite stocks, excess assignments and malformed maps', () => {
+    for (const value of [Infinity, NaN, Number.MAX_VALUE]) {
+      const raw = structuredClone(initialSaveData);
+      raw.economy.resources.nutrients = value;
+      expect(validateSaveData(raw)).toBe(false);
+    }
+    const raw = structuredClone(initialSaveData);
+    raw.economy.allocations.gathering = 1000;
+    expect(validateSaveData(raw)).toBe(false);
+    raw.economy.allocations.gathering = 0;
+    raw.economy.policies = { efficient_membranes: 'yes' } as never;
+    expect(validateSaveData(raw)).toBe(false);
+    raw.economy.policies = [] as never;
+    expect(validateSaveData(raw)).toBe(false);
+  });
+});
+
+describe('activity history persistence', () => {
+  it('preserves recorded chronology and leaves legacy chronology unknown', () => {
+    const raw = structuredClone(initialSaveData);
+    raw.economy.history = [
+      { message: 'Built a membrane.', kind: 'construction', time: 12 },
+    ];
+    raw.economy.simulationSeconds = 12;
+    expect(loadSave(saveToString(raw)).economy.history).toEqual(
+      raw.economy.history,
+    );
+    delete raw.economy.history;
+    raw.economy.events = { first_energy: true };
+    expect(loadSave(saveToString(raw)).economy.history).toEqual([]);
+  });
+  it('rejects malformed history instead of replacing the current colony', () => {
+    const raw = structuredClone(initialSaveData);
+    raw.economy.history = [
+      { message: 'bad', kind: 'construction', time: Infinity },
+    ];
+    expect(validateSaveData(raw)).toBe(false);
+  });
+});

@@ -31,4 +31,4 @@ Run relevant checks and report exact results. Do not claim build/test/CI success
 
 Before ending implementation work, update STATUS with completed scope, branch, checks actually run, failures, pending approvals and the next concrete task. Record new user decisions in DECISIONS; proposed changes must retain their status. Git history records commit identity; verify it rather than embedding a self-referential SHA in the same commit.
 
-Never store credentials, private chat exports or unrelated personal information. Keep the repo private. New external skills must be reviewed and pinned before activation; see docs/AI_WORKFLOW.md.
+Never store credentials, private chat exports or unrelated personal information. The repository is public for GitHub Pages under the owner’s D38 instruction; do not change visibility without approval. New external skills must be reviewed and pinned before activation; see docs/AI_WORKFLOW.md.

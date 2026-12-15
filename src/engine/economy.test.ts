@@ -581,13 +581,13 @@ describe('production coupling', () => {
       structures: { ribosome: 1 },
       resources: {
         ...initialEconomyState.resources,
-        nutrients: 0.5,
+        nutrients: 0.125,
         population: 0,
       },
       allocations: { growth: 0, gathering: 0, exploration: 0 },
     };
 
-    // 0.5 nutrients / (1/s demand * 1s) = 0.5 speed: energy 3 -> 1.5, nutrients consumed -> -0.5.
+    // 0.125 nutrients / (1/s demand * 0.25s) = 0.5 speed: energy 3 -> 1.5, nutrients consumed -> -0.5.
     const rates = getEffectiveProductionRates(state, structures);
     expect(rates.energy).toBeCloseTo(1.5, 5);
     expect(rates.nutrients).toBeCloseTo(-0.5, 5);
@@ -600,26 +600,26 @@ describe('production coupling', () => {
       structures: { ribosome: 2 },
       resources: {
         ...initialEconomyState.resources,
-        nutrients: 1.5,
+        nutrients: 0.375,
         population: 0,
       },
       allocations: { growth: 0, gathering: 0, exploration: 0 },
     };
 
     const rates = getEffectiveProductionRates(state, structures);
-    // Speed 1.5 / 2 = 0.75 -> energy 6 * 0.75 = 4.5, nutrients consumed exactly 1.5.
+    // Speed 0.375 / (2 * 0.25) = 0.75 -> energy 6 * 0.75 = 4.5, consumption rate is 1.5/s (0.375 over the step).
     expect(rates.energy).toBeCloseTo(4.5, 5);
     expect(rates.nutrients).toBeCloseTo(-1.5, 5);
   });
 
   it('shares scarcity fairly across structures sharing one input', () => {
-    // Ribosome (1 nutrient/s) + Colony (2 nutrient/s) demand 3/s; 1.5 in stock -> 0.5 speed.
+    // Ribosome (1 nutrient/s) + Colony (2 nutrient/s) demand 3/s; 0.375 in stock -> 0.5 speed over the logical step.
     const state: EconomyState = {
       ...initialEconomyState,
       structures: { ribosome: 1, colony: 1 },
       resources: {
         ...initialEconomyState.resources,
-        nutrients: 1.5,
+        nutrients: 0.375,
         population: 0,
       },
       allocations: { growth: 0, gathering: 0, exploration: 0 },
@@ -628,7 +628,7 @@ describe('production coupling', () => {
     const rates = getEffectiveProductionRates(state, structures);
     expect(rates.energy).toBeCloseTo(1.5, 5); // Ribosome 3 * 0.5
     expect(rates.biomass).toBeCloseTo(0.5, 5); // Colony 1 * 0.5
-    expect(rates.nutrients).toBeCloseTo(-1.5, 5); // exactly the stock consumed
+    expect(rates.nutrients).toBeCloseTo(-1.5, 5); // 0.375 stock consumed over 0.25s
   });
 
   it('lets input-free producers keep running at zero stock', () => {

@@ -1,56 +1,162 @@
 # Current status
 
-Dated: 14 December 2026.
+Updated: 15 December 2026.
 
-## State
+## Current instruction and entry point
 
-Private repository Eskalade/project-emergence. Documentation PRs #1–#4 are merged (setup, approved pacing/direction, agent-workflow plus PR template). The `feat/m1-economy` branch implements the first playable colony economy (milestone M1: economy prototype).
+**D38 authorises committing P7, merging all accumulated work into main after exact-head CI, and deploying GitHub Pages.** Local P7 verification passes; publication is approved to the existing public repository; exact-head CI/merge/Pages verification are in progress.
 
-The development environment (Node 24, exact pinned dependencies, lockfile, strict TypeScript, Prettier, ESLint, Vitest, Playwright, GitHub Actions CI, local saves) was merged in PR #3. M1 turns that shell into an actual playable economy: a deterministic simulation engine, typed content, protected saves, and a dashboard the owner can read and drive.
+**P7/D37 implementation pass on `codex/p7-opening-playtest`, based on checkpoint c1f8810.** Read [P7_PLAYTEST](P7_PLAYTEST.md): actual manual/fixed/learned UI routes, truthful guidance, compact controls, trial/investment clarity and a same-policy adoption-history fix. Economy, training, scoring, content and adoption thresholds remain unchanged. Owner fun/pacing feedback and the expansion gate remain pending; no new habitat/era is selected.
 
-M1 scope delivered:
+**D35 learning repair implemented locally on `codex/useful-policy-learning`.** Read [LEARNING_FIX_PLAN](LEARNING_FIX_PLAN.md) and [LEARNING_RESULTS](LEARNING_RESULTS.md). Fresh protocol3 qualifies sustainable, real-opening and lagoon policies under unchanged adoption checks. Scarce, ample and energy-starved membrane-only candidates remain rejected. Preserve P1–P6 and D29: no offline/hidden/suspended production or training. v3 final IDs190000–190011 are now known; reserve another holdout before further behavior tuning.
 
-- Simulation engine (`src/engine/economy.ts`): per-tick production/consumption, purchases with cost/prerequisite/max-count, population allocation (growth/gathering/exploration) with real effects, policy modifiers, biomass-throttled population growth, and clamped negatives.
-- Content (`src/content/`): resources, nine biological structures, nine policies across seven families, and allocation definitions, all with stable IDs.
-- Saves (`src/engine/save.ts`): schema version, validation and migrations; the UI auto-loads, debounced-saves to localStorage, and supports export/import with invalid-import protection.
-- Interface (`src/ui/EconomyView.tsx`, wired into `App.tsx`): resources with net rates, allocation controls, structures with readable costs/upkeep/prerequisites, policy unlocks from insight, and a live "next objective" bottleneck hint.
-- Tests: engine unit tests plus three Playwright journeys (shell and full scope, keyboard navigation, and a real allocation + purchase).
+## P7 current outcome
 
-### M2 — policy prerequisite tree, milestones and upgrades
+- Observed and corrected a false biomass-stall objective despite~9.96 biomass remaining and ongoing growth. Added state-derived guidance/jump links, full-operation supply diagnostics, visible prices/deficits, construction before habitat and no forced-open fresh inspector. First structure moved73px higher on desktop.
+- Team/actions/status precede optional goals/reserves and survey details. Current-phase survey opportunities and an explicit learned decision countdown explain what the team is doing. Lagoon funding previews actual remaining stocks and warns about crossing protected expedition reserves; purchases remain player-controlled.
+- Trial summaries show practical results and readable rejection causes, with every original controller/score/raw reason/exact check preserved in details. Already-controlling adoption is disabled. A failing regression reproduced duplicate/same-policy adoption overwriting its manual fallback; bookkeeping now preserves manual takeover and distinct previous-policy history without changing learned actions/qualification.
+- Clean disposable browser routes reach the lagoon at~67.5 manual /110.5 fixed /110.5 learned accelerated active seconds, unchanged by this presentation pass; counted actions remain7/7/10. Learned trials passed with~3.3–3.8s local worker time while the test clock was held. These are scripted observations with different investment timing, not human speed/fun measurements or a fresh learning holdout.
+- Full checks pass126 unit tests, lint, types/build and global formatting; final browser/visual/link results are in Handoff. Prior checkpoint images are preserved. No user save was overwritten, no offline progress/dependencies/new content added, and no owner enjoyment claim is made.
 
-Branch `feat/m2-policies-upgrades` (committed locally). Extends the first-colony opening so policies read as earned rather than always-on.
+## Complete checkpoint — D36
 
-- Policy prerequisite tree: tier-2 policies (Selective Uptake, Quorum Sensing, Rapid Reproduction, Parallel Experiments) require their base policy first, forming a prerequisite path through the opening.
-- Milestone event log: deterministic, offline-safe milestones (`first_energy`, `population_10`, `nutrient_surplus`, `energy_surplus`, `first_reproduction`, `population_20`, `insight_50`) fire once on a foreground tick or offline catch-up when a resource/structure threshold is crossed; surfaced in a new panel.
-- Policy upgrades: two upgrades per base policy (18 total), each applying a distinct `PolicyModifier` key so a policy's own upgrades never multiplicatively stack the same axis; a subset is gated behind a milestone event. Upgrades flow through the same modifier pipeline as base policies.
-- Resource accounting: proportional production coupling, ~1.15x cost scaling and smart auto-allocate, keeping rates, costs and allocation yields consistent.
-- Saves: additive schema — `upgrades`/`events` are optional and normalised in `migrateSaveData`, preserving legacy saves with no progress loss.
-- UI: an Upgrades panel (base-policy label, event gate, cost), prerequisite/event gating shown on policies, and a milestone log.
+Task: commit all accumulated project changes and report overall progress. Approved by the owner's current commit-everything request. Touch points: accumulated P1–P6/D35 source, tests, context, scripts, raw evidence and design artifacts. Acceptance: full local checks, complete staged review, a verified local commit and clean working tree. Publishing/merging/deployment are outside this request.
 
-## Verification
+The checkpoint includes the previously untracked mockups, gameplay screenshots, archived v2 sources and v2/v3 experiment evidence. Both mockup HTML files are now formatted, resolving the prior global formatting blocker. The fresh `npm run check` passes all formatting/lint/type checks,119 unit tests and production build. Browser checks are recorded in Handoff. No learning behavior, scoring or adoption gate was retuned for this checkpoint.
 
-Local run on Node 24 with the committed lockfile:
+## D35 changes and current outcome
 
-- `npm ci` → 193 packages, 0 vulnerabilities.
-- `npm run check` → exit 0: formatting clean, lint clean, strict types, 85/85 unit tests (save 21 + engine 57), production build.
-- `npx playwright test` → 3/3 Chromium journeys pass, no console errors.
-- `npm audit --audit-level=high` → 0 vulnerabilities.
+- Diagnosed coarse stock-bin aliasing and fragmented learning. Replaced current experiment training with seven-parameter episodic policy search using actual stocks/current tide and survey need. Initial preferences are phase-neutral; entire experienced episodes fit reserve preferences. Training honors no-survey-loss then unchanged score. Authored structure/guard and learned numeric values are distinguished.
+- Exactly1,000 episodes,10 cross-entropy generations,25 candidates on four common worlds per generation. 40 unique training starts reused for fair comparisons; no seed/future schedule is observed by the deployed policy. Full-episode versus immediate-only development ablation and alternate training seeds retained. Performance/safety gate margins, baseline, scoring,15s dwell and quarter-second accounting are unchanged.
+- New final gains: sustainable12.03%, real opening12.34%, lagoon50.45% versus strong fixed; all pass complete paired qualification. Scarce improves score7.57% but misses one survey and fails; ample gains4.11% and fails; membrane-only remains unsustainable. Same-structure neutral sustainable232.85 versus trained246.59 demonstrates5.90% training benefit; do not attribute all fixed-relative gains to learning. Real-opening/lagoon neutral controls already explain much of their gains.
+- Rehearsal v3 preserves v1/v2 artifacts, deterministic mid-candidate/generation checkpoints, worker pause/resume/discard and hidden pause. Main saves preserve v2 models and safely pause stale context after rule changes. v3 evidence binds actual experiences,10 fit updates, parameters and full-episode objective; no invented table-update count. Current learned preferences are inspectable. Explicit adoption/manual takeover/reversion/context fallback remain intact.
+- Actual measured qualified model is used in live/trial accounting equivalence and browser adoption/reload/manual-control checks; synthetic gate tests remain separately labelled. A newly opened learned-habits table initially overflowed narrow screens; scoped header wrapping fixes it without changing learning behavior. No final data was used for retuning.
+- Current validation:119/119 unit tests, ESLint, strict types and production build passed. Final18/18 Chromium journeys passed, including the actual qualified-model adoption/reload/takeover flow. Phone screenshot inspected;320px/390px overflow checks pass. Scoped formatting,78 local documentation targets and diff checks pass. No owner fun/pacing claim or remote CI/merge/deployment claim.
 
-CI on `pull_request`/`push main` runs the same `npm ci`, `npm run check`, `npm audit`, and `test:e2e`. These local results are evidence for the branch head; verify the GitHub Actions run on the merged commit rather than trusting this document.
+## P6 historical changes and outcome
 
-## Next work
+- Implemented paid tide-specific surveys with capped partial progress, one-time discovery logs, and a manual atomic 80 nutrient / 40 energy / 5 biomass sheltered-lagoon project. Lagoon unlocks a reversible location choice: steadier gathering/cheaper exploration versus the shallows' higher peak insight. Basic exploration remains unchanged and cannot earn surveys. No reset, automatic purchase or trial-to-live payout.
+- Version 2 learning uses 15-second actions, previous-action/survey observations, switching cost and a separate authored conservative supply budget. Live fixed control now prioritizes unfinished funded surveys; the original fixed controller remains a diagnostic. Actual learned values and deterministic safeguards are clearly distinguished.
+- Removed redundant per-tick/per-episode deep copies; isolated same-v1 CPU measurement improved training from 5,178 to 1,478 ms with identical development score. New module worker handles 1,000 rehearsals and nine-controller matched evaluation, acknowledged pause/resume/discard, bounded checkpoints and no hidden catch-up. Old v1 rehearsal data is preserved under its own key. Main saves keep legacy habitat metrics and initialize new survey progress safely.
+- Implemented strict model/evidence validation, ruleset/build/settings/population/supply checks, frozen explicit adoption, immediate manual override, safe context-change fallback with event log, and reversion. Established-model evaluation replays the actual quarter-second live runtime, including population-triggered fallback. Synthetic positive-path tests verify deployment plumbing only, not a successful candidate.
+- Fresh final IDs 90000–90011 were reserved before tuning. All reference candidates fail: scarce candidate score 140.92 vs survey-aware fixed 143.45, no interruptions, 16 vs 24.17 switches; ample score 209.23 vs 218.67; membrane-only also fails supplies/surveys. Adoption stays disabled for these candidates. Raw paired outcomes and development-only gamma-zero ablation are in [evidence](evidence/P6-results.json). Full learners modestly beat their myopic ablations in two fixtures but still lose to competent fixed/fallback control. Do not claim useful learned superiority.
+- Real-opening engine journey reaches all surveys and funds the lagoon after player-directed gathering and an Energy Ribosome purchase. Browser checks cover survey completion/project payment, save/reload/location choice, mobile width, actual worker isolation, pause/reload/report, hidden pause with explicit return resume, retained v1 artifact and manual controls during training. Owner enjoyment/full-opening pacing remains unverified.
+- Final verification: 117/117 unit tests, ESLint, strict types/build and 17/17 Chromium journeys passed on the completed P6 source/build. The earlier full `npm run check` stopped solely on the same two pre-existing untracked mockup HTML formatting issues; artifacts preserved. No CI/merge/deployment claim.
 
-Retune and re-verify the opening under the new policy/upgrade dynamics and confirm the under-one-hour opening pacing (an approved gate). The balance targets for the two-upgrades-per-policy structure, event thresholds and insight prices remain proposals, not measurements; they must be tuned from a playtest. After playtest-informed tuning, consider the remaining M2 layer (additional habitat conditions, research, offline progression, a non-reset breakthrough). Do not expand content to hide a weak loop; confirm concrete acceptance criteria with the owner before going beyond the current M2 increment.
+## P5 historical changes and verification
 
-## Limits and handoff
+- Implemented pure local tabular Q-learning with genuine experienced updates, delayed next-state value, seeded exploration, sparse visit counts and a labelled competent fixed fallback. Version 1 uses visible tide/countdown and surplus bins; no future seed/schedule observation or external AI call.
+- Rehearsals use a frozen colony through the same quarter-second kernel. Independent training/development/final-holdout scenarios, fixed snapshots per paired controller, frozen evaluation with no RNG/exploration updates, raw metrics and a gamma-zero ablation. Seven controllers now include legacy basic exploration as a whole-economy diagnostic.
+- Added a collapsed Learning experiment panel under Tidal Shallows. Assign a team and start it; training runs in short scheduled batches while the live colony remains manual/fixed. Pause/reload resumes the saved job; hidden/closed time does not train. No resources, milestones, history, policy adoption or random-state mutation leaks into live state.
+- Rehearsal artifact uses separate versioned storage with bounded validation and snapshot fingerprint; checkpoints every ten episodes and on pause/lifecycle boundaries. Main game save schema/IDs remain unchanged. Goal/build/team/limit/allocation/whole-population-band changes flag stale evidence. Frozen comparisons can be recomputed after reload; this is not a fresh independent sample.
+- Actual temporal learning: full learner beats its immediate-only ablation on development score (113.69 vs 98.00). Reference held-out insight 114.40 vs fixed 108.37 (+5.56%, 11/12 pair wins); interruptions 2.80 vs 0; switches 42.67 vs 19.25. Candidate fails preset reliability/score gate. No adoption control exists. Early coarse-state/short-budget failures are documented rather than hidden.
+- Fun assessment is intentionally not a pass claim: switching is excessive, construction buffers shrink, and legacy exploration earns 122.50 insight free on the reference fixture. D33 accepts unique expedition discovery/progression as the next solution; its exact payoff is not implemented. Do not weaken the basic route or buff internal rewards to fake value.
+- Actual opening snapshot can pass the relative comparison while still being unsustainable from base upkeep; the lab warns about below-reserve ending stocks and missing infrastructure. A gather → build converter → explore browser play-through confirms construction remains a meaningful player decision. Results differ by snapshot; no universal policy superiority is claimed.
+- Validation so far: 108/108 unit tests passed, including aggregation/idempotence, historical-metric isolation and delayed-credit comparisons. ESLint/types/build and 15/15 Chromium journeys passed; the final build and 15/15 browser rerun also passed. Lab screenshots inspected on desktop/phone; one local complete rehearsal/report took ~5.9 seconds, no page errors. No owner playtest/enjoyment claim. Full lab browser journeys varied from about 6.5s to 58.3s locally (including pause/reload/evaluation), so portable latency is not established.
 
-The owner authorised the development setup and its merge, and (D21) merging approved task branches after confirming CI on the head commit; deployment, new dependencies and material scope changes still need approval. M2 so far is the opening-slice content layer: policy prerequisite tree, milestones and two-upgrades-per-base-policy, on top of the M1 economy. No adaptive/RL algorithm; offline progression remains clock-guarded catch-up.
+## P4 changes and verification
+
+- Added typed Tidal Shallows content and a pure habitat engine. Entry is opt-in after a Protective Membrane; old saves without habitat retain their previous economy. Default seed 271828 gives a repeatable 105s active-play tide cycle (35 incoming / 30 calm / 40 receding). Phase/countdown/cue are visible.
+- Explicit team up to four, drawn from unassigned population; conservation enforced in manual allocation, Auto-assign, habitat configuration and save validation. Delegated members still incur upkeep but cannot also contribute unassigned growth. Team reduction releases members without moving other allocations.
+- Manual Gather/Split/Explore; paid exploration scales both costs and discovery when supply is limited. Base colony claims precede expedition spending. Protected nutrient/energy floors apply to optional expeditions, not colony upkeep/player purchases. Same-step gathering cannot finance exploration before its output arrives. No deaths or destructive scarcity mechanic added.
+- Three fixed-rule goals reconsider every five seconds. Goal/team/reserve edits reconsider immediately; manual action buttons override fixed mode. The UI displays action/reason, current yields/costs, team metrics and rule-based/nonlearning label. Learning settings/Q tables/training remain absent.
+- Habitat clock, seed, mode/action, limits, metrics and interruption status persist with schema-1 saves; invalid fields/team over-allocation are rejected atomically. Bounded activity log includes phase and interruption changes. Resource net rates include actual team effects. Tiny nonzero resource rates now retain precision instead of rendering as signed zero.
+- Diagnostic low-supply three-cycle results and an ample-supply early-discovery test demonstrate different useful outcomes. Steady outperforms discovery-first in the low-supply fixture; discovery-first earns earlier insight when starting rich. This is not full game balance or proof of fun. Legacy free explorers are deliberately unchanged; resolve their progression relationship before claiming whole-economy strategy balance or shipping learning.
+- Science note added to RESEARCH from NOAA tide-pool material; phase lengths, resource yields, reserve budget and centralized rules are game simplifications, not measured microbial mechanisms.
+- Verification so far: 101/101 unit tests, lint, types and build pass; 14/14 browser journeys pass including habitat entry, team conservation, fixed/manual override, reload and 320px/390px layout. Desktop and phone screenshots inspected with no browser page errors. The final display-precision refinement was rechecked with the same 101 unit and 14 browser tests passing.
+- `npm run check` rerun: exits 1 at Prettier due to the same two pre-existing untracked mockup files under output/interface-concept. They remain untouched. Scoped checks validate source/tests/context separately; no full-check or CI success claimed.
+
+## P3 changes and verification
+
+- Replaced oversized shell/placeholder navigation with a compact top bar and meaningful Structures, Policies, Upgrades and Overview views. Resources and activity stay alongside all views; simulation ownership remains mounted.
+- Compact structure purchase buttons expose count, base yields and blocked reason. A docked inspector supports hover/focus, pin/unpin, Close/Escape, and explicit locked-action inspection. Coarse-pointer taps inspect without buying; the inspector has a separate Build button. Purchase previews use the current engine and active modifiers; no sample mockup balance is shipped.
+- Persistent resource dashboard includes native expandable explanations of owned-structure contribution, population/allocation remainder and actual net rate. Advanced assignment preferences are collapsed by default.
+- Right sidebar holds the objective and chronological activity log. A maximum of 60 records persist in the economy, tagged by colony time/category. Purchases, policy/upgrade unlocks and new milestones are recorded. Old milestone booleans remain unlock authority and appear as earlier history with unknown time rather than fabricated dates.
+- Added optional validated simulationSeconds/history fields without changing existing IDs or schema-1 compatibility. Saves/imports/recovery preserve chronology; no wall-clock payout is introduced.
+- Desktop and 390px screenshots inspected. Tightened oversized structure tiles; 320px/390px browser layout checks find no horizontal overflow. Reduced-motion and keyboard focus styles retained. Existing research placeholder removed from navigation until meaningful research exists; full cell-to-space journey retained in Overview.
+- Checks so far: 94/94 unit tests passed; ESLint, strict types and production build passed; 12/12 Chromium journeys passed. Final Chromium suite passed 13/13 including touch inspect-before-build. Scoped Prettier, 37 local documentation link targets and git diff checks passed.
+
+## P2 changes and verification
+
+- Added `advanceEconomy` as the application duration boundary: deterministic 250ms logical steps, with partial milliseconds carried in save-compatible `remainderMs`. Existing saves without the field start at zero.
+- The visible game uses monotonic elapsed time; visibility changes reset its clock, hidden callbacks do nothing, and gaps above one second are discarded as suspension. Loading/importing a saved timestamp awards no production. This is intentional, not a missing offline feature.
+- Structure scarcity now includes population upkeep in shared demand. Growth uses biomass left after structure consumption, preventing double claims.
+- Dashboard rates equal next-step actual resource delta per second, including exhausted stocks, growth throttling, modifiers and upkeep. Owned-structure details use the same current scarcity demand; inline structure yields are labelled base yields. Upkeep sign and growth consumption units are corrected. Objectives include active modifiers.
+- Zero allocation cap is preserved; preference priorities must be unique and cap values safe integers.
+- Four new unit checks cover partition/save-resume equivalence, exhausted-stock rates, population/structure competing claims, and modified rate agreement. Three existing scarcity tests now scale their stocks to the actual quarter-second display window, retaining the same scarcity/production assertions.
+- Verification: ESLint src/tests, strict types, 91/91 unit tests and production build passed. Final browser suite passed 10/10 Chromium journeys. Intermediate test-clock/cadence and overly broad locator issues were corrected; production assertions were retained.
+- Earlier offline equivalence/cap/return-summary proposals are withdrawn. The low-level `calculateTick` interval evaluator is retained for accounting tests; application and future trial elapsed-time callers must use `advanceEconomy`, not arbitrary-duration calls to the low-level evaluator.
+
+## P1 changes and current verification
+
+- Keeps the economy session mounted across internal navigation, including its simulation clock.
+- Replaces starved save debounce with a one-second cadence using current state, plus visibility/pagehide/unmount flushes.
+- Uses the canonical save loader for startup and import; normalises missing policies/upgrades/events. Rejects nonfinite/unsafe-size stocks, unsafe integer counts, excess assignments, arrays in place of maps and nonboolean flags. Unknown content IDs remain preserved for compatibility; full content/prerequisite validation remains future work.
+- Holds a browser Web Lock for the mounted game session. Another tab waits, then loads current storage after ownership transfers. Browsers without Web Locks cannot start an unsafe writable session.
+- Maintains a rolling previous-save backup. An unreadable primary blocks simulation/writes and offers raw export or explicit backup recovery; recovery archives the rejected primary before replacing it. Invalid imports retain live progress. Storage failures show an alert and retain export access.
+- Regression tests initially failed for missing-map normalisation and invalid values (2 failures, 21 existing passes). Added browser regressions also failed against the original production build; after rebuilding the fixes all eight journeys passed. An intermediate type/lint failure was corrected without suppressions.
+- Current checks: ESLint passed for src/tests; typecheck passed; 87/87 unit tests passed; production build passed; the final Chromium rerun passed 8/8 journeys.
+- `npm run check` stopped at formatting: the pre-existing untracked mockup HTML and generated preview under `output/interface-concept/` are not Prettier formatted. They were preserved. Scoped formatting for changed source/tests/docs is checked separately. No CI or merge success claimed.
+
+These fixes do not add offline catch-up, change economic stepping, rebalance resources or redesign the dashboard. P2 now supplies active-only stepping and rates as described above.
+
+## Repository state
+
+- Public repository: `Eskalade/project-emergence`, retained for GitHub Pages under D38; this supersedes the earlier private-source requirement.
+- Application reviewed at local `main` revision `c33848a`. The local branch was two commits ahead of `origin/main`: `d48308a` (M2 handoff) and `c33848a` (deploy tooling). Preserve these existing commits; do not reset to remote or publish them implicitly.
+- Current implementation branch: `codex/p7-opening-playtest`, based on committed checkpoint `c1f8810`. P1–P6/D35 are committed in that checkpoint; the focused P7 work is captured in this local commit; release work is pending. No push, PR or merge made.
+- Remote fetched on 15 December 2026 before P6; `gh pr list --state open` returned no open PRs. Current CI has not been independently reverified in this task.
+- Included `output/interface-concept/` contains the standalone interactive mockup and its preview wrapper. These are versioned design artifacts, separate from application code; no remote publication is claimed. Preserve them; the plan also describes the UI without requiring them.
+
+## Implemented application scope
+
+The development setup merged in PR #3: TypeScript/React/Vite, strict types, pinned tooling, Vitest, Playwright and CI. M1 and the M2 opening increment are on local main; M2 was merged in #7.
+
+Current code includes:
+
+- Deterministic economy functions, purchases, population allocations, proportional structure production coupling and scaled costs.
+- Five resources, nine biological structures, nine fixed base policies, prerequisite paths and 18 upgrades.
+- Milestone booleans remain authoritative for unlocks; P3/P4 add saved bounded chronological activity including habitat changes.
+- Save schema/validation/migration helpers, local load/persistence code and export/import. Their existence does not establish safety: review found critical defects.
+- Economy interface with resource rates, structures, allocation preferences, policies/upgrades and objective hints. P3 replaces placeholder navigation with functional structure/policy/upgrade views and the full journey overview.
+
+Not implemented: complete biological breakthrough/settlement progression or later-era learning. D35 now qualifies three v3 reference contexts under the existing gate. P6 adds guarded adoption/reversion paths and a habitat-only survey/lagoon payoff; deployment code is not evidence of a qualifying policy. Actual learning/evaluation began in P5; D35 adds useful episodic learned reserve behavior and qualified adoption. P3 supplies the redesigned dashboard; P4 supplies the first habitat/manual baseline. Offline progression is intentionally excluded under D29. Broad cell-to-space scope remains intact.
+
+## Review evidence and failures
+
+### Application checks from the earlier review in this chat
+
+At `c33848a`:
+
+- `npm run check` → exit 0: formatting, lint, strict types, 85/85 unit tests and production build.
+- `npm run test:e2e` → 3/3 Chromium journeys passed after an authorised rerun allowed the local server. Initial server startup was blocked by local permissions; this was not an application test assertion failure.
+- These suites did not cover the defects found by the extra checks. No new audit or fresh CI success is claimed here; older setup/audit results must not be presented as current evidence.
+
+### Additional targeted review
+
+Historical findings addressed by P1: autosave timer starvation and navigation progress loss, legacy missing-map crash, invalid/nonfinite values and overallocated states accepted. P2 addresses application time partitioning, inaccurate growth/upkeep displays and zero caps. Ignored saved timestamps are intended under D29. Small-screen column overlap is addressed by P3 reflow. See B01–B08 in the [bug register](IMPLEMENTATION_PLAN.md#3-evidence-and-bug-register) for exact recipes and results.
+
+Some review scripts were temporary and one initial browser script used an incorrect navigation locator, timed out, then was corrected; its completed rerun confirmed navigation loss, zero-cap behaviour, layout and import crash. The engine probe emitted a development WebSocket permission warning but completed its calculations. Reproduce findings in focused permanent tests during authorised fixes rather than claiming these ad-hoc scripts are part of the suite.
+
+Opening pacing, learner quality and biological correctness are unverified. Multi-tab persistence/recovery and further accounting edge cases require targeted investigation; they are not all confirmed defects yet.
+
+### Standalone design preview
+
+The local mockup demonstrates structure buttons, resource dashboard, event log, hover/focus inspection, pinning, sample purchases and a scripted Living Policies view. Hover, pin, purchase display updates and scenario switching were checked; no browser page errors were reported. At the tested narrow viewport its frame had no horizontal document overflow. It does not run the game's engine or actual learning.
+
+## Agreed direction and proposed next scope
+
+The owner likes Living Policies: teach bounded, context-sensitive behaviour instead of merely purchasing stat multipliers. First direction is Tidal Shallows / Adaptive Foraging with goal, team and reserve choices, visible trial evidence and explicit adoption. UI direction is compact and original, with one detail layer preferred over required Shift expansion.
+
+The plan proposes tabular Q-learning and isolated seeded rehearsals from frozen snapshots, followed by held-out evaluation against fixed baselines. Algorithm, training mode, reward details, expedition costs, tide timings and delegation limits remain proposals. Offline progress/caps are removed under D29. Simulated rehearsals are a new planning recommendation, not an already approved owner choice. P1 implementation is authorised; unresolved later mechanics remain proposals.
+
+Sequence: R1 save safety → R2 accounting/time → U1 dashboard → L1 habitat/manual baseline → L2 learning experiment → L3 training/adoption UI → L4 fun/pacing review. See [BACKLOG](BACKLOG.md) and the plan's task briefs.
 
 ## Handoff
 
-- Branch: feat/m2-policies-upgrades (committed locally; to be pushed and opened as a PR).
-- Completed: policy prerequisite tree, 18 policy upgrades gated by policy+milestone, deterministic milestone event log, ~1.15x cost scaling and proportional coupling with smart auto-allocate, additive save-schema upgrades/events, and UI panels for upgrades and milestones.
-- Checks run: `npm ci` (193 packages, 0 vulnerabilities); `npm run check` exit 0 (format, lint, strict types, 85/85 unit tests, production build); `npx playwright test` 3/3; `npm audit --audit-level=high` 0 vulnerabilities.
-- Failures or unverified items: CI not yet observed on the pushed commit; opening pacing needs playtest confirmation.
-- Pending approvals: merge of feat/m2-policies-upgrades after green CI.
-- Next concrete task: playtest and tune the M2 opening balance (upgrade/insight/event thresholds, cost scaling, pacing) to proposal level.
+- Branch / base revision: `codex/p7-opening-playtest`, clean starting checkpoint `c1f8810`; P7 is captured by this local commit; use git history for commit identity. D38 requests complete publication/merge/Pages release; these remain pending verified CI/deployment. Prior P1–P6/D35 checkpoint and owner commits remain preserved. Fetch/open-PR check succeeded at P7 orientation; none open. No push, merge, deployment, remote CI success or parallel agents claimed.
+- Completed: P7 isolated opening playtests and stored before/after evidence; corrected misleading biomass guidance; actionable opening milestones; full-operation supply advice; price/deficit display and earlier construction; optional habitat complexity and team/phase clarity; project buffer preview; practical trial summaries with full evidence retained; controlling-state feedback and same-policy resume/revert bookkeeping fix. D37 records authorisation. See P7_PLAYTEST for exact routes, findings, limitations and owner review prompts.
+- Checks run (literal results): `npm run check` →exit0, global Prettier/ESLint/strict types,126/126 unit tests and production build pass. Final `npm run test:e2e` →20/20 Chromium journeys passed in20.5s, including manual takeover/resume/revert with an actually qualified model and the new guide/project tests. The adoption-history regression failed before its fix, then passed. Desktop/phone/practical comparison/investment screenshots were inspected;320px/390px overflow checks pass. All87 local documentation targets resolve; git diff --check passes. Prior checkpoint screenshots were restored and P7 captures are separate. A local preview is running on127.0.0.1:4173 for owner review. Frontend prices/guides do not purchase or award resources. Training/action selection/scoring/content/qualification margins are unchanged; the worker bundle matches c1f8810.
+- Failures or unverified items: owner fun/clarity/pacing feedback and expansion gate are still open. Existing scarce survey consistency, ample gain threshold and energy-starved setups remain rejected under unchanged v3 checks; current learning holdout is known. Frequent purchases invalidate evidence by design and need user feedback. Full biological opening/settlement timing, other goals/teams/general training reliability, later eras and portable performance remain unverified. The complete game is not claimed finished.
+- Pending approvals: D38 explicitly authorises complete source publication/merge and Pages deployment. The owner clarified public visibility for Pages under D38; the existing public repository is retained and AGENTS/README now reflect it. No visibility setting was changed. No new dependencies or material game expansion authorised. Owner playtest feedback should choose the next content/pacing increment; do not expand simply because this implementation pass is tested.
+- Next concrete task: owner plays a short clean opening, uses the guide, makes an energy/infrastructure choice, compares manual/fixed/learned control and decides whether to spend the lagoon buffer. Identify one confusing step and one worthwhile trade-off before selecting another habitat/capability or pacing change. If changing learning/balance, reserve another untouched holdout first and retain all comparisons/gates. Keep future commits focused; do not silently publish existing local owner commits; verify exact-head CI before authorised merge.

@@ -1,0 +1,3548 @@
+{
+  "method": "Disposable browser, UI actions, accelerated visible active time; not a human fun measurement",
+  "results": [
+    {
+      "route": "manual",
+      "initial": {
+        "stage": "fresh",
+        "time": 0,
+        "resources": {
+          "nutrients": 100,
+          "energy": 70,
+          "biomass": 10,
+          "insight": 0,
+          "population": 5
+        },
+        "structures": {},
+        "objective": "Build a Protective Membrane. It collects nutrients but spends energy, so energy production is your next investment.",
+        "actions": 0
+      },
+      "firstStructure": {
+        "x": 249,
+        "y": 522.5,
+        "width": 290,
+        "height": 90
+      },
+      "trainingMs": null,
+      "report": null,
+      "funded": true,
+      "actions": 7,
+      "errors": [],
+      "samples": [
+        {
+          "stage": "fresh",
+          "time": 0,
+          "resources": {
+            "nutrients": 100,
+            "energy": 70,
+            "biomass": 10,
+            "insight": 0,
+            "population": 5
+          },
+          "structures": {},
+          "objective": "Build a Protective Membrane. It collects nutrients but spends energy, so energy production is your next investment.",
+          "actions": 0
+        },
+        {
+          "stage": "first-purchase",
+          "time": 0.25,
+          "resources": {
+            "nutrients": 50.45,
+            "energy": 49.725,
+            "biomass": 9.99875,
+            "insight": 0,
+            "population": 5.00625
+          },
+          "structures": {
+            "membrane": 1
+          },
+          "objective": "Even with the habitat team gathering, operating energy use exceeds income. Build an Energy Ribosome to convert nutrients into energy.",
+          "actions": 1
+        },
+        {
+          "stage": "energy-infrastructure",
+          "time": 2.5,
+          "resources": {
+            "nutrients": 7.748983364317464,
+            "energy": 34.619491682158724,
+            "biomass": 9.996474584107933,
+            "insight": 0,
+            "population": 5.017627079460316
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 0,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 2250,
+            "team": 4,
+            "mode": "manual",
+            "action": "gather",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual gather selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 0,
+              "nutrientsGathered": 13.5,
+              "energyGathered": 1.6199999999999997,
+              "nutrientsSpent": 0,
+              "energySpent": 0,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "Current stocks are at or below your expedition limits. Gather to make exploration affordable; colony upkeep continues.",
+          "actions": 4
+        },
+        {
+          "stage": "route",
+          "time": 2.5,
+          "resources": {
+            "nutrients": 7.748983364317464,
+            "energy": 34.619491682158724,
+            "biomass": 9.996474584107933,
+            "insight": 0,
+            "population": 5.017627079460316
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 0,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 2250,
+            "team": 4,
+            "mode": "manual",
+            "action": "gather",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual gather selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 0,
+              "nutrientsGathered": 13.5,
+              "energyGathered": 1.6199999999999997,
+              "nutrientsSpent": 0,
+              "energySpent": 0,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "Current stocks are at or below your expedition limits. Gather to make exploration affordable; colony upkeep continues.",
+          "actions": 4
+        },
+        {
+          "stage": "surveys-0",
+          "time": 2.5,
+          "resources": {
+            "nutrients": 7.748983364317464,
+            "energy": 34.619491682158724,
+            "biomass": 9.996474584107933,
+            "insight": 0,
+            "population": 5.017627079460316
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 0,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 2250,
+            "team": 4,
+            "mode": "manual",
+            "action": "gather",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual gather selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 0,
+              "nutrientsGathered": 13.5,
+              "energyGathered": 1.6199999999999997,
+              "nutrientsSpent": 0,
+              "energySpent": 0,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "Current stocks are at or below your expedition limits. Gather to make exploration affordable; colony upkeep continues.",
+          "actions": 4
+        },
+        {
+          "stage": "route",
+          "time": 7.5,
+          "resources": {
+            "nutrients": 41.74302286094599,
+            "energy": 47.716511430472984,
+            "biomass": 9.991325571523646,
+            "insight": 0,
+            "population": 5.0433721423817515
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 0,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 7250,
+            "team": 4,
+            "mode": "manual",
+            "action": "gather",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual gather selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 0,
+              "nutrientsGathered": 43.5,
+              "energyGathered": 5.22,
+              "nutrientsSpent": 0,
+              "energySpent": 0,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "Explore during incoming tide to chart this phase. Gathering builds supplies; basic exploration earns insight but cannot chart habitat surveys.",
+          "actions": 4
+        },
+        {
+          "stage": "route",
+          "time": 12.5,
+          "resources": {
+            "nutrients": 75.73185173943587,
+            "energy": 60.81092586971792,
+            "biomass": 9.986046293485888,
+            "insight": 0,
+            "population": 5.069768532570515
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 0,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 12250,
+            "team": 4,
+            "mode": "manual",
+            "action": "gather",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual gather selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 0,
+              "nutrientsGathered": 73.5,
+              "energyGathered": 8.819999999999995,
+              "nutrientsSpent": 0,
+              "energySpent": 0,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "Explore during incoming tide to chart this phase. Gathering builds supplies; basic exploration earns insight but cannot chart habitat surveys.",
+          "actions": 4
+        },
+        {
+          "stage": "route",
+          "time": 17.5,
+          "resources": {
+            "nutrients": 109.71533817576771,
+            "energy": 73.90266908788395,
+            "biomass": 9.980633454394184,
+            "insight": 0,
+            "population": 5.0968327280290335
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 0,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 17250,
+            "team": 4,
+            "mode": "manual",
+            "action": "gather",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual gather selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 0,
+              "nutrientsGathered": 103.5,
+              "energyGathered": 12.41999999999999,
+              "nutrientsSpent": 0,
+              "energySpent": 0,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "Explore during incoming tide to chart this phase. Gathering builds supplies; basic exploration earns insight but cannot chart habitat surveys.",
+          "actions": 4
+        },
+        {
+          "stage": "route",
+          "time": 22.5,
+          "resources": {
+            "nutrients": 107.69334701089139,
+            "energy": 80.99167350544569,
+            "biomass": 9.975083675272273,
+            "insight": 2.080000000000001,
+            "population": 5.124581623638582
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 8,
+                "calm": 0,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 22250,
+            "team": 4,
+            "mode": "manual",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual explore selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 2.080000000000001,
+              "nutrientsGathered": 103.5,
+              "energyGathered": 12.41999999999999,
+              "nutrientsSpent": 5.999999999999998,
+              "energySpent": 2.4000000000000012,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 2 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "surveys-1",
+          "time": 22.5,
+          "resources": {
+            "nutrients": 107.69334701089139,
+            "energy": 80.99167350544569,
+            "biomass": 9.975083675272273,
+            "insight": 2.080000000000001,
+            "population": 5.124581623638582
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 8,
+                "calm": 0,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 22250,
+            "team": 4,
+            "mode": "manual",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual explore selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 2.080000000000001,
+              "nutrientsGathered": 103.5,
+              "energyGathered": 12.41999999999999,
+              "nutrientsSpent": 5.999999999999998,
+              "energySpent": 2.4000000000000012,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 2 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 27.5,
+          "resources": {
+            "nutrients": 105.66573966635247,
+            "energy": 88.07786983317611,
+            "biomass": 9.9693934916588,
+            "insight": 4.160000000000003,
+            "population": 5.153032541705953
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 8,
+                "calm": 0,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 27250,
+            "team": 4,
+            "mode": "manual",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual explore selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 4.160000000000003,
+              "nutrientsGathered": 103.5,
+              "energyGathered": 12.41999999999999,
+              "nutrientsSpent": 12.000000000000007,
+              "energySpent": 4.800000000000003,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 2 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 32.5,
+          "resources": {
+            "nutrients": 103.63237405778459,
+            "energy": 95.16118702889207,
+            "biomass": 9.963559351444598,
+            "insight": 6.240000000000005,
+            "population": 5.182203242776942
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 8,
+                "calm": 0,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 32250,
+            "team": 4,
+            "mode": "manual",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual explore selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 6.240000000000005,
+              "nutrientsGathered": 103.5,
+              "energyGathered": 12.41999999999999,
+              "nutrientsSpent": 18.00000000000002,
+              "energySpent": 7.2000000000000055,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 2 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 37.5,
+          "resources": {
+            "nutrients": 101.59310450621292,
+            "energy": 102.24155225310615,
+            "biomass": 9.957577612655307,
+            "insight": 8.824000000000007,
+            "population": 5.21211193672341
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 37250,
+            "team": 4,
+            "mode": "manual",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual explore selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 8.824000000000007,
+              "nutrientsGathered": 103.5,
+              "energyGathered": 12.41999999999999,
+              "nutrientsSpent": 24.000000000000036,
+              "energySpent": 9.599999999999996,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "surveys-2",
+          "time": 37.5,
+          "resources": {
+            "nutrients": 101.59310450621292,
+            "energy": 102.24155225310615,
+            "biomass": 9.957577612655307,
+            "insight": 8.824000000000007,
+            "population": 5.21211193672341
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 37250,
+            "team": 4,
+            "mode": "manual",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual explore selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 8.824000000000007,
+              "nutrientsGathered": 103.5,
+              "energyGathered": 12.41999999999999,
+              "nutrientsSpent": 24.000000000000036,
+              "energySpent": 9.599999999999996,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 42.5,
+          "resources": {
+            "nutrients": 99.54778164711367,
+            "energy": 109.31889082355637,
+            "biomass": 9.951444541177825,
+            "insight": 12.02400000000001,
+            "population": 5.2427772941108275
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 42250,
+            "team": 4,
+            "mode": "manual",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual explore selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 12.02400000000001,
+              "nutrientsGathered": 103.5,
+              "energyGathered": 12.41999999999999,
+              "nutrientsSpent": 30.00000000000005,
+              "energySpent": 11.99999999999998,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 47.5,
+          "resources": {
+            "nutrients": 97.49625233717295,
+            "energy": 116.39312616858591,
+            "biomass": 9.945156308429308,
+            "insight": 15.224000000000013,
+            "population": 5.274218457853424
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 47250,
+            "team": 4,
+            "mode": "manual",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual explore selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 15.224000000000013,
+              "nutrientsGathered": 103.5,
+              "energyGathered": 12.41999999999999,
+              "nutrientsSpent": 36.000000000000014,
+              "energySpent": 14.399999999999965,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 52.5,
+          "resources": {
+            "nutrients": 95.4383595586869,
+            "energy": 123.46417977934276,
+            "biomass": 9.938708988967157,
+            "insight": 18.424000000000014,
+            "population": 5.306455055164183
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 52250,
+            "team": 4,
+            "mode": "manual",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual explore selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 18.424000000000014,
+              "nutrientsGathered": 103.5,
+              "energyGathered": 12.41999999999999,
+              "nutrientsSpent": 41.99999999999996,
+              "energySpent": 16.79999999999996,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 57.5,
+          "resources": {
+            "nutrients": 93.37394232154294,
+            "energy": 130.5319711607707,
+            "biomass": 9.932098558038557,
+            "insight": 21.624000000000017,
+            "population": 5.33950720980718
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 57250,
+            "team": 4,
+            "mode": "manual",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual explore selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 21.624000000000017,
+              "nutrientsGathered": 103.5,
+              "energyGathered": 12.41999999999999,
+              "nutrientsSpent": 47.9999999999999,
+              "energySpent": 19.19999999999998,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 62.5,
+          "resources": {
+            "nutrients": 91.30283556272137,
+            "energy": 137.59641778135978,
+            "biomass": 9.925320889068015,
+            "insight": 24.82400000000002,
+            "population": 5.373395554659882
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 62250,
+            "team": 4,
+            "mode": "manual",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual explore selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 24.82400000000002,
+              "nutrientsGathered": 103.5,
+              "energyGathered": 12.41999999999999,
+              "nutrientsSpent": 53.999999999999844,
+              "energySpent": 21.6,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 67.5,
+          "resources": {
+            "nutrients": 87.87487004325435,
+            "energy": 144.11743502162616,
+            "biomass": 9.91837175108134,
+            "insight": 29.176000000000023,
+            "population": 5.408141244593259
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 67250,
+            "team": 4,
+            "mode": "manual",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual explore selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 29.176000000000023,
+              "nutrientsGathered": 103.5,
+              "energyGathered": 12.41999999999999,
+              "nutrientsSpent": 61.34999999999984,
+              "energySpent": 24.54000000000001,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "All three surveys are charted. The lagoon offers steadier gathering and cheaper expeditions with lower peak insight. Fund it when you can spare the construction supplies.",
+          "actions": 5
+        },
+        {
+          "stage": "surveys-3",
+          "time": 67.5,
+          "resources": {
+            "nutrients": 87.87487004325435,
+            "energy": 144.11743502162616,
+            "biomass": 9.91837175108134,
+            "insight": 29.176000000000023,
+            "population": 5.408141244593259
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 67250,
+            "team": 4,
+            "mode": "manual",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual explore selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 29.176000000000023,
+              "nutrientsGathered": 103.5,
+              "energyGathered": 12.41999999999999,
+              "nutrientsSpent": 61.34999999999984,
+              "energySpent": 24.54000000000001,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "All three surveys are charted. The lagoon offers steadier gathering and cheaper expeditions with lower peak insight. Fund it when you can spare the construction supplies.",
+          "actions": 5
+        },
+        {
+          "stage": "frontier-ready",
+          "time": 67.5,
+          "resources": {
+            "nutrients": 87.87487004325435,
+            "energy": 144.11743502162616,
+            "biomass": 9.91837175108134,
+            "insight": 29.176000000000023,
+            "population": 5.408141244593259
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 67250,
+            "team": 4,
+            "mode": "manual",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual explore selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 29.176000000000023,
+              "nutrientsGathered": 103.5,
+              "energyGathered": 12.41999999999999,
+              "nutrientsSpent": 61.34999999999984,
+              "energySpent": 24.54000000000001,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "All three surveys are charted. The lagoon offers steadier gathering and cheaper expeditions with lower peak insight. Fund it when you can spare the construction supplies.",
+          "actions": 5
+        },
+        {
+          "stage": "lagoon",
+          "time": 67.75,
+          "resources": {
+            "nutrients": 8.070788630808416,
+            "energy": 104.5903943154032,
+            "biomass": 4.918019715770192,
+            "insight": 29.176000000000023,
+            "population": 5.409901421149001
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "lagoon",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": true
+            },
+            "seed": 271828,
+            "elapsedMs": 67500,
+            "team": 4,
+            "mode": "manual",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual explore selected.",
+            "interrupted": true,
+            "metrics": {
+              "insight": 29.176000000000023,
+              "nutrientsGathered": 103.5,
+              "energyGathered": 12.41999999999999,
+              "nutrientsSpent": 61.34999999999984,
+              "energySpent": 24.54000000000001,
+              "interruptedSeconds": 0.25
+            }
+          },
+          "objective": "Exploration is waiting at your protected supplies. Gather to rebuild a buffer, or change your team and limits. Colony upkeep still runs.",
+          "actions": 7
+        },
+        {
+          "stage": "reload",
+          "time": 67.75,
+          "resources": {
+            "nutrients": 8.070788630808416,
+            "energy": 104.5903943154032,
+            "biomass": 4.918019715770192,
+            "insight": 29.176000000000023,
+            "population": 5.409901421149001
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "lagoon",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": true
+            },
+            "seed": 271828,
+            "elapsedMs": 67500,
+            "team": 4,
+            "mode": "manual",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual explore selected.",
+            "interrupted": true,
+            "metrics": {
+              "insight": 29.176000000000023,
+              "nutrientsGathered": 103.5,
+              "energyGathered": 12.41999999999999,
+              "nutrientsSpent": 61.34999999999984,
+              "energySpent": 24.54000000000001,
+              "interruptedSeconds": 0.25
+            }
+          },
+          "objective": "Exploration is waiting at your protected supplies. Gather to rebuild a buffer, or change your team and limits. Colony upkeep still runs.",
+          "actions": 7
+        }
+      ]
+    },
+    {
+      "route": "fixed",
+      "initial": {
+        "stage": "fresh",
+        "time": 0,
+        "resources": {
+          "nutrients": 100,
+          "energy": 70,
+          "biomass": 10,
+          "insight": 0,
+          "population": 5
+        },
+        "structures": {},
+        "objective": "Build a Protective Membrane. It collects nutrients but spends energy, so energy production is your next investment.",
+        "actions": 0
+      },
+      "firstStructure": {
+        "x": 249,
+        "y": 522.5,
+        "width": 290,
+        "height": 90
+      },
+      "trainingMs": null,
+      "report": null,
+      "funded": true,
+      "actions": 7,
+      "errors": [],
+      "samples": [
+        {
+          "stage": "fresh",
+          "time": 0,
+          "resources": {
+            "nutrients": 100,
+            "energy": 70,
+            "biomass": 10,
+            "insight": 0,
+            "population": 5
+          },
+          "structures": {},
+          "objective": "Build a Protective Membrane. It collects nutrients but spends energy, so energy production is your next investment.",
+          "actions": 0
+        },
+        {
+          "stage": "first-purchase",
+          "time": 0.25,
+          "resources": {
+            "nutrients": 50.45,
+            "energy": 49.725,
+            "biomass": 9.99875,
+            "insight": 0,
+            "population": 5.00625
+          },
+          "structures": {
+            "membrane": 1
+          },
+          "objective": "Even with the habitat team gathering, operating energy use exceeds income. Build an Energy Ribosome to convert nutrients into energy.",
+          "actions": 1
+        },
+        {
+          "stage": "energy-infrastructure",
+          "time": 35.5,
+          "resources": {
+            "nutrients": 264.00953027570006,
+            "energy": 22.009765137849886,
+            "biomass": 9.959988256892485,
+            "insight": 0,
+            "population": 5.200058715537513
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 0,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 35250,
+            "team": 4,
+            "mode": "manual",
+            "action": "gather",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual gather selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 0,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 0,
+              "energySpent": 0,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "Explore during calm water to chart this phase. Gathering builds supplies; basic exploration earns insight but cannot chart habitat surveys.",
+          "actions": 4
+        },
+        {
+          "stage": "route",
+          "time": 35.5,
+          "resources": {
+            "nutrients": 264.00953027570006,
+            "energy": 22.009765137849886,
+            "biomass": 9.959988256892485,
+            "insight": 0,
+            "population": 5.200058715537513
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 0,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 35250,
+            "team": 4,
+            "mode": "fixed",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Survey this tide phase while expedition supplies are available.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 0,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 0,
+              "energySpent": 0,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "Explore during calm water to chart this phase. Gathering builds supplies; basic exploration earns insight but cannot chart habitat surveys.",
+          "actions": 5
+        },
+        {
+          "stage": "surveys-0",
+          "time": 35.5,
+          "resources": {
+            "nutrients": 264.00953027570006,
+            "energy": 22.009765137849886,
+            "biomass": 9.959988256892485,
+            "insight": 0,
+            "population": 5.200058715537513
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 0,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 35250,
+            "team": 4,
+            "mode": "fixed",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Survey this tide phase while expedition supplies are available.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 0,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 0,
+              "energySpent": 0,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "Explore during calm water to chart this phase. Gathering builds supplies; basic exploration earns insight but cannot chart habitat surveys.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 40.5,
+          "resources": {
+            "nutrients": 261.9666469030812,
+            "energy": 29.088323451540518,
+            "biomass": 9.953916172577019,
+            "insight": 3.2000000000000006,
+            "population": 5.23041913711485
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 40250,
+            "team": 4,
+            "mode": "fixed",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Reserves cover the chosen buffer; pursue discoveries.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 3.2000000000000006,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 5.999999999999998,
+              "energySpent": 2.4000000000000012,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 2 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "surveys-1",
+          "time": 40.5,
+          "resources": {
+            "nutrients": 261.9666469030812,
+            "energy": 29.088323451540518,
+            "biomass": 9.953916172577019,
+            "insight": 3.2000000000000006,
+            "population": 5.23041913711485
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 40250,
+            "team": 4,
+            "mode": "fixed",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Reserves cover the chosen buffer; pursue discoveries.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 3.2000000000000006,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 5.999999999999998,
+              "energySpent": 2.4000000000000012,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 2 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 45.5,
+          "resources": {
+            "nutrients": 259.917618796466,
+            "energy": 36.16380939823309,
+            "biomass": 9.947690469911649,
+            "insight": 6.400000000000003,
+            "population": 5.261547650441714
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 45250,
+            "team": 4,
+            "mode": "fixed",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Reserves cover the chosen buffer; pursue discoveries.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 6.400000000000003,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 12.000000000000007,
+              "energySpent": 4.800000000000003,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 2 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 50.5,
+          "resources": {
+            "nutrients": 257.86229049953215,
+            "energy": 43.23614524976635,
+            "biomass": 9.941307262488312,
+            "insight": 9.600000000000005,
+            "population": 5.293463687558406
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 50250,
+            "team": 4,
+            "mode": "fixed",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Reserves cover the chosen buffer; pursue discoveries.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 9.600000000000005,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 18.00000000000002,
+              "energySpent": 7.2000000000000055,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 2 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 55.5,
+          "resources": {
+            "nutrients": 255.80050262305025,
+            "energy": 50.305251311525524,
+            "biomass": 9.93476256557627,
+            "insight": 12.800000000000008,
+            "population": 5.3261871721186225
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 55250,
+            "team": 4,
+            "mode": "fixed",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Reserves cover the chosen buffer; pursue discoveries.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 12.800000000000008,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 24.000000000000036,
+              "energySpent": 9.599999999999996,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 2 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 60.5,
+          "resources": {
+            "nutrients": 253.73209174538434,
+            "energy": 57.37104587269271,
+            "biomass": 9.928052293634625,
+            "insight": 16.00000000000001,
+            "population": 5.359738531826835
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 60250,
+            "team": 4,
+            "mode": "fixed",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Reserves cover the chosen buffer; pursue discoveries.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 16.00000000000001,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 30.00000000000005,
+              "energySpent": 11.99999999999998,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 2 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 65.5,
+          "resources": {
+            "nutrients": 251.50689031047622,
+            "energy": 64.3734451552388,
+            "biomass": 9.921172257761926,
+            "insight": 19.328000000000014,
+            "population": 5.394138711190325
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 1
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 65250,
+            "team": 4,
+            "mode": "fixed",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Survey this tide phase while expedition supplies are available.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 19.328000000000014,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 36.15000000000002,
+              "energySpent": 14.459999999999965,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "Explore during receding tide to chart this phase. Gathering builds supplies; basic exploration earns insight but cannot chart habitat surveys.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 70.5,
+          "resources": {
+            "nutrients": 246.42472652324838,
+            "energy": 70.23236326162463,
+            "biomass": 9.914118163081222,
+            "insight": 25.08800000000002,
+            "population": 5.429409184593839
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 70250,
+            "team": 4,
+            "mode": "fixed",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Reserves cover the chosen buffer; pursue discoveries.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 25.08800000000002,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 45.15000000000008,
+              "energySpent": 18.05999999999996,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "surveys-2",
+          "time": 70.5,
+          "resources": {
+            "nutrients": 246.42472652324838,
+            "energy": 70.23236326162463,
+            "biomass": 9.914118163081222,
+            "insight": 25.08800000000002,
+            "population": 5.429409184593839
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 70250,
+            "team": 4,
+            "mode": "fixed",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Reserves cover the chosen buffer; pursue discoveries.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 25.08800000000002,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 45.15000000000008,
+              "energySpent": 18.05999999999996,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 75.5,
+          "resources": {
+            "nutrients": 241.33542424235915,
+            "energy": 76.08771212117976,
+            "biomass": 9.906885606058983,
+            "insight": 30.848000000000024,
+            "population": 5.465571969705022
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 75250,
+            "team": 4,
+            "mode": "fixed",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Reserves cover the chosen buffer; pursue discoveries.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 30.848000000000024,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 54.150000000000134,
+              "energySpent": 21.659999999999954,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 80.5,
+          "resources": {
+            "nutrients": 236.23880287024767,
+            "energy": 81.93940143512377,
+            "biomass": 9.89947007175619,
+            "insight": 36.60799999999997,
+            "population": 5.5026496412189845
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 80250,
+            "team": 4,
+            "mode": "fixed",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Reserves cover the chosen buffer; pursue discoveries.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 36.60799999999997,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 63.15000000000019,
+              "energySpent": 25.25999999999995,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 85.5,
+          "resources": {
+            "nutrients": 231.13467724039484,
+            "energy": 87.7873386201971,
+            "biomass": 9.891866931009863,
+            "insight": 42.3679999999999,
+            "population": 5.540665344950622
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 85250,
+            "team": 4,
+            "mode": "fixed",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Reserves cover the chosen buffer; pursue discoveries.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 42.3679999999999,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 72.15000000000025,
+              "energySpent": 28.859999999999943,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 90.5,
+          "resources": {
+            "nutrients": 226.02285750173283,
+            "energy": 93.63142875086585,
+            "biomass": 9.884071437543307,
+            "insight": 48.12799999999984,
+            "population": 5.57964281228341
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 90250,
+            "team": 4,
+            "mode": "fixed",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Reserves cover the chosen buffer; pursue discoveries.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 48.12799999999984,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 81.1500000000003,
+              "energySpent": 32.45999999999994,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 95.5,
+          "resources": {
+            "nutrients": 220.90314900012996,
+            "energy": 99.47157450006416,
+            "biomass": 9.876078725003232,
+            "insight": 53.88799999999977,
+            "population": 5.619606374983799
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 95250,
+            "team": 4,
+            "mode": "fixed",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Reserves cover the chosen buffer; pursue discoveries.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 53.88799999999977,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 90.15000000000036,
+              "energySpent": 36.05999999999993,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 100.5,
+          "resources": {
+            "nutrients": 215.7753521568778,
+            "energy": 105.30767607843784,
+            "biomass": 9.86788380392192,
+            "insight": 59.647999999999705,
+            "population": 5.660580980390357
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 100250,
+            "team": 4,
+            "mode": "fixed",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Reserves cover the chosen buffer; pursue discoveries.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 59.647999999999705,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 99.15000000000042,
+              "energySpent": 39.659999999999926,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 105.5,
+          "resources": {
+            "nutrients": 210.78926234410332,
+            "energy": 111.19963117205036,
+            "biomass": 9.859481558602553,
+            "insight": 65.22399999999965,
+            "population": 5.702592206987195
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 1,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 105250,
+            "team": 4,
+            "mode": "fixed",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Survey this tide phase while expedition supplies are available.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 65.22399999999965,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 108.00000000000047,
+              "energySpent": 43.19999999999992,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "Explore during incoming tide to chart this phase. Gathering builds supplies; basic exploration earns insight but cannot chart habitat surveys.",
+          "actions": 5
+        },
+        {
+          "stage": "route",
+          "time": 110.5,
+          "resources": {
+            "nutrients": 210.44466975702946,
+            "energy": 118.52733487851346,
+            "biomass": 9.85086674392571,
+            "insight": 67.19999999999963,
+            "population": 5.745666280371399
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 110250,
+            "team": 4,
+            "mode": "fixed",
+            "action": "gather",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Using the incoming nutrient pulse to prepare for lean water.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 67.19999999999963,
+              "nutrientsGathered": 212,
+              "energyGathered": 25.55999999999997,
+              "nutrientsSpent": 113.70000000000041,
+              "energySpent": 45.47999999999987,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "All three surveys are charted. The lagoon offers steadier gathering and cheaper expeditions with lower peak insight. Fund it when you can spare the construction supplies.",
+          "actions": 5
+        },
+        {
+          "stage": "surveys-3",
+          "time": 110.5,
+          "resources": {
+            "nutrients": 210.44466975702946,
+            "energy": 118.52733487851346,
+            "biomass": 9.85086674392571,
+            "insight": 67.19999999999963,
+            "population": 5.745666280371399
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 110250,
+            "team": 4,
+            "mode": "fixed",
+            "action": "gather",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Using the incoming nutrient pulse to prepare for lean water.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 67.19999999999963,
+              "nutrientsGathered": 212,
+              "energyGathered": 25.55999999999997,
+              "nutrientsSpent": 113.70000000000041,
+              "energySpent": 45.47999999999987,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "All three surveys are charted. The lagoon offers steadier gathering and cheaper expeditions with lower peak insight. Fund it when you can spare the construction supplies.",
+          "actions": 5
+        },
+        {
+          "stage": "frontier-ready",
+          "time": 110.5,
+          "resources": {
+            "nutrients": 210.44466975702946,
+            "energy": 118.52733487851346,
+            "biomass": 9.85086674392571,
+            "insight": 67.19999999999963,
+            "population": 5.745666280371399
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 110250,
+            "team": 4,
+            "mode": "fixed",
+            "action": "gather",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Using the incoming nutrient pulse to prepare for lean water.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 67.19999999999963,
+              "nutrientsGathered": 212,
+              "energyGathered": 25.55999999999997,
+              "nutrientsSpent": 113.70000000000041,
+              "energySpent": 45.47999999999987,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "All three surveys are charted. The lagoon offers steadier gathering and cheaper expeditions with lower peak insight. Fund it when you can spare the construction supplies.",
+          "actions": 5
+        },
+        {
+          "stage": "lagoon",
+          "time": 110.75,
+          "resources": {
+            "nutrients": 131.38721309422576,
+            "energy": 79.17860654711161,
+            "biomass": 4.8504303273556175,
+            "insight": 67.19999999999963,
+            "population": 5.7478483632218635
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "lagoon",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": true
+            },
+            "seed": 271828,
+            "elapsedMs": 110500,
+            "team": 4,
+            "mode": "fixed",
+            "action": "gather",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Using the incoming nutrient pulse to prepare for lean water.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 67.19999999999963,
+              "nutrientsGathered": 212.75,
+              "energyGathered": 25.73999999999997,
+              "nutrientsSpent": 113.70000000000041,
+              "energySpent": 45.47999999999987,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "Compare permanent policies with more infrastructure. Efficient Membranes improves nutrient supply. Purchases or policy changes pause learned control until the new setup is evaluated.",
+          "actions": 7
+        },
+        {
+          "stage": "reload",
+          "time": 110.75,
+          "resources": {
+            "nutrients": 131.38721309422576,
+            "energy": 79.17860654711161,
+            "biomass": 4.8504303273556175,
+            "insight": 67.19999999999963,
+            "population": 5.7478483632218635
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "lagoon",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": true
+            },
+            "seed": 271828,
+            "elapsedMs": 110500,
+            "team": 4,
+            "mode": "fixed",
+            "action": "gather",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Using the incoming nutrient pulse to prepare for lean water.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 67.19999999999963,
+              "nutrientsGathered": 212.75,
+              "energyGathered": 25.73999999999997,
+              "nutrientsSpent": 113.70000000000041,
+              "energySpent": 45.47999999999987,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "Compare permanent policies with more infrastructure. Efficient Membranes improves nutrient supply. Purchases or policy changes pause learned control until the new setup is evaluated.",
+          "actions": 7
+        }
+      ]
+    },
+    {
+      "route": "learned",
+      "initial": {
+        "stage": "fresh",
+        "time": 0,
+        "resources": {
+          "nutrients": 100,
+          "energy": 70,
+          "biomass": 10,
+          "insight": 0,
+          "population": 5
+        },
+        "structures": {},
+        "objective": "Build a Protective Membrane. It collects nutrients but spends energy, so energy production is your next investment.",
+        "actions": 0
+      },
+      "firstStructure": {
+        "x": 249,
+        "y": 522.5,
+        "width": 290,
+        "height": 90
+      },
+      "trainingMs": 3831.903417,
+      "report": {
+        "heading": "Candidate passed the comparison gate",
+        "adoptable": true
+      },
+      "funded": true,
+      "actions": 10,
+      "errors": [],
+      "samples": [
+        {
+          "stage": "fresh",
+          "time": 0,
+          "resources": {
+            "nutrients": 100,
+            "energy": 70,
+            "biomass": 10,
+            "insight": 0,
+            "population": 5
+          },
+          "structures": {},
+          "objective": "Build a Protective Membrane. It collects nutrients but spends energy, so energy production is your next investment.",
+          "actions": 0
+        },
+        {
+          "stage": "first-purchase",
+          "time": 0.25,
+          "resources": {
+            "nutrients": 50.45,
+            "energy": 49.725,
+            "biomass": 9.99875,
+            "insight": 0,
+            "population": 5.00625
+          },
+          "structures": {
+            "membrane": 1
+          },
+          "objective": "Even with the habitat team gathering, operating energy use exceeds income. Build an Energy Ribosome to convert nutrients into energy.",
+          "actions": 1
+        },
+        {
+          "stage": "energy-infrastructure",
+          "time": 35.5,
+          "resources": {
+            "nutrients": 264.00953027570006,
+            "energy": 22.009765137849886,
+            "biomass": 9.959988256892485,
+            "insight": 0,
+            "population": 5.200058715537513
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 0,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 35250,
+            "team": 4,
+            "mode": "manual",
+            "action": "gather",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual gather selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 0,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 0,
+              "energySpent": 0,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "Explore during calm water to chart this phase. Gathering builds supplies; basic exploration earns insight but cannot chart habitat surveys.",
+          "actions": 4
+        },
+        {
+          "stage": "first-trial-result",
+          "time": 35.5,
+          "resources": {
+            "nutrients": 264.00953027570006,
+            "energy": 22.009765137849886,
+            "biomass": 9.959988256892485,
+            "insight": 0,
+            "population": 5.200058715537513
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 0,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 35250,
+            "team": 4,
+            "mode": "manual",
+            "action": "gather",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Manual gather selected.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 0,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 0,
+              "energySpent": 0,
+              "interruptedSeconds": 0
+            }
+          },
+          "objective": "Explore during calm water to chart this phase. Gathering builds supplies; basic exploration earns insight but cannot chart habitat surveys.",
+          "actions": 6
+        },
+        {
+          "stage": "route",
+          "time": 35.5,
+          "resources": {
+            "nutrients": 264.00953027570006,
+            "energy": 22.009765137849886,
+            "biomass": 9.959988256892485,
+            "insight": 0,
+            "population": 5.200058715537513
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 0,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 35250,
+            "team": 4,
+            "mode": "learned",
+            "action": "gather",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Evaluated candidate adopted explicitly.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 0,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 0,
+              "energySpent": 0,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 35250
+          },
+          "objective": "Explore during calm water to chart this phase. Gathering builds supplies; basic exploration earns insight but cannot chart habitat surveys.",
+          "actions": 8
+        },
+        {
+          "stage": "surveys-0",
+          "time": 35.5,
+          "resources": {
+            "nutrients": 264.00953027570006,
+            "energy": 22.009765137849886,
+            "biomass": 9.959988256892485,
+            "insight": 0,
+            "population": 5.200058715537513
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 0,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 35250,
+            "team": 4,
+            "mode": "learned",
+            "action": "gather",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Evaluated candidate adopted explicitly.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 0,
+              "nutrientsGathered": 210.5,
+              "energyGathered": 25.37999999999997,
+              "nutrientsSpent": 0,
+              "energySpent": 0,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 35250
+          },
+          "objective": "Explore during calm water to chart this phase. Gathering builds supplies; basic exploration earns insight but cannot chart habitat surveys.",
+          "actions": 8
+        },
+        {
+          "stage": "route",
+          "time": 40.5,
+          "resources": {
+            "nutrients": 277.96664690308137,
+            "energy": 35.08832345154054,
+            "biomass": 9.953916172577019,
+            "insight": 0,
+            "population": 5.23041913711485
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 0,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 40250,
+            "team": 4,
+            "mode": "learned",
+            "action": "gather",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Frozen learned response within the reserve budget; held for 15 seconds. No random experiments.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 0,
+              "nutrientsGathered": 220.5,
+              "energyGathered": 28.979999999999965,
+              "nutrientsSpent": 0,
+              "energySpent": 0,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 50250
+          },
+          "objective": "Explore during calm water to chart this phase. Gathering builds supplies; basic exploration earns insight but cannot chart habitat surveys.",
+          "actions": 8
+        },
+        {
+          "stage": "route",
+          "time": 45.5,
+          "resources": {
+            "nutrients": 291.9176187964664,
+            "energy": 48.163809398233084,
+            "biomass": 9.947690469911649,
+            "insight": 0,
+            "population": 5.261547650441714
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 0,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 45250,
+            "team": 4,
+            "mode": "learned",
+            "action": "gather",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Frozen learned response within the reserve budget; held for 15 seconds. No random experiments.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 0,
+              "nutrientsGathered": 230.5,
+              "energyGathered": 32.57999999999996,
+              "nutrientsSpent": 0,
+              "energySpent": 0,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 50250
+          },
+          "objective": "Explore during calm water to chart this phase. Gathering builds supplies; basic exploration earns insight but cannot chart habitat surveys.",
+          "actions": 8
+        },
+        {
+          "stage": "route",
+          "time": 50.5,
+          "resources": {
+            "nutrients": 305.8622904995328,
+            "energy": 61.23614524976629,
+            "biomass": 9.941307262488312,
+            "insight": 0,
+            "population": 5.293463687558406
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 0,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 50250,
+            "team": 4,
+            "mode": "learned",
+            "action": "gather",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Frozen learned response within the reserve budget; held for 15 seconds. No random experiments.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 0,
+              "nutrientsGathered": 240.5,
+              "energyGathered": 36.17999999999996,
+              "nutrientsSpent": 0,
+              "energySpent": 0,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 50250
+          },
+          "objective": "Explore during calm water to chart this phase. Gathering builds supplies; basic exploration earns insight but cannot chart habitat surveys.",
+          "actions": 8
+        },
+        {
+          "stage": "route",
+          "time": 55.5,
+          "resources": {
+            "nutrients": 303.8005026230509,
+            "energy": 68.3052513115254,
+            "biomass": 9.93476256557627,
+            "insight": 3.2000000000000006,
+            "population": 5.3261871721186225
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 55250,
+            "team": 4,
+            "mode": "learned",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Frozen learned response within the reserve budget; held for 15 seconds. No random experiments.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 3.2000000000000006,
+              "nutrientsGathered": 240.5,
+              "energyGathered": 36.17999999999996,
+              "nutrientsSpent": 5.999999999999998,
+              "energySpent": 2.4000000000000012,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 65250
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 2 surveys remain.",
+          "actions": 8
+        },
+        {
+          "stage": "surveys-1",
+          "time": 55.5,
+          "resources": {
+            "nutrients": 303.8005026230509,
+            "energy": 68.3052513115254,
+            "biomass": 9.93476256557627,
+            "insight": 3.2000000000000006,
+            "population": 5.3261871721186225
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 55250,
+            "team": 4,
+            "mode": "learned",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Frozen learned response within the reserve budget; held for 15 seconds. No random experiments.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 3.2000000000000006,
+              "nutrientsGathered": 240.5,
+              "energyGathered": 36.17999999999996,
+              "nutrientsSpent": 5.999999999999998,
+              "energySpent": 2.4000000000000012,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 65250
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 2 surveys remain.",
+          "actions": 8
+        },
+        {
+          "stage": "route",
+          "time": 60.5,
+          "resources": {
+            "nutrients": 301.73209174538493,
+            "energy": 75.37104587269246,
+            "biomass": 9.928052293634625,
+            "insight": 6.400000000000003,
+            "population": 5.359738531826835
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 0
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 60250,
+            "team": 4,
+            "mode": "learned",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Frozen learned response within the reserve budget; held for 15 seconds. No random experiments.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 6.400000000000003,
+              "nutrientsGathered": 240.5,
+              "energyGathered": 36.17999999999996,
+              "nutrientsSpent": 12.000000000000007,
+              "energySpent": 4.800000000000003,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 65250
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 2 surveys remain.",
+          "actions": 8
+        },
+        {
+          "stage": "route",
+          "time": 65.5,
+          "resources": {
+            "nutrients": 299.50689031047676,
+            "energy": 82.37344515523841,
+            "biomass": 9.921172257761926,
+            "insight": 9.728000000000005,
+            "population": 5.394138711190325
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 1
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 65250,
+            "team": 4,
+            "mode": "learned",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Frozen learned response within the reserve budget; held for 15 seconds. No random experiments.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 9.728000000000005,
+              "nutrientsGathered": 240.5,
+              "energyGathered": 36.17999999999996,
+              "nutrientsSpent": 18.15000000000002,
+              "energySpent": 7.260000000000005,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 65250
+          },
+          "objective": "Explore during receding tide to chart this phase. Gathering builds supplies; basic exploration earns insight but cannot chart habitat surveys.",
+          "actions": 8
+        },
+        {
+          "stage": "route",
+          "time": 70.5,
+          "resources": {
+            "nutrients": 294.42472652324886,
+            "energy": 88.23236326162424,
+            "biomass": 9.914118163081222,
+            "insight": 15.48800000000001,
+            "population": 5.429409184593839
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 70250,
+            "team": 4,
+            "mode": "learned",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Frozen learned response within the reserve budget; held for 15 seconds. No random experiments.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 15.48800000000001,
+              "nutrientsGathered": 240.5,
+              "energyGathered": 36.17999999999996,
+              "nutrientsSpent": 27.150000000000006,
+              "energySpent": 10.86,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 80250
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 8
+        },
+        {
+          "stage": "surveys-2",
+          "time": 70.5,
+          "resources": {
+            "nutrients": 294.42472652324886,
+            "energy": 88.23236326162424,
+            "biomass": 9.914118163081222,
+            "insight": 15.48800000000001,
+            "population": 5.429409184593839
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 70250,
+            "team": 4,
+            "mode": "learned",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Frozen learned response within the reserve budget; held for 15 seconds. No random experiments.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 15.48800000000001,
+              "nutrientsGathered": 240.5,
+              "energyGathered": 36.17999999999996,
+              "nutrientsSpent": 27.150000000000006,
+              "energySpent": 10.86,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 80250
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 8
+        },
+        {
+          "stage": "route",
+          "time": 75.5,
+          "resources": {
+            "nutrients": 289.3354242423597,
+            "energy": 94.08771212117938,
+            "biomass": 9.906885606058983,
+            "insight": 21.248000000000015,
+            "population": 5.465571969705022
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 75250,
+            "team": 4,
+            "mode": "learned",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Frozen learned response within the reserve budget; held for 15 seconds. No random experiments.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 21.248000000000015,
+              "nutrientsGathered": 240.5,
+              "energyGathered": 36.17999999999996,
+              "nutrientsSpent": 36.15000000000003,
+              "energySpent": 14.459999999999994,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 80250
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 8
+        },
+        {
+          "stage": "route",
+          "time": 80.5,
+          "resources": {
+            "nutrients": 284.23880287024815,
+            "energy": 99.93940143512339,
+            "biomass": 9.89947007175619,
+            "insight": 27.00800000000002,
+            "population": 5.5026496412189845
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 80250,
+            "team": 4,
+            "mode": "learned",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Frozen learned response within the reserve budget; held for 15 seconds. No random experiments.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 27.00800000000002,
+              "nutrientsGathered": 240.5,
+              "energyGathered": 36.17999999999996,
+              "nutrientsSpent": 45.150000000000084,
+              "energySpent": 18.059999999999988,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 80250
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 8
+        },
+        {
+          "stage": "route",
+          "time": 85.5,
+          "resources": {
+            "nutrients": 279.1346772403953,
+            "energy": 105.78733862019672,
+            "biomass": 9.891866931009863,
+            "insight": 32.768000000000015,
+            "population": 5.540665344950622
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 85250,
+            "team": 4,
+            "mode": "learned",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Frozen learned response within the reserve budget; held for 15 seconds. No random experiments.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 32.768000000000015,
+              "nutrientsGathered": 240.5,
+              "energyGathered": 36.17999999999996,
+              "nutrientsSpent": 54.15000000000014,
+              "energySpent": 21.659999999999982,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 95250
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 8
+        },
+        {
+          "stage": "route",
+          "time": 90.5,
+          "resources": {
+            "nutrients": 274.02285750173326,
+            "energy": 111.63142875086547,
+            "biomass": 9.884071437543307,
+            "insight": 38.52799999999995,
+            "population": 5.57964281228341
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 90250,
+            "team": 4,
+            "mode": "learned",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Frozen learned response within the reserve budget; held for 15 seconds. No random experiments.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 38.52799999999995,
+              "nutrientsGathered": 240.5,
+              "energyGathered": 36.17999999999996,
+              "nutrientsSpent": 63.1500000000002,
+              "energySpent": 25.259999999999977,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 95250
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 8
+        },
+        {
+          "stage": "route",
+          "time": 95.5,
+          "resources": {
+            "nutrients": 268.9031490001303,
+            "energy": 117.47157450006377,
+            "biomass": 9.876078725003232,
+            "insight": 44.28799999999988,
+            "population": 5.619606374983799
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 95250,
+            "team": 4,
+            "mode": "learned",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Frozen learned response within the reserve budget; held for 15 seconds. No random experiments.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 44.28799999999988,
+              "nutrientsGathered": 240.5,
+              "energyGathered": 36.17999999999996,
+              "nutrientsSpent": 72.15000000000025,
+              "energySpent": 28.85999999999997,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 95250
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 8
+        },
+        {
+          "stage": "route",
+          "time": 100.5,
+          "resources": {
+            "nutrients": 263.7753521568781,
+            "energy": 123.30767607843744,
+            "biomass": 9.86788380392192,
+            "insight": 50.04799999999982,
+            "population": 5.660580980390357
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 0,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 100250,
+            "team": 4,
+            "mode": "learned",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Frozen learned response within the reserve budget; held for 15 seconds. No random experiments.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 50.04799999999982,
+              "nutrientsGathered": 240.5,
+              "energyGathered": 36.17999999999996,
+              "nutrientsSpent": 81.1500000000003,
+              "energySpent": 32.459999999999965,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 110250
+          },
+          "objective": "This tide is charted. Gather a construction buffer or earn insight while waiting for another phase. 1 surveys remain.",
+          "actions": 8
+        },
+        {
+          "stage": "route",
+          "time": 105.5,
+          "resources": {
+            "nutrients": 258.7892623441037,
+            "energy": 129.19963117204995,
+            "biomass": 9.859481558602553,
+            "insight": 55.623999999999754,
+            "population": 5.702592206987195
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 1,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 105250,
+            "team": 4,
+            "mode": "learned",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Frozen learned response within the reserve budget; held for 15 seconds. No random experiments.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 55.623999999999754,
+              "nutrientsGathered": 240.5,
+              "energyGathered": 36.17999999999996,
+              "nutrientsSpent": 90.00000000000036,
+              "energySpent": 35.99999999999996,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 110250
+          },
+          "objective": "Explore during incoming tide to chart this phase. Gathering builds supplies; basic exploration earns insight but cannot chart habitat surveys.",
+          "actions": 8
+        },
+        {
+          "stage": "route",
+          "time": 110.5,
+          "resources": {
+            "nutrients": 256.6446697570298,
+            "energy": 136.22733487851303,
+            "biomass": 9.85086674392571,
+            "insight": 57.70399999999974,
+            "population": 5.745666280371399
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 110250,
+            "team": 4,
+            "mode": "learned",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Frozen learned response within the reserve budget; held for 15 seconds. No random experiments.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 57.70399999999974,
+              "nutrientsGathered": 240.5,
+              "energyGathered": 36.17999999999996,
+              "nutrientsSpent": 96.0000000000003,
+              "energySpent": 38.399999999999906,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 110250
+          },
+          "objective": "All three surveys are charted. The lagoon offers steadier gathering and cheaper expeditions with lower peak insight. Fund it when you can spare the construction supplies.",
+          "actions": 8
+        },
+        {
+          "stage": "surveys-3",
+          "time": 110.5,
+          "resources": {
+            "nutrients": 256.6446697570298,
+            "energy": 136.22733487851303,
+            "biomass": 9.85086674392571,
+            "insight": 57.70399999999974,
+            "population": 5.745666280371399
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 110250,
+            "team": 4,
+            "mode": "learned",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Frozen learned response within the reserve budget; held for 15 seconds. No random experiments.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 57.70399999999974,
+              "nutrientsGathered": 240.5,
+              "energyGathered": 36.17999999999996,
+              "nutrientsSpent": 96.0000000000003,
+              "energySpent": 38.399999999999906,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 110250
+          },
+          "objective": "All three surveys are charted. The lagoon offers steadier gathering and cheaper expeditions with lower peak insight. Fund it when you can spare the construction supplies.",
+          "actions": 8
+        },
+        {
+          "stage": "frontier-ready",
+          "time": 110.5,
+          "resources": {
+            "nutrients": 256.6446697570298,
+            "energy": 136.22733487851303,
+            "biomass": 9.85086674392571,
+            "insight": 57.70399999999974,
+            "population": 5.745666280371399
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "shallows",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": false
+            },
+            "seed": 271828,
+            "elapsedMs": 110250,
+            "team": 4,
+            "mode": "learned",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Frozen learned response within the reserve budget; held for 15 seconds. No random experiments.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 57.70399999999974,
+              "nutrientsGathered": 240.5,
+              "energyGathered": 36.17999999999996,
+              "nutrientsSpent": 96.0000000000003,
+              "energySpent": 38.399999999999906,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 110250
+          },
+          "objective": "All three surveys are charted. The lagoon offers steadier gathering and cheaper expeditions with lower peak insight. Fund it when you can spare the construction supplies.",
+          "actions": 8
+        },
+        {
+          "stage": "lagoon",
+          "time": 110.75,
+          "resources": {
+            "nutrients": 176.61221309422612,
+            "energy": 96.60860654711118,
+            "biomass": 4.8504303273556175,
+            "insight": 57.83199999999974,
+            "population": 5.7478483632218635
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "lagoon",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": true
+            },
+            "seed": 271828,
+            "elapsedMs": 110500,
+            "team": 4,
+            "mode": "fixed",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Learned control paused: Colony rules, build, team, goal, reserve or location changed.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 57.83199999999974,
+              "nutrientsGathered": 240.5,
+              "energyGathered": 36.17999999999996,
+              "nutrientsSpent": 96.22500000000029,
+              "energySpent": 38.48999999999991,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 110250
+          },
+          "objective": "Compare permanent policies with more infrastructure. Efficient Membranes improves nutrient supply. Purchases or policy changes pause learned control until the new setup is evaluated.",
+          "actions": 10
+        },
+        {
+          "stage": "reload",
+          "time": 110.75,
+          "resources": {
+            "nutrients": 176.61221309422612,
+            "energy": 96.60860654711118,
+            "biomass": 4.8504303273556175,
+            "insight": 57.83199999999974,
+            "population": 5.7478483632218635
+          },
+          "structures": {
+            "membrane": 1,
+            "ribosome": 1
+          },
+          "habitat": {
+            "id": "tidal_shallows",
+            "progress": {
+              "zone": "lagoon",
+              "surveys": {
+                "incoming": 8,
+                "calm": 8,
+                "receding": 8
+              },
+              "lagoonUnlocked": true
+            },
+            "seed": 271828,
+            "elapsedMs": 110500,
+            "team": 4,
+            "mode": "fixed",
+            "action": "explore",
+            "goal": "steady",
+            "nutrientFloor": 20,
+            "energyFloor": 10,
+            "reason": "Learned control paused: Colony rules, build, team, goal, reserve or location changed.",
+            "interrupted": false,
+            "metrics": {
+              "insight": 57.83199999999974,
+              "nutrientsGathered": 240.5,
+              "energyGathered": 36.17999999999996,
+              "nutrientsSpent": 96.22500000000029,
+              "energySpent": 38.48999999999991,
+              "interruptedSeconds": 0
+            },
+            "decisionUntilMs": 110250
+          },
+          "objective": "Compare permanent policies with more infrastructure. Efficient Membranes improves nutrient supply. Purchases or policy changes pause learned control until the new setup is evaluated.",
+          "actions": 10
+        }
+      ]
+    }
+  ]
+}

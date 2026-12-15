@@ -1,3 +1,6 @@
+import { OpeningGuide } from './OpeningGuide';
+import { openingAdvice } from './openingAdvice';
+import { HabitatPanel } from './HabitatPanel';
 import {
   useCallback,
   useEffect,
@@ -6,10 +9,11 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { elapsedMilliseconds } from '../engine/time';
+import { advanceEconomy } from '../engine/advance';
 import {
   autoAllocate,
-  calculateTick,
+  withActivity,
+  getStructureRates,
   getEffectiveProductionRates,
   initialEconomyState,
   structureCost,
@@ -21,7 +25,7 @@ import {
 } from '../engine/economy';
 import {
   saveToString,
-  validateSaveData,
+  loadSave,
   SAVE_SCHEMA_VERSION,
   type SaveData,
 } from '../engine/save';
@@ -74,7 +78,7 @@ function loadPrefs(): {
       (t: unknown): t is AllocationType =>
         t === 'growth' || t === 'gathering' || t === 'exploration',
     );
-    if (order.length === 3) {
+    if (order.length === 3 && new Set(order).size === 3) {
       const targets = defaultTargets();
       for (const type of [
         'growth',
@@ -83,7 +87,9 @@ function loadPrefs(): {
       ] as AllocationType[]) {
         const value = parsed.targets?.[type];
         targets[type] =
-          typeof value === 'number' && value >= 0 ? Math.floor(value) : null;
+          typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
+            ? Math.floor(value)
+            : null;
       }
       return { priority: order, targets };
     }
@@ -96,6 +102,8 @@ function loadPrefs(): {
 function compact(n: number): string {
   if (!Number.isFinite(n)) return String(n);
   const abs = Math.abs(n);
+  if (abs > 0 && abs < 0.01)
+    return n.toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
   if (abs >= 1000) {
     return `${(n / 1000).toFixed(2).replace(/\.0+$/, '')}k`;
   }
@@ -134,7 +142,10 @@ function buyable(
     const key = resource as ResourceId;
     const available = state.resources[key] ?? Infinity;
     if (available < cost!) {
-      return { ok: false, reason: `Needs ${cost} ${resource}` };
+      return {
+        ok: false,
+        reason: `Needs ${compact(cost! - available)} more ${resource}`,
+      };
     }
   }
   return { ok: true };
@@ -144,12 +155,13 @@ function buyable(
 // style tags. Production is income, upkeep is cost.
 function rateTags(
   rates: Partial<Record<ResourceId, number>> | undefined,
+  direction = 1,
 ): ReactNode {
   if (!rates) return null;
   const entries = Object.entries(rates).filter(([, value]) => value !== 0);
   if (entries.length === 0) return null;
   const parts = entries.map(([resource, value]) => {
-    const label = (value ?? 0) >= 0 ? '+' : '−';
+    const label = (value ?? 0) * direction >= 0 ? '+' : '−';
     return `${label}${compact(Math.abs(value ?? 0))} ${resource}`;
   });
   return <span className="structure-rate-list">{parts.join(' · ')}</span>;
@@ -164,46 +176,17 @@ function shortNum(n: number): string {
 // The explicit buy cost as standalone spans, reused both inline (wrapped in an
 // aria-hidden container) and inside the tooltip, where it stays accessible to
 // screen readers.
-function costSpans(
-  costs: Partial<Record<ResourceId, number>>,
-  affordable: boolean,
-): ReactNode {
-  const entries = Object.entries(costs);
-  if (entries.length === 0) return null;
-  return (
-    <span className="costs">
-      {entries.map(([resource, value]) => (
-        <span
-          key={resource}
-          className={`cost ${affordable ? 'cost-ok' : 'cost-no'}`}
-        >
-          {compact(value ?? 0)} {resource}
-        </span>
-      ))}
-    </span>
-  );
-}
-
 // The per-second effect of *all* owned copies, which is genuinely new
 // information versus the per-structure rates shown inline. Builds strings so
 // it can be safely joined in a span.
 function structureTotalEffect(
+  state: EconomyState,
   structure: (typeof structures)[number],
-  count: number,
+  modifiers: ActiveModifier[],
 ): ReactNode {
-  const parts: string[] = [];
-  for (const [resource, value] of Object.entries(structure.production)) {
-    const v = (value ?? 0) * count;
-    if (v === 0) continue;
-    parts.push(`${v > 0 ? '+' : '−'}${compact(Math.abs(v))} ${resource}/s`);
-  }
-  for (const [resource, value] of Object.entries(structure.upkeep ?? {})) {
-    const v = (value ?? 0) * count;
-    if (v === 0) continue;
-    parts.push(`−${compact(Math.abs(v))} ${resource}/s`);
-  }
-  if (parts.length === 0) return null;
-  return 'Total: ' + parts.join(' · ');
+  const rates = getStructureRates(state, structure, structures, modifiers);
+  if (!(state.structures[structure.id] ?? 0)) return 'None owned';
+  return <>Current owned output: {rateTags(rates)} (current conditions)</>;
 }
 
 // Per-person yield text for the allocation tooltips.
@@ -211,7 +194,7 @@ function allocationYield(type: AllocationType): ReactNode {
   if (type === 'gathering') {
     return (
       <span className="tooltip-body">
-        Each individual gathers{' '}
+        Base yield: each individual gathers{' '}
         <span className="can">
           {shortNum(GATHER_RATES.nutrients)} nutrients/s
         </span>
@@ -222,7 +205,7 @@ function allocationYield(type: AllocationType): ReactNode {
   if (type === 'exploration') {
     return (
       <span className="tooltip-body">
-        Each explorer finds{' '}
+        Base yield: each explorer finds{' '}
         <span className="can">
           {shortNum(EXPLORATION_RATE.insight)} insight/s
         </span>
@@ -236,49 +219,75 @@ function allocationYield(type: AllocationType): ReactNode {
       <span className="can">{shortNum(SIM.growthRate)} population/s</span>,
       spending{' '}
       <span className="cannot">
-        {shortNum(SIM.biomassPerNewPopulation)} biomass/s
+        {shortNum(SIM.biomassPerNewPopulation)} biomass per new individual
       </span>
       .
     </span>
   );
 }
 
-// The game's own "next objective" hint, derived from the live state so the
-// player can always read the current bottleneck.
-function nextObjective(state: EconomyState): string {
-  if (Object.keys(state.structures).length === 0) {
-    return 'Buy a Protective Membrane to start gathering nutrients.';
-  }
-  const rates = getEffectiveProductionRates(state, structures);
-  if (rates.energy < 0 && !state.structures.ribosome) {
-    return 'Energy is running low. Build a Ribosome to convert nutrients into energy.';
-  }
-  if (rates.biomass < 0 && !state.structures.colony) {
-    return 'Population is stalling on biomass. Build a Colony Cluster to keep growing.';
-  }
-  if (state.resources.insight < 10) {
-    return 'Send explorers to gather insight for policies.';
-  }
-  return 'Unlock a policy, expand gathering, or grow the population.';
+// The browser lock is held for the lifetime of this mounted game session.
+// Other tabs wait, then load the latest save only after ownership transfers.
+export function EconomyView() {
+  const [owned, setOwned] = useState(false);
+  const [lockError, setLockError] = useState(() => !navigator.locks);
+  useEffect(() => {
+    const controller = new AbortController();
+    let release: (() => void) | undefined;
+    if (!navigator.locks) return;
+    void navigator.locks
+      .request(STORAGE_KEY, { signal: controller.signal }, async () => {
+        if (controller.signal.aborted) return;
+        setOwned(true);
+        await new Promise<void>((resolve) => {
+          release = resolve;
+        });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLockError(true);
+      });
+    return () => {
+      controller.abort();
+      release?.();
+    };
+  }, []);
+  if (!owned)
+    return (
+      <p role="status">
+        {lockError
+          ? 'This browser cannot safely open the save. Use a browser with session locking enabled.'
+          : 'Waiting for the game in another tab to close…'}
+      </p>
+    );
+  return <OwnedEconomyView />;
 }
 
-export function EconomyView() {
-  const [state, setState] = useState<EconomyState>(() => {
+function OwnedEconomyView() {
+  const [loaded] = useState(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (validateSaveData(parsed)) {
-          return parsed.economy;
-        }
-      }
+      return {
+        economy: raw
+          ? loadSave(raw).economy
+          : structuredClone(initialEconomyState),
+        error: '',
+      };
     } catch {
-      /* corrupted local save: fall back to fresh state */
+      return {
+        economy: structuredClone(initialEconomyState),
+        error:
+          'Your saved game could not be opened. It has been preserved. You can export it or recover the previous backup.',
+      };
     }
-    return initialEconomyState;
   });
+  const [state, setState] = useState<EconomyState>(loaded.economy);
+  const [saveError, setSaveError] = useState(loaded.error);
+  const [blocked, setBlocked] = useState(Boolean(loaded.error));
+  const latestState = useRef(state);
+  useEffect(() => {
+    latestState.current = state;
+  }, [state]);
 
-  const lastTickRef = useRef<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
 
@@ -325,43 +334,93 @@ export function EconomyView() {
     [],
   );
 
-  // Simulation loop: advance using a real clock guard, so a paused tab does
-  // not produce negative or doubled time. lastTickRef seeds on mount.
+  // Active visible play only. Monotonic time avoids wall-clock corrections;
+  // hidden time and suspended callbacks never pay catch-up progress.
   useEffect(() => {
-    const start = Date.now();
-    lastTickRef.current = start;
+    if (blocked) return;
+    let previous = performance.now();
+    let fractionalMs = 0;
+    const reset = () => {
+      previous = performance.now();
+      fractionalMs = 0;
+    };
+    document.addEventListener('visibilitychange', reset);
     const handle = window.setInterval(() => {
-      const now = Date.now();
-      const elapsedMs = elapsedMilliseconds(lastTickRef.current ?? start, now);
-      lastTickRef.current = now;
+      const now = performance.now();
+      const delta = now - previous;
+      previous = now;
+      if (document.hidden || delta > 1000 || delta < 0) return;
+      const total = delta + fractionalMs;
+      const elapsed = Math.floor(total);
+      fractionalMs = total - elapsed;
       setState((current) =>
-        calculateTick(
-          current,
-          structures,
-          elapsedMs / 1000,
-          activeModifiers(current),
-        ),
+        advanceEconomy(current, structures, elapsed, activeModifiers(current)),
       );
     }, TICK_MS);
-    return () => window.clearInterval(handle);
-  }, [activeModifiers]);
+    return () => {
+      window.clearInterval(handle);
+      document.removeEventListener('visibilitychange', reset);
+    };
+  }, [activeModifiers, blocked]);
 
-  // Persist to localStorage (debounced), never on every animation frame.
-  useEffect(() => {
-    const handle = window.setTimeout(() => {
-      try {
-        const saveData: SaveData = {
-          schemaVersion: SAVE_SCHEMA_VERSION,
-          timestamp: Date.now(),
-          economy: state,
-        };
-        localStorage.setItem(STORAGE_KEY, saveToString(saveData));
-      } catch {
-        /* storage full or unavailable: ignore */
+  // A cadence cannot be starved by the simulation's continuous updates.
+  const persist = useCallback(() => {
+    if (blocked) return;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        loadSave(raw);
+        localStorage.setItem(`${STORAGE_KEY}/backup`, raw);
       }
-    }, 400);
-    return () => window.clearTimeout(handle);
-  }, [state]);
+      const saveData: SaveData = {
+        schemaVersion: SAVE_SCHEMA_VERSION,
+        timestamp: Date.now(),
+        economy: latestState.current,
+      };
+      const encoded = saveToString(saveData);
+      loadSave(encoded);
+      localStorage.setItem(STORAGE_KEY, encoded);
+      setSaveError('');
+    } catch {
+      setSaveError(
+        'Saving failed. Your progress is still open here; export a save before closing.',
+      );
+    }
+  }, [blocked]);
+  useEffect(() => {
+    const timer = window.setInterval(persist, 1000);
+    const visibility = () => {
+      if (document.visibilityState === 'hidden') persist();
+    };
+    window.addEventListener('pagehide', persist);
+    document.addEventListener('visibilitychange', visibility);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('pagehide', persist);
+      document.removeEventListener('visibilitychange', visibility);
+      persist();
+    };
+  }, [persist]);
+
+  function recoverBackup() {
+    try {
+      const backup = localStorage.getItem(`${STORAGE_KEY}/backup`);
+      if (!backup) throw new Error('No backup');
+      const restored = loadSave(backup);
+      const damaged = localStorage.getItem(STORAGE_KEY);
+      if (damaged)
+        localStorage.setItem(`${STORAGE_KEY}/rejected/${Date.now()}`, damaged);
+      localStorage.setItem(STORAGE_KEY, backup);
+      latestState.current = restored.economy;
+      setState(restored.economy);
+      setBlocked(false);
+      setSaveError('');
+    } catch {
+      setSaveError(
+        'Backup recovery failed. The original save has been preserved.',
+      );
+    }
+  }
 
   const rates = useMemo(
     () =>
@@ -378,7 +437,8 @@ export function EconomyView() {
         current.allocations.gathering +
         current.allocations.exploration;
       const next = Math.max(0, currentAlloc + delta);
-      const maxForType = pop - (total - currentAlloc);
+      const maxForType =
+        pop - (total - currentAlloc) - (current.habitat?.team ?? 0);
       const clamped = Math.min(next, Math.max(0, maxForType));
       return {
         ...current,
@@ -412,7 +472,10 @@ export function EconomyView() {
       state.allocations.growth +
       state.allocations.gathering +
       state.allocations.exploration;
-    const free = Math.floor(state.resources.population) - placed;
+    const free =
+      Math.floor(state.resources.population) -
+      placed -
+      (state.habitat?.team ?? 0);
     if (free <= 0) return;
     const { success, newState, moved, unallocated } = autoAllocate(
       state,
@@ -430,7 +493,9 @@ export function EconomyView() {
   function buy(structure: (typeof structures)[number]) {
     const { success, newState, reason } = tryPurchase(state, structure);
     if (success) {
-      setState(newState);
+      setState(
+        withActivity(newState, `Built ${structure.name}.`, 'construction'),
+      );
       showToast(`Built ${structure.name}.`);
     } else if (reason) {
       showToast(reason);
@@ -440,7 +505,7 @@ export function EconomyView() {
   function unlock(policy: (typeof policies)[number]) {
     const { success, newState, reason } = tryUnlockPolicy(state, policy);
     if (success) {
-      setState(newState);
+      setState(withActivity(newState, `Unlocked ${policy.name}.`, 'policy'));
       showToast(`Unlocked ${policy.name}.`);
     } else if (reason) {
       showToast(reason);
@@ -450,7 +515,7 @@ export function EconomyView() {
   function unlockUpgrade(upgrade: (typeof upgradeDefinitions)[number]) {
     const { success, newState, reason } = tryUnlockUpgrade(state, upgrade);
     if (success) {
-      setState(newState);
+      setState(withActivity(newState, `Upgraded ${upgrade.name}.`, 'upgrade'));
       showToast(`Upgraded: ${upgrade.name}.`);
     } else if (reason) {
       showToast(reason);
@@ -478,26 +543,88 @@ export function EconomyView() {
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(String(reader.result));
-        if (!validateSaveData(parsed)) {
-          showToast('Import failed: save data is invalid. Current save kept.');
+        if (blocked) {
+          showToast('Recover or export the preserved save first.');
           return;
         }
+        const parsed = loadSave(String(reader.result));
+        // Preserve the current live colony before replacing it with an import.
+        localStorage.setItem(
+          `${STORAGE_KEY}/backup`,
+          saveToString({
+            schemaVersion: SAVE_SCHEMA_VERSION,
+            timestamp: Date.now(),
+            economy: latestState.current,
+          }),
+        );
+        localStorage.setItem(STORAGE_KEY, saveToString(parsed));
+        latestState.current = parsed.economy;
         setState(parsed.economy);
         showToast('Save loaded.');
       } catch {
-        showToast('Import failed: not valid JSON. Current save kept.');
+        showToast(
+          'Import failed: save data is invalid or storage is unavailable. Current save kept.',
+        );
       }
     };
     reader.readAsText(file);
   }
 
   const importRef = useRef<HTMLInputElement>(null);
+  const [view, setView] = useState('Structures');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [pinned, setPinned] = useState(false);
+  const selected = structures.find((item) => item.id === selectedId);
+  const selectStructure = (id: string) => {
+    if (!pinned) setSelectedId(id);
+  };
+  useEffect(() => {
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setPinned(false);
+        setSelectedId(null);
+      }
+    };
+    window.addEventListener('keydown', escape);
+    return () => window.removeEventListener('keydown', escape);
+  }, []);
+
+  const saveNotice = saveError ? (
+    <div role="alert">
+      <p>{saveError}</p>
+      {blocked && (
+        <>
+          <button onClick={recoverBackup}>Recover backup</button>
+          <button
+            onClick={() => {
+              const raw = localStorage.getItem(STORAGE_KEY);
+              if (!raw) return;
+              const url = URL.createObjectURL(
+                new Blob([raw], { type: 'application/json' }),
+              );
+              const link = document.createElement('a');
+              link.href = url;
+              link.download = 'emergence-preserved-save.json';
+              link.click();
+              URL.revokeObjectURL(url);
+            }}
+          >
+            Export preserved save
+          </button>
+        </>
+      )}
+    </div>
+  ) : null;
+  if (blocked) return saveNotice;
 
   return (
     <div className="economy">
+      {saveNotice}
       <header className="economy-header">
-        <h1>The Colony Economy</h1>
+        <div>
+          <p className="eyebrow">The beginning</p>
+          <h2>The colony economy</h2>
+        </div>
         <div className="economy-actions">
           <button type="button" onClick={exportSave}>
             Export save
@@ -518,18 +645,104 @@ export function EconomyView() {
           />
         </div>
       </header>
-
       {toast && (
         <div className="toast" role="status">
           {toast}
         </div>
       )}
-
-      <p className="objective">Next: {nextObjective(state)}</p>
-
       <div className="economy-layout">
+        <aside className="resource-sidebar" aria-labelledby="resources-h">
+          <h2 id="resources-h">Resources</h2>
+          <ul className="resources">
+            {Object.values(resources).map((resource) => {
+              const rate = rates[resource.id];
+              return (
+                <li key={resource.id}>
+                  <details className="resource-details">
+                    <summary>
+                      <span className="resource-name">{resource.name}</span>
+                      <span className="resource-value">
+                        {compact(state.resources[resource.id])}
+                        <span className="resource-rate">
+                          {sign(rate)}
+                          {compact(Math.abs(rate))}/s
+                        </span>
+                      </span>
+                    </summary>
+                    <p className="hint">{resource.description}</p>
+                    {structures
+                      .filter((item) => state.structures[item.id])
+                      .map((item) => {
+                        const contribution = getStructureRates(
+                          state,
+                          item,
+                          structures,
+                          activeModifiers(state),
+                        )[resource.id];
+                        return contribution === 0 ? null : (
+                          <p className="resource-breakdown" key={item.id}>
+                            {item.name}: {sign(contribution)}
+                            {compact(Math.abs(contribution))}/s
+                          </p>
+                        );
+                      })}
+                    <p className="resource-breakdown">
+                      Population, allocations &amp; habitat net:{' '}
+                      {(() => {
+                        const other =
+                          rate -
+                          structures.reduce(
+                            (sum, item) =>
+                              sum +
+                              getStructureRates(
+                                state,
+                                item,
+                                structures,
+                                activeModifiers(state),
+                              )[resource.id],
+                            0,
+                          );
+                        return `${sign(other)}${compact(Math.abs(other))}/s`;
+                      })()}
+                    </p>
+                    <p className="resource-breakdown">
+                      Actual net: {sign(rate)}
+                      {compact(Math.abs(rate))}/s
+                    </p>
+                  </details>
+                </li>
+              );
+            })}
+          </ul>
+        </aside>
         <div className="economy-main">
-          <section className="panel" aria-labelledby="allocations-h">
+          <nav className="game-tabs" aria-label="Colony views">
+            {['Structures', 'Policies', 'Upgrades', 'Overview'].map((item) => (
+              <button
+                key={item}
+                aria-current={view === item ? 'page' : undefined}
+                onClick={() => setView(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </nav>
+
+          <div hidden={view !== 'Structures'}>
+            <OpeningGuide
+              state={state}
+              inspect={(id) => {
+                setSelectedId(id);
+                setPinned(true);
+              }}
+              showPolicies={() => setView('Policies')}
+            />
+          </div>
+          <section
+            className="panel allocation-panel"
+            hidden={view !== 'Structures'}
+            aria-labelledby="allocations-h"
+          >
             <h2 id="allocations-h">Population allocation</h2>
             <p className="hint">
               {Math.floor(state.resources.population)} individuals. Assign them
@@ -577,7 +790,8 @@ export function EconomyView() {
               ))}
             </div>
 
-            <div className="allocation-strategy">
+            <details className="allocation-strategy">
+              <summary>Assignment preferences</summary>
               <div className="shift-controls">
                 <span className="shift-label">Shift size</span>
                 <div
@@ -639,7 +853,9 @@ export function EconomyView() {
                             const raw = e.target.value;
                             setTarget(
                               type,
-                              raw === '' || Number(raw) <= 0
+                              raw === '' ||
+                                !Number.isSafeInteger(Number(raw)) ||
+                                Number(raw) < 0
                                 ? null
                                 : Math.floor(Number(raw)),
                             );
@@ -658,115 +874,183 @@ export function EconomyView() {
                   Math.floor(state.resources.population) -
                     (state.allocations.growth +
                       state.allocations.gathering +
-                      state.allocations.exploration) <=
+                      state.allocations.exploration +
+                      (state.habitat?.team ?? 0)) <=
                   0
                 }
                 onClick={auto}
               >
                 Auto-assign
               </button>
-            </div>
+            </details>
           </section>
 
-          <section className="panel" aria-labelledby="structures-h">
+          <section
+            className="panel"
+            hidden={view !== 'Structures'}
+            aria-labelledby="structures-h"
+          >
             <h2 id="structures-h">Structures</h2>
             <ul className="structures">
               {structures.map((structure) => {
-                const count = state.structures[structure.id] || 0;
+                const count = state.structures[structure.id] ?? 0;
                 const { ok, reason } = buyable(state, structure);
-                const maxed =
-                  structure.maxCount !== undefined &&
-                  count >= structure.maxCount;
-
-                const tooltipId = `struct-tooltip-${structure.id}`;
-                const cost = costSpans(structureCost(structure, count), ok);
-                const tooltipBits: ReactNode[] = [];
-                if (cost) {
-                  tooltipBits.push(
-                    <span key="cost" className="tooltip-cost">
-                      {cost}
-                    </span>,
-                  );
-                }
-                const effect = structureTotalEffect(structure, count);
-                if (effect) {
-                  tooltipBits.push(
-                    <span key="effect" className="eff">
-                      {effect}
-                    </span>,
-                  );
-                }
-                const prereq = structure.prerequisite
-                  ? structures.find((s) => s.id === structure.prerequisite)
-                  : undefined;
-                if (prereq) {
-                  tooltipBits.push(
-                    <span key="req" className="req">
-                      Requires {prereq.name}
-                    </span>,
-                  );
-                }
-                if (structure.maxCount !== undefined) {
-                  tooltipBits.push(
-                    <span key="cap" className="cap">
-                      Max {structure.maxCount}
-                      {maxed ? ' (built)' : ''}
-                    </span>,
-                  );
-                }
-
                 return (
                   <li
                     key={structure.id}
-                    className="structure tooltip-wrap"
-                    aria-describedby={tooltipId}
+                    className="structure"
+                    data-selected={selectedId === structure.id}
                   >
-                    <div className="structure-info">
-                      <span className="structure-name">
-                        {structure.name}{' '}
-                        <span className="structure-count">×{count}</span>
-                      </span>
-                      <p className="structure-desc">{structure.description}</p>
-                      <p className="structure-rates">
-                        {rateTags(structure.production)}{' '}
-                        {rateTags(structure.upkeep)}
-                      </p>
-                    </div>
-                    <div className="structure-buy">
-                      {cost && (
-                        <div className="structure-costs" aria-hidden="true">
-                          {cost}
-                        </div>
-                      )}
-                      <button
-                        type="button"
-                        disabled={!ok}
-                        title={reason ?? ''}
-                        aria-label={
-                          !ok && reason
-                            ? `Build ${structure.name}: ${reason}`
-                            : undefined
+                    <button
+                      className="structure-action"
+                      aria-disabled={!ok}
+                      aria-label={`Build ${structure.name}${!ok ? `: ${reason}` : ''}`}
+                      onMouseEnter={() => selectStructure(structure.id)}
+                      onFocus={() => selectStructure(structure.id)}
+                      onClick={() => {
+                        if (matchMedia('(pointer: coarse)').matches) {
+                          setSelectedId(structure.id);
+                          return;
                         }
-                        aria-describedby={tooltipId}
-                        onClick={() => buy(structure)}
-                      >
-                        {maxed ? 'Maxed' : 'Build'}
-                      </button>
-                    </div>
-                    <span id={tooltipId} className="tooltip" role="tooltip">
-                      {tooltipBits.length > 0 ? (
-                        tooltipBits
-                      ) : (
-                        <span className="muted">Buy to see its effects.</span>
-                      )}
-                    </span>
+                        if (ok) buy(structure);
+                      }}
+                    >
+                      <span className="structure-name">{structure.name}</span>
+                      <span className="structure-count">×{count}</span>
+                      <span className="structure-rates">
+                        {rateTags(structure.production)}{' '}
+                        {rateTags(structure.upkeep, -1)}
+                      </span>
+                      <span className="structure-state">
+                        {ok
+                          ? Object.entries(structureCost(structure, count))
+                              .map(([id, n]) => `${compact(n!)} ${id}`)
+                              .join(' · ')
+                          : reason}
+                      </span>
+                    </button>
+                    <button
+                      className="inspect-action"
+                      aria-label={`Inspect ${structure.name}`}
+                      onClick={() => {
+                        setSelectedId(structure.id);
+                        setPinned(true);
+                      }}
+                    >
+                      Details
+                    </button>
                   </li>
                 );
               })}
             </ul>
+            {selected && (
+              <section
+                className="structure-inspector"
+                aria-label="Structure details"
+              >
+                <div className="inspector-header">
+                  <p className="eyebrow">
+                    {pinned ? 'Pinned details' : 'Structure details'}
+                  </p>
+                  <button
+                    aria-pressed={pinned}
+                    onClick={() => setPinned(!pinned)}
+                  >
+                    {pinned ? 'Unpin' : 'Pin'}
+                  </button>
+                  <button
+                    aria-label="Close structure details"
+                    onClick={() => {
+                      setPinned(false);
+                      setSelectedId(null);
+                    }}
+                  >
+                    Close
+                  </button>
+                </div>
+                <h3>{selected.name}</h3>
+                <p>{selected.description}</p>
+                <dl>
+                  <dt>Build one</dt>
+                  <dd>
+                    {Object.entries(
+                      structureCost(
+                        selected,
+                        state.structures[selected.id] ?? 0,
+                      ),
+                    ).map(([key, value]) => (
+                      <span
+                        key={key}
+                        className={
+                          state.resources[key as ResourceId] >= value!
+                            ? 'can'
+                            : 'cannot'
+                        }
+                      >
+                        {compact(value!)} {key}{' '}
+                      </span>
+                    ))}
+                  </dd>
+                  <dt>Base production</dt>
+                  <dd>{rateTags(selected.production)}</dd>
+                  <dt>Base upkeep</dt>
+                  <dd>{rateTags(selected.upkeep, -1) ?? 'None'}</dd>
+                  <dt>Owned contribution</dt>
+                  <dd>
+                    {structureTotalEffect(
+                      state,
+                      selected,
+                      activeModifiers(state),
+                    )}
+                  </dd>
+                </dl>
+                {(() => {
+                  const result = tryPurchase(state, selected);
+                  if (!result.success)
+                    return <p>{buyable(state, selected).reason}</p>;
+                  const nextRates = getEffectiveProductionRates(
+                    result.newState,
+                    structures,
+                    activeModifiers(state),
+                  );
+                  return (
+                    <div className="purchase-preview">
+                      <p>Net rates after building · current conditions</p>
+                      {Object.values(resources)
+                        .filter(
+                          (r) =>
+                            Math.abs(nextRates[r.id] - rates[r.id]) > 0.00001,
+                        )
+                        .map((r) => (
+                          <p key={r.id}>
+                            {r.name}: {sign(rates[r.id])}
+                            {compact(Math.abs(rates[r.id]))} →{' '}
+                            {sign(nextRates[r.id])}
+                            {compact(Math.abs(nextRates[r.id]))}/s
+                          </p>
+                        ))}
+                    </div>
+                  );
+                })()}
+                <button
+                  className="primary-action"
+                  disabled={!buyable(state, selected).ok}
+                  onClick={() => buy(selected)}
+                >
+                  Build one {selected.name}
+                </button>
+              </section>
+            )}
           </section>
 
-          <section className="panel" aria-labelledby="policies-h">
+          <div hidden={view !== 'Structures'}>
+            <HabitatPanel state={state} update={setState} />
+          </div>
+          <section
+            className="panel"
+            hidden={view !== 'Policies'}
+            aria-labelledby="policies-h"
+          >
             <h2 id="policies-h">Policies</h2>
             <p className="hint">
               Spend insight to unlock. Each changes how the colony behaves;
@@ -819,7 +1103,11 @@ export function EconomyView() {
             </ul>
           </section>
 
-          <section className="panel" aria-labelledby="upgrades-h">
+          <section
+            className="panel"
+            hidden={view !== 'Upgrades'}
+            aria-labelledby="upgrades-h"
+          >
             <h2 id="upgrades-h">Upgrades</h2>
             <p className="hint">
               Two upgrades per policy, unlocked with insight and applied on top
@@ -886,66 +1174,69 @@ export function EconomyView() {
             </ul>
           </section>
 
-          <section className="panel" aria-labelledby="events-h">
-            <h2 id="events-h">Events</h2>
-            <p className="hint">
-              Milestones the colony earns as you play. Each fires once and opens
-              the upgrades that depend on it.
-            </p>
-            <ul className="events">
-              {events
-                .filter((event) => state.events?.[event.id])
-                .map((event) => (
-                  <li key={event.id} className="event unlocked">
-                    <span className="event-name">{event.name}</span>
-                    <span className="event-desc">{event.description}</span>
-                  </li>
-                ))}
-            </ul>
-          </section>
-
-          <section className="panel" aria-labelledby="era-h">
-            <h2 id="era-h">The journey</h2>
+          <section
+            className="panel"
+            hidden={view !== 'Overview'}
+            aria-labelledby="era-h"
+          >
+            <h2 id="era-h">Your civilisation’s journey</h2>
             <ol className="mini-era-list">
               {eras.map((era) => (
                 <li key={era.id}>
-                  <strong>{era.name}</strong> <span>{era.detail}</span>
+                  <h3>{era.name}</h3> <span>{era.detail}</span>
                 </li>
               ))}
             </ol>
           </section>
         </div>
 
-        <aside className="resource-sidebar" aria-labelledby="resources-h">
-          <h2 id="resources-h">Resources</h2>
-          <ul className="resources">
-            {Object.values(resources).map((resource) => {
-              const rate = rates[resource.id];
-              return (
-                <li
-                  key={resource.id}
-                  className="tooltip-wrap"
-                  aria-describedby={`${resource.id}-tooltip`}
-                >
-                  <span className="resource-name">{resource.name}</span>
-                  <span className="resource-value">
-                    {compact(state.resources[resource.id])}{' '}
-                    <span className="resource-rate">
-                      {sign(rate)}
-                      {compact(Math.abs(rate))}/s
-                    </span>
+        <aside className="activity-sidebar" aria-label="Colony activity">
+          <section>
+            <p className="eyebrow">On the horizon</p>
+            <h2>Next objective</h2>
+            <p className="objective">{openingAdvice(state).text}</p>
+          </section>
+          <section aria-labelledby="events-h">
+            <h2 id="events-h">Event log</h2>
+            <p className="hint">Latest first · colony time</p>
+            <ol className="event-log">
+              {[...(state.history ?? [])].reverse().map((entry, index) => (
+                <li key={index}>
+                  <span className="log-meta">
+                    {entry.time === null
+                      ? 'Prior history'
+                      : `${Math.floor(entry.time / 60)}:${String(Math.floor(entry.time % 60)).padStart(2, '0')}`}{' '}
+                    · {entry.kind}
                   </span>
-                  <span
-                    id={`${resource.id}-tooltip`}
-                    className="tooltip"
-                    role="tooltip"
-                  >
-                    {resource.description}
-                  </span>
+                  <p>{entry.message}</p>
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ol>
+            {!state.history?.length && (
+              <p className="hint">
+                Your colony’s story starts here. Build a structure to begin.
+              </p>
+            )}
+            <details>
+              <summary>Earlier milestones</summary>
+              <ul>
+                {events
+                  .filter(
+                    (event) =>
+                      state.events?.[event.id] &&
+                      !state.history?.some(
+                        (entry) =>
+                          entry.kind === 'milestone' &&
+                          entry.message.startsWith(`${event.name}:`),
+                      ),
+                  )
+                  .map((event) => (
+                    <li key={event.id}>{event.name} · time unknown</li>
+                  ))}
+              </ul>
+            </details>
+          </section>
+          <p className="pause-note">Progress pauses when hidden or closed.</p>
         </aside>
       </div>
     </div>
