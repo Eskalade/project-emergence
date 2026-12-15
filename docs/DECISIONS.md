@@ -169,3 +169,5 @@ D42 — Accepted documentation-only task: the owner requests a detailed shorter 
 ## S1 campaign saves and transition — 15 December 2026
 
 D43 — Accepted implementation task: the owner requests S1 save compatibility and campaign transition from SETTLEMENT_PLAN, preserving existing saves and ongoing context. This supersedes D42's no-code boundary for S1 only. Implement validated schema1→2 migration, protected original-save archival, full-campaign import/export/backup/reset/recovery, an explicit one-time human-camp transition and paused earlier-chapter behavior. Human construction/simulation, shortened-origin presentation, tutorial redesign and learning/balance changes remain S2–S5. No new deployment is authorised. D21 permits merge after exact-head CI.
+
+D43 clarification: during S1 the owner reiterated an Evolve-like brief cell-to-people sequence and most content after human arrival. S1 establishes the saved chapter boundary; its simple camp foundation is not the finished evolution sequence or settlement gameplay. Those remain S2/S3. No species-branch tree or extra biological content is inferred.

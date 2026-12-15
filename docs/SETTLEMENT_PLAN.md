@@ -2,7 +2,7 @@
 
 Design and implementation plan · 15 December 2026 · D40–D42
 
-**Implementation status:** D43 authorises S1 only. S2–S6 remain planned; exact later costs/pacing are untested. The original D42 planning boundary is superseded only for the authorised save/transition package.
+**Implementation status:** D43 authorises S1 only; [S1 implementation](S1_CAMPAIGN.md) has passed local verification. S2–S6 remain planned; exact later costs/pacing are untested. The original D42 planning boundary is superseded only for the authorised save/transition package.
 
 **Original planning brief.** D41 confirms that the majority of play belongs in human civilisation. D42 requests this detailed plan and context updates, explicitly without coding. The concrete gates, buildings, numbers and implementation packages below are proposals, not shipped mechanics or tested balance. This plan takes precedence over the old mandatory opening/tutorial proposals where they conflict; historical P1–P7 and learning evidence remain valid for their original rulesets.
 
@@ -211,4 +211,4 @@ Knowledge points, arrival timers, uniform yields, cost scaling, storage caps and
 
 Recommended first prototype: the three-structure prologue; one fixed human site; the eight-building/five-discovery roster above; no human learner yet; full preservation of legacy biology. Exact costs/rates/timing and whether Workshop/Granary arrive early enough to be attractive need playtesting. If the prologue still feels like an obstacle, propose a first-start Skip origins option that records no bonus rather than adding more biological mechanics. That option is not yet selected.
 
-Next action is owner review of this plan. If implementation is requested, start with S1 save compatibility, then a small playable S2/S3 route; do not ship only hidden controls on top of the unchanged mandatory expedition gate.
+S1 is now implemented under D43; see its contract, STATUS and PR for verification. Next, when requested, build the small playable S2/S3 route; do not ship only hidden controls on top of the unchanged mandatory expedition gate.

@@ -1,8 +1,17 @@
 import {
+  enterHuman,
+  originsReady,
+  type CampaignState,
+} from '../engine/campaign';
+import {
   GAME_KEY as STORAGE_KEY,
   PREFS_KEY as PREFS_STORAGE_KEY,
   PRE_RESET_KEY,
   resetGame,
+  persistGame,
+  importGame,
+  recoverGame,
+  ORIGINAL_KEY,
 } from './gameStorage';
 import { OpeningGuide } from './OpeningGuide';
 import { openingAdvice } from './openingAdvice';
@@ -10,6 +19,7 @@ import { HabitatPanel } from './HabitatPanel';
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -32,8 +42,8 @@ import {
 import {
   saveToString,
   loadSave,
-  SAVE_SCHEMA_VERSION,
-  type SaveData,
+  createCampaignSave,
+  type CampaignSaveData,
 } from '../engine/save';
 import { eras } from '../content/eras';
 import { resources, type ResourceId } from '../content/resources';
@@ -271,26 +281,64 @@ function OwnedEconomyView() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       return {
-        economy: raw
-          ? loadSave(raw).economy
-          : structuredClone(initialEconomyState),
+        save: raw
+          ? loadSave(raw)
+          : createCampaignSave(structuredClone(initialEconomyState)),
         error: '',
       };
     } catch {
       return {
-        economy: structuredClone(initialEconomyState),
+        save: createCampaignSave(structuredClone(initialEconomyState)),
         error:
           'Your saved game could not be opened. It has been preserved. You can export it or recover the previous backup.',
       };
     }
   });
-  const [state, setState] = useState<EconomyState>(loaded.economy);
+  const [state, setState] = useState<EconomyState>(loaded.save.economy);
   const [saveError, setSaveError] = useState(loaded.error);
+  const [originalAvailable, setOriginalAvailable] = useState(() => {
+    try {
+      return Boolean(localStorage.getItem(ORIGINAL_KEY));
+    } catch {
+      return false;
+    }
+  });
   const [blocked, setBlocked] = useState(Boolean(loaded.error));
+  const [campaign, setCampaign] = useState(loaded.save.campaign);
   const latestState = useRef(state);
-  useEffect(() => {
+  const latestCampaign = useRef(campaign);
+  useLayoutEffect(() => {
     latestState.current = state;
-  }, [state]);
+    latestCampaign.current = campaign;
+  }, [state, campaign]);
+  const currentSave = useCallback(
+    () => createCampaignSave(latestState.current, latestCampaign.current),
+    [],
+  );
+  function applyLoadedSave(next: CampaignSaveData) {
+    latestState.current = next.economy;
+    latestCampaign.current = next.campaign;
+    setState(next.economy);
+    setCampaign(next.campaign);
+    try {
+      setOriginalAvailable(Boolean(localStorage.getItem(ORIGINAL_KEY)));
+    } catch {
+      /* Recovery export stays optional if storage becomes unreadable. */
+    }
+  }
+  function switchChapter(next: CampaignState) {
+    try {
+      const current = currentSave();
+      const save = createCampaignSave(current.economy, next);
+      persistGame(localStorage, save, { backupRaw: saveToString(current) });
+      applyLoadedSave(save);
+      setSaveError('');
+    } catch {
+      showToast(
+        'Chapter change could not be saved. Your current chapter is kept; export before closing.',
+      );
+    }
+  }
 
   const resetDialog = useRef<HTMLDialogElement>(null);
   const [resetError, setResetError] = useState('');
@@ -350,7 +398,7 @@ function OwnedEconomyView() {
   // Active visible play only. Monotonic time avoids wall-clock corrections;
   // hidden time and suspended callbacks never pay catch-up progress.
   useEffect(() => {
-    if (blocked) return;
+    if (blocked || campaign.activeChapter !== 'origins') return;
     let previous = performance.now();
     let fractionalMs = 0;
     const reset = () => {
@@ -374,32 +422,21 @@ function OwnedEconomyView() {
       window.clearInterval(handle);
       document.removeEventListener('visibilitychange', reset);
     };
-  }, [activeModifiers, blocked]);
+  }, [activeModifiers, blocked, campaign.activeChapter]);
 
   // A cadence cannot be starved by the simulation's continuous updates.
   const persist = useCallback(() => {
     if (blocked) return;
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        loadSave(raw);
-        localStorage.setItem(`${STORAGE_KEY}/backup`, raw);
-      }
-      const saveData: SaveData = {
-        schemaVersion: SAVE_SCHEMA_VERSION,
-        timestamp: Date.now(),
-        economy: latestState.current,
-      };
-      const encoded = saveToString(saveData);
-      loadSave(encoded);
-      localStorage.setItem(STORAGE_KEY, encoded);
+      persistGame(localStorage, currentSave());
+      setOriginalAvailable(Boolean(localStorage.getItem(ORIGINAL_KEY)));
       setSaveError('');
     } catch {
       setSaveError(
         'Saving failed. Your progress is still open here; export a save before closing.',
       );
     }
-  }, [blocked]);
+  }, [blocked, currentSave]);
   useEffect(() => {
     const timer = window.setInterval(persist, 1000);
     const visibility = () => {
@@ -417,15 +454,7 @@ function OwnedEconomyView() {
 
   function recoverBackup() {
     try {
-      const backup = localStorage.getItem(`${STORAGE_KEY}/backup`);
-      if (!backup) throw new Error('No backup');
-      const restored = loadSave(backup);
-      const damaged = localStorage.getItem(STORAGE_KEY);
-      if (damaged)
-        localStorage.setItem(`${STORAGE_KEY}/rejected/${Date.now()}`, damaged);
-      localStorage.setItem(STORAGE_KEY, backup);
-      latestState.current = restored.economy;
-      setState(restored.economy);
+      applyLoadedSave(recoverGame(localStorage));
       setBlocked(false);
       setSaveError('');
     } catch {
@@ -536,11 +565,7 @@ function OwnedEconomyView() {
   }
 
   function exportSave() {
-    const saveData: SaveData = {
-      schemaVersion: SAVE_SCHEMA_VERSION,
-      timestamp: Date.now(),
-      economy: state,
-    };
+    const saveData = currentSave();
     const blob = new Blob([saveToString(saveData)], {
       type: 'application/json',
     });
@@ -554,11 +579,10 @@ function OwnedEconomyView() {
 
   function startOver() {
     try {
-      const fresh = resetGame(localStorage, latestState.current);
+      const fresh = resetGame(localStorage, currentSave());
       // Update before React renders: lifecycle autosaves must never write the
       // discarded colony back over the newly committed save.
-      latestState.current = fresh;
-      setState(fresh);
+      applyLoadedSave(fresh);
       setPriority(DEFAULT_PRIORITY);
       setTargets(defaultTargets());
       setShift('1');
@@ -597,6 +621,26 @@ function OwnedEconomyView() {
     }
   }
 
+  function exportOriginalSave() {
+    try {
+      const raw = localStorage.getItem(ORIGINAL_KEY);
+      if (!raw) {
+        showToast('No original-format save is available.');
+        return;
+      }
+      const url = URL.createObjectURL(
+        new Blob([raw], { type: 'application/json' }),
+      );
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'emergence-original-schema-1.json';
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      showToast('Original save could not be exported.');
+    }
+  }
+
   function importSave(file: File) {
     const reader = new FileReader();
     reader.onload = () => {
@@ -605,19 +649,12 @@ function OwnedEconomyView() {
           showToast('Recover or export the preserved save first.');
           return;
         }
-        const parsed = loadSave(String(reader.result));
-        // Preserve the current live colony before replacing it with an import.
-        localStorage.setItem(
-          `${STORAGE_KEY}/backup`,
-          saveToString({
-            schemaVersion: SAVE_SCHEMA_VERSION,
-            timestamp: Date.now(),
-            economy: latestState.current,
-          }),
+        const parsed = importGame(
+          localStorage,
+          String(reader.result),
+          currentSave(),
         );
-        localStorage.setItem(STORAGE_KEY, saveToString(parsed));
-        latestState.current = parsed.economy;
-        setState(parsed.economy);
+        applyLoadedSave(parsed);
         showToast('Save loaded.');
       } catch {
         showToast(
@@ -653,6 +690,9 @@ function OwnedEconomyView() {
       {blocked && (
         <>
           <button onClick={recoverBackup}>Recover backup</button>
+          {originalAvailable && (
+            <button onClick={exportOriginalSave}>Export original save</button>
+          )}
           <button
             onClick={() => {
               const raw = localStorage.getItem(STORAGE_KEY);
@@ -681,7 +721,11 @@ function OwnedEconomyView() {
       <header className="economy-header">
         <div>
           <p className="eyebrow">The beginning</p>
-          <h2>The colony economy</h2>
+          <h2>
+            {campaign.activeChapter === 'human'
+              ? 'Human camp'
+              : 'The colony economy'}
+          </h2>
         </div>
         <div className="economy-actions">
           <button type="button" onClick={exportSave}>
@@ -720,14 +764,15 @@ function OwnedEconomyView() {
       >
         <h2 id="reset-title">Start a new colony?</h2>
         <p id="reset-description">
-          This resets all colony progress, policies, discoveries, allocation
-          preferences and learning rehearsals in this browser. There is no
-          prestige reward.
+          This resets the whole campaign, including both chapters, policies,
+          discoveries, allocation preferences and learning rehearsals in this
+          browser. There is no prestige reward.
         </p>
         <p>
-          A safety copy of your current colony will be kept here. It is replaced
+          A safety copy of your whole campaign will be kept here. It is replaced
           the next time you reset. Export a save to keep a permanent copy;
-          unfinished rehearsals are not included.
+          unfinished rehearsals are not included. Original-format recovery files
+          are kept.
         </p>
         {resetError && <p role="alert">{resetError}</p>}
         <div className="reset-actions">
@@ -756,595 +801,663 @@ function OwnedEconomyView() {
           {toast}
         </div>
       )}
-      <div className="economy-layout">
-        <aside className="resource-sidebar" aria-labelledby="resources-h">
-          <h2 id="resources-h">Resources</h2>
-          <ul className="resources">
-            {Object.values(resources).map((resource) => {
-              const rate = rates[resource.id];
-              return (
-                <li key={resource.id}>
-                  <details className="resource-details">
-                    <summary>
-                      <span className="resource-name">{resource.name}</span>
-                      <span className="resource-value">
-                        {compact(state.resources[resource.id])}
-                        <span className="resource-rate">
-                          {sign(rate)}
-                          {compact(Math.abs(rate))}/s
-                        </span>
-                      </span>
-                    </summary>
-                    <p className="hint">{resource.description}</p>
-                    {structures
-                      .filter((item) => state.structures[item.id])
-                      .map((item) => {
-                        const contribution = getStructureRates(
-                          state,
-                          item,
-                          structures,
-                          activeModifiers(state),
-                        )[resource.id];
-                        return contribution === 0 ? null : (
-                          <p className="resource-breakdown" key={item.id}>
-                            {item.name}: {sign(contribution)}
-                            {compact(Math.abs(contribution))}/s
-                          </p>
-                        );
-                      })}
-                    <p className="resource-breakdown">
-                      Population, allocations &amp; habitat net:{' '}
-                      {(() => {
-                        const other =
-                          rate -
-                          structures.reduce(
-                            (sum, item) =>
-                              sum +
-                              getStructureRates(
-                                state,
-                                item,
-                                structures,
-                                activeModifiers(state),
-                              )[resource.id],
-                            0,
-                          );
-                        return `${sign(other)}${compact(Math.abs(other))}/s`;
-                      })()}
-                    </p>
-                    <p className="resource-breakdown">
-                      Actual net: {sign(rate)}
-                      {compact(Math.abs(rate))}/s
-                    </p>
-                  </details>
-                </li>
-              );
-            })}
-          </ul>
-        </aside>
-        <div className="economy-main">
-          <nav className="game-tabs" aria-label="Colony views">
-            {['Structures', 'Policies', 'Upgrades', 'Overview'].map((item) => (
+      <section className="campaign-chapter" aria-label="Campaign chapters">
+        {campaign.activeChapter === 'origins' &&
+          originsReady(campaign, state) && (
+            <>
+              <h2>
+                {campaign.human ? 'Your human camp' : 'Continue the lineage'}
+              </h2>
+              <p>
+                {campaign.human
+                  ? 'Your human camp is preserved. Return whenever you are ready.'
+                  : 'Follow a compressed evolutionary journey into human civilisation. Your colony is preserved; the camp starts with separate resources.'}
+              </p>
               <button
-                key={item}
-                aria-current={view === item ? 'page' : undefined}
-                onClick={() => setView(item)}
-              >
-                {item}
-              </button>
-            ))}
-          </nav>
-
-          <div hidden={view !== 'Structures'}>
-            <OpeningGuide
-              state={state}
-              inspect={(id) => {
-                setSelectedId(id);
-                setPinned(true);
-              }}
-              showPolicies={() => setView('Policies')}
-            />
-          </div>
-          <section
-            className="panel allocation-panel"
-            hidden={view !== 'Structures'}
-            aria-labelledby="allocations-h"
-          >
-            <h2 id="allocations-h">Population allocation</h2>
-            <p className="hint">
-              {Math.floor(state.resources.population)} individuals. Assign them
-              to grow, gather, or explore.
-            </p>
-            <div className="allocations">
-              {allocations.map((allocation) => (
-                <div
-                  key={allocation.id}
-                  className="allocation tooltip-wrap"
-                  aria-describedby={`${allocation.id}-tooltip`}
-                >
-                  <span className="allocation-name">{allocation.name}</span>
-                  <span className="allocation-controls">
-                    <button
-                      type="button"
-                      aria-label={`Decrease ${allocation.name}`}
-                      onClick={() =>
-                        moveAllocation(allocation.id, -shiftDelta(state))
-                      }
-                    >
-                      −
-                    </button>
-                    <span className="allocation-value">
-                      {state.allocations[allocation.id]}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label={`Increase ${allocation.name}`}
-                      onClick={() =>
-                        moveAllocation(allocation.id, shiftDelta(state))
-                      }
-                    >
-                      +
-                    </button>
-                  </span>
-                  <span
-                    id={`${allocation.id}-tooltip`}
-                    className="tooltip"
-                    role="tooltip"
-                  >
-                    {allocationYield(allocation.id)}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <details className="allocation-strategy">
-              <summary>Assignment preferences</summary>
-              <div className="shift-controls">
-                <span className="shift-label">Shift size</span>
-                <div
-                  className="shift-buttons"
-                  role="group"
-                  aria-label="Shift size"
-                >
-                  {(['1', '10', 'all'] as const).map((size) => (
-                    <button
-                      key={size}
-                      type="button"
-                      className={shift === size ? 'shift-active' : ''}
-                      aria-pressed={shift === size}
-                      onClick={() => setShift(size)}
-                    >
-                      {size === 'all' ? 'All' : `×${size}`}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="priority-controls">
-                <span className="priority-label">Auto-assign priority</span>
-                <ul className="priority-list">
-                  {priority.map((type, index) => {
-                    const name = allocations.find((a) => a.id === type)?.name;
-                    return (
-                      <li key={type} className="priority-row">
-                        <span className="priority-order" aria-hidden="true">
-                          {index + 1}
-                        </span>
-                        <span className="priority-name">{name}</span>
-                        <span className="priority-arrow-controls">
-                          <button
-                            type="button"
-                            aria-label={`Raise ${name} in priority`}
-                            disabled={index === 0}
-                            onClick={() => movePriority(index, -1)}
-                          >
-                            ‹
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={`Lower ${name} in priority`}
-                            disabled={index === priority.length - 1}
-                            onClick={() => movePriority(index, 1)}
-                          >
-                            ›
-                          </button>
-                        </span>
-                        <input
-                          type="number"
-                          min="0"
-                          className="priority-target"
-                          placeholder="no cap"
-                          aria-label={`Target cap for ${name}`}
-                          value={targets[type] ?? ''}
-                          onChange={(e) => {
-                            const raw = e.target.value;
-                            setTarget(
-                              type,
-                              raw === '' ||
-                                !Number.isSafeInteger(Number(raw)) ||
-                                Number(raw) < 0
-                                ? null
-                                : Math.floor(Number(raw)),
-                            );
-                          }}
-                        />
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-
-              <button
-                type="button"
-                className="auto-assign"
-                disabled={
-                  Math.floor(state.resources.population) -
-                    (state.allocations.growth +
-                      state.allocations.gathering +
-                      state.allocations.exploration +
-                      (state.habitat?.team ?? 0)) <=
-                  0
+                onClick={() =>
+                  switchChapter(
+                    enterHuman(latestCampaign.current, latestState.current),
+                  )
                 }
-                onClick={auto}
               >
-                Auto-assign
+                {campaign.human
+                  ? 'Return to human camp'
+                  : 'Continue to humanity'}
               </button>
-            </details>
-          </section>
-
-          <section
-            className="panel"
-            hidden={view !== 'Structures'}
-            aria-labelledby="structures-h"
+            </>
+          )}
+        {originalAvailable && (
+          <button onClick={exportOriginalSave}>Export original save</button>
+        )}
+      </section>
+      {campaign.activeChapter === 'human' ? (
+        <section className="human-foundation" aria-labelledby="human-h">
+          <h2 id="human-h">A human community begins</h2>
+          <p>
+            Your camp is saved. Construction and human production are not
+            available in this version.
+          </p>
+          <dl className="camp-stocks">
+            {Object.entries(campaign.human!.resources).map(([key, value]) => (
+              <div key={key}>
+                <dt>
+                  {key === 'population'
+                    ? 'People'
+                    : key.charAt(0).toUpperCase() + key.slice(1)}
+                </dt>
+                <dd>{compact(value)}</dd>
+              </div>
+            ))}
+          </dl>
+          <p>
+            The earlier colony and its training are paused while you are here.
+          </p>
+          <button
+            onClick={() =>
+              switchChapter({
+                ...latestCampaign.current,
+                activeChapter: 'origins',
+              })
+            }
           >
-            <h2 id="structures-h">Structures</h2>
-            <ul className="structures">
-              {structures.map((structure) => {
-                const count = state.structures[structure.id] ?? 0;
-                const { ok, reason } = buyable(state, structure);
+            Return to colony
+          </button>
+        </section>
+      ) : (
+        <div className="economy-layout">
+          <aside className="resource-sidebar" aria-labelledby="resources-h">
+            <h2 id="resources-h">Resources</h2>
+            <ul className="resources">
+              {Object.values(resources).map((resource) => {
+                const rate = rates[resource.id];
                 return (
-                  <li
-                    key={structure.id}
-                    className="structure"
-                    data-selected={selectedId === structure.id}
-                  >
-                    <button
-                      className="structure-action"
-                      aria-disabled={!ok}
-                      aria-label={`Build ${structure.name}${!ok ? `: ${reason}` : ''}`}
-                      onMouseEnter={() => selectStructure(structure.id)}
-                      onFocus={() => selectStructure(structure.id)}
-                      onClick={() => {
-                        if (matchMedia('(pointer: coarse)').matches) {
-                          setSelectedId(structure.id);
-                          return;
-                        }
-                        if (ok) buy(structure);
-                      }}
-                    >
-                      <span className="structure-name">{structure.name}</span>
-                      <span className="structure-count">×{count}</span>
-                      <span className="structure-rates">
-                        {rateTags(structure.production)}{' '}
-                        {rateTags(structure.upkeep, -1)}
-                      </span>
-                      <span className="structure-state">
-                        {ok
-                          ? Object.entries(structureCost(structure, count))
-                              .map(([id, n]) => `${compact(n!)} ${id}`)
-                              .join(' · ')
-                          : reason}
-                      </span>
-                    </button>
-                    <button
-                      className="inspect-action"
-                      aria-label={`Inspect ${structure.name}`}
-                      onClick={() => {
-                        setSelectedId(structure.id);
-                        setPinned(true);
-                      }}
-                    >
-                      Details
-                    </button>
+                  <li key={resource.id}>
+                    <details className="resource-details">
+                      <summary>
+                        <span className="resource-name">{resource.name}</span>
+                        <span className="resource-value">
+                          {compact(state.resources[resource.id])}
+                          <span className="resource-rate">
+                            {sign(rate)}
+                            {compact(Math.abs(rate))}/s
+                          </span>
+                        </span>
+                      </summary>
+                      <p className="hint">{resource.description}</p>
+                      {structures
+                        .filter((item) => state.structures[item.id])
+                        .map((item) => {
+                          const contribution = getStructureRates(
+                            state,
+                            item,
+                            structures,
+                            activeModifiers(state),
+                          )[resource.id];
+                          return contribution === 0 ? null : (
+                            <p className="resource-breakdown" key={item.id}>
+                              {item.name}: {sign(contribution)}
+                              {compact(Math.abs(contribution))}/s
+                            </p>
+                          );
+                        })}
+                      <p className="resource-breakdown">
+                        Population, allocations &amp; habitat net:{' '}
+                        {(() => {
+                          const other =
+                            rate -
+                            structures.reduce(
+                              (sum, item) =>
+                                sum +
+                                getStructureRates(
+                                  state,
+                                  item,
+                                  structures,
+                                  activeModifiers(state),
+                                )[resource.id],
+                              0,
+                            );
+                          return `${sign(other)}${compact(Math.abs(other))}/s`;
+                        })()}
+                      </p>
+                      <p className="resource-breakdown">
+                        Actual net: {sign(rate)}
+                        {compact(Math.abs(rate))}/s
+                      </p>
+                    </details>
                   </li>
                 );
               })}
             </ul>
-            {selected && (
-              <section
-                className="structure-inspector"
-                aria-label="Structure details"
-              >
-                <div className="inspector-header">
-                  <p className="eyebrow">
-                    {pinned ? 'Pinned details' : 'Structure details'}
-                  </p>
+          </aside>
+          <div className="economy-main">
+            <nav className="game-tabs" aria-label="Colony views">
+              {['Structures', 'Policies', 'Upgrades', 'Overview'].map(
+                (item) => (
                   <button
-                    aria-pressed={pinned}
-                    onClick={() => setPinned(!pinned)}
+                    key={item}
+                    aria-current={view === item ? 'page' : undefined}
+                    onClick={() => setView(item)}
                   >
-                    {pinned ? 'Unpin' : 'Pin'}
+                    {item}
                   </button>
-                  <button
-                    aria-label="Close structure details"
-                    onClick={() => {
-                      setPinned(false);
-                      setSelectedId(null);
-                    }}
+                ),
+              )}
+            </nav>
+
+            <div hidden={view !== 'Structures'}>
+              <OpeningGuide
+                state={state}
+                inspect={(id) => {
+                  setSelectedId(id);
+                  setPinned(true);
+                }}
+                showPolicies={() => setView('Policies')}
+              />
+            </div>
+            <section
+              className="panel allocation-panel"
+              hidden={view !== 'Structures'}
+              aria-labelledby="allocations-h"
+            >
+              <h2 id="allocations-h">Population allocation</h2>
+              <p className="hint">
+                {Math.floor(state.resources.population)} individuals. Assign
+                them to grow, gather, or explore.
+              </p>
+              <div className="allocations">
+                {allocations.map((allocation) => (
+                  <div
+                    key={allocation.id}
+                    className="allocation tooltip-wrap"
+                    aria-describedby={`${allocation.id}-tooltip`}
                   >
-                    Close
-                  </button>
-                </div>
-                <h3>{selected.name}</h3>
-                <p>{selected.description}</p>
-                <dl>
-                  <dt>Build one</dt>
-                  <dd>
-                    {Object.entries(
-                      structureCost(
-                        selected,
-                        state.structures[selected.id] ?? 0,
-                      ),
-                    ).map(([key, value]) => (
-                      <span
-                        key={key}
-                        className={
-                          state.resources[key as ResourceId] >= value!
-                            ? 'can'
-                            : 'cannot'
+                    <span className="allocation-name">{allocation.name}</span>
+                    <span className="allocation-controls">
+                      <button
+                        type="button"
+                        aria-label={`Decrease ${allocation.name}`}
+                        onClick={() =>
+                          moveAllocation(allocation.id, -shiftDelta(state))
                         }
                       >
-                        {compact(value!)} {key}{' '}
+                        −
+                      </button>
+                      <span className="allocation-value">
+                        {state.allocations[allocation.id]}
                       </span>
+                      <button
+                        type="button"
+                        aria-label={`Increase ${allocation.name}`}
+                        onClick={() =>
+                          moveAllocation(allocation.id, shiftDelta(state))
+                        }
+                      >
+                        +
+                      </button>
+                    </span>
+                    <span
+                      id={`${allocation.id}-tooltip`}
+                      className="tooltip"
+                      role="tooltip"
+                    >
+                      {allocationYield(allocation.id)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <details className="allocation-strategy">
+                <summary>Assignment preferences</summary>
+                <div className="shift-controls">
+                  <span className="shift-label">Shift size</span>
+                  <div
+                    className="shift-buttons"
+                    role="group"
+                    aria-label="Shift size"
+                  >
+                    {(['1', '10', 'all'] as const).map((size) => (
+                      <button
+                        key={size}
+                        type="button"
+                        className={shift === size ? 'shift-active' : ''}
+                        aria-pressed={shift === size}
+                        onClick={() => setShift(size)}
+                      >
+                        {size === 'all' ? 'All' : `×${size}`}
+                      </button>
                     ))}
-                  </dd>
-                  <dt>Base production</dt>
-                  <dd>{rateTags(selected.production)}</dd>
-                  <dt>Base upkeep</dt>
-                  <dd>{rateTags(selected.upkeep, -1) ?? 'None'}</dd>
-                  <dt>Owned contribution</dt>
-                  <dd>
-                    {structureTotalEffect(
-                      state,
-                      selected,
-                      activeModifiers(state),
-                    )}
-                  </dd>
-                </dl>
-                {(() => {
-                  const result = tryPurchase(state, selected);
-                  if (!result.success)
-                    return <p>{buyable(state, selected).reason}</p>;
-                  const nextRates = getEffectiveProductionRates(
-                    result.newState,
-                    structures,
-                    activeModifiers(state),
-                  );
-                  return (
-                    <div className="purchase-preview">
-                      <p>Net rates after building · current conditions</p>
-                      {Object.values(resources)
-                        .filter(
-                          (r) =>
-                            Math.abs(nextRates[r.id] - rates[r.id]) > 0.00001,
-                        )
-                        .map((r) => (
-                          <p key={r.id}>
-                            {r.name}: {sign(rates[r.id])}
-                            {compact(Math.abs(rates[r.id]))} →{' '}
-                            {sign(nextRates[r.id])}
-                            {compact(Math.abs(nextRates[r.id]))}/s
-                          </p>
-                        ))}
-                    </div>
-                  );
-                })()}
+                  </div>
+                </div>
+
+                <div className="priority-controls">
+                  <span className="priority-label">Auto-assign priority</span>
+                  <ul className="priority-list">
+                    {priority.map((type, index) => {
+                      const name = allocations.find((a) => a.id === type)?.name;
+                      return (
+                        <li key={type} className="priority-row">
+                          <span className="priority-order" aria-hidden="true">
+                            {index + 1}
+                          </span>
+                          <span className="priority-name">{name}</span>
+                          <span className="priority-arrow-controls">
+                            <button
+                              type="button"
+                              aria-label={`Raise ${name} in priority`}
+                              disabled={index === 0}
+                              onClick={() => movePriority(index, -1)}
+                            >
+                              ‹
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Lower ${name} in priority`}
+                              disabled={index === priority.length - 1}
+                              onClick={() => movePriority(index, 1)}
+                            >
+                              ›
+                            </button>
+                          </span>
+                          <input
+                            type="number"
+                            min="0"
+                            className="priority-target"
+                            placeholder="no cap"
+                            aria-label={`Target cap for ${name}`}
+                            value={targets[type] ?? ''}
+                            onChange={(e) => {
+                              const raw = e.target.value;
+                              setTarget(
+                                type,
+                                raw === '' ||
+                                  !Number.isSafeInteger(Number(raw)) ||
+                                  Number(raw) < 0
+                                  ? null
+                                  : Math.floor(Number(raw)),
+                              );
+                            }}
+                          />
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+
                 <button
-                  className="primary-action"
-                  disabled={!buyable(state, selected).ok}
-                  onClick={() => buy(selected)}
+                  type="button"
+                  className="auto-assign"
+                  disabled={
+                    Math.floor(state.resources.population) -
+                      (state.allocations.growth +
+                        state.allocations.gathering +
+                        state.allocations.exploration +
+                        (state.habitat?.team ?? 0)) <=
+                    0
+                  }
+                  onClick={auto}
                 >
-                  Build one {selected.name}
+                  Auto-assign
                 </button>
-              </section>
-            )}
-          </section>
+              </details>
+            </section>
 
-          <div hidden={view !== 'Structures'}>
-            <HabitatPanel state={state} update={setState} />
-          </div>
-          <section
-            className="panel"
-            hidden={view !== 'Policies'}
-            aria-labelledby="policies-h"
-          >
-            <h2 id="policies-h">Policies</h2>
-            <p className="hint">
-              Spend insight to unlock. Each changes how the colony behaves;
-              manual strategy stays yours. Later policies gate on earlier ones.
-            </p>
-            <ul className="policies">
-              {policies.map((policy) => {
-                const unlocked = state.policies[policy.id];
-                const affordable =
-                  state.resources.insight >= policy.unlockInsight;
-                const prereq = policy.requiresPolicy
-                  ? POLICY_BY_ID[policy.requiresPolicy]
-                  : undefined;
-                const prereqMet = prereq
-                  ? Boolean(state.policies[prereq.id])
-                  : true;
-                const gated = prereq && !unlocked && !prereqMet;
-                return (
-                  <li
-                    key={policy.id}
-                    className={`policy ${unlocked ? 'unlocked' : 'locked'}`}
-                  >
-                    <div className="policy-info">
-                      <span className="policy-name">
-                        {policy.name}
-                        <span className="policy-family">{policy.family}</span>
-                      </span>
-                      <p className="policy-desc">{policy.description}</p>
-                      {prereq && (
-                        <p className="policy-gate">
-                          {unlocked || prereqMet
-                            ? `Unlocks once ${prereq.name} is active`
-                            : `Requires ${prereq.name}`}
-                        </p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      disabled={unlocked || !affordable || !prereqMet}
-                      title={gated ? `Requires ${prereq?.name}` : undefined}
-                      onClick={() => unlock(policy)}
+            <section
+              className="panel"
+              hidden={view !== 'Structures'}
+              aria-labelledby="structures-h"
+            >
+              <h2 id="structures-h">Structures</h2>
+              <ul className="structures">
+                {structures.map((structure) => {
+                  const count = state.structures[structure.id] ?? 0;
+                  const { ok, reason } = buyable(state, structure);
+                  return (
+                    <li
+                      key={structure.id}
+                      className="structure"
+                      data-selected={selectedId === structure.id}
                     >
-                      {unlocked
-                        ? 'Unlocked'
-                        : `Unlock (${compact(policy.unlockInsight)} insight)`}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-
-          <section
-            className="panel"
-            hidden={view !== 'Upgrades'}
-            aria-labelledby="upgrades-h"
-          >
-            <h2 id="upgrades-h">Upgrades</h2>
-            <p className="hint">
-              Two upgrades per policy, unlocked with insight and applied on top
-              of their base policy. Some open only after a milestone fires.
-            </p>
-            <ul className="upgrades">
-              {upgradeDefinitions.map((upgrade) => {
-                const base = POLICY_BY_ID[upgrade.basePolicy];
-                const gateEvent = upgrade.requiresEvent
-                  ? EVENT_BY_ID[upgrade.requiresEvent]
-                  : undefined;
-                const unlocked = state.upgrades?.[upgrade.id];
-                const affordable =
-                  state.resources.insight >= upgrade.unlockInsight;
-                const baseUnlocked = Boolean(
-                  state.policies[upgrade.basePolicy],
-                );
-                const eventMet = gateEvent
-                  ? Boolean(state.events?.[gateEvent.id])
-                  : true;
-                const gatedByEvent = gateEvent && !unlocked && !eventMet;
-                return (
-                  <li
-                    key={upgrade.id}
-                    className={`upgrade ${unlocked ? 'unlocked' : 'locked'}`}
-                  >
-                    <div className="upgrade-info">
-                      <span className="upgrade-name">
-                        {upgrade.name}
-                        <span className="upgrade-base">
-                          {base?.name ?? upgrade.basePolicy}
+                      <button
+                        className="structure-action"
+                        aria-disabled={!ok}
+                        aria-label={`Build ${structure.name}${!ok ? `: ${reason}` : ''}`}
+                        onMouseEnter={() => selectStructure(structure.id)}
+                        onFocus={() => selectStructure(structure.id)}
+                        onClick={() => {
+                          if (matchMedia('(pointer: coarse)').matches) {
+                            setSelectedId(structure.id);
+                            return;
+                          }
+                          if (ok) buy(structure);
+                        }}
+                      >
+                        <span className="structure-name">{structure.name}</span>
+                        <span className="structure-count">×{count}</span>
+                        <span className="structure-rates">
+                          {rateTags(structure.production)}{' '}
+                          {rateTags(structure.upkeep, -1)}
                         </span>
-                      </span>
-                      <p className="upgrade-desc">{upgrade.description}</p>
-                      {gateEvent && (
-                        <p className="upgrade-gate">
-                          {unlocked || eventMet
-                            ? `Unlocks once ${gateEvent.name}`
-                            : `Requires ${gateEvent.name}`}
-                        </p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      disabled={
-                        unlocked || !affordable || !baseUnlocked || !eventMet
-                      }
-                      title={
-                        gatedByEvent
-                          ? `Requires ${gateEvent?.name}`
-                          : baseUnlocked
-                            ? undefined
-                            : `Requires ${base?.name}`
-                      }
-                      onClick={() => unlockUpgrade(upgrade)}
-                    >
-                      {unlocked
-                        ? 'Unlocked'
-                        : `Upgrade (${compact(upgrade.unlockInsight)} insight)`}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-
-          <section
-            className="panel"
-            hidden={view !== 'Overview'}
-            aria-labelledby="era-h"
-          >
-            <h2 id="era-h">Your civilisation’s journey</h2>
-            <ol className="mini-era-list">
-              {eras.map((era) => (
-                <li key={era.id}>
-                  <h3>{era.name}</h3> <span>{era.detail}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        </div>
-
-        <aside className="activity-sidebar" aria-label="Colony activity">
-          <section>
-            <p className="eyebrow">On the horizon</p>
-            <h2>Next objective</h2>
-            <p className="objective">{openingAdvice(state).text}</p>
-          </section>
-          <section aria-labelledby="events-h">
-            <h2 id="events-h">Event log</h2>
-            <p className="hint">Latest first · colony time</p>
-            <ol className="event-log">
-              {[...(state.history ?? [])].reverse().map((entry, index) => (
-                <li key={index}>
-                  <span className="log-meta">
-                    {entry.time === null
-                      ? 'Prior history'
-                      : `${Math.floor(entry.time / 60)}:${String(Math.floor(entry.time % 60)).padStart(2, '0')}`}{' '}
-                    · {entry.kind}
-                  </span>
-                  <p>{entry.message}</p>
-                </li>
-              ))}
-            </ol>
-            {!state.history?.length && (
-              <p className="hint">
-                Your colony’s story starts here. Build a structure to begin.
-              </p>
-            )}
-            <details>
-              <summary>Earlier milestones</summary>
-              <ul>
-                {events
-                  .filter(
-                    (event) =>
-                      state.events?.[event.id] &&
-                      !state.history?.some(
-                        (entry) =>
-                          entry.kind === 'milestone' &&
-                          entry.message.startsWith(`${event.name}:`),
-                      ),
-                  )
-                  .map((event) => (
-                    <li key={event.id}>{event.name} · time unknown</li>
-                  ))}
+                        <span className="structure-state">
+                          {ok
+                            ? Object.entries(structureCost(structure, count))
+                                .map(([id, n]) => `${compact(n!)} ${id}`)
+                                .join(' · ')
+                            : reason}
+                        </span>
+                      </button>
+                      <button
+                        className="inspect-action"
+                        aria-label={`Inspect ${structure.name}`}
+                        onClick={() => {
+                          setSelectedId(structure.id);
+                          setPinned(true);
+                        }}
+                      >
+                        Details
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
-            </details>
-          </section>
-          <p className="pause-note">Progress pauses when hidden or closed.</p>
-        </aside>
-      </div>
+              {selected && (
+                <section
+                  className="structure-inspector"
+                  aria-label="Structure details"
+                >
+                  <div className="inspector-header">
+                    <p className="eyebrow">
+                      {pinned ? 'Pinned details' : 'Structure details'}
+                    </p>
+                    <button
+                      aria-pressed={pinned}
+                      onClick={() => setPinned(!pinned)}
+                    >
+                      {pinned ? 'Unpin' : 'Pin'}
+                    </button>
+                    <button
+                      aria-label="Close structure details"
+                      onClick={() => {
+                        setPinned(false);
+                        setSelectedId(null);
+                      }}
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <h3>{selected.name}</h3>
+                  <p>{selected.description}</p>
+                  <dl>
+                    <dt>Build one</dt>
+                    <dd>
+                      {Object.entries(
+                        structureCost(
+                          selected,
+                          state.structures[selected.id] ?? 0,
+                        ),
+                      ).map(([key, value]) => (
+                        <span
+                          key={key}
+                          className={
+                            state.resources[key as ResourceId] >= value!
+                              ? 'can'
+                              : 'cannot'
+                          }
+                        >
+                          {compact(value!)} {key}{' '}
+                        </span>
+                      ))}
+                    </dd>
+                    <dt>Base production</dt>
+                    <dd>{rateTags(selected.production)}</dd>
+                    <dt>Base upkeep</dt>
+                    <dd>{rateTags(selected.upkeep, -1) ?? 'None'}</dd>
+                    <dt>Owned contribution</dt>
+                    <dd>
+                      {structureTotalEffect(
+                        state,
+                        selected,
+                        activeModifiers(state),
+                      )}
+                    </dd>
+                  </dl>
+                  {(() => {
+                    const result = tryPurchase(state, selected);
+                    if (!result.success)
+                      return <p>{buyable(state, selected).reason}</p>;
+                    const nextRates = getEffectiveProductionRates(
+                      result.newState,
+                      structures,
+                      activeModifiers(state),
+                    );
+                    return (
+                      <div className="purchase-preview">
+                        <p>Net rates after building · current conditions</p>
+                        {Object.values(resources)
+                          .filter(
+                            (r) =>
+                              Math.abs(nextRates[r.id] - rates[r.id]) > 0.00001,
+                          )
+                          .map((r) => (
+                            <p key={r.id}>
+                              {r.name}: {sign(rates[r.id])}
+                              {compact(Math.abs(rates[r.id]))} →{' '}
+                              {sign(nextRates[r.id])}
+                              {compact(Math.abs(nextRates[r.id]))}/s
+                            </p>
+                          ))}
+                      </div>
+                    );
+                  })()}
+                  <button
+                    className="primary-action"
+                    disabled={!buyable(state, selected).ok}
+                    onClick={() => buy(selected)}
+                  >
+                    Build one {selected.name}
+                  </button>
+                </section>
+              )}
+            </section>
+
+            <div hidden={view !== 'Structures'}>
+              <HabitatPanel state={state} update={setState} />
+            </div>
+            <section
+              className="panel"
+              hidden={view !== 'Policies'}
+              aria-labelledby="policies-h"
+            >
+              <h2 id="policies-h">Policies</h2>
+              <p className="hint">
+                Spend insight to unlock. Each changes how the colony behaves;
+                manual strategy stays yours. Later policies gate on earlier
+                ones.
+              </p>
+              <ul className="policies">
+                {policies.map((policy) => {
+                  const unlocked = state.policies[policy.id];
+                  const affordable =
+                    state.resources.insight >= policy.unlockInsight;
+                  const prereq = policy.requiresPolicy
+                    ? POLICY_BY_ID[policy.requiresPolicy]
+                    : undefined;
+                  const prereqMet = prereq
+                    ? Boolean(state.policies[prereq.id])
+                    : true;
+                  const gated = prereq && !unlocked && !prereqMet;
+                  return (
+                    <li
+                      key={policy.id}
+                      className={`policy ${unlocked ? 'unlocked' : 'locked'}`}
+                    >
+                      <div className="policy-info">
+                        <span className="policy-name">
+                          {policy.name}
+                          <span className="policy-family">{policy.family}</span>
+                        </span>
+                        <p className="policy-desc">{policy.description}</p>
+                        {prereq && (
+                          <p className="policy-gate">
+                            {unlocked || prereqMet
+                              ? `Unlocks once ${prereq.name} is active`
+                              : `Requires ${prereq.name}`}
+                          </p>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        disabled={unlocked || !affordable || !prereqMet}
+                        title={gated ? `Requires ${prereq?.name}` : undefined}
+                        onClick={() => unlock(policy)}
+                      >
+                        {unlocked
+                          ? 'Unlocked'
+                          : `Unlock (${compact(policy.unlockInsight)} insight)`}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+
+            <section
+              className="panel"
+              hidden={view !== 'Upgrades'}
+              aria-labelledby="upgrades-h"
+            >
+              <h2 id="upgrades-h">Upgrades</h2>
+              <p className="hint">
+                Two upgrades per policy, unlocked with insight and applied on
+                top of their base policy. Some open only after a milestone
+                fires.
+              </p>
+              <ul className="upgrades">
+                {upgradeDefinitions.map((upgrade) => {
+                  const base = POLICY_BY_ID[upgrade.basePolicy];
+                  const gateEvent = upgrade.requiresEvent
+                    ? EVENT_BY_ID[upgrade.requiresEvent]
+                    : undefined;
+                  const unlocked = state.upgrades?.[upgrade.id];
+                  const affordable =
+                    state.resources.insight >= upgrade.unlockInsight;
+                  const baseUnlocked = Boolean(
+                    state.policies[upgrade.basePolicy],
+                  );
+                  const eventMet = gateEvent
+                    ? Boolean(state.events?.[gateEvent.id])
+                    : true;
+                  const gatedByEvent = gateEvent && !unlocked && !eventMet;
+                  return (
+                    <li
+                      key={upgrade.id}
+                      className={`upgrade ${unlocked ? 'unlocked' : 'locked'}`}
+                    >
+                      <div className="upgrade-info">
+                        <span className="upgrade-name">
+                          {upgrade.name}
+                          <span className="upgrade-base">
+                            {base?.name ?? upgrade.basePolicy}
+                          </span>
+                        </span>
+                        <p className="upgrade-desc">{upgrade.description}</p>
+                        {gateEvent && (
+                          <p className="upgrade-gate">
+                            {unlocked || eventMet
+                              ? `Unlocks once ${gateEvent.name}`
+                              : `Requires ${gateEvent.name}`}
+                          </p>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        disabled={
+                          unlocked || !affordable || !baseUnlocked || !eventMet
+                        }
+                        title={
+                          gatedByEvent
+                            ? `Requires ${gateEvent?.name}`
+                            : baseUnlocked
+                              ? undefined
+                              : `Requires ${base?.name}`
+                        }
+                        onClick={() => unlockUpgrade(upgrade)}
+                      >
+                        {unlocked
+                          ? 'Unlocked'
+                          : `Upgrade (${compact(upgrade.unlockInsight)} insight)`}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+
+            <section
+              className="panel"
+              hidden={view !== 'Overview'}
+              aria-labelledby="era-h"
+            >
+              <h2 id="era-h">Your civilisation’s journey</h2>
+              <ol className="mini-era-list">
+                {eras.map((era) => (
+                  <li key={era.id}>
+                    <h3>{era.name}</h3> <span>{era.detail}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </div>
+
+          <aside className="activity-sidebar" aria-label="Colony activity">
+            <section>
+              <p className="eyebrow">On the horizon</p>
+              <h2>Next objective</h2>
+              <p className="objective">{openingAdvice(state).text}</p>
+            </section>
+            <section aria-labelledby="events-h">
+              <h2 id="events-h">Event log</h2>
+              <p className="hint">Latest first · colony time</p>
+              <ol className="event-log">
+                {[...(state.history ?? [])].reverse().map((entry, index) => (
+                  <li key={index}>
+                    <span className="log-meta">
+                      {entry.time === null
+                        ? 'Prior history'
+                        : `${Math.floor(entry.time / 60)}:${String(Math.floor(entry.time % 60)).padStart(2, '0')}`}{' '}
+                      · {entry.kind}
+                    </span>
+                    <p>{entry.message}</p>
+                  </li>
+                ))}
+              </ol>
+              {!state.history?.length && (
+                <p className="hint">
+                  Your colony’s story starts here. Build a structure to begin.
+                </p>
+              )}
+              <details>
+                <summary>Earlier milestones</summary>
+                <ul>
+                  {events
+                    .filter(
+                      (event) =>
+                        state.events?.[event.id] &&
+                        !state.history?.some(
+                          (entry) =>
+                            entry.kind === 'milestone' &&
+                            entry.message.startsWith(`${event.name}:`),
+                        ),
+                    )
+                    .map((event) => (
+                      <li key={event.id}>{event.name} · time unknown</li>
+                    ))}
+                </ul>
+              </details>
+            </section>
+            <p className="pause-note">Progress pauses when hidden or closed.</p>
+          </aside>
+        </div>
+      )}
     </div>
   );
 }

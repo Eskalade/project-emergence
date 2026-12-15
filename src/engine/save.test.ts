@@ -186,7 +186,7 @@ describe('save system', () => {
   it('defaults upgrades and events on migration', () => {
     // A pre-upgrade save without the fields still migrates cleanly.
     const legacy = {
-      schemaVersion: SAVE_SCHEMA_VERSION,
+      schemaVersion: 1,
       timestamp: 1234,
       economy: initialSaveData.economy,
     };

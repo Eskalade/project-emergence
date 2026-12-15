@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { initialEconomyState } from '../engine/economy';
-import { loadSave } from '../engine/save';
+import { createCampaignSave, loadSave } from '../engine/save';
 import { GAME_KEY, PREFS_KEY, PRE_RESET_KEY, resetGame } from './gameStorage';
 
 function fixture() {
@@ -27,7 +27,10 @@ function fixture() {
     },
   };
 }
-const current = { ...initialEconomyState, structures: { membrane: 2 } };
+const current = createCampaignSave({
+  ...initialEconomyState,
+  structures: { membrane: 2 },
+});
 
 describe('confirmed browser reset storage', () => {
   it('archives the live colony, resets only owned data and creates a loadable fresh save', () => {
@@ -37,8 +40,8 @@ describe('confirmed browser reset storage', () => {
       membrane: 2,
     });
     expect(loadSave(data.get(GAME_KEY)!).economy.structures).toEqual({});
-    expect(fresh).toEqual(initialEconomyState);
-    expect(fresh).not.toBe(initialEconomyState);
+    expect(fresh.economy).toEqual(initialEconomyState);
+    expect(fresh.economy).not.toBe(initialEconomyState);
     expect([...data.keys()].sort()).toEqual(
       [GAME_KEY, PRE_RESET_KEY, 'other-app'].sort(),
     );

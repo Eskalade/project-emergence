@@ -965,3 +965,41 @@ details li + li {
   color: #ffd0c4;
   background: #462c26;
 }
+
+.campaign-chapter,
+.human-foundation {
+  margin: 12px 0;
+}
+.campaign-chapter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.campaign-chapter h2,
+.campaign-chapter p {
+  margin: 0;
+}
+.campaign-chapter h2 {
+  font-size: 16px;
+}
+.campaign-chapter p {
+  flex-basis: 100%;
+}
+.human-foundation {
+  padding: 20px;
+  border: 1px solid #40594d;
+  border-radius: 9px;
+}
+.camp-stocks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.camp-stocks dt {
+  text-transform: capitalize;
+}
+.camp-stocks dd {
+  margin: 4px 0;
+  color: #fff;
+}

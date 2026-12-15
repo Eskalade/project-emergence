@@ -1,16 +1,28 @@
+import {
+  newCampaign,
+  originsReady,
+  validCampaign,
+  type CampaignState,
+} from './campaign';
 import { validSlot } from './policyModel';
 import { validHabitat } from './habitat';
 import type { EconomyState } from './economy';
 
-export const SAVE_SCHEMA_VERSION = 1;
+export const SAVE_SCHEMA_VERSION = 2;
 
 export interface SaveData {
   schemaVersion: number;
   timestamp: number;
   economy: EconomyState;
+  campaign?: CampaignState;
+}
+export interface CampaignSaveData extends SaveData {
+  schemaVersion: 2;
+  campaign: CampaignState;
 }
 
-export const initialSaveData: SaveData = {
+export const initialSaveData: CampaignSaveData = {
+  campaign: newCampaign(),
   schemaVersion: SAVE_SCHEMA_VERSION,
   timestamp: Date.now(),
   economy: {
@@ -39,7 +51,18 @@ export function validateSaveData(data: unknown): data is SaveData {
 
   const saveData = data as SaveData;
 
-  if (saveData.schemaVersion !== SAVE_SCHEMA_VERSION) return false;
+  if (
+    saveData.schemaVersion !== 1 &&
+    saveData.schemaVersion !== SAVE_SCHEMA_VERSION
+  )
+    return false;
+  if (saveData.schemaVersion === 1 && saveData.campaign !== undefined)
+    return false;
+  if (
+    saveData.schemaVersion === SAVE_SCHEMA_VERSION &&
+    !validCampaign(saveData.campaign)
+  )
+    return false;
 
   if (!Number.isSafeInteger(saveData.timestamp) || saveData.timestamp <= 0)
     return false;
@@ -171,7 +194,7 @@ function validateEconomyState(data: unknown): data is EconomyState {
   return true;
 }
 
-export function migrateSaveData(data: unknown): SaveData {
+export function migrateSaveData(data: unknown): CampaignSaveData {
   if (!validateSaveData(data)) {
     throw new Error('Save data is invalid and cannot be migrated');
   }
@@ -180,6 +203,11 @@ export function migrateSaveData(data: unknown): SaveData {
   const economy = data.economy;
   return {
     ...data,
+    schemaVersion: SAVE_SCHEMA_VERSION,
+    campaign:
+      data.schemaVersion === 1
+        ? newCampaign(true)
+        : structuredClone(data.campaign!),
     economy: {
       ...economy,
       history: economy.history ?? [],
@@ -191,7 +219,7 @@ export function migrateSaveData(data: unknown): SaveData {
   };
 }
 
-export function loadSave(json: string): SaveData {
+export function loadSave(json: string): CampaignSaveData {
   try {
     const data = JSON.parse(json);
     return migrateSaveData(data);
@@ -209,12 +237,28 @@ export function loadFromString(json: string): EconomyState {
   return saveData.economy;
 }
 
-export function createBackup(saveData: SaveData): SaveData {
+export function createBackup(saveData: SaveData): CampaignSaveData {
   return {
-    ...saveData,
-    timestamp: Date.now(),
-    economy: JSON.parse(JSON.stringify(saveData.economy)),
+    ...structuredClone(migrateSaveData({ ...saveData, timestamp: Date.now() })),
+    economy: structuredClone(saveData.economy),
   };
 }
 
-export {};
+export function createCampaignSave(
+  economy: EconomyState,
+  campaign = newCampaign(),
+  timestamp = Date.now(),
+): CampaignSaveData {
+  return {
+    schemaVersion: SAVE_SCHEMA_VERSION,
+    timestamp,
+    economy,
+    campaign: {
+      ...campaign,
+      originsComplete:
+        campaign.originsComplete ||
+        (campaign.originRoute === 'standard' &&
+          originsReady(campaign, economy)),
+    },
+  };
+}

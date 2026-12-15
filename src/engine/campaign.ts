@@ -1,0 +1,184 @@
+import type { EconomyState } from './economy';
+
+export type Chapter = 'origins' | 'human';
+export interface HumanCamp {
+  resources: Record<
+    'food' | 'wood' | 'stone' | 'knowledge' | 'population',
+    number
+  >;
+  workers: Record<
+    | 'foraging'
+    | 'woodcutting'
+    | 'stoneworking'
+    | 'farming'
+    | 'observing'
+    | 'studying',
+    number
+  >;
+  buildings: Record<string, number>;
+  discoveries: Record<string, boolean>;
+  housing: number;
+  simulationSeconds: number;
+  remainderMs: number;
+  arrivalProgressMs: number;
+  produced: { food: number; stone: number };
+  tutorial: { version: 1; completed: string[]; dismissed: boolean };
+}
+export interface CampaignState {
+  activeChapter: Chapter;
+  originRoute: 'standard' | 'legacy';
+  originsComplete: boolean;
+  human: HumanCamp | null;
+}
+export function newCampaign(legacy = false): CampaignState {
+  return {
+    activeChapter: 'origins',
+    originRoute: legacy ? 'legacy' : 'standard',
+    originsComplete: false,
+    human: null,
+  };
+}
+export function createHumanCamp(): HumanCamp {
+  return {
+    resources: { food: 60, wood: 20, stone: 0, knowledge: 0, population: 6 },
+    workers: {
+      foraging: 2,
+      woodcutting: 1,
+      stoneworking: 0,
+      farming: 0,
+      observing: 0,
+      studying: 0,
+    },
+    buildings: {},
+    discoveries: {},
+    housing: 6,
+    simulationSeconds: 0,
+    remainderMs: 0,
+    arrivalProgressMs: 0,
+    produced: { food: 0, stone: 0 },
+    tutorial: { version: 1, completed: [], dismissed: false },
+  };
+}
+export function originsReady(
+  campaign: CampaignState,
+  economy: EconomyState,
+): boolean {
+  return (
+    campaign.originRoute === 'legacy' ||
+    campaign.originsComplete ||
+    ['membrane', 'ribosome', 'colony'].every(
+      (id) => (economy.structures[id] ?? 0) > 0,
+    )
+  );
+}
+export function enterHuman(
+  campaign: CampaignState,
+  economy: EconomyState,
+): CampaignState {
+  if (!originsReady(campaign, economy)) return campaign;
+  if (campaign.activeChapter === 'human') return campaign;
+  return {
+    ...campaign,
+    activeChapter: 'human',
+    originsComplete: true,
+    human: campaign.human ?? createHumanCamp(),
+  };
+}
+
+function record(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+function finite(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isFinite(value) &&
+    value >= 0 &&
+    value <= Number.MAX_SAFE_INTEGER
+  );
+}
+function integer(value: unknown): value is number {
+  return finite(value) && Number.isSafeInteger(value);
+}
+function numberMap(value: unknown): value is Record<string, number> {
+  return record(value) && Object.values(value).every(integer);
+}
+export function validHumanCamp(value: unknown): value is HumanCamp {
+  if (!record(value) || !record(value.resources) || !record(value.workers))
+    return false;
+  const resources = value.resources,
+    workers = value.workers;
+  if (
+    !['food', 'wood', 'stone', 'knowledge', 'population'].every((key) =>
+      finite(resources[key]),
+    ) ||
+    !integer(resources.population)
+  )
+    return false;
+  if (
+    ![
+      'foraging',
+      'woodcutting',
+      'stoneworking',
+      'farming',
+      'observing',
+      'studying',
+    ].every((key) => integer(workers[key]))
+  )
+    return false;
+  if (
+    Object.values(workers).some((v) => !integer(v)) ||
+    Object.values(workers).reduce<number>((a, v) => a + (v as number), 0) >
+      resources.population
+  )
+    return false;
+  if (
+    !numberMap(value.buildings) ||
+    !record(value.discoveries) ||
+    !Object.values(value.discoveries).every((v) => typeof v === 'boolean')
+  )
+    return false;
+  if (
+    !integer(value.housing) ||
+    value.housing < resources.population ||
+    !finite(value.simulationSeconds) ||
+    !integer(value.remainderMs) ||
+    value.remainderMs >= 250 ||
+    !integer(value.arrivalProgressMs) ||
+    value.arrivalProgressMs >= 45000
+  )
+    return false;
+  if (
+    !record(value.produced) ||
+    !finite(value.produced.food) ||
+    !finite(value.produced.stone)
+  )
+    return false;
+  if (
+    !record(value.tutorial) ||
+    value.tutorial.version !== 1 ||
+    typeof value.tutorial.dismissed !== 'boolean' ||
+    !Array.isArray(value.tutorial.completed) ||
+    value.tutorial.completed.length > 100 ||
+    value.tutorial.completed.some(
+      (v) => typeof v !== 'string' || v.length > 100,
+    ) ||
+    new Set(value.tutorial.completed).size !== value.tutorial.completed.length
+  )
+    return false;
+  return (
+    value.learnedPolicy === undefined &&
+    value.previousLearnedPolicy === undefined
+  );
+}
+export function validCampaign(value: unknown): value is CampaignState {
+  if (
+    !record(value) ||
+    (value.activeChapter !== 'origins' && value.activeChapter !== 'human') ||
+    (value.originRoute !== 'standard' && value.originRoute !== 'legacy') ||
+    typeof value.originsComplete !== 'boolean'
+  )
+    return false;
+  if (value.human !== null && !validHumanCamp(value.human)) return false;
+  if (value.human !== null && !value.originsComplete) return false;
+  return value.activeChapter !== 'human' || value.human !== null;
+}

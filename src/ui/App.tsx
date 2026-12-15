@@ -16,7 +16,7 @@ export function App() {
             <p className="eyebrow">A civilisation in the making</p>
           </div>
         </div>
-        <span className="badge">First colony</span>
+        <span className="badge">Campaign</span>
       </header>
       <main id="main" tabIndex={-1}>
         <EconomyView />
