@@ -13,7 +13,7 @@ Node.js 24 and npm are required. Run `npm ci` after cloning or changing dependen
 | npm run check    | Formatting, lint, types, unit tests, build   |
 | npm run test:e2e | Chromium browser tests against the built app |
 
-Install the browser once with `npx playwright install --with-deps chromium`. Build before browser tests. CI uses a fresh install and verifies the same commands. There is no deployment workflow or hosted playable release.
+Install the browser once with `npx playwright install --with-deps chromium`. Build before browser tests. CI uses a fresh install and verifies the same commands. GitHub Pages serves the built game at https://eskalade.github.io/project-emergence/ from the gh-pages branch. Source visibility is public under D38. The existing npm deploy command publishes dist only; there is no automatic deployment workflow.
 
 ## Structure
 
@@ -22,7 +22,7 @@ Install the browser once with `npx playwright install --with-deps chromium`. Bui
 - src/ui: dashboard presentation and interaction.
 - tests/e2e: actual browser journeys, keyboard navigation and runtime errors.
 
-The elapsed-time guard is a small tested foundation. It is not offline progression, a clock-tampering policy or a save system. No economy or gameplay balance has been implemented.
+The elapsed-time guard is a small tested foundation. It is not offline progression, a clock-tampering policy or a save system. The current implementation includes the colony economy, saves, habitat progression and evaluated Living Policies; STATUS records its limits.
 
 ## Implementation expectations
 
@@ -35,3 +35,9 @@ Research scientific claims before content implementation; record a source and la
 Run relevant checks, inspect the UI and record exact results. GitHub Actions results are evidence only for their tested commit. Confirm the final PR head and merge state. Update STATUS after substantive work.
 
 During initial setup, this assistant workspace could not directly access GitHub git transport or the npm registry. The connected GitHub API and GitHub Actions provided source publication and clean validation. A GitHub connection does not imply terminal authentication. Future agents should test their environment rather than assume the same restriction.
+
+## Verified Pages release procedure
+
+The owner authorises deployment explicitly; D38 authorises the current complete release. Commit changes, push a task branch, open a PR and verify CI on its exact head before merging. Preserve existing local owner commits when the owner requests merging everything. Fetch/fast-forward local main to the verified remote merge, then run `npm run deploy` from main. This rebuilds and publishes dist to gh-pages using the existing pinned tooling. Vite's relative base supports the project subpath and module worker.
+
+After publication, confirm the Pages build/deployment status and published branch revision, then open the actual HTTPS project URL in an isolated browser. Verify current hashed assets, worker loading, a basic purchase/save/reload and a simulated learning trial. Never test by overwriting the owner's live save. Record actual revision/check/deployment results in STATUS; do not infer deployment success just from pushing source or running the build.

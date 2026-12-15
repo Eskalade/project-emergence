@@ -13,7 +13,7 @@ Science should inform the game, with restrained fiction and understandable expla
 
 - Full civilisation development and eventual space progression are core scope, not optional additions. The cell-to-colony prototype is only an implementation milestone.
 - Setbacks may temporarily reduce efficiency or stall growth; ordinary offline absence should not destroy achievements.
-- Repository visibility: PRIVATE. Repository creation is authorised now; do not request that permission again. Name confirmed: project-emergence under account Eskalade. The private repository exists; creation is complete.
+- Repository visibility: PUBLIC for Pages under D38, superseding the original private preference. Repository creation is complete; do not request that permission again. Name confirmed: project-emergence under account Eskalade. The private repository exists; creation is complete.
 - Creating the repository does not approve every proposed mechanic, dependency or external skill installation.
 
 ## 2. Game promise
