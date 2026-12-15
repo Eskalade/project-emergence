@@ -6,7 +6,7 @@ Guide life from a cell into a civilisation and eventually a spacefaring society.
 
 ## Status
 
-The latest design direction puts most play in human civilisation, with a short biological prologue. The [origins, first settlement and tutorial plan](docs/SETTLEMENT_PLAN.md) proposes buildings and practical discoveries. Development now includes [S1 campaign/save compatibility](docs/S1_CAMPAIGN.md) and [S2 short origins](docs/S2_ORIGINS.md): three biological investments, compact white/red purchase controls and a brief lineage bridge into a saved human camp. Older colonies retain legacy access; human production/buildings come in S3. The live Pages release still runs the earlier biological slice until another deployment is authorised.
+The latest design direction puts most play in human civilisation, with a short biological prologue. The [origins, first settlement and tutorial plan](docs/SETTLEMENT_PLAN.md) proposes buildings and practical discoveries. Development now includes [S1 campaign/save compatibility](docs/S1_CAMPAIGN.md) and [S2 short origins](docs/S2_ORIGINS.md): three biological investments, compact white/red purchase controls and a brief lineage bridge into a saved human camp. [S3 settlement](docs/S3_SETTLEMENT.md) adds food, wood, housing, manual workers and arrivals. Older colonies retain legacy access. The live Pages release still runs the earlier biological slice until another deployment is authorised.
 
 [Play on GitHub Pages](https://eskalade.github.io/project-emergence/) · [Verified release](docs/RELEASE_2026-12-15.md)
 

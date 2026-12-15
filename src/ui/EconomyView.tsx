@@ -1,3 +1,6 @@
+import { SettlementView } from './SettlementView';
+import { advanceCamp } from '../engine/settlement';
+import type { HumanCamp } from '../engine/campaign';
 import {
   shortOrigins,
   originNames,
@@ -312,6 +315,7 @@ function OwnedEconomyView() {
   });
   const [blocked, setBlocked] = useState(Boolean(loaded.error));
   const [campaign, setCampaign] = useState(loaded.save.campaign);
+  const [clockReset, setClockReset] = useState(0);
   const latestState = useRef(state);
   const latestCampaign = useRef(campaign);
   useLayoutEffect(() => {
@@ -323,6 +327,7 @@ function OwnedEconomyView() {
     [],
   );
   function applyLoadedSave(next: CampaignSaveData) {
+    setClockReset((value) => value + 1);
     latestState.current = next.economy;
     latestCampaign.current = next.campaign;
     setState(next.economy);
@@ -345,6 +350,16 @@ function OwnedEconomyView() {
         'Chapter change could not be saved. Your current chapter is kept; export before closing.',
       );
     }
+  }
+
+  function updateHuman(change: (camp: HumanCamp) => HumanCamp) {
+    const current = latestCampaign.current;
+    if (blocked || current.activeChapter !== 'human' || !current.human) return;
+    const human = change(current.human);
+    if (human === current.human) return;
+    const next = { ...current, human };
+    latestCampaign.current = next;
+    setCampaign(next);
   }
 
   const resetDialog = useRef<HTMLDialogElement>(null);
@@ -405,7 +420,8 @@ function OwnedEconomyView() {
   // Active visible play only. Monotonic time avoids wall-clock corrections;
   // hidden time and suspended callbacks never pay catch-up progress.
   useEffect(() => {
-    if (blocked || campaign.activeChapter !== 'origins') return;
+    if (blocked) return;
+    const chapter = campaign.activeChapter;
     let previous = performance.now();
     let fractionalMs = 0;
     const reset = () => {
@@ -421,15 +437,38 @@ function OwnedEconomyView() {
       const total = delta + fractionalMs;
       const elapsed = Math.floor(total);
       fractionalMs = total - elapsed;
-      setState((current) =>
-        advanceChapter(current, campaign, elapsed, activeModifiers(current)),
-      );
+      const currentCampaign = latestCampaign.current;
+      if (
+        chapter === 'human' &&
+        currentCampaign.activeChapter === 'human' &&
+        currentCampaign.human
+      ) {
+        const next = {
+          ...currentCampaign,
+          human: advanceCamp(currentCampaign.human, elapsed),
+        };
+        latestCampaign.current = next;
+        setCampaign(next);
+      } else if (
+        chapter === 'origins' &&
+        currentCampaign.activeChapter === 'origins'
+      ) {
+        const current = latestState.current;
+        const next = advanceChapter(
+          current,
+          currentCampaign,
+          elapsed,
+          activeModifiers(current),
+        );
+        latestState.current = next;
+        setState(next);
+      }
     }, TICK_MS);
     return () => {
       window.clearInterval(handle);
       document.removeEventListener('visibilitychange', reset);
     };
-  }, [activeModifiers, blocked, campaign]);
+  }, [activeModifiers, blocked, campaign.activeChapter, clockReset]);
 
   // A cadence cannot be starved by the simulation's continuous updates.
   const persist = useCallback(() => {
@@ -850,38 +889,16 @@ function OwnedEconomyView() {
         )}
       </section>
       {campaign.activeChapter === 'human' ? (
-        <section className="human-foundation" aria-labelledby="human-h">
-          <h2 id="human-h">A human community begins</h2>
-          <p>
-            Your camp is saved. Construction and human production are not
-            available in this version.
-          </p>
-          <dl className="camp-stocks">
-            {Object.entries(campaign.human!.resources).map(([key, value]) => (
-              <div key={key}>
-                <dt>
-                  {key === 'population'
-                    ? 'People'
-                    : key.charAt(0).toUpperCase() + key.slice(1)}
-                </dt>
-                <dd>{compact(value)}</dd>
-              </div>
-            ))}
-          </dl>
-          <p>
-            The earlier colony and its training are paused while you are here.
-          </p>
-          <button
-            onClick={() =>
-              switchChapter({
-                ...latestCampaign.current,
-                activeChapter: 'origins',
-              })
-            }
-          >
-            Return to colony
-          </button>
-        </section>
+        <SettlementView
+          camp={campaign.human!}
+          update={updateHuman}
+          returnOrigins={() =>
+            switchChapter({
+              ...latestCampaign.current,
+              activeChapter: 'origins',
+            })
+          }
+        />
       ) : shortOrigins(campaign) ? (
         <OriginsView
           state={state}
