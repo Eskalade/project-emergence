@@ -122,6 +122,7 @@ main {
 }
 .economy-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .economy-actions button {
@@ -932,4 +933,35 @@ details li + li {
     margin-top: 8px;
     max-width: 100%;
   }
+}
+
+.reset-dialog {
+  width: min(32rem, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 24px;
+  color: #e2eade;
+  background: #172322;
+  border: 1px solid #637e6f;
+  border-radius: 12px;
+}
+.reset-dialog::backdrop {
+  background: #07110ed9;
+}
+.reset-dialog h2 {
+  margin-top: 0;
+}
+.reset-dialog p {
+  line-height: 1.5;
+}
+.reset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.danger-button {
+  border-color: #cb8979;
+  color: #ffd0c4;
+  background: #462c26;
 }
