@@ -1,5 +1,6 @@
 import {
   newCampaign,
+  extendedOrigins,
   originsReady,
   validCampaign,
   type CampaignState,
@@ -207,7 +208,11 @@ export function migrateSaveData(data: unknown): CampaignSaveData {
     campaign:
       data.schemaVersion === 1
         ? newCampaign(true)
-        : structuredClone(data.campaign!),
+        : data.campaign!.originRoute === 'standard' &&
+            (data.campaign!.originsVersion === undefined ||
+              extendedOrigins(economy))
+          ? { ...structuredClone(data.campaign!), originRoute: 'legacy' }
+          : structuredClone(data.campaign!),
     economy: {
       ...economy,
       history: economy.history ?? [],

@@ -1,3 +1,4 @@
+import { openLegacy } from './legacy';
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
@@ -6,7 +7,7 @@ test('confirmed reset cancels safely, stops active training and survives autosav
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/');
+  await openLegacy(page);
   await page
     .getByRole('button', { name: 'Build Protective Membrane', exact: true })
     .click();
@@ -49,14 +50,14 @@ test('confirmed reset cancels safely, stops active training and survives autosav
     .click();
   await expect(dialog).not.toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Enter Tidal Shallows', exact: true }),
-  ).toBeDisabled();
+    page.getByRole('button', { name: 'Build Membrane', exact: true }),
+  ).toBeEnabled();
   // Let autosave, queued worker messages and old preference debounce run.
   await page.waitForTimeout(1600);
   await page.reload();
   await expect(
-    page.getByRole('button', { name: 'Enter Tidal Shallows', exact: true }),
-  ).toBeDisabled();
+    page.getByRole('button', { name: 'Build Membrane', exact: true }),
+  ).toBeEnabled();
   const saved = await page.evaluate(() => ({
     colony: JSON.parse(localStorage.getItem('emergence/economy/v1')!).economy,
     rehearsals: [1, 2, 3].map((v) =>
@@ -105,7 +106,7 @@ test('confirmed reset cancels safely, stops active training and survives autosav
 test('failed reset leaves the live colony usable and export available', async ({
   page,
 }) => {
-  await page.goto('/');
+  await openLegacy(page);
   await page
     .getByRole('button', { name: 'Build Protective Membrane', exact: true })
     .click();

@@ -1,3 +1,4 @@
+import { openLegacy } from './legacy';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
@@ -6,7 +7,7 @@ test('renders the economy shell and the full civilisation scope without console 
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
+  await openLegacy(page);
 
   await expect(page).toHaveTitle('Project Emergence');
 
@@ -37,7 +38,7 @@ test('renders the economy shell and the full civilisation scope without console 
 test('navigates all tabs with keyboard-accessible controls', async ({
   page,
 }) => {
-  await page.goto('/');
+  await openLegacy(page);
 
   // The Economy tab is the default and is marked current.
   await expect(
@@ -66,7 +67,7 @@ test('navigates all tabs with keyboard-accessible controls', async ({
 test('allocates population and buys a structure', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
+  await openLegacy(page);
 
   // Growth starts at zero; the player can assign individuals to it.
   const growthRow = page.getByText('Growth', { exact: true }).locator('..');
@@ -96,7 +97,7 @@ test('allocates population and buys a structure', async ({ page }) => {
 test('autosaves purchases and keeps simulation across navigation and reload', async ({
   page,
 }) => {
-  await page.goto('/');
+  await openLegacy(page);
   await page
     .locator('.structure')
     .first()
@@ -120,7 +121,7 @@ test('autosaves purchases and keeps simulation across navigation and reload', as
 test('legacy imports normalize maps and invalid imports preserve the colony', async ({
   page,
 }) => {
-  await page.goto('/');
+  await openLegacy(page);
   const economy = {
     resources: {
       nutrients: 500,
@@ -158,7 +159,7 @@ test('a second tab waits and loads current progress after ownership transfers', 
   page,
   context,
 }) => {
-  await page.goto('/');
+  await openLegacy(page);
   await page
     .locator('.structure')
     .first()
@@ -174,7 +175,7 @@ test('a second tab waits and loads current progress after ownership transfers', 
 test('corrupt primary is preserved until explicit backup recovery', async ({
   page,
 }) => {
-  await page.goto('/');
+  await openLegacy(page);
   await page
     .locator('.structure')
     .first()
@@ -182,9 +183,14 @@ test('corrupt primary is preserved until explicit backup recovery', async ({
     .click();
   await expect
     .poll(() =>
-      page.evaluate(() => localStorage.getItem('emergence/economy/v1/backup')),
+      page.evaluate(
+        () =>
+          JSON.parse(
+            localStorage.getItem('emergence/economy/v1/backup') ?? 'null',
+          )?.economy?.structures?.membrane ?? 0,
+      ),
     )
-    .not.toBeNull();
+    .toBe(1);
   await page.evaluate(() =>
     localStorage.setItem('emergence/economy/v1', '{broken'),
   );
@@ -215,7 +221,7 @@ test('storage failure is visible and export remains available', async ({
       throw new DOMException('Full', 'QuotaExceededError');
     };
   });
-  await page.goto('/');
+  await openLegacy(page);
   await expect(page.getByRole('alert')).toContainText('Saving failed');
   await expect(
     page.getByRole('button', { name: 'Export save', exact: true }),
@@ -227,7 +233,7 @@ test('old save timestamps grant no offline resources and zero cap remains zero',
 }) => {
   await page.clock.install();
   await page.clock.pauseAt(new Date());
-  await page.goto('/');
+  await openLegacy(page);
   await page.locator('input[type=file]').setInputFiles({
     name: 'old.json',
     mimeType: 'application/json',
@@ -282,7 +288,7 @@ test('hidden play pauses and structure upkeep uses a consumption sign', async ({
 }) => {
   await page.clock.install();
   await page.clock.pauseAt(new Date());
-  await page.goto('/');
+  await openLegacy(page);
   await page
     .locator('.structure')
     .first()
@@ -316,22 +322,18 @@ test('hidden play pauses and structure upkeep uses a consumption sign', async ({
   });
   await page.clock.runFor(1000);
   expect((await stocks()).nutrients).toBeGreaterThan(before.nutrients);
+  await page
+    .getByRole('button', { name: 'Inspect Energy Ribosome', exact: true })
+    .click();
   await expect(
-    page
-      .locator('.structure')
-      .filter({
-        has: page
-          .locator('.structure-name')
-          .filter({ hasText: 'Energy Ribosome' }),
-      })
-      .locator('.structure-rates'),
+    page.getByRole('region', { name: 'Structure details' }),
   ).toContainText('−1 nutrients');
 });
 
 test('structure inspection pins, closes, and leaves locked actions inspectable', async ({
   page,
 }) => {
-  await page.goto('/');
+  await openLegacy(page);
   const detail = page.getByRole('region', { name: 'Structure details' });
   await page
     .getByRole('button', { name: 'Inspect Scouting Cilia', exact: true })
@@ -380,7 +382,7 @@ test('structure inspection pins, closes, and leaves locked actions inspectable',
 test('dashboard essentials fit desktop and narrow screens without horizontal overflow', async ({
   page,
 }) => {
-  await page.goto('/');
+  await openLegacy(page);
   for (const selector of [
     '.resource-sidebar',
     '.structure',
@@ -415,7 +417,7 @@ test('touch structure inspection never purchases until the explicit build action
     isMobile: true,
   });
   const page = await context.newPage();
-  await page.goto('/');
+  await openLegacy(page);
   await page
     .getByRole('button', { name: 'Build Protective Membrane', exact: true })
     .tap();
@@ -433,7 +435,7 @@ test('tidal habitat reserves a team, switches fixed/manual behaviour and survive
 }) => {
   await page.clock.install();
   await page.clock.pauseAt(new Date());
-  await page.goto('/');
+  await openLegacy(page);
   await expect(
     page.getByRole('button', { name: 'Enter Tidal Shallows', exact: true }),
   ).toBeDisabled();
@@ -496,7 +498,7 @@ test('learning rehearsal runs in isolation, persists on pause and presents an ho
   page,
 }) => {
   test.setTimeout(120000);
-  await page.goto('/');
+  await openLegacy(page);
   await page
     .getByRole('button', { name: 'Build Protective Membrane', exact: true })
     .click();
@@ -666,7 +668,7 @@ test('paid habitat surveys unlock a player-funded lagoon and persist its locatio
       }),
     );
   });
-  await page.goto('/');
+  await openLegacy(page);
   const project = page.getByRole('button', {
     name: 'Establish sheltered lagoon',
     exact: false,
@@ -717,7 +719,7 @@ test('background training keeps manual controls responsive, pauses while hidden 
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/');
+  await openLegacy(page);
   await page.evaluate(() =>
     localStorage.setItem('emergence/rehearsal/v1', 'historical rehearsal'),
   );
@@ -827,7 +829,7 @@ test('a genuinely qualified candidate can be adopted, survives reload, and yield
     if (!localStorage.getItem('emergence/rehearsal/v3'))
       localStorage.setItem('emergence/rehearsal/v3', JSON.stringify(job));
   }, measured.job);
-  await page.goto('/');
+  await openLegacy(page);
   await page
     .getByText('Learning experiment · simulated rehearsals', { exact: true })
     .click();
@@ -917,7 +919,8 @@ test('opening guide follows the real bottleneck and links inspect without spendi
 }) => {
   await page.clock.install();
   await page.clock.pauseAt(new Date());
-  await page.goto('/');
+  await openLegacy(page);
+  await page.getByText('Guide', { exact: true }).click();
   const guide = page.getByRole('region', { name: 'Opening guide' });
   await expect(guide).toContainText('Start a nutrient supply');
   await expect(
@@ -947,7 +950,7 @@ test('opening guide follows the real bottleneck and links inspect without spendi
   await expect(guide).toContainText('Build an expedition buffer');
   await page.clock.runFor(4000);
   await expect(guide).toContainText('Chart this tide');
-  await expect(page.locator('.objective')).not.toContainText('stalling');
+  await expect(guide).not.toContainText('stalling');
   await expect(
     page.getByRole('spinbutton', { name: 'Protected energy', exact: true }),
   ).toHaveCount(0);
@@ -964,6 +967,7 @@ test('opening guide follows the real bottleneck and links inspect without spendi
     }),
   ).toBeVisible();
   await page.reload();
+  await page.getByText('Guide', { exact: true }).click();
   await expect(guide).toContainText('Chart this tide');
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
@@ -1029,7 +1033,7 @@ test('lagoon funding explains the operating buffer trade-off and remains an expl
       }),
     ),
   );
-  await page.goto('/');
+  await openLegacy(page);
   const investment = page.getByRole('region', {
     name: 'Sheltered lagoon investment',
   });

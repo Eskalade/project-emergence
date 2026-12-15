@@ -7,7 +7,7 @@ Read docs/AGENT_WORKFLOW.md, docs/engineering/PRACTICES.md, docs/STATUS.md, docs
 ## Preserve the game
 
 - Full scope: cell → complex life → civilisation → technology → space.
-- Human civilisation is the main game (D41); biology is a short prologue. Read docs/SETTLEMENT_PLAN.md for the current proposed route. D43 now authorises S1 campaign/save compatibility and transition only; S2–S6 remain subsequent packages; historical habitat/learning milestones are not mandatory new-opening gates.
+- Human civilisation is the main game (D41); biology is a short prologue. Read docs/SETTLEMENT_PLAN.md for the current proposed route. D43 authorises S1 and D44 now authorises S2 shorter origins/compact UI; S3–S6 remain subsequent packages; historical habitat/learning milestones are not mandatory new-opening gates.
 - Resource management, construction and research remain player-controlled.
 - Policies add effects, conditional behaviour and synergies; they do not replace the economy.
 - Hybrid active/idle play, gentle setbacks and no mandatory prestige reset.

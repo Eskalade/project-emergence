@@ -1,7 +1,7 @@
 # Project Emergence — game design
 
 Updated: 15 December 2026. Working description, not a final game title.
-Status: P1–P7 and optional reset are merged; see [STATUS](STATUS.md). Current D43 work implements S1 campaign/save compatibility; see [S1 contract](S1_CAMPAIGN.md). Subsequent human economy content remains proposed in [short origins and first settlement plan](SETTLEMENT_PLAN.md), following D40 concise UI and D41 human-era emphasis. Historical biology/learning milestones do not define the mandatory future opening. No offline progress (D29).
+Status: P1–P7 and optional reset are merged; see [STATUS](STATUS.md). S1 is merged. Current D44 work implements [S2 short origins/compact controls](S2_ORIGINS.md), preserving the [S1 save contract](S1_CAMPAIGN.md). Subsequent human economy content remains proposed in [short origins and first settlement plan](SETTLEMENT_PLAN.md), following D40 concise UI and D41 human-era emphasis. Historical biology/learning milestones do not define the mandatory future opening. No offline progress (D29).
 
 ## Current campaign emphasis — D41
 
