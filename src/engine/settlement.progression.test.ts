@@ -141,6 +141,7 @@ describe('practical settlement progression', () => {
     camp.resources.wood = 100;
     camp.resources.stone = 6;
     expect(campBuildingCost(camp, 'human.farm')).toEqual({
+      bricks: 0,
       wood: 21,
       stone: 7,
     });

@@ -1,5 +1,7 @@
 # Short origins, then civilisation
 
+D51 continues beyond the original village with [kilns and brick construction](KILN_CONSTRUCTION.md). Existing S1–S6 gates remain; new specific techniques and player-paid production add human depth without a longer biological prologue. D51 also replaces distant inspectors with nearby previews.
+
 D50 supersedes earlier three-copy/storage limits and the claim that the playable village is the end of current content. [Remembering village](REMEMBERING_VILLAGE.md) is the next authorised content slice: scalable economic buildings, connected specific technologies and preserved discovery provenance. Original S1–S6 coefficients below are historical unless still used by the current kernel.
 
 Design and implementation plan · 15 December 2026 · D40–D42

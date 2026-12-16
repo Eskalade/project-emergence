@@ -62,8 +62,11 @@ function give(
   const resources = { ...camp.resources },
     actual: EventStock = {};
   for (const id of Object.keys(gain) as CampResource[]) {
-    const amount = Math.min(gain[id]!, Math.max(0, caps[id] - resources[id]));
-    resources[id] += amount;
+    const amount = Math.min(
+      gain[id]!,
+      Math.max(0, caps[id] - (resources[id] ?? 0)),
+    );
+    resources[id] = (resources[id] ?? 0) + amount;
     actual[id] = amount;
   }
   return { camp: { ...camp, resources }, actual };
@@ -134,13 +137,13 @@ export function eventChoicePreview(
   const choice = event?.choices?.find((c) => c.id === choiceId);
   if (!choice) return null;
   const affordable = Object.entries(choice.cost).every(
-    ([id, n]) => camp.resources[id as CampResource] >= n!,
+    ([id, n]) => (camp.resources[id as CampResource] ?? 0) >= n!,
   );
   if (!affordable)
     return { choice, affordable: false, actual: {} as EventStock, camp: null };
   const resources = { ...camp.resources };
   for (const [id, n] of Object.entries(choice.cost))
-    resources[id as CampResource] -= n!;
+    resources[id as CampResource] = (resources[id as CampResource] ?? 0) - n!;
   return {
     choice,
     affordable: true,

@@ -3,6 +3,13 @@ import type { EconomyState, ActivityEntry } from './economy';
 
 export type Chapter = 'origins' | 'human';
 export interface HumanCamp {
+  firing?: {
+    version: 1;
+    batches: 1 | 5 | 25;
+    output: number;
+    workLeft: number;
+    woodPaid: number;
+  };
   discoveryRecord?: Record<
     string,
     { time: number; population: number; jobs: Record<string, number> }
@@ -17,7 +24,7 @@ export interface HumanCamp {
   resources: Record<
     'food' | 'wood' | 'stone' | 'knowledge' | 'population',
     number
-  >;
+  > & { bricks?: number };
   workers: Record<
     | 'foraging'
     | 'woodcutting'
@@ -33,7 +40,7 @@ export interface HumanCamp {
   simulationSeconds: number;
   remainderMs: number;
   arrivalProgressMs: number;
-  produced: { food: number; stone: number };
+  produced: { food: number; stone: number; bricks?: number };
   tutorial: {
     version: 1;
     completed: string[];
@@ -182,7 +189,8 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
   if (
     !record(value.produced) ||
     !finite(value.produced.food) ||
-    !finite(value.produced.stone)
+    !finite(value.produced.stone) ||
+    (value.produced.bricks !== undefined && !finite(value.produced.bricks))
   )
     return false;
   if (
@@ -220,6 +228,22 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
       ))
   )
     return false;
+  if (resources.bricks !== undefined && !finite(resources.bricks)) return false;
+  if (value.firing !== undefined) {
+    const job = value.firing;
+    if (
+      !record(job) ||
+      job.version !== 1 ||
+      ![1, 5, 25].includes(job.batches as number) ||
+      !integer(job.output) ||
+      job.output !== (job.batches as number) * 4 ||
+      !finite(job.workLeft) ||
+      job.workLeft > (job.batches as number) * 30 ||
+      !integer(job.woodPaid) ||
+      ![4, 6].some((fuel) => job.woodPaid === fuel * (job.batches as number))
+    )
+      return false;
+  }
   const discovered = value.discoveries,
     simulationSeconds = value.simulationSeconds;
   if (

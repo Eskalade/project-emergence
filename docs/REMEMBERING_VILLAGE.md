@@ -1,5 +1,7 @@
 # D50: an expanding civilisation that remembers
 
+D51 follows this D50 slice with [nearby costs](NEARBY_COSTS.md) and [kiln construction](KILN_CONSTRUCTION.md): actual fired-brick experience reveals Masonry, and labour can be redirected between research and manufacturing. Preserve this file as the D50 contract/evidence; the current roster now extends beyond its fifteen techniques.
+
 ## Task brief
 
 Task: replace arbitrary economic building limits with sustainable incremental growth, add connected practical village technologies, and preserve a factual record of learning.

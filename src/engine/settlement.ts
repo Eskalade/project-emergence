@@ -13,13 +13,24 @@ const safe = Number.MAX_SAFE_INTEGER;
 const has = (camp: HumanCamp, id: DiscoveryId) => camp.discoveries[id] === true;
 const shelterPlaces = (camp: HumanCamp) =>
   has(camp, 'human.timber_joinery') ? 4 : CAMP.shelterHousing;
+const brickHousePlaces = (camp: HumanCamp) =>
+  has(camp, 'human.bonded_brickwork') ? 8 : 6;
+const buildingHousing = (camp: HumanCamp, id: CampBuildingId) =>
+  id === 'human.shelter'
+    ? shelterPlaces(camp)
+    : id === 'human.brick_house'
+      ? brickHousePlaces(camp)
+      : 0;
+export const campStock = (camp: HumanCamp, id: CampResource) =>
+  camp.resources[id] ?? 0;
 export function campHousing(camp: HumanCamp) {
   return Math.max(
     camp.housing,
     Math.min(
       safe,
       CAMP.baseHousing +
-        shelterPlaces(camp) * (camp.buildings['human.shelter'] ?? 0),
+        shelterPlaces(camp) * (camp.buildings['human.shelter'] ?? 0) +
+        brickHousePlaces(camp) * (camp.buildings['human.brick_house'] ?? 0),
     ),
   );
 }
@@ -37,7 +48,11 @@ export function workerSlots(camp: HumanCamp, job: string): number {
     case 'observing':
       return camp.buildings['human.hearth'] ?? 0;
     case 'studying':
-      return camp.buildings['human.workshop'] ?? 0;
+      return Math.min(
+        safe,
+        (camp.buildings['human.workshop'] ?? 0) +
+          2 * (camp.buildings['human.library'] ?? 0),
+      );
     case 'stoneworking':
       return Math.min(safe, 2 * (camp.buildings['human.stone_camp'] ?? 0));
     case 'farming':
@@ -79,7 +94,11 @@ export function campBuildingCost(camp: HumanCamp, id: CampBuildingId) {
   const efficiency = has(camp, 'human.shared_measures') ? 0.8 : 1;
   const price = (base: number) =>
     base === 0 ? 0 : Math.ceil(base * scale * efficiency);
-  return { wood: price(definition.wood), stone: price(definition.stone ?? 0) };
+  return {
+    wood: price(definition.wood),
+    stone: price(definition.stone ?? 0),
+    bricks: price(definition.bricks ?? 0),
+  };
 }
 export function campBuildingAvailable(camp: HumanCamp, id: CampBuildingId) {
   const definition = campBuildings.find((b) => b.id === id);
@@ -99,9 +118,8 @@ export function canBuildCamp(camp: HumanCamp, id: CampBuildingId) {
     Object.values(cost).every(Number.isSafeInteger) &&
     camp.resources.wood >= cost.wood &&
     camp.resources.stone >= cost.stone &&
-    Number.isSafeInteger(
-      campHousing(camp) + (id === 'human.shelter' ? shelterPlaces(camp) : 0),
-    )
+    campStock(camp, 'bricks') >= cost.bricks &&
+    Number.isSafeInteger(campHousing(camp) + buildingHousing(camp, id))
   );
 }
 function activity(
@@ -127,12 +145,14 @@ export function buildCamp(
   const next = activity(
     {
       ...camp,
-      housing:
-        campHousing(camp) + (id === 'human.shelter' ? shelterPlaces(camp) : 0),
+      housing: campHousing(camp) + buildingHousing(camp, id),
       resources: {
         ...camp.resources,
         wood: camp.resources.wood - cost.wood,
         stone: camp.resources.stone - cost.stone,
+        ...(cost.bricks > 0
+          ? { bricks: campStock(camp, 'bricks') - cost.bricks }
+          : {}),
       },
       buildings: { ...camp.buildings, [id]: (camp.buildings[id] ?? 0) + 1 },
     },
@@ -163,9 +183,7 @@ export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
     observing:
       CAMP.observingPerWorker *
       (has(camp, 'human.oral_tradition') ? 1.5 : 1) *
-      (has(camp, 'human.apprenticeship') && staffed(camp, 'studying') > 0
-        ? 2
-        : 1),
+      (has(camp, 'human.apprenticeship') && studyWorkers(camp) > 0 ? 2 : 1),
     studying:
       CAMP.studyingPerWorker *
       (has(camp, 'human.controlled_firing') ? 1.25 : 1) *
@@ -196,7 +214,7 @@ export function campSupply(camp: HumanCamp) {
       staffed(camp, 'stoneworking') * yieldPerWorker.stoneworking * fulfillment,
     knowledge:
       (staffed(camp, 'observing') * yieldPerWorker.observing +
-        staffed(camp, 'studying') * yieldPerWorker.studying) *
+        studyWorkers(camp) * yieldPerWorker.studying) *
       fulfillment,
     foodNet: food - demand,
   };
@@ -204,6 +222,7 @@ export function campSupply(camp: HumanCamp) {
 export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
   const containers =
     1.6 ** (camp.buildings['human.storeyard'] ?? 0) *
+    1.4 ** (camp.buildings['human.storehouse'] ?? 0) *
     (has(camp, 'human.baskets') ? 2 : 1) *
     (has(camp, 'human.clay_preparation') ? 1.25 : 1) *
     (has(camp, 'human.pottery') ? 2 : 1);
@@ -215,6 +234,7 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
           (camp.buildings['human.granary'] ?? 0) *
           (has(camp, 'human.pottery') ? 2 : 1),
     ),
+    bricks: Math.min(safe, 40 * containers),
     wood: Math.min(safe, CAMP.woodCap * containers),
     stone: Math.min(safe, CAMP.stoneCap * containers),
     knowledge: Math.min(
@@ -223,7 +243,8 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
         Math.max(0, (camp.buildings['human.hearth'] ?? 0) - 1) * 25 +
         (camp.buildings['human.archive'] ?? 0) *
           50 *
-          (has(camp, 'human.written_records') ? 2 : 1),
+          (has(camp, 'human.written_records') ? 2 : 1) +
+        (camp.buildings['human.library'] ?? 0) * 75,
     ),
   };
 }
@@ -231,6 +252,7 @@ function eligibleDiscovery(camp: HumanCamp, id: DiscoveryId) {
   const definition = discoveries.find((d) => d.id === id);
   if (definition?.requires)
     return (
+      (id !== 'human.masonry' || (camp.produced.bricks ?? 0) >= 4) &&
       (!definition.village ||
         camp.settlementProgress?.villageEstablished === true) &&
       definition.requires.every((req) => has(camp, req))
@@ -294,20 +316,36 @@ export function discoverCamp(
             knowledge: camp.resources.knowledge - definition.knowledge,
           },
           discoveries: { ...camp.discoveries, [id]: true },
+          housing: Math.min(
+            safe,
+            campHousing(camp) +
+              (id === 'human.timber_joinery'
+                ? 2 * (camp.buildings['human.shelter'] ?? 0)
+                : id === 'human.bonded_brickwork'
+                  ? 2 * (camp.buildings['human.brick_house'] ?? 0)
+                  : 0),
+          ),
           discoveryRecord: {
             ...camp.discoveryRecord,
             [id]: {
               time: camp.simulationSeconds,
               population: camp.resources.population,
               jobs: Object.fromEntries(
-                Object.keys(camp.workers).flatMap((job) => {
-                  const count = staffed(camp, job as CampJob);
-                  return count > 0 &&
-                    (['foraging', 'farming'].includes(job) ||
-                      campSupply(camp).fulfillment > 0)
-                    ? [[job, count]]
-                    : [];
-                }),
+                [...Object.keys(camp.workers), 'kiln_tending'].flatMap(
+                  (job) => {
+                    const count =
+                      job === 'kiln_tending'
+                        ? kilnCrew(camp)
+                        : job === 'studying'
+                          ? studyWorkers(camp)
+                          : staffed(camp, job as CampJob);
+                    return count > 0 &&
+                      (['foraging', 'farming'].includes(job) ||
+                        campSupply(camp).fulfillment > 0)
+                      ? [[job, count]]
+                      : [];
+                  },
+                ),
               ),
             },
           },
@@ -421,7 +459,9 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
     throw new RangeError('Settlement duration overflow');
   let next = camp;
   for (let i = 0; i < Math.floor(total / CAMP.stepMs); i++) {
+    const previous = next;
     next = stepCamp(next);
+    next = advanceFiring(previous, next);
     next = advanceCampEvents(next, campCapacity(next));
   }
   return { ...next, remainderMs: total % CAMP.stepMs };
@@ -431,9 +471,92 @@ export function campRates(camp: HumanCamp): Record<CampResource, number> {
   const next = stepCamp(camp),
     dt = CAMP.stepMs / 1000;
   return {
+    bricks: 0, // Fired batches are discrete payouts, never a continuous rate.
     food: (next.resources.food - camp.resources.food) / dt,
     wood: (next.resources.wood - camp.resources.wood) / dt,
     stone: (next.resources.stone - camp.resources.stone) / dt,
     knowledge: (next.resources.knowledge - camp.resources.knowledge) / dt,
   };
+}
+
+export function kilnCrew(camp: HumanCamp) {
+  return camp.firing && camp.firing.workLeft > 0
+    ? Math.min(camp.buildings['human.kiln'] ?? 0, staffed(camp, 'studying'))
+    : 0;
+}
+export const studyWorkers = (camp: HumanCamp) =>
+  Math.max(0, staffed(camp, 'studying') - kilnCrew(camp));
+export function firingPreview(camp: HumanCamp, batches: number) {
+  const insulated = has(camp, 'human.insulated_kilns');
+  const wood = batches * (insulated ? 4 : 6),
+    output = batches * 4,
+    work = batches * (insulated ? 24 : 30);
+  const crew = Math.min(
+    camp.buildings['human.kiln'] ?? 0,
+    staffed(camp, 'studying'),
+  );
+  return {
+    wood,
+    output,
+    work,
+    crew,
+    canStart:
+      [1, 5, 25].includes(batches) &&
+      !camp.firing &&
+      has(camp, 'human.brick_firing') &&
+      crew > 0 &&
+      campSupply(camp).fulfillment > 0 &&
+      camp.resources.wood >= wood &&
+      campCapacity(camp).bricks - campStock(camp, 'bricks') >= output,
+  };
+}
+export function startFiring(camp: HumanCamp, batches: number): HumanCamp {
+  const preview = firingPreview(camp, batches);
+  if (!preview.canStart) return camp;
+  return activity(
+    {
+      ...camp,
+      resources: {
+        ...camp.resources,
+        wood: camp.resources.wood - preview.wood,
+      },
+      firing: {
+        version: 1,
+        batches: batches as 1 | 5 | 25,
+        output: preview.output,
+        workLeft: preview.work,
+        woodPaid: preview.wood,
+      },
+    },
+    `Started firing ${preview.output} Bricks; paid ${preview.wood} Wood.`,
+    'construction',
+  );
+}
+function advanceFiring(previous: HumanCamp, next: HumanCamp): HumanCamp {
+  if (!previous.firing) return next;
+  const job = previous.firing;
+  const workLeft = Math.max(
+    0,
+    job.workLeft -
+      (kilnCrew(previous) * campSupply(previous).fulfillment * CAMP.stepMs) /
+        1000,
+  );
+  if (workLeft > 1e-9) return { ...next, firing: { ...job, workLeft } };
+  if (campCapacity(next).bricks - campStock(next, 'bricks') + 1e-9 < job.output)
+    return { ...next, firing: { ...job, workLeft: 0 } };
+  const completed = {
+    ...next,
+    produced: {
+      ...next.produced,
+      bricks: Math.min(safe, (next.produced.bricks ?? 0) + job.output),
+    },
+    resources: {
+      ...next.resources,
+      bricks: campStock(next, 'bricks') + job.output,
+    },
+  };
+  delete completed.firing;
+  return refreshCampProgress(
+    activity(completed, `Fired ${job.output} Bricks.`, 'construction'),
+  );
 }
