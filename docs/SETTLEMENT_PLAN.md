@@ -1,5 +1,7 @@
 # Short origins, then civilisation
 
+D50 supersedes earlier three-copy/storage limits and the claim that the playable village is the end of current content. [Remembering village](REMEMBERING_VILLAGE.md) is the next authorised content slice: scalable economic buildings, connected specific technologies and preserved discovery provenance. Original S1–S6 coefficients below are historical unless still used by the current kernel.
+
 Design and implementation plan · 15 December 2026 · D40–D42
 
 **Implementation status:** D43 authorises S1, D44 S2, D45 S3 and D46 S4; [S1 implementation](S1_CAMPAIGN.md) has passed local verification. S1–S3 are merged. [S4 practical discoveries](S4_DISCOVERIES.md) passes local verification; [S5 guide](S5_TUTORIAL.md) is implemented under D47; [S6 technical refinement](S6_PLAYTEST.md) proceeds under D48, with owner playtest/release pending; exact later costs/pacing are untested. The original D42 planning boundary is superseded for the authorised S1–S4 packages.

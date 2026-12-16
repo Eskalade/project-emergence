@@ -1306,3 +1306,17 @@ details li + li {
 .event-choice button {
   width: 100%;
 }
+
+/* Hover/focus must not shrink the document between pointer-down and click.
+   Pinned details can grow after the deliberate inspection action completes. */
+.settlement-layout .compact-inspector:not(.is-pinned) {
+  box-sizing: border-box;
+  height: 280px;
+  overflow-y: auto;
+}
+.research-branch h4 {
+  margin: 14px 0 6px;
+  color: #b9cfc0;
+  font-size: 12px;
+  font-weight: 500;
+}

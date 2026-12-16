@@ -1,5 +1,7 @@
 # Development guide
 
+D50: [Remembering village](REMEMBERING_VILLAGE.md) replaces maxCount3 with repeatable economic construction; Storeyards expand material capacity geometrically, Workshop count sets Study slots, and typed discovery dependencies apply retroactive/conditional effects. Optional validated discoveryRecord saves factual purchase context; never backfill older history or label it human RL. campRates still excludes discrete events. See the contract and tests before changing progression.
+
 ## Requirements and commands
 
 Node.js 24 and npm are required. Run `npm ci` after cloning or changing dependencies. Exact direct versions and package-lock.json are committed; do not bypass peer-dependency checks with force or legacy resolution.
@@ -70,4 +72,4 @@ See [S6_PLAYTEST](S6_PLAYTEST.md). Guidance must use discoveryAvailable rather t
 
 ## D49 storage, Hearths and world events
 
-Read [LIVING_SETTLEMENT](LIVING_SETTLEMENT.md). Hearth content overrides cost growth2.5 and maxCount3; Observers and Knowledge capacity derive from actual counts. Respect legacy higher holdings. advanceCamp runs regular production then advanceCampEvents for each250ms step. campRates deliberately excludes discrete windfalls/choice payments; those appear in history. Event state is optional, validated and saved; never regenerate its seed/timer on reload or age it from wall time. Resolve choices against their pending sequence token and actual current caps/costs. A pending token can be older than the latest automatic-event sequence. Gifts do not increment earned production counters. Future technology ideas remain proposals requiring historical research and a task brief.
+Read [LIVING_SETTLEMENT](LIVING_SETTLEMENT.md). Historical D49 used Hearth cost growth2.5 and maxCount3 (superseded by D50); Observers and Knowledge capacity derive from actual counts. Respect legacy higher holdings. advanceCamp runs regular production then advanceCampEvents for each250ms step. campRates deliberately excludes discrete windfalls/choice payments; those appear in history. Event state is optional, validated and saved; never regenerate its seed/timer on reload or age it from wall time. Resolve choices against their pending sequence token and actual current caps/costs. A pending token can be older than the latest automatic-event sequence. Gifts do not increment earned production counters. Future technology ideas remain proposals requiring historical research and a task brief.

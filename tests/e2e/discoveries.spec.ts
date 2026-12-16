@@ -181,26 +181,25 @@ for (const route of ['food-housing', 'wood-knowledge'] as const) {
       await until((c) => c.produced.stone >= 8);
       await discover('Toolmaking');
       await build('Workshop');
-      // Purchasing moves the one-off button; hover can legitimately inspect a
-      // different building. Inspect/pin the owned Workshop deliberately.
+      // Repeatable Workshops stay available; inspect the next copy explicitly.
       await page
         .getByRole('button', { name: 'Build Shelter', exact: true })
         .hover();
-      await page
-        .locator('.camp-built > summary')
-        .filter({ hasText: /^Built/ })
-        .click();
       await page
         .getByRole('button', { name: 'Inspect Workshop', exact: true })
         .click();
       const completed = page.getByRole('region', { name: 'Building details' });
       await expect(
-        completed.getByRole('button', { name: 'Built', exact: true }),
-      ).toBeDisabled();
-      await expect(
         completed.getByRole('heading', { name: 'Workshop', exact: true }),
       ).toBeVisible();
-      await expect(completed).not.toContainText(/\d+ wood/);
+      await expect(
+        completed.getByRole('button', {
+          name: 'Build one Workshop',
+          exact: true,
+        }),
+      ).toBeVisible();
+      await expect(completed).toContainText('28 wood');
+      await expect(completed).toContainText('14 stone');
       await page.keyboard.press('Escape');
       await worker('Woodcutters', 'Decrease');
       await worker('Study', 'Increase');

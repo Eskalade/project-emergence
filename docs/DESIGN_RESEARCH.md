@@ -1,5 +1,7 @@
 # D49 research: differentiation, events and AI-assisted development
 
+D50: the [remembering-village review](REMEMBERING_VILLAGE.md) extends the pinned Evolve inspection to count-based prices, storage/building upgrades and cross-branch technologies, with original adaptations. It adds historical sources and explicitly distinguishes regional evidence, abstracts, game dependencies and provisional balance. The owner accepts the mastery/uncertainty lens and expanding technology direction; enjoyment still requires playtests.
+
 16 December 2026. Evidence informs prototypes; it does not prove that a proposed mechanic is fun. Current implementation and future proposals are separated in [LIVING_SETTLEMENT](LIVING_SETTLEMENT.md).
 
 ## What the evidence supports

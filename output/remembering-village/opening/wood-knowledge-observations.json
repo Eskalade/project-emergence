@@ -1,0 +1,137 @@
+{
+  "route": "wood-knowledge",
+  "originSeconds": 71.5,
+  "humanSeconds": 200,
+  "records": [
+    {
+      "action": "Increase Woodcutters ×3",
+      "seconds": 0,
+      "prompt": "Build a Shelter for more people."
+    },
+    {
+      "action": "Build Shelter",
+      "seconds": 0,
+      "prompt": "Build a Hearth to explore practical discoveries."
+    },
+    {
+      "action": "Build Wood Camp",
+      "seconds": 5,
+      "prompt": "Build a Hearth to explore practical discoveries."
+    },
+    {
+      "action": "Build Hearth",
+      "seconds": 10,
+      "prompt": "Assign an Observer to gain Knowledge."
+    },
+    {
+      "action": "Decrease Woodcutters ×1",
+      "seconds": 10,
+      "prompt": "Assign an Observer to gain Knowledge."
+    },
+    {
+      "action": "Increase Observer ×1",
+      "seconds": 10,
+      "prompt": "Discover Stoneworking."
+    },
+    {
+      "action": "Discover Stoneworking",
+      "seconds": 50,
+      "prompt": "Build a Stone Camp."
+    },
+    {
+      "action": "Build Stone Camp",
+      "seconds": 50,
+      "prompt": "Assign a Stoneworker."
+    },
+    {
+      "action": "Increase Stoneworkers ×1",
+      "seconds": 50,
+      "prompt": "Discover farming, or improve your tools first."
+    },
+    {
+      "action": "Increase Stoneworkers ×1",
+      "seconds": 90,
+      "prompt": "Discover farming, or improve your tools first."
+    },
+    {
+      "action": "Discover Toolmaking",
+      "seconds": 150,
+      "prompt": "Discover Cultivation to grow food more efficiently."
+    },
+    {
+      "action": "Build Workshop",
+      "seconds": 150,
+      "prompt": "Discover Cultivation to grow food more efficiently."
+    },
+    {
+      "action": "Decrease Woodcutters ×1",
+      "seconds": 150,
+      "prompt": "Discover Cultivation to grow food more efficiently."
+    },
+    {
+      "action": "Increase Study ×1",
+      "seconds": 150,
+      "prompt": "Discover Cultivation to grow food more efficiently."
+    },
+    {
+      "action": "Discover Cultivation",
+      "seconds": 175,
+      "prompt": "Build a Farm, then assign a Farmer."
+    },
+    {
+      "action": "Build Farm",
+      "seconds": 175,
+      "prompt": "Move a Forager to farming."
+    },
+    {
+      "action": "Decrease Foragers ×1",
+      "seconds": 175,
+      "prompt": "Food is falling. Assign more food workers."
+    },
+    {
+      "action": "Increase Farmers ×1",
+      "seconds": 175,
+      "prompt": "Discover Cooperation."
+    },
+    {
+      "action": "Discover Cooperation",
+      "seconds": 200,
+      "prompt": "Build a Meeting Hall to establish your village."
+    },
+    { "action": "Build Meeting Hall", "seconds": 200, "prompt": null }
+  ],
+  "openingVisibleWords": 75,
+  "maximumActionGapSeconds": 60,
+  "resources": {
+    "food": 79.75000000000051,
+    "wood": 68.00000000000057,
+    "stone": 3.599999999999529,
+    "knowledge": 0.19999999999988027,
+    "population": 8
+  },
+  "workers": {
+    "foraging": 1,
+    "woodcutting": 2,
+    "stoneworking": 2,
+    "farming": 1,
+    "observing": 1,
+    "studying": 1
+  },
+  "buildings": {
+    "human.shelter": 1,
+    "human.wood_camp": 1,
+    "human.hearth": 1,
+    "human.stone_camp": 1,
+    "human.workshop": 1,
+    "human.farm": 1,
+    "human.meeting_hall": 1
+  },
+  "discoveries": {
+    "human.stoneworking": true,
+    "human.toolmaking": true,
+    "human.cultivation": true,
+    "human.cooperation": true
+  },
+  "pageErrors": [],
+  "note": "Disposable scripted playthrough with accelerated active time; not a human pace or enjoyment measurement."
+}

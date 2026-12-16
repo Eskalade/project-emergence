@@ -43,13 +43,30 @@ export type CampBuildingId =
   | 'human.farm'
   | 'human.granary'
   | 'human.workshop'
-  | 'human.meeting_hall';
+  | 'human.meeting_hall'
+  | 'human.storeyard'
+  | 'human.archive';
 export type DiscoveryId =
   | 'human.stoneworking'
   | 'human.cultivation'
   | 'human.toolmaking'
   | 'human.food_storage'
-  | 'human.cooperation';
+  | 'human.cooperation'
+  | 'human.flint_flaking'
+  | 'human.cordage'
+  | 'human.seed_selection'
+  | 'human.oral_tradition'
+  | 'human.baskets'
+  | 'human.hafted_tools'
+  | 'human.clay_preparation'
+  | 'human.controlled_firing'
+  | 'human.pottery'
+  | 'human.irrigation'
+  | 'human.timber_joinery'
+  | 'human.tallying'
+  | 'human.shared_measures'
+  | 'human.written_records'
+  | 'human.apprenticeship';
 export interface CampBuilding {
   id: CampBuildingId;
   name: string;
@@ -66,17 +83,16 @@ export const campBuildings: CampBuilding[] = [
     id: 'human.wood_camp',
     name: 'Wood Camp',
     wood: 10,
-    effect: 'Woodcutters: 0.25 → 0.40 wood/s',
-    maxCount: 1,
+    effect:
+      'First: Woodcutters 0.25 → 0.40/s · each extra camp: +10% of that base yield',
   },
   {
     id: 'human.hearth',
     name: 'Hearth',
     wood: 8,
     effect:
-      '+1 Observer slot · 0.08 Knowledge/s when staffed · Knowledge storage 50 / 75 / 100',
-    maxCount: 3,
-    costGrowth: 2.5,
+      '+1 Observer slot · 0.08 Knowledge/s when staffed · +25 Knowledge storage after the first',
+    costGrowth: 1.6,
   },
   {
     id: 'human.stone_camp',
@@ -98,8 +114,7 @@ export const campBuildings: CampBuilding[] = [
     name: 'Granary',
     wood: 16,
     stone: 8,
-    effect: 'Food storage: 120 → 300',
-    maxCount: 1,
+    effect: '+180 Food storage per Granary',
     discovery: 'human.food_storage',
   },
   {
@@ -107,8 +122,7 @@ export const campBuildings: CampBuilding[] = [
     name: 'Workshop',
     wood: 24,
     stone: 12,
-    effect: '1 Study slot · 0.16 Knowledge/s when staffed',
-    maxCount: 1,
+    effect: '+1 Study slot · 0.16 Knowledge/s when staffed',
     discovery: 'human.toolmaking',
   },
   {
@@ -120,13 +134,35 @@ export const campBuildings: CampBuilding[] = [
     maxCount: 1,
     discovery: 'human.cooperation',
   },
+  {
+    id: 'human.storeyard',
+    name: 'Storeyard',
+    wood: 12,
+    stone: 4,
+    costGrowth: 1.3,
+    discovery: 'human.food_storage',
+    effect: 'Wood and Stone storage ×1.6 per Storeyard · no staffing needed',
+  },
+  {
+    id: 'human.archive',
+    name: 'Archive',
+    wood: 30,
+    stone: 15,
+    discovery: 'human.tallying',
+    effect: '+50 Knowledge storage per Archive · Written Records doubles this',
+  },
 ];
-export const discoveries: {
+export interface CampDiscovery {
   id: DiscoveryId;
   name: string;
   knowledge: number;
   effect: string;
-}[] = [
+  requires?: DiscoveryId[];
+  village?: boolean;
+  branch?: string;
+  science?: string;
+}
+export const discoveries: CampDiscovery[] = [
   {
     id: 'human.stoneworking',
     name: 'Stoneworking',
@@ -156,5 +192,171 @@ export const discoveries: {
     name: 'Cooperation',
     knowledge: 8,
     effect: 'Unlock a Meeting Hall to establish your village',
+  },
+  {
+    id: 'human.flint_flaking',
+    name: 'Flint Flaking',
+    knowledge: 6,
+    effect: 'Foragers \u00d72 Food',
+    requires: ['human.stoneworking'],
+    village: true,
+    branch: 'Tools',
+    science:
+      'Striking suitable stone detaches flakes with sharp cutting edges. This models refining an existing toolkit, not the invention of tools.',
+  },
+  {
+    id: 'human.cordage',
+    name: 'Twisted Cordage',
+    knowledge: 8,
+    effect: 'Woodcutters +25% output \u00b7 opens Basketry',
+    requires: ['human.toolmaking'],
+    village: true,
+    branch: 'Containers',
+    science:
+      'Opposing twists lock plant fibres together through friction, making longer, stronger cords for carrying and binding.',
+  },
+  {
+    id: 'human.seed_selection',
+    name: 'Seed Selection',
+    knowledge: 10,
+    effect: 'Farmers \u00d72 Food',
+    requires: ['human.cultivation'],
+    village: true,
+    branch: 'Food',
+    science:
+      'Repeatedly saving seed can alter crop populations over generations. The instant yield change compresses that long process.',
+  },
+  {
+    id: 'human.oral_tradition',
+    name: 'Shared Teaching',
+    knowledge: 8,
+    effect: 'Observers +50% Knowledge \u00b7 opens Tallying',
+    requires: ['human.cooperation'],
+    village: true,
+    branch: 'Knowledge',
+    science:
+      'People transmitted skills long before writing. The village gate represents organised teaching here, not its historical origin.',
+  },
+  {
+    id: 'human.baskets',
+    name: 'Basketry',
+    knowledge: 12,
+    effect: 'Wood and Stone storage \u00d72 \u00b7 existing Storeyards benefit',
+    requires: ['human.cordage'],
+    village: true,
+    branch: 'Containers',
+    science:
+      'Interlaced plant materials make containers for carrying and storing goods. Perishable materials survive unevenly in archaeology.',
+  },
+  {
+    id: 'human.hafted_tools',
+    name: 'Hafted Tools',
+    knowledge: 16,
+    effect: 'Stoneworkers \u00d72 Stone \u00b7 opens Timber Joinery',
+    requires: ['human.flint_flaking', 'human.cordage'],
+    village: true,
+    branch: 'Tools',
+    science:
+      'Attaching a working edge to a handle improves leverage and control. Techniques and binding materials varied.',
+  },
+  {
+    id: 'human.clay_preparation',
+    name: 'Clay Preparation',
+    knowledge: 12,
+    effect: 'Wood and Stone storage +25% \u00b7 opens Controlled Firing',
+    requires: ['human.stoneworking'],
+    village: true,
+    branch: 'Containers',
+    science:
+      'Removing inclusions and working clay helps shape vessels. Its storage effect represents improved containers; Clay is not a separate stock here.',
+  },
+  {
+    id: 'human.controlled_firing',
+    name: 'Controlled Firing',
+    knowledge: 18,
+    effect: 'Study workers +25% Knowledge \u00b7 opens Pottery',
+    requires: ['human.clay_preparation'],
+    village: true,
+    branch: 'Containers',
+    science:
+      'Heating shaped clay causes lasting physical and chemical changes. The study bonus models organised practical trials, not an archaeological measurement.',
+  },
+  {
+    id: 'human.pottery',
+    name: 'Pottery Vessels',
+    knowledge: 24,
+    effect: 'Granary capacity \u00d72 \u00b7 Wood and Stone storage \u00d72',
+    requires: ['human.controlled_firing'],
+    village: true,
+    branch: 'Containers',
+    science:
+      'Fired clay makes durable containers. Pottery existed among some hunter-gatherers before farming; this game is not a universal sequence.',
+  },
+  {
+    id: 'human.irrigation',
+    name: 'Irrigation Channels',
+    knowledge: 32,
+    effect: 'Farmers +50% Food while at least one Stoneworker is supplied',
+    requires: ['human.seed_selection', 'human.pottery'],
+    village: true,
+    branch: 'Food',
+    science:
+      'Channels redirect water to crops. The staffed Stoneworker condition is a simplified maintenance choice, not a universal labour rule.',
+  },
+  {
+    id: 'human.timber_joinery',
+    name: 'Timber Joinery',
+    knowledge: 20,
+    effect: 'Shelters house 4 instead of 2 \u00b7 existing Shelters improve',
+    requires: ['human.hafted_tools'],
+    village: true,
+    branch: 'Tools',
+    science:
+      'Shaping and fitting timbers supports larger structures. Housing values are abstractions, not measured historical yields.',
+  },
+  {
+    id: 'human.tallying',
+    name: 'Tally Keeping',
+    knowledge: 16,
+    effect: 'Unlock Archives: repeatable Knowledge storage',
+    requires: ['human.oral_tradition'],
+    village: true,
+    branch: 'Knowledge',
+    science:
+      'Marks and counters can track quantities without encoding spoken language. Tallying and writing are distinct capabilities.',
+  },
+  {
+    id: 'human.shared_measures',
+    name: 'Shared Measures',
+    knowledge: 28,
+    effect: 'All new buildings cost 20% fewer materials',
+    requires: ['human.tallying', 'human.baskets'],
+    village: true,
+    branch: 'Knowledge',
+    science:
+      'Agreed measures make quantities comparable. The universal material saving is a game model of coordination.',
+  },
+  {
+    id: 'human.written_records',
+    name: 'Written Records',
+    knowledge: 48,
+    effect: 'Archive capacity \u00d72 \u00b7 Study workers +50% Knowledge',
+    requires: ['human.tallying', 'human.pottery'],
+    village: true,
+    branch: 'Knowledge',
+    science:
+      'Some early Mesopotamian tablets recorded economic transactions. Writing developed in multiple regions; this is one simplified branch.',
+  },
+  {
+    id: 'human.apprenticeship',
+    name: 'Apprenticeship',
+    knowledge: 32,
+    effect:
+      'Observers \u00d72 Knowledge while at least one Study worker is supplied',
+    requires: ['human.oral_tradition', 'human.hafted_tools'],
+    village: true,
+    branch: 'Knowledge',
+    science:
+      'Hands-on instruction links practical work and shared knowledge. This conditional bonus is a designed interaction.',
   },
 ];
