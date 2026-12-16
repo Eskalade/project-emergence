@@ -2,7 +2,9 @@
 
 This is the task source of truth until explicitly migrated to GitHub Issues. The technical stack, UI direction and broad game direction are approved. Exact counts and detailed mechanics below remain planning targets.
 
-## Current priority — human-focused campaign and quieter UI
+## Current priority — living settlement and practical technology
+
+D49: owner playtest feels good. Storage/Hearth/event refinement is implemented locally; see [LIVING_SETTLEMENT](LIVING_SETTLEMENT.md) and [DESIGN_RESEARCH](DESIGN_RESEARCH.md). Next proposal is a sourced, more specific technology slice with meaningful interactions. Future technology research is approved as direction; its full content/balance implementation needs a concrete brief. No human learner/deployment is included.
 
 D41 moves most intended play into human civilisation. S1–S3 are merged; D46 authorises S4 practical discoveries and village progression, now implemented with local verification. D47 continues with S5 saved contextual guidance; D48 authorises S6 refinement; owner playtest/release approval remain open. [SETTLEMENT_PLAN](SETTLEMENT_PLAN.md) is the current specification proposal and holds complete briefs, acceptance and touch points.
 

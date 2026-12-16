@@ -1,3 +1,9 @@
+import { campEvents } from '../content/campEvents';
+import {
+  eventChoicePreview,
+  eventGainText,
+  resolveCampEvent,
+} from '../engine/campEvents';
 import { Tutorial, type GuideStep } from './Tutorial';
 import { useEffect, useState } from 'react';
 import type { HumanCamp } from '../engine/campaign';
@@ -61,6 +67,9 @@ export function SettlementView({
     arrival = arrivalStatus(camp),
     free = freeWorkers(camp),
     caps = campCapacity(camp);
+  const pendingEvent = campEvents.find(
+    (e) => e.id === camp.worldEvents?.pending?.id,
+  );
   const hasHearth = (camp.buildings['human.hearth'] ?? 0) > 0;
   const visibleResources: CampResource[] = ['food', 'wood'];
   if (
@@ -260,9 +269,29 @@ export function SettlementView({
               <details>
                 <summary>
                   <span>{id[0]!.toUpperCase() + id.slice(1)}</span>
-                  <strong>{n(camp.resources[id])}</strong>
-                  <small className={rates[id] < 0 ? 'cannot' : ''}>
-                    {rate(rates[id])}
+                  <strong
+                    className={
+                      camp.resources[id] >= caps[id]
+                        ? 'storage-full'
+                        : undefined
+                    }
+                  >
+                    {n(camp.resources[id])}
+                  </strong>
+                  <small
+                    className={
+                      camp.resources[id] >= caps[id]
+                        ? 'storage-full'
+                        : rates[id] < 0
+                          ? 'cannot'
+                          : ''
+                    }
+                  >
+                    {camp.resources[id] >= caps[id]
+                      ? rates[id] === 0
+                        ? 'Full'
+                        : `${rate(rates[id])} · Full`
+                      : rate(rates[id])}
                   </small>
                 </summary>
                 <p>
@@ -564,6 +593,62 @@ export function SettlementView({
       </section>
       <aside className="activity-sidebar" aria-label="Settlement activity">
         <h2>Event log</h2>
+        {pendingEvent && camp.worldEvents?.pending && (
+          <section
+            className="camp-opportunity"
+            aria-label="Settlement opportunity"
+          >
+            <h3>{pendingEvent.title}</h3>
+            <p>{pendingEvent.text}</p>
+            {pendingEvent.choices!.map((choice) => {
+              const preview = eventChoicePreview(camp, choice.id, caps)!;
+              const canChoose =
+                preview.affordable &&
+                Object.values(preview.actual).some((n) => n! > 0);
+              return (
+                <div key={choice.id} className="event-choice">
+                  <button
+                    disabled={!canChoose}
+                    onClick={() => {
+                      const sequence = camp.worldEvents!.pending!.sequence;
+                      update((c) =>
+                        resolveCampEvent(
+                          c,
+                          sequence,
+                          choice.id,
+                          campCapacity(c),
+                        ),
+                      );
+                    }}
+                  >
+                    {choice.name}
+                  </button>
+                  <small>
+                    Cost{' '}
+                    {Object.entries(choice.cost)
+                      .map(([id, n]) => `${n} ${id}`)
+                      .join(', ')}{' '}
+                    ·{' '}
+                    {preview.affordable
+                      ? eventGainText(preview.actual)
+                      : 'Not affordable'}
+                  </small>
+                </div>
+              );
+            })}
+            <button
+              onClick={() => {
+                const sequence = camp.worldEvents!.pending!.sequence;
+                update((c) =>
+                  resolveCampEvent(c, sequence, 'decline', campCapacity(c)),
+                );
+              }}
+            >
+              Decline
+            </button>
+            <small>No deadline. Your camp keeps working.</small>
+          </section>
+        )}
         <ol className="event-log">
           {[...(camp.history ?? [])].reverse().map((event, i) => (
             <li key={i}>

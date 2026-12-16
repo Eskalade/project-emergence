@@ -57,6 +57,7 @@ export interface CampBuilding {
   stone?: number;
   effect: string;
   maxCount?: number;
+  costGrowth?: number;
   discovery?: DiscoveryId;
 }
 export const campBuildings: CampBuilding[] = [
@@ -72,8 +73,10 @@ export const campBuildings: CampBuilding[] = [
     id: 'human.hearth',
     name: 'Hearth',
     wood: 8,
-    effect: '1 Observer slot · 0.08 Knowledge/s when staffed',
-    maxCount: 1,
+    effect:
+      '+1 Observer slot · 0.08 Knowledge/s when staffed · Knowledge storage 50 / 75 / 100',
+    maxCount: 3,
+    costGrowth: 2.5,
   },
   {
     id: 'human.stone_camp',

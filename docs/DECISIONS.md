@@ -191,3 +191,7 @@ D47 — The owner instructed “continue” after S4 named S5 as next. Authorise
 D48 — Owner requests “go on” after the S5 handoff identifying S6 next. Authorises measured opening playtests and focused pacing/clarity fixes with preserved saves/context. No deployment, new era or human learner. Owner enjoyment/comprehension needs actual feedback; do not infer it from scripts. D21 CI/merge requirements remain.
 
 D48 feedback: the owner has not yet played the new settlement. This pass can establish correctness/readability and prepare a first playthrough; it cannot claim owner fun or comprehension acceptance.
+
+D49 — Owner reports the settlement feels good to play and requests differentiation/game-design research, relevant AI gamedev repositories applied appropriately, explicit storage-cap feedback, balanced repeatable Hearths, varied occasional events and an interesting future upgrade direction. Implement the concrete local refinements, preserve saves and record the broader proposals. No deployment is inferred. D21 CI/merge applies.
+
+D49 future direction: technologies should be more specific and have intermediate practical steps, teaching how people developed techniques. Research historical dependencies and regional variation before implementing future eras; separate evidence from a simplified game sequence. This is future research/design direction, not permission to add every proposed technology now.

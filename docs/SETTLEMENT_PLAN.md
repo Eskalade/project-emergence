@@ -6,6 +6,8 @@ Design and implementation plan · 15 December 2026 · D40–D42
 
 **Original planning brief.** D41 confirms that the majority of play belongs in human civilisation. D42 requests this detailed plan and context updates, explicitly without coding. The concrete gates, buildings, numbers and implementation packages below are proposals, not shipped mechanics or tested balance. This plan takes precedence over the old mandatory opening/tutorial proposals where they conflict; historical P1–P7 and learning evidence remain valid for their original rulesets.
 
+D49 follow-up: [Living settlement](LIVING_SETTLEMENT.md) adds storage clarity, bounded repeatable Hearths and events. [Research](DESIGN_RESEARCH.md) proposes experiential differentiation and specifies future historical technology research. Earlier numeric rules below are the original S1–S6 prototype, superseded only where D49 is explicit.
+
 ## 1. Task and intended experience
 
 Task: define a short biological prologue, a first human settlement, practical discoveries, contextual onboarding and a safe implementation path. Acceptance: another agent can identify what to build/defer, how the economy remains playable, how progression/tutorial/save transitions work and what requires playtesting. Touch points now: documentation only. Future implementation needs separate authorisation.

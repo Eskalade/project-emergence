@@ -67,3 +67,7 @@ Read [S5_TUTORIAL](S5_TUTORIAL.md). Tutorial.tsx presents current-state steps, b
 ## S6 evidence and guide availability
 
 See [S6_PLAYTEST](S6_PLAYTEST.md). Guidance must use discoveryAvailable rather than treating any historical output as a revealed opportunity. Housing instructions link to construction when capacity is full. Discovery wait estimates use actual campRates and must stop when production stops. These are UI-only explanations, never a new economic rule. Set EMERGENCE_PLAYTEST_OUTPUT=output/s6 when rerunning measured browser routes to preserve older artifacts. Owner enjoyment is still an open gate.
+
+## D49 storage, Hearths and world events
+
+Read [LIVING_SETTLEMENT](LIVING_SETTLEMENT.md). Hearth content overrides cost growth2.5 and maxCount3; Observers and Knowledge capacity derive from actual counts. Respect legacy higher holdings. advanceCamp runs regular production then advanceCampEvents for each250ms step. campRates deliberately excludes discrete windfalls/choice payments; those appear in history. Event state is optional, validated and saved; never regenerate its seed/timer on reload or age it from wall time. Resolve choices against their pending sequence token and actual current caps/costs. A pending token can be older than the latest automatic-event sequence. Gifts do not increment earned production counters. Future technology ideas remain proposals requiring historical research and a task brief.

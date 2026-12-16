@@ -1,3 +1,4 @@
+import { advanceCampEvents } from './campEvents';
 import {
   CAMP,
   campBuildings,
@@ -31,7 +32,7 @@ export function workerSlots(camp: HumanCamp, job: string): number {
     case 'woodcutting':
       return safe;
     case 'observing':
-      return (camp.buildings['human.hearth'] ?? 0) > 0 ? 1 : 0;
+      return camp.buildings['human.hearth'] ?? 0;
     case 'studying':
       return (camp.buildings['human.workshop'] ?? 0) > 0 ? 1 : 0;
     case 'stoneworking':
@@ -70,7 +71,8 @@ export function assignWorker(
 }
 export function campBuildingCost(camp: HumanCamp, id: CampBuildingId) {
   const definition = campBuildings.find((b) => b.id === id)!;
-  const scale = CAMP.costGrowth ** (camp.buildings[id] ?? 0);
+  const scale =
+    (definition.costGrowth ?? CAMP.costGrowth) ** (camp.buildings[id] ?? 0);
   return {
     wood: Math.ceil(definition.wood * scale),
     stone: Math.ceil((definition.stone ?? 0) * scale),
@@ -179,7 +181,11 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
         : CAMP.foodCap,
     wood: CAMP.woodCap,
     stone: CAMP.stoneCap,
-    knowledge: CAMP.knowledgeCap,
+    knowledge: Math.min(
+      safe,
+      CAMP.knowledgeCap +
+        Math.max(0, (camp.buildings['human.hearth'] ?? 0) - 1) * 25,
+    ),
   };
 }
 function eligibleDiscovery(camp: HumanCamp, id: DiscoveryId) {
@@ -349,10 +355,13 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
   if (!Number.isSafeInteger(total))
     throw new RangeError('Settlement duration overflow');
   let next = camp;
-  for (let i = 0; i < Math.floor(total / CAMP.stepMs); i++)
+  for (let i = 0; i < Math.floor(total / CAMP.stepMs); i++) {
     next = stepCamp(next);
+    next = advanceCampEvents(next, campCapacity(next));
+  }
   return { ...next, remainderMs: total % CAMP.stepMs };
 }
+// Continuous production/upkeep; event windfalls and choice payments are logged separately.
 export function campRates(camp: HumanCamp): Record<CampResource, number> {
   const next = stepCamp(camp),
     dt = CAMP.stepMs / 1000;
