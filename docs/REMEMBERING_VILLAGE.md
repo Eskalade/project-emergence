@@ -1,5 +1,7 @@
 # D50: an expanding civilisation that remembers
 
+D52 continues the experience-led identity through the [textile chain](TEXTILE_CHAIN.md): actual Yarn/Cloth work reveals techniques and recorded active work context persists. These are practical discovery mechanics; the human adaptive learner remains future work, as STATUS makes explicit.
+
 D51 follows this D50 slice with [nearby costs](NEARBY_COSTS.md) and [kiln construction](KILN_CONSTRUCTION.md): actual fired-brick experience reveals Masonry, and labour can be redirected between research and manufacturing. Preserve this file as the D50 contract/evidence; the current roster now extends beyond its fifteen techniques.
 
 ## Task brief

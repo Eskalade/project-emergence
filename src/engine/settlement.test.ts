@@ -75,6 +75,7 @@ describe('human settlement economy', () => {
     expect(campHousing(shelter.camp)).toBe(8);
     expect(campBuildingCost(shelter.camp, 'human.shelter')).toEqual({
       bricks: 0,
+      cloth: 0,
       wood: 14,
       stone: 0,
     });
@@ -96,7 +97,10 @@ describe('human settlement economy', () => {
     expect(next.resources.food).toBe(120);
     expect(next.resources.wood).toBe(100);
     expect(campRates(next)).toEqual({
+      fibre: 0,
+      yarn: 0,
       bricks: 0,
+      cloth: 0,
       food: 0,
       wood: 0,
       stone: 0,

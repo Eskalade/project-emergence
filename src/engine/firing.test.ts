@@ -40,7 +40,9 @@ function village() {
     'human.workshop': 3,
     'human.kiln': 2,
   };
-  c.discoveries = Object.fromEntries(discoveries.map((d) => [d.id, true]));
+  c.discoveries = Object.fromEntries(
+    discoveries.filter((d) => d.branch !== 'Textiles').map((d) => [d.id, true]),
+  );
   c.discoveries['human.insulated_kilns'] = false;
   c.discoveries['human.bonded_brickwork'] = false;
   c.workers = {

@@ -1,5 +1,7 @@
 # Project Emergence — game design
 
+D52 adds the [textile chain](TEXTILE_CHAIN.md): fed Foragers gather Fibre, manually assigned Spinners/Weavers make Yarn/Cloth through paid saved work, and practical output reveals later techniques. New tools, Field Shelters and Pack Workshops extend human choices. STATUS now separates playable content, remaining campaign work and the still-unbuilt human learner.
+
 D51 continuation adds [kiln firing and brick construction](KILN_CONSTRUCTION.md): explicit fuel payments, saved active-only batches, a research/labour choice, experience-revealed Masonry, six connected technologies and four repeatable buildings. These coefficients are provisional; human learning and later eras remain subsequent work.
 
 D51 replaces distant cost panels with [anchored hover/focus previews and pinned/touch details](NEARBY_COSTS.md); costs/effects stay beside the chosen control. D50’s expanding human content direction continues.

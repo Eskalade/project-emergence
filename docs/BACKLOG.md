@@ -1,5 +1,7 @@
 # Backlog
 
+D52 current: [textiles](TEXTILE_CHAIN.md), following merged tooltip/kiln work. Complete the seven-tech/four-building chain, preserve saves and record evidence. Then assess longer-session pacing and useful material spending before the next content slice. A delayed ecological manual/fixed baseline is required before genuine human learning; trade, metals, later eras and space remain later work.
+
 D51 continuation: [Kiln construction](KILN_CONSTRUCTION.md) is the current material-process slice after nearby costs (PR19). Complete paid firing, actual work experience, scalable brick-funded housing/storage/Libraries and save/timing evidence. Next: playtest the research-versus-firing choice, then scope a preservation or fibre branch; define an ecological delayed-choice task before human learning.
 
 D51: complete [nearby cost inspection](NEARBY_COSTS.md), then continue a sourced material-production slice from D50’s roadmap. Keep compact previews, explicit payments and preserved saves.
@@ -8,7 +10,7 @@ D50 current task: [Remembering village](REMEMBERING_VILLAGE.md). Uncap repeatabl
 
 This is the task source of truth until explicitly migrated to GitHub Issues. The technical stack, UI direction and broad game direction are approved. Exact counts and detailed mechanics below remain planning targets.
 
-## Current priority — living settlement and practical technology
+## Earlier settlement packages (historical)
 
 D49: owner playtest feels good. Storage/Hearth/event refinement is implemented locally; see [LIVING_SETTLEMENT](LIVING_SETTLEMENT.md) and [DESIGN_RESEARCH](DESIGN_RESEARCH.md). Next proposal is a sourced, more specific technology slice with meaningful interactions. Future technology research is approved as direction; its full content/balance implementation needs a concrete brief. No human learner/deployment is included.
 

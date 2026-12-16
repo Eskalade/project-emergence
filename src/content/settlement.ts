@@ -19,14 +19,24 @@ export const CAMP = {
   shelterHousing: 2,
   costGrowth: 1.15,
 } as const;
-export type CampResource = 'food' | 'wood' | 'stone' | 'knowledge' | 'bricks';
+export type CampResource =
+  | 'food'
+  | 'wood'
+  | 'stone'
+  | 'knowledge'
+  | 'bricks'
+  | 'fibre'
+  | 'yarn'
+  | 'cloth';
 export type CampJob =
   | 'foraging'
   | 'woodcutting'
   | 'stoneworking'
   | 'farming'
   | 'observing'
-  | 'studying';
+  | 'studying'
+  | 'spinning'
+  | 'weaving';
 export const campJobs: { id: CampJob; name: string }[] = [
   { id: 'foraging', name: 'Foragers' },
   { id: 'woodcutting', name: 'Woodcutters' },
@@ -34,6 +44,8 @@ export const campJobs: { id: CampJob; name: string }[] = [
   { id: 'farming', name: 'Farmers' },
   { id: 'observing', name: 'Observer' },
   { id: 'studying', name: 'Study' },
+  { id: 'spinning', name: 'Spinners' },
+  { id: 'weaving', name: 'Weavers' },
 ];
 export type CampBuildingId =
   | 'human.shelter'
@@ -49,7 +61,11 @@ export type CampBuildingId =
   | 'human.kiln'
   | 'human.brick_house'
   | 'human.storehouse'
-  | 'human.library';
+  | 'human.library'
+  | 'human.spinning_hut'
+  | 'human.loom'
+  | 'human.field_shelter'
+  | 'human.pack_workshop';
 export type DiscoveryId =
   | 'human.stoneworking'
   | 'human.cultivation'
@@ -76,13 +92,21 @@ export type DiscoveryId =
   | 'human.storehouse_design'
   | 'human.scribe_training'
   | 'human.insulated_kilns'
-  | 'human.bonded_brickwork';
+  | 'human.bonded_brickwork'
+  | 'human.fibre_processing'
+  | 'human.hand_spinning'
+  | 'human.loom_weaving'
+  | 'human.spindle_whorls'
+  | 'human.loom_weights'
+  | 'human.tailoring'
+  | 'human.pack_making';
 export interface CampBuilding {
   id: CampBuildingId;
   name: string;
   wood: number;
   stone?: number;
   bricks?: number;
+  cloth?: number;
   effect: string;
   maxCount?: number;
   costGrowth?: number;
@@ -194,6 +218,38 @@ export const campBuildings: CampBuilding[] = [
     bricks: 12,
     discovery: 'human.scribe_training',
     effect: '+2 Study slots · +75 Knowledge storage',
+  },
+  {
+    id: 'human.spinning_hut',
+    name: 'Spinning Hut',
+    wood: 16,
+    stone: 4,
+    discovery: 'human.hand_spinning',
+    effect: '+1 Spinner slot · turn Fibre into Yarn in paid batches',
+  },
+  {
+    id: 'human.loom',
+    name: 'Loom',
+    wood: 18,
+    stone: 4,
+    discovery: 'human.loom_weaving',
+    effect: '+1 Weaver slot · turn Yarn into Cloth in paid batches',
+  },
+  {
+    id: 'human.field_shelter',
+    name: 'Field Shelter',
+    wood: 4,
+    cloth: 6,
+    discovery: 'human.tailoring',
+    effect: '+4 housing',
+  },
+  {
+    id: 'human.pack_workshop',
+    name: 'Pack Workshop',
+    wood: 12,
+    cloth: 8,
+    discovery: 'human.pack_making',
+    effect: '+5% Woodcutter and Stoneworker output per workshop',
   },
 ];
 export interface CampDiscovery {
@@ -469,5 +525,82 @@ export const discoveries: CampDiscovery[] = [
     branch: 'Construction',
     science:
       'Arranging masonry units in overlapping courses helps walls act together. Housing bonuses simplify construction and structural design.',
+  },
+  {
+    id: 'human.fibre_processing',
+    name: 'Fibre Processing',
+    knowledge: 16,
+    effect: 'Fed Foragers also gather 0.10 Fibre/s each',
+    requires: ['human.cordage', 'human.baskets'],
+    village: true,
+    branch: 'Textiles',
+    science:
+      'Useful plant fibres must be separated and prepared. This camp has local wild fibre plants; their fixed yield is a game abstraction.',
+  },
+  {
+    id: 'human.hand_spinning',
+    name: 'Hand Spinning',
+    knowledge: 24,
+    effect: 'Unlock Spinning Huts and Spinners: 8 Fibre \u2192 4 Yarn',
+    requires: ['human.fibre_processing'],
+    village: true,
+    branch: 'Textiles',
+    science:
+      'Twisting prepared fibres makes yarn. Historical methods included splicing and twisting; this is not one universal sequence.',
+  },
+  {
+    id: 'human.loom_weaving',
+    name: 'Loom Weaving',
+    knowledge: 28,
+    effect: 'Unlock Looms and Weavers: 4 Yarn \u2192 4 Cloth',
+    requires: ['human.hand_spinning'],
+    village: true,
+    branch: 'Textiles',
+    science:
+      'Weaving interlaces warp and weft. A loom holds threads in position; tools and methods varied between societies.',
+  },
+  {
+    id: 'human.spindle_whorls',
+    name: 'Spindle Whorls',
+    knowledge: 32,
+    effect: 'Future spinning work: 30 \u2192 20 worker-seconds per batch',
+    requires: ['human.hand_spinning', 'human.clay_preparation'],
+    village: true,
+    branch: 'Textiles',
+    science:
+      'A weighted spindle maintains rotational momentum and helps form even yarn. Our time saving is a balance value.',
+  },
+  {
+    id: 'human.loom_weights',
+    name: 'Loom Weights',
+    knowledge: 36,
+    effect: 'Future weaving work: 40 \u2192 30 worker-seconds per batch',
+    requires: ['human.loom_weaving', 'human.pottery'],
+    village: true,
+    branch: 'Textiles',
+    science:
+      'Weights keep warp threads under tension on a warp-weighted loom. Weights could be clay or stone; Pottery is a game dependency. This represents one loom tradition.',
+  },
+  {
+    id: 'human.tailoring',
+    name: 'Tailoring',
+    knowledge: 32,
+    effect: 'Unlock Field Shelters: Cloth-funded housing',
+    requires: ['human.loom_weaving'],
+    village: true,
+    branch: 'Textiles',
+    science:
+      'Cutting and joining cloth allows fitted coverings. The housing choice and fixed capacity are game simplifications.',
+  },
+  {
+    id: 'human.pack_making',
+    name: 'Pack Making',
+    knowledge: 32,
+    effect: 'Unlock Pack Workshops: cloth improves material hauling',
+    requires: ['human.loom_weaving'],
+    village: true,
+    branch: 'Textiles',
+    science:
+      'Carrying equipment helps move gathered goods. Our workshop bonus abstracts hauling within worker output; there are no separate routes yet.',
   },
 ];

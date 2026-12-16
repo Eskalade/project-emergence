@@ -1,0 +1,421 @@
+{
+  "records": [
+    {
+      "action": "Discover Fibre Processing",
+      "time": 0,
+      "fibre": 0,
+      "yarn": 0,
+      "cloth": 0
+    },
+    {
+      "action": "Discover Hand Spinning",
+      "time": 0,
+      "fibre": 0,
+      "yarn": 0,
+      "cloth": 0
+    },
+    {
+      "action": "Build Spinning Hut",
+      "time": 0,
+      "fibre": 0,
+      "yarn": 0,
+      "cloth": 0
+    },
+    {
+      "action": "Build Spinning Hut",
+      "time": 0,
+      "fibre": 0,
+      "yarn": 0,
+      "cloth": 0
+    },
+    {
+      "action": "First Yarn batch",
+      "time": 46,
+      "fibre": 10.399999999999967,
+      "yarn": 4,
+      "cloth": 0
+    },
+    {
+      "action": "Discover Loom Weaving",
+      "time": 46,
+      "fibre": 10.399999999999967,
+      "yarn": 4,
+      "cloth": 0
+    },
+    {
+      "action": "Discover Spindle Whorls",
+      "time": 46,
+      "fibre": 10.399999999999967,
+      "yarn": 4,
+      "cloth": 0
+    },
+    {
+      "action": "Build Loom",
+      "time": 46,
+      "fibre": 10.399999999999967,
+      "yarn": 4,
+      "cloth": 0
+    },
+    {
+      "action": "Build Loom",
+      "time": 46,
+      "fibre": 10.399999999999967,
+      "yarn": 4,
+      "cloth": 0
+    },
+    {
+      "action": "Weave 4 Cloth",
+      "time": 66,
+      "fibre": 18.39999999999998,
+      "yarn": 0,
+      "cloth": 4
+    },
+    {
+      "action": "Discover Loom Weights",
+      "time": 66,
+      "fibre": 18.39999999999998,
+      "yarn": 0,
+      "cloth": 4
+    },
+    {
+      "action": "Weave 4 Cloth",
+      "time": 91,
+      "fibre": 20.400000000000023,
+      "yarn": 0,
+      "cloth": 8
+    },
+    {
+      "action": "Discover Tailoring",
+      "time": 91,
+      "fibre": 20.400000000000023,
+      "yarn": 0,
+      "cloth": 8
+    },
+    {
+      "action": "Build Field Shelter",
+      "time": 91,
+      "fibre": 20.400000000000023,
+      "yarn": 0,
+      "cloth": 3
+    },
+    {
+      "action": "Weave 4 Cloth",
+      "time": 116,
+      "fibre": 22.4000000000001,
+      "yarn": 0,
+      "cloth": 7
+    },
+    {
+      "action": "Discover Pack Making",
+      "time": 120,
+      "fibre": 24.000000000000124,
+      "yarn": 0,
+      "cloth": 7
+    },
+    {
+      "action": "Build Pack Workshop",
+      "time": 120,
+      "fibre": 24.000000000000124,
+      "yarn": 0,
+      "cloth": 0
+    }
+  ],
+  "final": {
+    "resources": {
+      "food": 120,
+      "wood": 214.9999999999991,
+      "stone": 64,
+      "knowledge": 34.399999999999345,
+      "population": 15,
+      "fibre": 3.481659405224491e-13,
+      "yarn": 0,
+      "cloth": 0
+    },
+    "workers": {
+      "foraging": 4,
+      "woodcutting": 1,
+      "stoneworking": 0,
+      "farming": 0,
+      "observing": 1,
+      "studying": 2,
+      "spinning": 2,
+      "weaving": 2
+    },
+    "buildings": {
+      "human.shelter": 3,
+      "human.hearth": 3,
+      "human.workshop": 2,
+      "human.wood_camp": 1,
+      "human.stone_camp": 1,
+      "human.meeting_hall": 1,
+      "human.spinning_hut": 2,
+      "human.loom": 2,
+      "human.field_shelter": 1,
+      "human.pack_workshop": 1
+    },
+    "discoveries": {
+      "human.stoneworking": true,
+      "human.cultivation": true,
+      "human.toolmaking": true,
+      "human.food_storage": true,
+      "human.cooperation": true,
+      "human.flint_flaking": true,
+      "human.cordage": true,
+      "human.seed_selection": true,
+      "human.oral_tradition": true,
+      "human.baskets": true,
+      "human.hafted_tools": true,
+      "human.clay_preparation": true,
+      "human.controlled_firing": true,
+      "human.pottery": true,
+      "human.irrigation": true,
+      "human.timber_joinery": true,
+      "human.tallying": true,
+      "human.shared_measures": true,
+      "human.written_records": true,
+      "human.apprenticeship": true,
+      "human.brick_firing": true,
+      "human.masonry": true,
+      "human.storehouse_design": true,
+      "human.scribe_training": true,
+      "human.insulated_kilns": true,
+      "human.bonded_brickwork": true,
+      "human.fibre_processing": true,
+      "human.hand_spinning": true,
+      "human.loom_weaving": true,
+      "human.spindle_whorls": true,
+      "human.loom_weights": true,
+      "human.tailoring": true,
+      "human.pack_making": true
+    },
+    "housing": 22,
+    "simulationSeconds": 160,
+    "remainderMs": 0,
+    "arrivalProgressMs": 25000,
+    "produced": {
+      "food": 512.0000000000051,
+      "stone": 0,
+      "fibre": 64.00000000000064,
+      "yarn": 12,
+      "cloth": 12
+    },
+    "tutorial": { "version": 1, "completed": [], "dismissed": true },
+    "settlementProgress": {
+      "revealedDiscoveries": {
+        "human.stoneworking": true,
+        "human.cultivation": true,
+        "human.toolmaking": true,
+        "human.food_storage": true,
+        "human.cooperation": true,
+        "human.flint_flaking": true,
+        "human.cordage": true,
+        "human.seed_selection": true,
+        "human.oral_tradition": true,
+        "human.baskets": true,
+        "human.hafted_tools": true,
+        "human.clay_preparation": true,
+        "human.controlled_firing": true,
+        "human.pottery": true,
+        "human.irrigation": true,
+        "human.timber_joinery": true,
+        "human.tallying": true,
+        "human.shared_measures": true,
+        "human.written_records": true,
+        "human.apprenticeship": true,
+        "human.brick_firing": true,
+        "human.masonry": true,
+        "human.storehouse_design": true,
+        "human.scribe_training": true,
+        "human.insulated_kilns": true,
+        "human.bonded_brickwork": true,
+        "human.fibre_processing": true,
+        "human.hand_spinning": true,
+        "human.loom_weaving": true,
+        "human.spindle_whorls": true,
+        "human.loom_weights": true,
+        "human.tailoring": true,
+        "human.pack_making": true
+      },
+      "populationPeak": 15,
+      "villageEstablished": true
+    },
+    "discoveryRecord": {
+      "human.fibre_processing": {
+        "time": 0,
+        "population": 12,
+        "jobs": {
+          "foraging": 4,
+          "woodcutting": 1,
+          "observing": 1,
+          "studying": 2
+        }
+      },
+      "human.hand_spinning": {
+        "time": 0,
+        "population": 12,
+        "jobs": {
+          "foraging": 4,
+          "woodcutting": 1,
+          "observing": 1,
+          "studying": 2
+        }
+      },
+      "human.loom_weaving": {
+        "time": 46,
+        "population": 13,
+        "jobs": {
+          "foraging": 4,
+          "woodcutting": 1,
+          "observing": 1,
+          "studying": 2
+        }
+      },
+      "human.spindle_whorls": {
+        "time": 46,
+        "population": 13,
+        "jobs": {
+          "foraging": 4,
+          "woodcutting": 1,
+          "observing": 1,
+          "studying": 2
+        }
+      },
+      "human.loom_weights": {
+        "time": 66,
+        "population": 13,
+        "jobs": {
+          "foraging": 4,
+          "woodcutting": 1,
+          "observing": 1,
+          "studying": 2
+        }
+      },
+      "human.tailoring": {
+        "time": 91,
+        "population": 14,
+        "jobs": {
+          "foraging": 4,
+          "woodcutting": 1,
+          "observing": 1,
+          "studying": 2
+        }
+      },
+      "human.pack_making": {
+        "time": 120,
+        "population": 14,
+        "jobs": {
+          "foraging": 4,
+          "woodcutting": 1,
+          "observing": 1,
+          "studying": 2
+        }
+      }
+    },
+    "history": [
+      {
+        "message": "Discovered Fibre Processing.",
+        "kind": "upgrade",
+        "time": 0
+      },
+      { "message": "Discovered Hand Spinning.", "kind": "upgrade", "time": 0 },
+      { "message": "Built Spinning Hut.", "kind": "construction", "time": 0 },
+      { "message": "Built Spinning Hut.", "kind": "construction", "time": 0 },
+      {
+        "message": "Started spinning: paid 8 fibre for 4 yarn.",
+        "kind": "construction",
+        "time": 21
+      },
+      {
+        "message": "A new worker joined the camp.",
+        "kind": "milestone",
+        "time": 45
+      },
+      { "message": "Made 4 yarn.", "kind": "construction", "time": 46 },
+      { "message": "Discovered Loom Weaving.", "kind": "upgrade", "time": 46 },
+      {
+        "message": "Discovered Spindle Whorls.",
+        "kind": "upgrade",
+        "time": 46
+      },
+      { "message": "Built Loom.", "kind": "construction", "time": 46 },
+      { "message": "Built Loom.", "kind": "construction", "time": 46 },
+      {
+        "message": "Started weaving: paid 4 yarn for 4 cloth.",
+        "kind": "construction",
+        "time": 46
+      },
+      { "message": "Made 4 cloth.", "kind": "construction", "time": 66 },
+      { "message": "Discovered Loom Weights.", "kind": "upgrade", "time": 66 },
+      {
+        "message": "Started spinning: paid 8 fibre for 4 yarn.",
+        "kind": "construction",
+        "time": 66
+      },
+      { "message": "Made 4 yarn.", "kind": "construction", "time": 76 },
+      {
+        "message": "Started weaving: paid 4 yarn for 4 cloth.",
+        "kind": "construction",
+        "time": 76
+      },
+      {
+        "message": "A new worker joined the camp.",
+        "kind": "milestone",
+        "time": 90
+      },
+      {
+        "message": "Wood after the wind. +8 wood.",
+        "kind": "habitat",
+        "time": 90
+      },
+      { "message": "Made 4 cloth.", "kind": "construction", "time": 91 },
+      { "message": "Discovered Tailoring.", "kind": "upgrade", "time": 91 },
+      { "message": "Built Field Shelter.", "kind": "construction", "time": 91 },
+      {
+        "message": "Started spinning: paid 8 fibre for 4 yarn.",
+        "kind": "construction",
+        "time": 91
+      },
+      { "message": "Made 4 yarn.", "kind": "construction", "time": 101 },
+      {
+        "message": "Started weaving: paid 4 yarn for 4 cloth.",
+        "kind": "construction",
+        "time": 101
+      },
+      { "message": "Made 4 cloth.", "kind": "construction", "time": 116 },
+      { "message": "Discovered Pack Making.", "kind": "upgrade", "time": 120 },
+      {
+        "message": "Built Pack Workshop.",
+        "kind": "construction",
+        "time": 120
+      },
+      {
+        "message": "A new worker joined the camp.",
+        "kind": "milestone",
+        "time": 135
+      },
+      {
+        "message": "Started spinning: paid 40 fibre for 20 yarn.",
+        "kind": "construction",
+        "time": 160
+      }
+    ],
+    "worldEvents": {
+      "version": 1,
+      "rng": 2210651655,
+      "untilMs": 15000,
+      "last": "human.fallen_bough",
+      "sequence": 1,
+      "pending": null,
+      "resolved": {}
+    },
+    "textileWork": {
+      "version": 1,
+      "kind": "spinning",
+      "batches": 5,
+      "inputPaid": 40,
+      "output": 20,
+      "workLeft": 100
+    }
+  },
+  "note": "Disposable mature-village checkpoint; no claim of owner enjoyment or fresh-start timing."
+}

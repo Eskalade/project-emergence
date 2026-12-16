@@ -1,3 +1,4 @@
+import { TextilePanel } from './TextilePanel';
 import { FloatingInspector } from './FloatingInspector';
 import { campEvents } from '../content/campEvents';
 import {
@@ -29,6 +30,8 @@ import {
   campSupply,
   campProductivity,
   campStock,
+  assignedWorkers,
+  textileCrew,
   kilnCrew,
   firingPreview,
   startFiring,
@@ -100,6 +103,28 @@ export function SettlementView({
     camp.firing
   )
     visibleResources.push('bricks');
+  if (
+    camp.discoveries['human.fibre_processing'] ||
+    campStock(camp, 'fibre') > 0
+  )
+    visibleResources.push('fibre');
+  if (camp.discoveries['human.hand_spinning'] || campStock(camp, 'yarn') > 0)
+    visibleResources.push('yarn');
+  if (camp.discoveries['human.loom_weaving'] || campStock(camp, 'cloth') > 0)
+    visibleResources.push('cloth');
+  const textileLabel = (id: 'yarn' | 'cloth') =>
+    camp.textileWork &&
+    camp.textileWork.kind === (id === 'yarn' ? 'spinning' : 'weaving')
+      ? camp.textileWork.workLeft === 0
+        ? 'Ready'
+        : textileCrew(camp) > 0 && supply.fulfillment > 0
+          ? id === 'yarn'
+            ? 'Spinning'
+            : 'Weaving'
+          : 'Paused'
+      : id === 'yarn'
+        ? 'Made by Spinners'
+        : 'Made by Weavers';
   const built = campBuildings.filter(
     (b) =>
       b.maxCount !== undefined && (camp.buildings[b.id] ?? 0) >= b.maxCount,
@@ -370,7 +395,9 @@ export function SettlementView({
                               ? 'Firing'
                               : 'Paused'
                           : 'Made in Kilns'
-                        : rate(rates[id])}
+                        : id === 'yarn' || id === 'cloth'
+                          ? textileLabel(id)
+                          : rate(rates[id])}
                   </small>
                 </summary>
                 <p>
@@ -382,7 +409,9 @@ export function SettlementView({
                     ? `Food work +${n(supply.food)}/s · Food demand −${n(supply.demand)}/s`
                     : id === 'bricks'
                       ? 'Fuel is paid when firing starts.'
-                      : `Production +${n(supply[id])}/s · ${Math.round(supply.fulfillment * 100)}% fed`}
+                      : id === 'yarn' || id === 'cloth'
+                        ? 'Materials are paid when work starts.'
+                        : `Production +${n(supply[id])}/s · ${Math.round(supply.fulfillment * 100)}% fed`}
                 </p>
               </details>
             </li>
@@ -430,7 +459,7 @@ export function SettlementView({
                     <span>{job.name}</span>
                     <button
                       aria-label={`Decrease ${job.name}`}
-                      disabled={camp.workers[job.id] === 0}
+                      disabled={assignedWorkers(camp, job.id) === 0}
                       onClick={() => update((c) => assignWorker(c, job.id, -1))}
                     >
                       −
@@ -438,16 +467,18 @@ export function SettlementView({
                     <strong
                       aria-label={
                         limited
-                          ? `${camp.workers[job.id]} of ${slots} slots`
+                          ? `${assignedWorkers(camp, job.id)} of ${slots} slots`
                           : undefined
                       }
                     >
-                      {camp.workers[job.id]}
+                      {assignedWorkers(camp, job.id)}
                       {limited ? `/${slots}` : ''}
                     </strong>
                     <button
                       aria-label={`Increase ${job.name}`}
-                      disabled={free === 0 || camp.workers[job.id] >= slots}
+                      disabled={
+                        free === 0 || assignedWorkers(camp, job.id) >= slots
+                      }
                       onClick={() => update((c) => assignWorker(c, job.id, 1))}
                     >
                       +
@@ -459,7 +490,7 @@ export function SettlementView({
           {campJobs.some(
             (job) =>
               workerSlots(camp, job.id) > 0 &&
-              camp.workers[job.id] > workerSlots(camp, job.id),
+              assignedWorkers(camp, job.id) > workerSlots(camp, job.id),
           ) && (
             <p className="hint">
               Saved assignments above job capacity are retained. Only staffed
@@ -563,6 +594,7 @@ export function SettlementView({
             )}
           </section>
         )}
+        <TextilePanel camp={camp} update={update} />
         <section aria-labelledby="camp-buildings">
           <h3 id="camp-buildings">Buildings</h3>
           <ul className="structures">{renderBuildings(choices)}</ul>
@@ -582,21 +614,26 @@ export function SettlementView({
             <ul className="structures">
               {research.filter((d) => !d.branch).map(discoveryButton)}
             </ul>
-            {['Tools', 'Food', 'Containers', 'Knowledge', 'Construction'].map(
-              (branch) => {
-                const entries = research.filter((d) => d.branch === branch);
-                return (
-                  entries.length > 0 && (
-                    <div key={branch} className="research-branch">
-                      <h4>{branch}</h4>
-                      <ul className="structures">
-                        {entries.map(discoveryButton)}
-                      </ul>
-                    </div>
-                  )
-                );
-              },
-            )}
+            {[
+              'Tools',
+              'Food',
+              'Containers',
+              'Knowledge',
+              'Construction',
+              'Textiles',
+            ].map((branch) => {
+              const entries = research.filter((d) => d.branch === branch);
+              return (
+                entries.length > 0 && (
+                  <div key={branch} className="research-branch">
+                    <h4>{branch}</h4>
+                    <ul className="structures">
+                      {entries.map(discoveryButton)}
+                    </ul>
+                  </div>
+                )
+              );
+            })}
             {research.length === 0 &&
               !camp.settlementProgress?.villageEstablished && (
                 <p className="hint">
