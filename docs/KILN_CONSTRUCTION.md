@@ -1,199 +1,98 @@
-# Current status
+# D51: kiln firing and brick construction
 
-Updated: 17 December 2026.
+## Task and current state
 
-## Current instruction and entry point
+Task: add a manual material-production choice and connected construction after the D50 village techniques. Backlog: D50 material-process roadmap and D51 continued-code request. Approved by the owner's D50/D51 direction; the particular content and coefficients are implementation-selected, provisional balance.
 
-D51 continuation: tooltip fix is merged as PR19/main d7739ac after CI49847582546 passed on6884fd9, and local4173 was rebuilt. Current work is [kiln construction](KILN_CONSTRUCTION.md), branch codex/kiln-construction based on that merge. Six techniques, four repeatable buildings, paid saved manufacturing with a genuine Study-time tradeoff and experience-revealed Masonry continue D50’s human-era depth. Preserve optional save fields, exact payments and active-only time; no deployment/human learner/dependency.
+The game implementation is merged in PR20 (main4a15573), following the nearby-cost fix in PR19. Final application head ef6080a passed CI49886919576. This guide restores the implementation contract after a documentation update accidentally replaced it with status text. The correction changes no game code.
 
-D51 current: owner requests nearby Evolve-style costs/minimal effects, then continued content. [Nearby costs](NEARBY_COSTS.md) is the UI task brief and source review. Branch codex/nearby-costs from main63c29c5; no balance/save changes or deployment. D50 is merged in PR18. Subsequent material-production content follows after this fix.
+Acceptance: exact prepaid fuel; saved active-only work; a real research/labour tradeoff; no duplicated or lost output; repeatable brick-funded buildings; meaningful experience reveals; unchanged older campaigns/models; accurate nearby costs and browser evidence.
 
-D50 current task: owner confirms deep, expanding human technologies, uncapped repeatable economic structures and a civilisation that remembers how it learned. [Remembering village](REMEMBERING_VILLAGE.md) contains the brief, current mechanics, pinned Evolve system inspection, historical sources and future content roadmap. This supersedes D49’s three-Hearth cap and future-only content boundary. Work is isolated on codex/remembering-village from main29edb33. No deployment, human learner or new dependency. Existing campaigns, biological models and no-offline behavior remain preserved.
+Out of scope: separate Clay currency, new job categories, automatic research/construction, human learning, seasons, dependencies, prestige and deployment. Touch points: typed settlement content, pure settlement kernel, optional campaign fields, compact controls/dashboard, unit/browser evidence and context.
 
-D49 implemented locally: owner playtest feels good; research differentiation/Evolve events/AI development guidance, implement clear Full storage feedback, bounded repeatable Hearth capacity, and first varied settlement events. Preserve existing saves, manual economy, active-only time and biological models. Branch codex/living-settlement from537e944. Acceptance: truthful cap display; escalating staffed Hearths; deterministic saved bounded events without duplicate rewards; real browser/unit checks and evidence-backed future technology proposal. No deployment, human learner or speculative later-era implementation. [Living settlement contract](LIVING_SETTLEMENT.md) and [research/proposals](DESIGN_RESEARCH.md) are the entry point.
+## What the player does
 
-D48 / S6 technical pass implemented: playtest opening pacing/clarity, reproduce and fix misleading guide states, measure both routes, preserve saves. Branch codex/s6-playtest from d2453d8. Touch points: settlement guide/inspector, browser regressions, evidence/context. Acceptance: guides target available meaningful actions; waits are interpretable; baseline routes and saves remain valid. No new era, learner, dependency or deployment. Owner reports not having played the new settlement yet; owner comprehension/enjoyment remain open. Final local checks pass162 units and47 browser journeys. See S6_PLAYTEST.
+1. Discover Moulded Bricks, then build Kilns and assign Study workers.
+2. Choose4,20 or100 Bricks and explicitly pay the displayed Wood fuel cost.
+3. Assigned Study workers up to the Kiln count tend that job, temporarily forgoing their Knowledge output. Spare Study workers continue researching and can support Apprenticeship. Worker assignments do not move automatically.
+4. Releasing workers or losing food fulfillment slows/pauses the paid job safely. More Kilns help only with available assigned labour. The UI previews the current wait and research tradeoff before payment.
+5. A completed, credited batch reveals Masonry. Stored gifts/imported Bricks alone do not establish that practical experience.
+6. Spend Bricks on housing, material storage and Libraries; choose between more production infrastructure and continued research.
 
-S5 merged in PR #15 / D47: saved contextual tutorial. Acceptance: current-state prompts, skip/replay persistence, advanced/out-of-order imports, temporary scarcity guidance and existing-save preservation. Touch points: additive campaign fields, guide UI, browser tests/context. Branch codex/s5-tutorial from4071f89. No economy tuning, human learning or deployment. Final local code check passed162 units; Chromium44/44 passed in29.7s. Remote PR lookup failed with a connection reset.
+There is one chosen job at a time. No recurring unattended fuel drain, automatic purchases or offline work. The temporary unstarted batch selection resets to the smallest choice on reload; an already paid job retains its batch size and exact progress.
 
-**D46 S4 implemented locally:** [practical discoveries contract and evidence](S4_DISCOVERIES.md) covers Hearth/Observer, Knowledge, five paid discoveries, Stone Camp/Farm/Workshop/Granary/Meeting Hall, specialist capacity and permanent village progress. Old schema2 camps remain valid; original biological data/models remain separate. D21 exact-head CI/merge is the final gate; no deployment authorised.
+## Firing rules
 
-Task brief: S4, approved by the current owner request/D46. Acceptance: staffed Knowledge, player-paid discoveries and building capabilities, conserved specialist workers, truthful capped rates/shortage recovery, saved reveal/production/village progress, old campaign lifecycle/model preservation and both food-first and knowledge-first routes. Touch points: settlement content/kernel/view/styles, additive campaign validation, unit/browser tests and context. Out of scope: S5 saved tutorial, later eras, human learning, offline progress, deployment and dependencies. Branch `codex/s4-discoveries`, based on S3 merge `1afec69`.
+| Per batch     | Base              | After Insulated Kilns |
+| ------------- | ----------------- | --------------------- |
+| Output        | 4 Bricks          | 4 Bricks              |
+| Upfront fuel  | 6 Wood            | 4 Wood                |
+| Work required | 30 worker-seconds | 24 worker-seconds     |
 
-**D45 S3 merged in PR #13 (`1afec69`) after exact-head CI:** [settlement contract and evidence](S3_SETTLEMENT.md) covers Food/Wood/People, Shelter/Wood Camp, whole-worker assignment, housing-gated arrivals, storage and recoverable shortages. Existing full-campaign saves and legacy learning remain preserved. Only the active visible chapter advances; no offline rewards. Local checks pass153 unit and36 browser tests. S4 is now authorised separately under D46; human learning and deployment remain outside scope.
+Choose1/5/25 batches. Shared Measures discounts buildings, not this fuel recipe. Requirements are captured when starting, so buying insulation does not rewrite a paid job. One fed tender contributes one second of work per active second; ordinary food fulfillment throttles work. Simulation resolution remains250ms.
 
-**D44 S2 implemented:** [short origins contract](S2_ORIGINS.md) describes the three investments, compact controls, lineage bridge, scoped recovery and old-save profiles. Fresh scripted route reaches the saved human foundation in71.5 active seconds; human simulation is still S3. Existing schema1/pre-S2 schema2 content is preserved as legacy, with protected raw originals. No deployment authorised.
+The camp has accessible clay modelled without a separate stock; Wood pays for fuel. Stone is not converted into brick. Tending uses existing Study assignments as temporarily reassigned practical specialists, rather than introducing another job category. While tending, those workers neither generate Study Knowledge nor sustain Apprenticeship; spare scholars still do.
 
-**D43 S1 implemented:** schema1→2 campaign migration, protected originals, full save lifecycle and explicit repeat-safe human-camp transition. [S1 contract and recovery notes](S1_CAMPAIGN.md) describe keys, invariants and limits. Final local full check passed139 unit tests; browser verification is recorded in Handoff. Remote CI/merge outcome is tracked in the PR and git history. No deployment authorised. S2's evolution presentation and S3's human gameplay are not part of this package.
+A new job requires capacity for its whole output. If capacity disappears later, finished goods remain in the ready job until space returns. Tenders resume research while it waits. An active simulation step then credits the output exactly once and clears the job. Earlier over-cap holdings are never clamped away. `campRates` excludes these discrete completions; the dashboard says Firing, Paused, Ready or Made in Kilns instead of suggesting continuous Brick production.
 
-**D42 planning checkpoint — S1 subsequently authorised by D43:** [Short origins and first settlement plan](SETTLEMENT_PLAN.md) defines a three-structure biological prologue, one-time human transition, eight proposed buildings, five practical discoveries, tutorial states, balance worksheet, legacy-save preservation and S1–S6 implementation briefs. Costs/timing/mechanics remain proposed and untested. Review this plan before implementing older opening/expedition tutorial proposals.
+## Connected technologies
 
-**D41 current direction:** most play belongs in human civilisation, building construction and gradual science discovery. Biology becomes a short prologue; exact cuts/timing remain proposals. Define the reduced opening and first settlement loop before implementing a tutorial for all current expedition systems. DESIGN/BACKLOG and EVOLVE_UI_REVIEW reflect this change; no application content has been removed.
+All follow the established village and remain explicit Knowledge purchases. Dependencies are gameplay sequencing, not universal historical chronology.
 
-**D40 current review:** owner feedback says expeditions are too complex and the interface too wordy. [Evolve comparison and proposed tutorial/UI package](EVOLVE_UI_REVIEW.md) records live opening observations, pinned upstream code and player-feedback limits. Research complete; no application changes. Next is a human-focused campaign outline, then a focused presentation/onboarding pass.
+| Technique         | Knowledge | Prerequisites                                                     | Effect                                               |
+| ----------------- | --------- | ----------------------------------------------------------------- | ---------------------------------------------------- |
+| Moulded Bricks    | 24        | Controlled Firing + Shared Measures                               | Kilns and firing; finish a batch to reveal Masonry   |
+| Masonry           | 36        | Moulded Bricks + Timber Joinery +4 actually fired/credited Bricks | Brick Houses                                         |
+| Storehouse Design | 32        | Moulded Bricks + Basketry                                         | Storehouses                                          |
+| Scribe Training   | 40        | Written Records + Moulded Bricks                                  | Libraries                                            |
+| Insulated Kilns   | 44        | Masonry + Pottery Vessels                                         | Future jobs use4 Wood and24 worker-seconds per batch |
+| Bonded Brickwork  | 50        | Masonry + Shared Measures                                         | Existing and future Brick Houses house8 instead of6  |
 
-**D39 reset release:** merged in PR #10 (`385703b`); reset implementation is deployed. Its final release report remains preserved locally in commit `d596102` on `codex/reset-release-report` after the previous connection failure; do not discard that work.
+The six techniques cost226 Knowledge in total. Their discovery records retain actual active time, population and productive work context, including kiln tenders where relevant. No human learner or training-data sufficiency is claimed.
 
-**D38 authorises committing P7, merging all accumulated work into main after exact-head CI, and deploying GitHub Pages.** Completed: P7 and the full accumulated history merged in PR #8 after exact-head CI. GitHub Pages is deployed and live-tested. See [release evidence](RELEASE_2026-12-15.md).
+## Repeatable construction
 
-**P7/D37 is merged and published**, preserving checkpoint c1f8810. Read [P7_PLAYTEST](P7_PLAYTEST.md): actual manual/fixed/learned UI routes, truthful guidance, compact controls, trial/investment clarity and a same-policy adoption-history fix. Economy, training, scoring, content and adoption thresholds remain unchanged. Owner fun/pacing feedback and the expansion gate remain pending; no new habitat/era is selected.
+Base prices below precede count growth and Shared Measures. All Wood/Stone/Brick components are paid atomically. Ordinary price growth is1.15 per copy; Shared Measures multiplies each component by0.8 before rounding up.
 
-**D35 learning repair is merged and published.** Read [LEARNING_FIX_PLAN](LEARNING_FIX_PLAN.md) and [LEARNING_RESULTS](LEARNING_RESULTS.md). Fresh protocol3 qualifies sustainable, real-opening and lagoon policies under unchanged adoption checks. Scarce, ample and energy-starved membrane-only candidates remain rejected. Preserve P1–P6 and D29: no offline/hidden/suspended production or training. v3 final IDs190000–190011 are now known; reserve another holdout before further behavior tuning.
+| Building    | Wood | Stone | Bricks | Effect                                                      |
+| ----------- | ---- | ----- | ------ | ----------------------------------------------------------- |
+| Kiln        | 24   | 16    | 0      | One simultaneous tending place; needs assigned Study labour |
+| Brick House | 6    | 4     | 8      | +6 housing, or8 with Bonded Brickwork                       |
+| Storehouse  | 8    | 0     | 12     | Wood/Stone/Brick storage×1.4 per copy                       |
+| Library     | 16   | 0     | 12     | +2 Study slots and75 Knowledge storage per copy             |
 
-## P7 current outcome
+Brick capacity starts40 and shares Storeyard/Storehouse/container multipliers. Existing Hearths, Workshops, Granaries and Wood Camps remain repeatable. Meeting Hall remains a singular milestone. Numeric accounting retains the existing safe-number limit; there is no authored three-copy ceiling.
 
-- Observed and corrected a false biomass-stall objective despite~9.96 biomass remaining and ongoing growth. Added state-derived guidance/jump links, full-operation supply diagnostics, visible prices/deficits, construction before habitat and no forced-open fresh inspector. First structure moved73px higher on desktop.
-- Team/actions/status precede optional goals/reserves and survey details. Current-phase survey opportunities and an explicit learned decision countdown explain what the team is doing. Lagoon funding previews actual remaining stocks and warns about crossing protected expedition reserves; purchases remain player-controlled.
-- Trial summaries show practical results and readable rejection causes, with every original controller/score/raw reason/exact check preserved in details. Already-controlling adoption is disabled. A failing regression reproduced duplicate/same-policy adoption overwriting its manual fallback; bookkeeping now preserves manual takeover and distinct previous-policy history without changing learned actions/qualification.
-- Clean disposable browser routes reach the lagoon at~67.5 manual /110.5 fixed /110.5 learned accelerated active seconds, unchanged by this presentation pass; counted actions remain7/7/10. Learned trials passed with~3.3–3.8s local worker time while the test clock was held. These are scripted observations with different investment timing, not human speed/fun measurements or a fresh learning holdout.
-- Full checks pass126 unit tests, lint, types/build and global formatting; final browser/visual/link results are in Handoff. Prior checkpoint images are preserved. No user save was overwritten, no offline progress/dependencies/new content added, and no owner enjoyment claim is made.
+Housing research applies its retrofit above the current recorded housing floor, so a larger legacy/imported housing value cannot swallow the promised improvement. It never grants population or duplicate research benefits.
 
-## Complete checkpoint — D36
+## Save and engine contract
 
-Task: commit all accumulated project changes and report overall progress. Approved by the owner's current commit-everything request. Touch points: accumulated P1–P6/D35 source, tests, context, scripts, raw evidence and design artifacts. Acceptance: full local checks, complete staged review, a verified local commit and clean working tree. Publishing/merging/deployment are outside this request.
+Schema2 adds optional `human.resources.bricks`, `human.produced.bricks` and `human.firing`. Absent Brick values read as zero; old camps are not rewritten on render/load. Zero-cost Brick components never fabricate a Brick stock during unrelated purchases.
 
-The checkpoint includes the previously untracked mockups, gameplay screenshots, archived v2 sources and v2/v3 experiment evidence. Both mockup HTML files are now formatted, resolving the prior global formatting blocker. The fresh `npm run check` passes all formatting/lint/type checks,119 unit tests and production build. Browser checks are recorded in Handoff. No learning behavior, scoring or adoption gate was retuned for this checkpoint.
+Version1 firing stores `batches`, `output`, `workLeft` and `woodPaid`. Validation requires1/5/25 batches, four output per batch, finite nonnegative remaining work within30 seconds per batch, and recorded fuel of4 or6 Wood per batch. Nonfinite/negative stock and malformed metadata are rejected by the canonical save loader. Output credited from this process alone increments the optional actual-fired counter; gifts/stored imports do not.
 
-## D35 changes and current outcome
+`advanceCamp` runs regular production, then firing, then events for each explicit250ms step. Firing uses that step's prior workforce/food fulfillment. `studyWorkers` subtracts tending labour from research; `kilnCrew` releases it once the job is ready. Pausing, export, reload, import, earlier chapters and hidden/offline time retain the paid job without wall-clock advancement. The biological colony, saved models and adoption checks remain unchanged.
 
-- Diagnosed coarse stock-bin aliasing and fragmented learning. Replaced current experiment training with seven-parameter episodic policy search using actual stocks/current tide and survey need. Initial preferences are phase-neutral; entire experienced episodes fit reserve preferences. Training honors no-survey-loss then unchanged score. Authored structure/guard and learned numeric values are distinguished.
-- Exactly1,000 episodes,10 cross-entropy generations,25 candidates on four common worlds per generation. 40 unique training starts reused for fair comparisons; no seed/future schedule is observed by the deployed policy. Full-episode versus immediate-only development ablation and alternate training seeds retained. Performance/safety gate margins, baseline, scoring,15s dwell and quarter-second accounting are unchanged.
-- New final gains: sustainable12.03%, real opening12.34%, lagoon50.45% versus strong fixed; all pass complete paired qualification. Scarce improves score7.57% but misses one survey and fails; ample gains4.11% and fails; membrane-only remains unsustainable. Same-structure neutral sustainable232.85 versus trained246.59 demonstrates5.90% training benefit; do not attribute all fixed-relative gains to learning. Real-opening/lagoon neutral controls already explain much of their gains.
-- Rehearsal v3 preserves v1/v2 artifacts, deterministic mid-candidate/generation checkpoints, worker pause/resume/discard and hidden pause. Main saves preserve v2 models and safely pause stale context after rule changes. v3 evidence binds actual experiences,10 fit updates, parameters and full-episode objective; no invented table-update count. Current learned preferences are inspectable. Explicit adoption/manual takeover/reversion/context fallback remain intact.
-- Actual measured qualified model is used in live/trial accounting equivalence and browser adoption/reload/manual-control checks; synthetic gate tests remain separately labelled. A newly opened learned-habits table initially overflowed narrow screens; scoped header wrapping fixes it without changing learning behavior. No final data was used for retuning.
-- Current validation:119/119 unit tests, ESLint, strict types and production build passed. Final18/18 Chromium journeys passed, including the actual qualified-model adoption/reload/takeover flow. Phone screenshot inspected;320px/390px overflow checks pass. Scoped formatting,78 local documentation targets and diff checks pass. No owner fun/pacing claim or remote CI/merge/deployment claim.
+Primary files: [content](../src/content/settlement.ts), [kernel](../src/engine/settlement.ts), [validation](../src/engine/campaign.ts), [view](../src/ui/SettlementView.tsx), [pure regressions](../src/engine/firing.test.ts) and [browser journey](../tests/e2e/kiln.spec.ts).
 
-## P6 historical changes and outcome
+## Historical sources and simplifications
 
-- Implemented paid tide-specific surveys with capped partial progress, one-time discovery logs, and a manual atomic 80 nutrient / 40 energy / 5 biomass sheltered-lagoon project. Lagoon unlocks a reversible location choice: steadier gathering/cheaper exploration versus the shallows' higher peak insight. Basic exploration remains unchanged and cannot earn surveys. No reset, automatic purchase or trial-to-live payout.
-- Version 2 learning uses 15-second actions, previous-action/survey observations, switching cost and a separate authored conservative supply budget. Live fixed control now prioritizes unfinished funded surveys; the original fixed controller remains a diagnostic. Actual learned values and deterministic safeguards are clearly distinguished.
-- Removed redundant per-tick/per-episode deep copies; isolated same-v1 CPU measurement improved training from 5,178 to 1,478 ms with identical development score. New module worker handles 1,000 rehearsals and nine-controller matched evaluation, acknowledged pause/resume/discard, bounded checkpoints and no hidden catch-up. Old v1 rehearsal data is preserved under its own key. Main saves keep legacy habitat metrics and initialize new survey progress safely.
-- Implemented strict model/evidence validation, ruleset/build/settings/population/supply checks, frozen explicit adoption, immediate manual override, safe context-change fallback with event log, and reversion. Established-model evaluation replays the actual quarter-second live runtime, including population-triggered fallback. Synthetic positive-path tests verify deployment plumbing only, not a successful candidate.
-- Fresh final IDs 90000–90011 were reserved before tuning. All reference candidates fail: scarce candidate score 140.92 vs survey-aware fixed 143.45, no interruptions, 16 vs 24.17 switches; ample score 209.23 vs 218.67; membrane-only also fails supplies/surveys. Adoption stays disabled for these candidates. Raw paired outcomes and development-only gamma-zero ablation are in [evidence](evidence/P6-results.json). Full learners modestly beat their myopic ablations in two fixtures but still lose to competent fixed/fallback control. Do not claim useful learned superiority.
-- Real-opening engine journey reaches all surveys and funds the lagoon after player-directed gathering and an Energy Ribosome purchase. Browser checks cover survey completion/project payment, save/reload/location choice, mobile width, actual worker isolation, pause/reload/report, hidden pause with explicit return resume, retained v1 artifact and manual controls during training. Owner enjoyment/full-opening pacing remains unverified.
-- Final verification: 117/117 unit tests, ESLint, strict types/build and 17/17 Chromium journeys passed on the completed P6 source/build. The earlier full `npm run check` stopped solely on the same two pre-existing untracked mockup HTML formatting issues; artifacts preserved. No CI/merge/deployment claim.
+- [Encyclopaedia Iranica: Brick](https://www.iranicaonline.org/articles/brick-blocks-of-tempered-mud/) describes moulded tempered earth, sun-dried versus kiln-fired bricks and regional construction. Its Mesopotamian and Iranian examples have different timings; do not treat this game's sequence as a worldwide timeline.
+- [Ashmolean: firing processes](https://islamicceramics.ashmolean.org/Technology/firing.htm) explains lasting physical/chemical clay changes and the importance of fuel, loading and airflow. It supports the mechanism, not the game's exact fuel/time savings.
+- [French Ministry of Culture: brick glossary](https://archeologie.culture.gouv.fr/khorsabad/en/glossary/brick) distinguishes sun-dried and fired Mesopotamian bricks. Its search excerpt was available; opening the full page required JavaScript/cookies. Iranica and Ashmolean were read directly.
 
-## P5 historical changes and verification
+Local untracked clay, prepaid Wood, Study-worker tending, universal storage multiplication, fixed housing, insulation savings and compressed time are game abstractions. The Library's brick cost is a construction choice, not a claim that writing depends on fired bricks.
 
-- Implemented pure local tabular Q-learning with genuine experienced updates, delayed next-state value, seeded exploration, sparse visit counts and a labelled competent fixed fallback. Version 1 uses visible tide/countdown and surplus bins; no future seed/schedule observation or external AI call.
-- Rehearsals use a frozen colony through the same quarter-second kernel. Independent training/development/final-holdout scenarios, fixed snapshots per paired controller, frozen evaluation with no RNG/exploration updates, raw metrics and a gamma-zero ablation. Seven controllers now include legacy basic exploration as a whole-economy diagnostic.
-- Added a collapsed Learning experiment panel under Tidal Shallows. Assign a team and start it; training runs in short scheduled batches while the live colony remains manual/fixed. Pause/reload resumes the saved job; hidden/closed time does not train. No resources, milestones, history, policy adoption or random-state mutation leaks into live state.
-- Rehearsal artifact uses separate versioned storage with bounded validation and snapshot fingerprint; checkpoints every ten episodes and on pause/lifecycle boundaries. Main game save schema/IDs remain unchanged. Goal/build/team/limit/allocation/whole-population-band changes flag stale evidence. Frozen comparisons can be recomputed after reload; this is not a fresh independent sample.
-- Actual temporal learning: full learner beats its immediate-only ablation on development score (113.69 vs 98.00). Reference held-out insight 114.40 vs fixed 108.37 (+5.56%, 11/12 pair wins); interruptions 2.80 vs 0; switches 42.67 vs 19.25. Candidate fails preset reliability/score gate. No adoption control exists. Early coarse-state/short-budget failures are documented rather than hidden.
-- Fun assessment is intentionally not a pass claim: switching is excessive, construction buffers shrink, and legacy exploration earns 122.50 insight free on the reference fixture. D33 accepts unique expedition discovery/progression as the next solution; its exact payoff is not implemented. Do not weaken the basic route or buff internal rewards to fake value.
-- Actual opening snapshot can pass the relative comparison while still being unsustainable from base upkeep; the lab warns about below-reserve ending stocks and missing infrastructure. A gather → build converter → explore browser play-through confirms construction remains a meaningful player decision. Results differ by snapshot; no universal policy superiority is claimed.
-- Validation so far: 108/108 unit tests passed, including aggregation/idempotence, historical-metric isolation and delayed-credit comparisons. ESLint/types/build and 15/15 Chromium journeys passed; the final build and 15/15 browser rerun also passed. Lab screenshots inspected on desktop/phone; one local complete rehearsal/report took ~5.9 seconds, no page errors. No owner playtest/enjoyment claim. Full lab browser journeys varied from about 6.5s to 58.3s locally (including pause/reload/evaluation), so portable latency is not established.
+## Verification and evidence
 
-## P4 changes and verification
+At application head ef6080a: `npm run check` passed formatting/lint/strict types,185 unit tests and production build. Full production-build Chromium54/54 passed locally in34.1s on isolated4184; exact-head CI49886919576 passed. The unchanged biological learning worker's SHA256 matches the preceding release.
 
-- Added typed Tidal Shallows content and a pure habitat engine. Entry is opt-in after a Protective Membrane; old saves without habitat retain their previous economy. Default seed 271828 gives a repeatable 105s active-play tide cycle (35 incoming / 30 calm / 40 receding). Phase/countdown/cue are visible.
-- Explicit team up to four, drawn from unassigned population; conservation enforced in manual allocation, Auto-assign, habitat configuration and save validation. Delegated members still incur upkeep but cannot also contribute unassigned growth. Team reduction releases members without moving other allocations.
-- Manual Gather/Split/Explore; paid exploration scales both costs and discovery when supply is limited. Base colony claims precede expedition spending. Protected nutrient/energy floors apply to optional expeditions, not colony upkeep/player purchases. Same-step gathering cannot finance exploration before its output arrives. No deaths or destructive scarcity mechanic added.
-- Three fixed-rule goals reconsider every five seconds. Goal/team/reserve edits reconsider immediately; manual action buttons override fixed mode. The UI displays action/reason, current yields/costs, team metrics and rule-based/nonlearning label. Learning settings/Q tables/training remain absent.
-- Habitat clock, seed, mode/action, limits, metrics and interruption status persist with schema-1 saves; invalid fields/team over-allocation are rejected atomically. Bounded activity log includes phase and interruption changes. Resource net rates include actual team effects. Tiny nonzero resource rates now retain precision instead of rendering as signed zero.
-- Diagnostic low-supply three-cycle results and an ample-supply early-discovery test demonstrate different useful outcomes. Steady outperforms discovery-first in the low-supply fixture; discovery-first earns earlier insight when starting rich. This is not full game balance or proof of fun. Legacy free explorers are deliberately unchanged; resolve their progression relationship before claiming whole-economy strategy balance or shipping learning.
-- Science note added to RESEARCH from NOAA tide-pool material; phase lengths, resource yields, reserve budget and centralized rules are game simplifications, not measured microbial mechanisms.
-- Verification so far: 101/101 unit tests, lint, types and build pass; 14/14 browser journeys pass including habitat entry, team conservation, fixed/manual override, reload and 320px/390px layout. Desktop and phone screenshots inspected with no browser page errors. The final display-precision refinement was rechecked with the same 101 unit and 14 browser tests passing.
-- `npm run check` rerun: exits 1 at Prettier due to the same two pre-existing untracked mockup files under output/interface-concept. They remain untouched. Scoped checks validate source/tests/context separately; no full-check or CI success claimed.
+Eight new pure cases cover fuel/duplicate/invalid starts, actual research loss, spare scholars, paused work, partition/save equivalence, captured insulation requirements, retained ready output, atomic purchases, housing retrofits, experience reveals and malformed records. The browser route buys all six techniques, fires40 Bricks, constructs a House/Library/Storehouse, pauses/releases labour, hides120 seconds without advancement, and exports/reloads/imports an active paid job. Existing opening, save/model, tooltip, keyboard and touch journeys pass.
 
-## P3 changes and verification
+A final navigation regression was reproduced and fixed: a pinned portal in the preserved colony must follow the Structures tab's visibility. The original purchase/close assertions remain, with added hiding and retained-pin-on-return checks.
 
-- Replaced oversized shell/placeholder navigation with a compact top bar and meaningful Structures, Policies, Upgrades and Overview views. Resources and activity stay alongside all views; simulation ownership remains mounted.
-- Compact structure purchase buttons expose count, base yields and blocked reason. A docked inspector supports hover/focus, pin/unpin, Close/Escape, and explicit locked-action inspection. Coarse-pointer taps inspect without buying; the inspector has a separate Build button. Purchase previews use the current engine and active modifiers; no sample mockup balance is shipped.
-- Persistent resource dashboard includes native expandable explanations of owned-structure contribution, population/allocation remainder and actual net rate. Advanced assignment preferences are collapsed by default.
-- Right sidebar holds the objective and chronological activity log. A maximum of 60 records persist in the economy, tagged by colony time/category. Purchases, policy/upgrade unlocks and new milestones are recorded. Old milestone booleans remain unlock authority and appear as earlier history with unknown time rather than fabricated dates.
-- Added optional validated simulationSeconds/history fields without changing existing IDs or schema-1 compatibility. Saves/imports/recovery preserve chronology; no wall-clock payout is introduced.
-- Desktop and 390px screenshots inspected. Tightened oversized structure tiles; 320px/390px browser layout checks find no horizontal overflow. Reduced-motion and keyboard focus styles retained. Existing research placeholder removed from navigation until meaningful research exists; full cell-to-space journey retained in Overview.
-- Checks so far: 94/94 unit tests passed; ESLint, strict types and production build passed; 12/12 Chromium journeys passed. Final Chromium suite passed 13/13 including touch inspect-before-build. Scoped Prettier, 37 local documentation link targets and git diff checks passed.
+[Raw checkpoint actions/state](../output/kiln-construction/observations.json) and [desktop](../output/kiln-construction/production-desktop.png)/[phone](../output/kiln-construction/production-phone.png) captures are retained. The scripted post-D50 checkpoint starts with100 Knowledge and an established workforce; its last new technique is reached at171 active seconds, including10 deliberately paused active seconds. These are not fresh-start durations or evidence of owner enjoyment. Balance remains provisional.
 
-## P2 changes and verification
+## Next handoff
 
-- Added `advanceEconomy` as the application duration boundary: deterministic 250ms logical steps, with partial milliseconds carried in save-compatible `remainderMs`. Existing saves without the field start at zero.
-- The visible game uses monotonic elapsed time; visibility changes reset its clock, hidden callbacks do nothing, and gaps above one second are discarded as suspension. Loading/importing a saved timestamp awards no production. This is intentional, not a missing offline feature.
-- Structure scarcity now includes population upkeep in shared demand. Growth uses biomass left after structure consumption, preventing double claims.
-- Dashboard rates equal next-step actual resource delta per second, including exhausted stocks, growth throttling, modifiers and upkeep. Owned-structure details use the same current scarcity demand; inline structure yields are labelled base yields. Upkeep sign and growth consumption units are corrected. Objectives include active modifiers.
-- Zero allocation cap is preserved; preference priorities must be unique and cap values safe integers.
-- Four new unit checks cover partition/save-resume equivalence, exhausted-stock rates, population/structure competing claims, and modified rate agreement. Three existing scarcity tests now scale their stocks to the actual quarter-second display window, retaining the same scarcity/production assertions.
-- Verification: ESLint src/tests, strict types, 91/91 unit tests and production build passed. Final browser suite passed 10/10 Chromium journeys. Intermediate test-clock/cadence and overly broad locator issues were corrected; production assertions were retained.
-- Earlier offline equivalence/cap/return-summary proposals are withdrawn. The low-level `calculateTick` interval evaluator is retained for accounting tests; application and future trial elapsed-time callers must use `advanceEconomy`, not arbitrary-duration calls to the low-level evaluator.
-
-## P1 changes and current verification
-
-- Keeps the economy session mounted across internal navigation, including its simulation clock.
-- Replaces starved save debounce with a one-second cadence using current state, plus visibility/pagehide/unmount flushes.
-- Uses the canonical save loader for startup and import; normalises missing policies/upgrades/events. Rejects nonfinite/unsafe-size stocks, unsafe integer counts, excess assignments, arrays in place of maps and nonboolean flags. Unknown content IDs remain preserved for compatibility; full content/prerequisite validation remains future work.
-- Holds a browser Web Lock for the mounted game session. Another tab waits, then loads current storage after ownership transfers. Browsers without Web Locks cannot start an unsafe writable session.
-- Maintains a rolling previous-save backup. An unreadable primary blocks simulation/writes and offers raw export or explicit backup recovery; recovery archives the rejected primary before replacing it. Invalid imports retain live progress. Storage failures show an alert and retain export access.
-- Regression tests initially failed for missing-map normalisation and invalid values (2 failures, 21 existing passes). Added browser regressions also failed against the original production build; after rebuilding the fixes all eight journeys passed. An intermediate type/lint failure was corrected without suppressions.
-- Current checks: ESLint passed for src/tests; typecheck passed; 87/87 unit tests passed; production build passed; the final Chromium rerun passed 8/8 journeys.
-- `npm run check` stopped at formatting: the pre-existing untracked mockup HTML and generated preview under `output/interface-concept/` are not Prettier formatted. They were preserved. Scoped formatting for changed source/tests/docs is checked separately. No CI or merge success claimed.
-
-These fixes do not add offline catch-up, change economic stepping, rebalance resources or redesign the dashboard. P2 now supplies active-only stepping and rates as described above.
-
-## Repository state
-
-- Public repository: `Eskalade/project-emergence`, retained for GitHub Pages under D38; this supersedes the earlier private-source requirement.
-- PR #8 preserved and merged all accumulated history: owner commits, checkpoint `c1f8810`, P7 `1d79238` and release approval `0f61973`. Deployed source is merge `7f625126663b8e0a59187e8392a70f28d51efa2f`.
-- Exact-head PR CI and main CI both passed. Pages branch `1e4e380c2ae0d700d4ecb8d89edec1b0748a144e` built successfully; the live entry, stylesheet and worker match the main build byte for byte.
-- This documentation follow-up uses `codex/pages-release-report`; use git history for its eventual commit/merge identity. It does not change application assets.
-- The versioned `output/interface-concept/` mockup remains a design artifact, separate from the playable application.
-
-## Implemented application scope
-
-The development setup merged in PR #3: TypeScript/React/Vite, strict types, pinned tooling, Vitest, Playwright and CI. M1 and the M2 opening increment are on local main; M2 was merged in #7.
-
-Current code includes:
-
-- Deterministic economy functions, purchases, population allocations, proportional structure production coupling and scaled costs.
-- Five resources, nine biological structures, nine fixed base policies, prerequisite paths and 18 upgrades.
-- Milestone booleans remain authoritative for unlocks; P3/P4 add saved bounded chronological activity including habitat changes.
-- Save schema/validation/migration helpers, local load/persistence code and export/import. Their existence does not establish safety: review found critical defects.
-- Economy interface with resource rates, structures, allocation preferences, policies/upgrades and objective hints. P3 replaces placeholder navigation with functional structure/policy/upgrade views and the full journey overview.
-
-Not implemented: complete biological breakthrough/settlement progression or later-era learning. D35 now qualifies three v3 reference contexts under the existing gate. P6 adds guarded adoption/reversion paths and a habitat-only survey/lagoon payoff; deployment code is not evidence of a qualifying policy. Actual learning/evaluation began in P5; D35 adds useful episodic learned reserve behavior and qualified adoption. P3 supplies the redesigned dashboard; P4 supplies the first habitat/manual baseline. Offline progression is intentionally excluded under D29. Broad cell-to-space scope remains intact.
-
-## Review evidence and failures
-
-### Application checks from the earlier review in this chat
-
-At `c33848a`:
-
-- `npm run check` → exit 0: formatting, lint, strict types, 85/85 unit tests and production build.
-- `npm run test:e2e` → 3/3 Chromium journeys passed after an authorised rerun allowed the local server. Initial server startup was blocked by local permissions; this was not an application test assertion failure.
-- These suites did not cover the defects found by the extra checks. No new audit or fresh CI success is claimed here; older setup/audit results must not be presented as current evidence.
-
-### Additional targeted review
-
-Historical findings addressed by P1: autosave timer starvation and navigation progress loss, legacy missing-map crash, invalid/nonfinite values and overallocated states accepted. P2 addresses application time partitioning, inaccurate growth/upkeep displays and zero caps. Ignored saved timestamps are intended under D29. Small-screen column overlap is addressed by P3 reflow. See B01–B08 in the [bug register](IMPLEMENTATION_PLAN.md#3-evidence-and-bug-register) for exact recipes and results.
-
-Some review scripts were temporary and one initial browser script used an incorrect navigation locator, timed out, then was corrected; its completed rerun confirmed navigation loss, zero-cap behaviour, layout and import crash. The engine probe emitted a development WebSocket permission warning but completed its calculations. Reproduce findings in focused permanent tests during authorised fixes rather than claiming these ad-hoc scripts are part of the suite.
-
-Opening pacing, learner quality and biological correctness are unverified. Multi-tab persistence/recovery and further accounting edge cases require targeted investigation; they are not all confirmed defects yet.
-
-### Standalone design preview
-
-The local mockup demonstrates structure buttons, resource dashboard, event log, hover/focus inspection, pinning, sample purchases and a scripted Living Policies view. Hover, pin, purchase display updates and scenario switching were checked; no browser page errors were reported. At the tested narrow viewport its frame had no horizontal document overflow. It does not run the game's engine or actual learning.
-
-## Agreed direction and proposed next scope
-
-The owner likes Living Policies: teach bounded, context-sensitive behaviour instead of merely purchasing stat multipliers. First direction is Tidal Shallows / Adaptive Foraging with goal, team and reserve choices, visible trial evidence and explicit adoption. UI direction is compact and original, with one detail layer preferred over required Shift expansion.
-
-The plan proposes tabular Q-learning and isolated seeded rehearsals from frozen snapshots, followed by held-out evaluation against fixed baselines. Algorithm, training mode, reward details, expedition costs, tide timings and delegation limits remain proposals. Offline progress/caps are removed under D29. Simulated rehearsals are a new planning recommendation, not an already approved owner choice. P1 implementation is authorised; unresolved later mechanics remain proposals.
-
-Sequence: R1 save safety → R2 accounting/time → U1 dashboard → L1 habitat/manual baseline → L2 learning experiment → L3 training/adoption UI → L4 fun/pacing review. See [BACKLOG](BACKLOG.md) and the plan's task briefs.
-
-S4 CI follow-up: initial run49598545429 passed all code/audit checks and40/41 browser journeys but failed Escape after touch research on Linux Chromium. Reproduced locally by blurring the newly disabled research button; the inspector only listened inside its own view. It now registers a cleaned-up window key handler while the settlement is mounted, so Escape also works after focus returns to the document. The original close assertion is retained and explicitly exercises body focus. The strengthened regression and full41/41 browser suite now pass locally in28.8s; full check again passes161 units. Exact-head CI follow-up is recorded in the PR.
-
-D49 CI follow-up: initial run49832215382 passed code/audit and48/49 browser journeys. The study-first route assumed unpinned hover still showed Workshop after its button moved on purchase; Linux instead hovered Shelter. Downloaded error context confirmed Built Workshop in history and Shelter in the inspector. The test now deliberately hovers another building, opens Built, pins Inspect Workshop and asserts its specific heading plus the original disabled Built/no-price checks. No application behavior or assertion was weakened. The subsequent full local49/49 suite passed in30.0s; final remote outcome is recorded by the PR.
-
-## Handoff
-
-- Branch / commit: codex/kiln-construction, based on tooltip merge d7739ac; git/PR records implementation identity. PR19 tooltip fix already passed CI and merged; root preview was rebuilt. Other worktrees remain untouched.
-- Completed: six construction techniques, repeatable Kiln/Brick House/Storehouse/Library, optional Brick stock and actual-fired counter, explicit1/5/25-batch fuel payments, saved work and one-time completion, staffed/fed active-only firing. Tenders forgo Study output and do not sustain Apprenticeship; spare scholars continue. Captured paid requirements survive insulation, pauses and reload. Ready goods wait safely for storage. A real batch reveals Masonry; gifts/imported holdings alone do not. All material prices/payments and nearby effects are accurate; Brick dashboard uses batch statuses. Housing retrofits retain benefit above a legacy housing floor. Science notes distinguish local untracked clay, fuel and game simplifications.
-- Checks run: pinned cached install/audit0 vulnerabilities. Final npm run check passed formatting/lint/strict types,185/185 units and production build. Full Chromium54/54 passed in34.1s on isolated4184. Browser first pass53/54 passed; new route assumed its temporary batch selection survived reload, and now explicitly reselects the desired batch. No application assertion was weakened. A subsequent exact colony comparison now uses its canonical loaded baseline (older fixtures omit default history/time); the full preservation assertion remains. Final54/54 passes.
-- Evidence: output/kiln-construction retains raw action/final state and inspected desktop/320px captures. From the documented10-person post-D50 checkpoint with100 Knowledge, the script researches all6 new techniques, fires40 Bricks, builds a House/Library/Storehouse and starts an insulated batch by171 active seconds; it includes10 active seconds deliberately paused, plus120 hidden seconds that add no simulation progress. This is a checkpoint script, not a fresh-start pace or enjoyment finding. Existing fresh openings and both D50 routes pass.157 local document file links resolve; historical generated artifacts are restored.
-- Research/context: sources and exact work/save/payment rules in KILN_CONSTRUCTION. Ordinary schema2 camps keep optional new fields absent; canonical validation rejects malformed firing/resources. Biological model, adoption checks and no-offline rules remain untouched. No claim of a human learner or measured owner enjoyment.
-- Pending approvals: D21 exact-head CI before merge; deployment unapproved. Coefficients are provisional, and the saved firing model deliberately handles one chosen job at a time with250ms simulation resolution.
-- Next concrete task: finish current verification/CI/merge, refresh local preview, then owner playtest of nearby costs and the research-versus-firing decision. Continue a sourced preservation/fibre slice with useful material interactions; scope a delayed ecological decision and fresh evaluation protocol before implementing human learning.
-
-Final navigation regression: the shared portal escaped the legacy Structures section’s hidden state. Reproduced a pinned popup on Policies; rendering now follows the active Structures tab, and a browser assertion checks both hiding and retained pin on return. Existing purchase/focus/close assertions remain. This follow-up is included here after the independently verified tooltip release.
+Owner playtest of nearby costs and the research-versus-firing decision comes next. Continue a sourced preservation or fibre slice with useful material interactions. Define a delayed ecological choice and fresh comparison protocol before implementing human learning. Keep manual economy, existing saves, no offline progress and strict adoption checks. Deployment remains unapproved.
