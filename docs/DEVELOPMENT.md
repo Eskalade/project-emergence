@@ -1,5 +1,7 @@
 # Development guide
 
+D51: FloatingInspector portals one panel outside page flow, positions against StructureButton’s actual action element, and updates on scroll/resize/content changes. Passive previews do not intercept pointer events; pinned details expose explicit actions. Use anchor-aware callbacks in all three economy views. See [contract](NEARBY_COSTS.md).
+
 D50: [Remembering village](REMEMBERING_VILLAGE.md) replaces maxCount3 with repeatable economic construction; Storeyards expand material capacity geometrically, Workshop count sets Study slots, and typed discovery dependencies apply retroactive/conditional effects. Optional validated discoveryRecord saves factual purchase context; never backfill older history or label it human RL. campRates still excludes discrete events. See the contract and tests before changing progression.
 
 ## Requirements and commands

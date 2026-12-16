@@ -1,3 +1,4 @@
+import { FloatingInspector } from './FloatingInspector';
 import { Tutorial } from './Tutorial';
 import { useState } from 'react';
 import type { EconomyState } from '../engine/economy';
@@ -35,7 +36,8 @@ export function OriginsView({
   ) => void;
 }) {
   const [selected, setSelected] = useState<string | null>(null),
-    [pinned, setPinned] = useState(false);
+    [pinned, setPinned] = useState(false),
+    [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const ready = originsReady(campaign, state);
   const stage = ready ? 2 : state.structures.membrane ? 1 : 0;
 
@@ -51,8 +53,9 @@ export function OriginsView({
     );
   const maxed = (s: (typeof structures)[number]) =>
     s.maxCount !== undefined && (state.structures[s.id] ?? 0) >= s.maxCount;
-  const choose = (id: string, pin: boolean) => {
+  const choose = (id: string, pin: boolean, target: HTMLElement) => {
     if (!pinned || pin) {
+      setAnchor(target);
       setSelected(id);
       setPinned(pin);
     }
@@ -169,19 +172,25 @@ export function OriginsView({
                   count={state.structures[s.id] ?? 0}
                   ok={affordable(s) && !maxed(s)}
                   reason={maxed(s) ? 'Maxed' : undefined}
-                  onInspect={(pin) => choose(s.id, pin)}
+                  onInspect={(pin, target) => choose(s.id, pin, target)}
                   onBuild={() => buy(s)}
                 />
               ))}
           </ul>
           {selectedStructure && (
-            <section
-              className="structure-inspector compact-inspector"
-              aria-label="Structure details"
+            <FloatingInspector
+              anchor={anchor}
+              pinned={pinned}
+              label="Structure details"
+              onDismiss={() => {
+                setSelected(null);
+                setPinned(false);
+              }}
             >
               <div className="inspector-header">
                 <h3>{originNames[selectedStructure.id]}</h3>
                 <button
+                  data-close-inspector
                   aria-label="Close structure details"
                   onClick={() => {
                     setSelected(null);
@@ -248,7 +257,7 @@ export function OriginsView({
                     : selectedStructure.description}
                 </p>
               </details>
-            </section>
+            </FloatingInspector>
           )}
           <div className="origin-recovery">
             {campaign.originsResting ? (

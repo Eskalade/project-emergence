@@ -355,6 +355,9 @@ test('structure inspection pins, closes, and leaves locked actions inspectable',
   await expect(
     detail.getByRole('heading', { name: 'Protective Membrane', exact: true }),
   ).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Inspect Protective Membrane', exact: true })
+    .click();
   await detail
     .getByRole('button', { name: 'Build one Protective Membrane', exact: true })
     .click();
