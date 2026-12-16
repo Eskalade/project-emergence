@@ -155,7 +155,9 @@ export function SettlementView({
     },
     {
       id: 'human.knowledge_supply',
-      text: 'Assign an Observer or Study worker for Knowledge.',
+      text: b('workshop')
+        ? 'Assign an Observer or Study worker for Knowledge.'
+        : 'Assign an Observer for Knowledge.',
       target: '#human-workers',
       done:
         !hasHearth ||
@@ -180,18 +182,32 @@ export function SettlementView({
       text: 'Assign a Stoneworker.',
       target: '#human-workers',
       done:
-        camp.workers.stoneworking > 0 || camp.produced.stone > 0 || b('farm'),
+        camp.workers.stoneworking > 0 ||
+        discoveryAvailable(camp, 'human.toolmaking') ||
+        b('farm'),
     },
     {
       id: 'human.branch',
-      text: 'Discover farming, or improve your tools first.',
-      target: '#camp-discoveries',
+      text:
+        discoveryAvailable(camp, 'human.cultivation') ||
+        discoveryAvailable(camp, 'human.toolmaking')
+          ? 'Discover farming, or improve your tools first.'
+          : 'Gather food and stone to uncover practical discoveries.',
+      target:
+        discoveryAvailable(camp, 'human.cultivation') ||
+        discoveryAvailable(camp, 'human.toolmaking')
+          ? '#camp-discoveries'
+          : '#human-workers',
       done: d('cultivation') || d('toolmaking'),
     },
     {
       id: 'human.cultivation',
-      text: 'Discover Cultivation to grow food more efficiently.',
-      target: '#camp-discoveries',
+      text: discoveryAvailable(camp, 'human.cultivation')
+        ? 'Discover Cultivation to grow food more efficiently.'
+        : 'Gather food to uncover Cultivation.',
+      target: discoveryAvailable(camp, 'human.cultivation')
+        ? '#camp-discoveries'
+        : '#human-workers',
       done: d('cultivation') || b('farm'),
     },
     {
@@ -208,8 +224,14 @@ export function SettlementView({
     },
     {
       id: 'human.people',
-      text: 'Keep food and housing ready for eight people.',
-      target: '#human-workers',
+      text:
+        campHousing(camp) <= camp.resources.population
+          ? 'Build a Shelter to welcome more people.'
+          : 'Keep food and housing ready for eight people.',
+      target:
+        campHousing(camp) <= camp.resources.population
+          ? '#camp-buildings'
+          : '#human-workers',
       done: camp.resources.population >= 8,
     },
     {
@@ -465,6 +487,14 @@ export function SettlementView({
                   }
                 >
                   {discovery.knowledge} Knowledge
+                  {!camp.discoveries[discovery.id] &&
+                    camp.resources.knowledge < discovery.knowledge && (
+                      <small className="research-wait">
+                        {rates.knowledge > 0
+                          ? ` · ~${Math.ceil((discovery.knowledge - camp.resources.knowledge) / rates.knowledge)}s at current rate`
+                          : ' · Production paused'}
+                      </small>
+                    )}
                 </p>
               )
             )}

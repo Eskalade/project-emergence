@@ -187,3 +187,7 @@ D45 — Accepted implementation task: the owner requests S3 food, wood, housing 
 D46 — Accepted implementation task: the owner requests S4 Hearth, Knowledge and practical discoveries from SETTLEMENT_PLAN, preserving existing saves and ongoing context. Implement player-directed Hearth/Observer, Stoneworking/Cultivation/Toolmaking/Food Storage/Cooperation, specialist buildings/workers, saved production/reveal progress and a permanent village milestone. Use the existing plan’s provisional coefficients and demonstrate both food/housing-first and wood/knowledge-first routes. Resource management, construction and research stay manual. S5 saved tutorial, human learning, later eras, deployment and new dependencies are excluded. D21 permits merge after exact-head CI.
 
 D47 — The owner instructed “continue” after S4 named S5 as next. Authorises saved skippable/replayable contextual guidance, preserving existing saves and manual choices. No balance changes, later content, human learning or deployment. D21 exact-head CI applies.
+
+D48 — Owner requests “go on” after the S5 handoff identifying S6 next. Authorises measured opening playtests and focused pacing/clarity fixes with preserved saves/context. No deployment, new era or human learner. Owner enjoyment/comprehension needs actual feedback; do not infer it from scripts. D21 CI/merge requirements remain.
+
+D48 feedback: the owner has not yet played the new settlement. This pass can establish correctness/readability and prepare a first playthrough; it cannot claim owner fun or comprehension acceptance.

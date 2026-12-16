@@ -9,6 +9,7 @@ import {
 import { initialEconomyState } from '../../src/engine/economy';
 import { createCampaignSave } from '../../src/engine/save';
 const key = 'emergence/economy/v1';
+const evidence = process.env.EMERGENCE_PLAYTEST_OUTPUT ?? 'output/s4';
 async function snapshot(page: Page) {
   return page.evaluate((key) => {
     dispatchEvent(new Event('pagehide'));
@@ -74,9 +75,26 @@ for (const route of ['food-housing', 'wood-knowledge'] as const) {
       page.getByRole('heading', { name: 'Human camp', exact: true }),
     ).toBeVisible();
     const biology = (await snapshot(page)).economy;
-    const records: { action: string; seconds: number }[] = [];
+    const openingVisibleWords = (await page.locator('body').innerText())
+      .trim()
+      .split(/\s+/).length;
+    const records: {
+      action: string;
+      seconds: number;
+      prompt: string | null;
+    }[] = [];
     async function log(action: string) {
-      records.push({ action, seconds: (await camp(page)).simulationSeconds });
+      const guide = page.getByRole('complementary', {
+        name: 'Tutorial',
+        exact: true,
+      });
+      records.push({
+        action,
+        seconds: (await camp(page)).simulationSeconds,
+        prompt: (await guide.count())
+          ? await guide.locator('p').first().innerText()
+          : null,
+      });
     }
     async function until(
       predicate: (state: HumanCamp) => boolean,
@@ -172,9 +190,9 @@ for (const route of ['food-housing', 'wood-knowledge'] as const) {
       await worker('Study', 'Increase');
     }
     if (route === 'wood-knowledge') {
-      mkdirSync('output/s4', { recursive: true });
+      mkdirSync(evidence, { recursive: true });
       await page.screenshot({
-        path: 'output/s4/discoveries-desktop.png',
+        path: `${evidence}/discoveries-desktop.png`,
         fullPage: true,
       });
     }
@@ -244,24 +262,30 @@ for (const route of ['food-housing', 'wood-knowledge'] as const) {
         ),
       ).toBe(true);
     }
-    mkdirSync('output/s4', { recursive: true });
+    mkdirSync(evidence, { recursive: true });
     await page.screenshot({
-      path: `output/s4/${route}-phone.png`,
+      path: `${evidence}/${route}-phone.png`,
       fullPage: true,
     });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.screenshot({
-      path: `output/s4/${route}-village.png`,
+      path: `${evidence}/${route}-village.png`,
       fullPage: true,
     });
     writeFileSync(
-      `output/s4/${route}-observations.json`,
+      `${evidence}/${route}-observations.json`,
       await format(
         JSON.stringify({
           route,
           originSeconds: 71.5,
           humanSeconds: village.simulationSeconds,
           records,
+          openingVisibleWords,
+          maximumActionGapSeconds: records.reduce(
+            (max, entry, i) =>
+              Math.max(max, entry.seconds - (records[i - 1]?.seconds ?? 0)),
+            0,
+          ),
           resources: village.resources,
           workers: village.workers,
           buildings: village.buildings,
