@@ -7,7 +7,7 @@ Read docs/AGENT_WORKFLOW.md, docs/engineering/PRACTICES.md, docs/STATUS.md, docs
 ## Preserve the game
 
 - Full scope: cell → complex life → civilisation → technology → space.
-- Human civilisation is the main game (D41); biology is a short prologue. Read docs/SETTLEMENT_PLAN.md for the current proposed route. S1–S3 are complete; D46 authorises S4 Hearth/Knowledge/practical discoveries and village progression; D47 continues with S5 saved contextual guidance; D48 authorises the S6 technical playtest/refinement pass, with owner playtest and deployment approval still pending; historical habitat/learning milestones are not mandatory new-opening gates.
+- Human civilisation is the main game (D41); biology is a short prologue. Read docs/SETTLEMENT_PLAN.md for the current proposed route. S1–S3 are complete; D46 authorises S4 Hearth/Knowledge/practical discoveries and village progression; D47 continues with S5 saved contextual guidance; D48 authorises the S6 technical playtest/refinement pass, and the owner now reports the settlement feels good. D49 authorises storage clarity, bounded repeatable Hearths and original occasional events plus differentiation/future-technology research; deployment remains unapproved; historical habitat/learning milestones are not mandatory new-opening gates.
 - Resource management, construction and research remain player-controlled.
 - Policies add effects, conditional behaviour and synergies; they do not replace the economy.
 - Hybrid active/idle play, gentle setbacks and no mandatory prestige reset.

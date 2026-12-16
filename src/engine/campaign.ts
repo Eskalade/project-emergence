@@ -1,7 +1,9 @@
+import { validCampEvents, type CampEventState } from './campEvents';
 import type { EconomyState, ActivityEntry } from './economy';
 
 export type Chapter = 'origins' | 'human';
 export interface HumanCamp {
+  worldEvents?: CampEventState;
   history?: ActivityEntry[];
   settlementProgress?: {
     revealedDiscoveries: Record<string, boolean>;
@@ -213,6 +215,8 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
           (entry.time !== null && !finite(entry.time)),
       ))
   )
+    return false;
+  if (value.worldEvents !== undefined && !validCampEvents(value.worldEvents))
     return false;
   if (value.settlementProgress !== undefined) {
     const progress = value.settlementProgress;

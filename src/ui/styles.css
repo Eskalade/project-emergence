@@ -1282,3 +1282,27 @@ details li + li {
   color: #d8eadb;
   text-underline-offset: 3px;
 }
+.settlement-resources .storage-full {
+  color: #ff9999;
+}
+.camp-opportunity {
+  border: 1px solid #8da88f;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 12px 0 18px;
+}
+.camp-opportunity h3 {
+  margin: 0 0 8px;
+}
+.camp-opportunity p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.camp-opportunity small {
+  display: block;
+  margin: 6px 0 12px;
+  color: #b9cfc0;
+}
+.event-choice button {
+  width: 100%;
+}
