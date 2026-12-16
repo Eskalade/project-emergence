@@ -26,6 +26,7 @@ import {
   campHousing,
   campRates,
   campSupply,
+  campProductivity,
   freeWorkers,
   workerSlots,
   campCapacity,
@@ -119,6 +120,54 @@ export function SettlementView({
     building.maxCount !== undefined &&
     (camp.buildings[building.id] ?? 0) >= building.maxCount;
   const detail = building ?? discovery;
+  const productivity = campProductivity(camp);
+  const currentBuildingEffect = () => {
+    if (!building) return discovery?.effect;
+    switch (building.id) {
+      case 'human.shelter':
+        return `+${camp.discoveries['human.timber_joinery'] ? 4 : 2} housing`;
+      case 'human.hearth':
+        return `+1 Observer slot · ${n(productivity.observing)} Knowledge/s each when fed · +25 Knowledge storage after the first`;
+      case 'human.workshop':
+        return `+1 Study slot · ${n(productivity.studying)} Knowledge/s each when fed`;
+      case 'human.farm':
+        return `+2 Farmer slots · ${n(productivity.farming)} Food/s each`;
+      case 'human.stone_camp':
+        return `+2 Stoneworker slots · ${n(productivity.stoneworking)} Stone/s each when fed`;
+      case 'human.granary':
+        return `+${camp.discoveries['human.pottery'] ? 360 : 180} Food storage per Granary`;
+      case 'human.archive':
+        return `+${camp.discoveries['human.written_records'] ? 100 : 50} Knowledge storage per Archive`;
+      default:
+        return building.effect;
+    }
+  };
+  const memories = Object.entries(camp.discoveryRecord ?? {}).filter(
+    ([id]) => camp.discoveries[id],
+  );
+  const memoryText = (
+    memory: NonNullable<HumanCamp['discoveryRecord']>[string],
+  ) =>
+    `${memory.population} people · ${
+      Object.entries(memory.jobs)
+        .map(
+          ([job, count]) =>
+            `${count} ${campJobs.find((j) => j.id === job)?.name ?? job}`,
+        )
+        .join(' · ') || 'no productive assignments'
+    }`;
+  const discoveryButton = (d: (typeof discoveries)[number]) => (
+    <StructureButton
+      key={d.id}
+      structure={{ ...d, maxCount: 1 }}
+      count={0}
+      verb="Discover"
+      showCount={false}
+      ok={canDiscover(camp, d.id)}
+      onInspect={(pin) => inspect({ kind: 'discovery', id: d.id }, pin)}
+      onBuild={() => learn(d.id)}
+    />
+  );
   const renderBuildings = (entries: typeof campBuildings) =>
     entries.map((b) => (
       <StructureButton
@@ -423,21 +472,21 @@ export function SettlementView({
           >
             <h3 id="camp-discoveries">Discoveries</h3>
             <ul className="structures">
-              {research.map((d) => (
-                <StructureButton
-                  key={d.id}
-                  structure={{ ...d, maxCount: 1 }}
-                  count={0}
-                  verb="Discover"
-                  showCount={false}
-                  ok={canDiscover(camp, d.id)}
-                  onInspect={(pin) =>
-                    inspect({ kind: 'discovery', id: d.id }, pin)
-                  }
-                  onBuild={() => learn(d.id)}
-                />
-              ))}
+              {research.filter((d) => !d.branch).map(discoveryButton)}
             </ul>
+            {['Tools', 'Food', 'Containers', 'Knowledge'].map((branch) => {
+              const entries = research.filter((d) => d.branch === branch);
+              return (
+                entries.length > 0 && (
+                  <div key={branch} className="research-branch">
+                    <h4>{branch}</h4>
+                    <ul className="structures">
+                      {entries.map(discoveryButton)}
+                    </ul>
+                  </div>
+                )
+              );
+            })}
             {research.length === 0 &&
               !camp.settlementProgress?.villageEstablished && (
                 <p className="hint">
@@ -470,7 +519,7 @@ export function SettlementView({
         )}
         {detail && (
           <section
-            className="structure-inspector compact-inspector"
+            className={`structure-inspector compact-inspector${pinned ? ' is-pinned' : ''}`}
             aria-label={building ? 'Building details' : 'Discovery details'}
           >
             <div className="inspector-header">
@@ -527,7 +576,34 @@ export function SettlementView({
                 </p>
               )
             )}
-            <p>{detail.effect}</p>
+            <p>{currentBuildingEffect()}</p>
+            {building &&
+              Object.entries(campBuildingCost(camp, building.id)).some(
+                ([resource, cost]) => cost > caps[resource as CampResource],
+              ) && (
+                <p className="hint">Expand material storage with Storeyards.</p>
+              )}
+            {discovery?.requires && (
+              <p className="hint">
+                Builds on{' '}
+                {discovery.requires
+                  .map((id) => discoveries.find((d) => d.id === id)!.name)
+                  .join(' + ')}
+                .
+              </p>
+            )}
+            {discovery?.science && (
+              <details>
+                <summary>Science note</summary>
+                <p>{discovery.science}</p>
+              </details>
+            )}
+            {discovery && camp.discoveryRecord?.[discovery.id] && (
+              <p className="hint">
+                When we learned:{' '}
+                {memoryText(camp.discoveryRecord[discovery.id]!)}.
+              </p>
+            )}
             {building ? (
               <button
                 disabled={!canBuildCamp(camp, building.id)}
@@ -556,16 +632,32 @@ export function SettlementView({
               ? 'Arrivals paused · build a food surplus'
               : `Next arrival in ${Math.ceil((CAMP.arrivalMs - camp.arrivalProgressMs) / 1000)}s`}
         </p>
-        {camp.settlementProgress?.villageEstablished && (
-          <details className="origin-help">
-            <summary>Beyond the village</summary>
-            <p>
-              Record keeping, exchange and better construction are future
-              possibilities. This version ends here; your economy can keep
-              running.
+        {memories.length > 0 && (
+          <details className="origin-help" aria-label="Learning history">
+            <summary>How we learned · {memories.length}</summary>
+            {memories.map(([id, memory]) => (
+              <details key={id}>
+                <summary>
+                  {discoveries.find((d) => d.id === id)?.name ?? id} ·{' '}
+                  {Math.floor(memory.time / 60)}:
+                  {String(Math.floor(memory.time % 60)).padStart(2, '0')}
+                </summary>
+                <p>{memoryText(memory)}</p>
+              </details>
+            ))}
+            <p className="hint">
+              A record of your choices. Earlier discoveries without a record
+              keep their benefits.
             </p>
           </details>
         )}
+        {camp.settlementProgress?.villageEstablished &&
+          research.length === 0 && (
+            <p className="hint">
+              Current techniques explored. Keep expanding your settlement; later
+              eras are still being built.
+            </p>
+          )}
         <details className="origin-help">
           <summary>Help</summary>
           <p>

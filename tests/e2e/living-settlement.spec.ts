@@ -67,7 +67,7 @@ test('full resources say Full in red and extra Hearths expand capacity without f
     fullPage: true,
   });
   await page.getByRole('button', { name: 'Build Hearth', exact: true }).click();
-  expect((await camp(page)).resources.wood).toBe(80);
+  expect((await camp(page)).resources.wood).toBe(87);
   expect((await camp(page)).workers.observing).toBe(1);
   await expect(resource('Knowledge')).toContainText('+0.08/s');
   await page
@@ -75,7 +75,7 @@ test('full resources say Full in red and extra Hearths expand capacity without f
     .click();
   await expect(resource('Knowledge')).toContainText('+0.16/s');
   await page.getByRole('button', { name: 'Build Hearth', exact: true }).click();
-  expect((await camp(page)).resources.wood).toBe(30);
+  expect((await camp(page)).resources.wood).toBe(66);
   await dashboard.getByText('Knowledge', { exact: true }).click();
   await expect(dashboard).toContainText('Storage 100');
   const before = await camp(page);

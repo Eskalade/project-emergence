@@ -1,5 +1,7 @@
 # Project Emergence — game design
 
+D50 confirms deep repeatable human-era construction and a civilisation that remembers how it learned. [Remembering village](REMEMBERING_VILLAGE.md) supersedes the D49 three-Hearth limit: repeatable producers/storage, fifteen connected village techniques and factual saved discovery memories. Later learning/eras remain subsequent tested slices; no human learner or deployment is included.
+
 Updated: 16 December 2026. Working description, not a final game title.
 Status: P1–P7 and optional reset are merged; see [STATUS](STATUS.md). S1 is merged. D44 implements [S2 short origins/compact controls](S2_ORIGINS.md), preserving the [S1 save contract](S1_CAMPAIGN.md). D45 adds the [S3 playable settlement economy](S3_SETTLEMENT.md). D46 implements the [S4 Hearth/Knowledge/discoveries and village](S4_DISCOVERIES.md). D47 adds the [S5 contextual guide](S5_TUTORIAL.md). D48 adds [S6 measured clarity fixes](S6_PLAYTEST.md); owner enjoyment remains unverified. D49 adds [storage/Hearth/event refinements and future identity](LIVING_SETTLEMENT.md), informed by [design/code research](DESIGN_RESEARCH.md). Later civilisation content remains proposed in [short origins and first settlement plan](SETTLEMENT_PLAN.md), following D40 concise UI and D41 human-era emphasis. Historical biology/learning milestones do not define the mandatory future opening. No offline progress (D29).
 

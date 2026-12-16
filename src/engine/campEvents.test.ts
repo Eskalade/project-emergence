@@ -51,17 +51,17 @@ describe('settlement world events and Hearth expansion', () => {
     camp = assignWorker(camp, 'observing', 1);
     camp.resources.knowledge = 50;
     expect(campRates(camp).knowledge).toBe(0);
-    expect(campBuildingCost(camp, 'human.hearth').wood).toBe(20);
+    expect(campBuildingCost(camp, 'human.hearth').wood).toBe(13);
     const before = camp.resources.wood;
     camp = buildCamp(camp, 'human.hearth').camp;
-    expect(camp.resources.wood).toBe(before - 20);
+    expect(camp.resources.wood).toBe(before - 13);
     expect(camp.workers.observing).toBe(1);
     expect(workerSlots(camp, 'observing')).toBe(2);
     expect(campCapacity(camp).knowledge).toBe(75);
     expect(campRates(camp).knowledge).toBeCloseTo(0.08);
     camp = assignWorker(camp, 'observing', 1);
     expect(campRates(camp).knowledge).toBeCloseTo(0.16);
-    expect(campBuildingCost(camp, 'human.hearth').wood).toBe(50);
+    expect(campBuildingCost(camp, 'human.hearth').wood).toBe(21);
     camp = buildCamp(camp, 'human.hearth').camp;
     expect(campCapacity(camp).knowledge).toBe(100);
     expect(campBuildingCost(camp, 'human.shelter').wood).toBe(14);
@@ -70,7 +70,7 @@ describe('settlement world events and Hearth expansion', () => {
         { ...camp, resources: { ...camp.resources, wood: 700 } },
         'human.hearth',
       ).success,
-    ).toBe(false);
+    ).toBe(true);
     expect(reload(camp)).toEqual(camp);
   });
   it('keeps partial-step partitions and save/reload identical through several seeded events', () => {

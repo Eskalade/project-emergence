@@ -1,0 +1,493 @@
+{
+  "route": "records-containers",
+  "records": [
+    {
+      "action": "Build Storeyard",
+      "seconds": 0,
+      "knowledge": 50,
+      "foodNet": 0.7000000000000002
+    },
+    {
+      "action": "Build Hearth",
+      "seconds": 0,
+      "knowledge": 50,
+      "foodNet": 0.7000000000000002
+    },
+    {
+      "action": "Build Workshop",
+      "seconds": 0,
+      "knowledge": 50,
+      "foodNet": 0.7000000000000002
+    },
+    {
+      "action": "Assign second Study worker",
+      "seconds": 0,
+      "knowledge": 50,
+      "foodNet": 0.7000000000000002
+    },
+    {
+      "action": "Discover Shared Teaching",
+      "seconds": 0,
+      "knowledge": 42,
+      "foodNet": 0.7000000000000002
+    },
+    {
+      "action": "Discover Tally Keeping",
+      "seconds": 0,
+      "knowledge": 26,
+      "foodNet": 0.7000000000000002
+    },
+    {
+      "action": "Build Archive",
+      "seconds": 10,
+      "knowledge": 31.600000000000023,
+      "foodNet": 0.7000000000000002
+    },
+    {
+      "action": "Discover Clay Preparation",
+      "seconds": 10,
+      "knowledge": 19.600000000000023,
+      "foodNet": 0.7000000000000002
+    },
+    {
+      "action": "Discover Controlled Firing",
+      "seconds": 10,
+      "knowledge": 1.6000000000000227,
+      "foodNet": 0.7000000000000002
+    },
+    {
+      "action": "Discover Pottery Vessels",
+      "seconds": 45,
+      "knowledge": 3.907985046680551e-14,
+      "foodNet": 0.6000000000000001
+    },
+    {
+      "action": "Discover Written Records",
+      "seconds": 125,
+      "knowledge": 3.1999999999996547,
+      "foodNet": 0.5
+    },
+    {
+      "action": "Discover Twisted Cordage",
+      "seconds": 135,
+      "knowledge": 3.5999999999996692,
+      "foodNet": 0.5
+    },
+    {
+      "action": "Discover Basketry",
+      "seconds": 150,
+      "knowledge": 4.199999999999701,
+      "foodNet": 0.5
+    },
+    {
+      "action": "Discover Shared Measures",
+      "seconds": 180,
+      "knowledge": 1.3999999999997854,
+      "foodNet": 0.5
+    },
+    {
+      "action": "Discover Seed Selection",
+      "seconds": 195,
+      "knowledge": 3.999999999999808,
+      "foodNet": 1.7999999999999998
+    },
+    {
+      "action": "Discover Irrigation Channels",
+      "seconds": 230,
+      "knowledge": 1.3999999999999062,
+      "foodNet": 3.1000000000000005
+    },
+    {
+      "action": "Discover Flint Flaking",
+      "seconds": 240,
+      "knowledge": 3.799999999999912,
+      "foodNet": 3.5
+    },
+    {
+      "action": "Discover Hafted Tools",
+      "seconds": 255,
+      "knowledge": 0.3999999999999453,
+      "foodNet": 3.5
+    },
+    {
+      "action": "Discover Apprenticeship",
+      "seconds": 295,
+      "knowledge": 2.0000000000000497,
+      "foodNet": 3.5
+    },
+    {
+      "action": "Discover Timber Joinery",
+      "seconds": 315,
+      "knowledge": 3.600000000000019,
+      "foodNet": 3.5
+    }
+  ],
+  "final": {
+    "resources": {
+      "food": 480,
+      "wood": 149.0000000000005,
+      "stone": 111.00000000000294,
+      "knowledge": 3.600000000000019,
+      "population": 12
+    },
+    "workers": {
+      "foraging": 1,
+      "farming": 2,
+      "woodcutting": 1,
+      "stoneworking": 1,
+      "observing": 2,
+      "studying": 2
+    },
+    "buildings": {
+      "human.shelter": 3,
+      "human.hearth": 4,
+      "human.wood_camp": 1,
+      "human.stone_camp": 1,
+      "human.farm": 2,
+      "human.granary": 1,
+      "human.workshop": 2,
+      "human.meeting_hall": 1,
+      "human.storeyard": 1,
+      "human.archive": 1
+    },
+    "discoveries": {
+      "human.stoneworking": true,
+      "human.cultivation": true,
+      "human.toolmaking": true,
+      "human.food_storage": true,
+      "human.cooperation": true,
+      "human.oral_tradition": true,
+      "human.tallying": true,
+      "human.clay_preparation": true,
+      "human.controlled_firing": true,
+      "human.pottery": true,
+      "human.written_records": true,
+      "human.cordage": true,
+      "human.baskets": true,
+      "human.shared_measures": true,
+      "human.seed_selection": true,
+      "human.irrigation": true,
+      "human.flint_flaking": true,
+      "human.hafted_tools": true,
+      "human.apprenticeship": true,
+      "human.timber_joinery": true
+    },
+    "housing": 12,
+    "simulationSeconds": 315,
+    "remainderMs": 0,
+    "arrivalProgressMs": 0,
+    "produced": { "food": 831.9999999999923, "stone": 59.9999999999989 },
+    "tutorial": { "version": 1, "completed": [], "dismissed": true },
+    "settlementProgress": {
+      "revealedDiscoveries": {
+        "human.stoneworking": true,
+        "human.cultivation": true,
+        "human.toolmaking": true,
+        "human.food_storage": true,
+        "human.cooperation": true,
+        "human.flint_flaking": true,
+        "human.cordage": true,
+        "human.seed_selection": true,
+        "human.oral_tradition": true,
+        "human.clay_preparation": true,
+        "human.tallying": true,
+        "human.controlled_firing": true,
+        "human.pottery": true,
+        "human.written_records": true,
+        "human.baskets": true,
+        "human.shared_measures": true,
+        "human.irrigation": true,
+        "human.hafted_tools": true,
+        "human.timber_joinery": true,
+        "human.apprenticeship": true
+      },
+      "populationPeak": 12,
+      "villageEstablished": true
+    },
+    "history": [
+      { "message": "Built Storeyard.", "kind": "construction", "time": 0 },
+      { "message": "Built Hearth.", "kind": "construction", "time": 0 },
+      { "message": "Built Workshop.", "kind": "construction", "time": 0 },
+      {
+        "message": "Discovered Shared Teaching.",
+        "kind": "upgrade",
+        "time": 0
+      },
+      { "message": "Discovered Tally Keeping.", "kind": "upgrade", "time": 0 },
+      { "message": "Built Archive.", "kind": "construction", "time": 10 },
+      {
+        "message": "Discovered Clay Preparation.",
+        "kind": "upgrade",
+        "time": 10
+      },
+      {
+        "message": "Discovered Controlled Firing.",
+        "kind": "upgrade",
+        "time": 10
+      },
+      {
+        "message": "A new worker joined the camp.",
+        "kind": "milestone",
+        "time": 45
+      },
+      {
+        "message": "Discovered Pottery Vessels.",
+        "kind": "upgrade",
+        "time": 45
+      },
+      {
+        "message": "A new worker joined the camp.",
+        "kind": "milestone",
+        "time": 90
+      },
+      {
+        "message": "A passing craftsperson. A choice is available.",
+        "kind": "habitat",
+        "time": 90
+      },
+      {
+        "message": "Discovered Written Records.",
+        "kind": "upgrade",
+        "time": 125
+      },
+      {
+        "message": "Discovered Twisted Cordage.",
+        "kind": "upgrade",
+        "time": 135
+      },
+      { "message": "Discovered Basketry.", "kind": "upgrade", "time": 150 },
+      {
+        "message": "Stones in the riverbed. +4 stone.",
+        "kind": "habitat",
+        "time": 175
+      },
+      {
+        "message": "Discovered Shared Measures.",
+        "kind": "upgrade",
+        "time": 180
+      },
+      {
+        "message": "Discovered Seed Selection.",
+        "kind": "upgrade",
+        "time": 195
+      },
+      {
+        "message": "Discovered Irrigation Channels.",
+        "kind": "upgrade",
+        "time": 230
+      },
+      {
+        "message": "Discovered Flint Flaking.",
+        "kind": "upgrade",
+        "time": 240
+      },
+      {
+        "message": "Wood after the wind. +8 wood.",
+        "kind": "habitat",
+        "time": 246.25
+      },
+      { "message": "Discovered Hafted Tools.", "kind": "upgrade", "time": 255 },
+      {
+        "message": "Discovered Apprenticeship.",
+        "kind": "upgrade",
+        "time": 295
+      },
+      {
+        "message": "Discovered Timber Joinery.",
+        "kind": "upgrade",
+        "time": 315
+      }
+    ],
+    "discoveryRecord": {
+      "human.oral_tradition": {
+        "time": 0,
+        "population": 10,
+        "jobs": {
+          "foraging": 1,
+          "farming": 2,
+          "woodcutting": 1,
+          "stoneworking": 1,
+          "observing": 2,
+          "studying": 2
+        }
+      },
+      "human.tallying": {
+        "time": 0,
+        "population": 10,
+        "jobs": {
+          "foraging": 1,
+          "farming": 2,
+          "woodcutting": 1,
+          "stoneworking": 1,
+          "observing": 2,
+          "studying": 2
+        }
+      },
+      "human.clay_preparation": {
+        "time": 10,
+        "population": 10,
+        "jobs": {
+          "foraging": 1,
+          "farming": 2,
+          "woodcutting": 1,
+          "stoneworking": 1,
+          "observing": 2,
+          "studying": 2
+        }
+      },
+      "human.controlled_firing": {
+        "time": 10,
+        "population": 10,
+        "jobs": {
+          "foraging": 1,
+          "farming": 2,
+          "woodcutting": 1,
+          "stoneworking": 1,
+          "observing": 2,
+          "studying": 2
+        }
+      },
+      "human.pottery": {
+        "time": 45,
+        "population": 11,
+        "jobs": {
+          "foraging": 1,
+          "farming": 2,
+          "woodcutting": 1,
+          "stoneworking": 1,
+          "observing": 2,
+          "studying": 2
+        }
+      },
+      "human.written_records": {
+        "time": 125,
+        "population": 12,
+        "jobs": {
+          "foraging": 1,
+          "farming": 2,
+          "woodcutting": 1,
+          "stoneworking": 1,
+          "observing": 2,
+          "studying": 2
+        }
+      },
+      "human.cordage": {
+        "time": 135,
+        "population": 12,
+        "jobs": {
+          "foraging": 1,
+          "farming": 2,
+          "woodcutting": 1,
+          "stoneworking": 1,
+          "observing": 2,
+          "studying": 2
+        }
+      },
+      "human.baskets": {
+        "time": 150,
+        "population": 12,
+        "jobs": {
+          "foraging": 1,
+          "farming": 2,
+          "woodcutting": 1,
+          "stoneworking": 1,
+          "observing": 2,
+          "studying": 2
+        }
+      },
+      "human.shared_measures": {
+        "time": 180,
+        "population": 12,
+        "jobs": {
+          "foraging": 1,
+          "farming": 2,
+          "woodcutting": 1,
+          "stoneworking": 1,
+          "observing": 2,
+          "studying": 2
+        }
+      },
+      "human.seed_selection": {
+        "time": 195,
+        "population": 12,
+        "jobs": {
+          "foraging": 1,
+          "farming": 2,
+          "woodcutting": 1,
+          "stoneworking": 1,
+          "observing": 2,
+          "studying": 2
+        }
+      },
+      "human.irrigation": {
+        "time": 230,
+        "population": 12,
+        "jobs": {
+          "foraging": 1,
+          "farming": 2,
+          "woodcutting": 1,
+          "stoneworking": 1,
+          "observing": 2,
+          "studying": 2
+        }
+      },
+      "human.flint_flaking": {
+        "time": 240,
+        "population": 12,
+        "jobs": {
+          "foraging": 1,
+          "farming": 2,
+          "woodcutting": 1,
+          "stoneworking": 1,
+          "observing": 2,
+          "studying": 2
+        }
+      },
+      "human.hafted_tools": {
+        "time": 255,
+        "population": 12,
+        "jobs": {
+          "foraging": 1,
+          "farming": 2,
+          "woodcutting": 1,
+          "stoneworking": 1,
+          "observing": 2,
+          "studying": 2
+        }
+      },
+      "human.apprenticeship": {
+        "time": 295,
+        "population": 12,
+        "jobs": {
+          "foraging": 1,
+          "farming": 2,
+          "woodcutting": 1,
+          "stoneworking": 1,
+          "observing": 2,
+          "studying": 2
+        }
+      },
+      "human.timber_joinery": {
+        "time": 315,
+        "population": 12,
+        "jobs": {
+          "foraging": 1,
+          "farming": 2,
+          "woodcutting": 1,
+          "stoneworking": 1,
+          "observing": 2,
+          "studying": 2
+        }
+      }
+    },
+    "worldEvents": {
+      "version": 1,
+      "rng": 982607403,
+      "untilMs": 14250,
+      "last": "human.fallen_bough",
+      "sequence": 3,
+      "pending": { "id": "human.passing_maker", "sequence": 1 },
+      "resolved": {}
+    }
+  }
+}

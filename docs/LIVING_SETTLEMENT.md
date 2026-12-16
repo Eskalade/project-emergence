@@ -1,5 +1,7 @@
 # D49: a settlement with experiences
 
+D50 supersedes this historical D49 package’s three-Hearth limit and proposal-only identity. The owner confirms deep repeatable construction and the civilisation that remembers how it learned. Read [current expansion](REMEMBERING_VILLAGE.md) for the implemented continuation; keep this file as D49 evidence.
+
 Owner feedback: the game feels good to play. They want clearer storage caps, fewer early Knowledge frustrations, occasional varied events, stronger differentiation from Evolve and future technologies with meaningful interactions and finer historical detail. This package implements the concrete storage/Hearth/event changes. The larger identity and technology branches below remain proposals.
 
 ## Implemented first slice

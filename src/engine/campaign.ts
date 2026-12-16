@@ -3,6 +3,10 @@ import type { EconomyState, ActivityEntry } from './economy';
 
 export type Chapter = 'origins' | 'human';
 export interface HumanCamp {
+  discoveryRecord?: Record<
+    string,
+    { time: number; population: number; jobs: Record<string, number> }
+  >;
   worldEvents?: CampEventState;
   history?: ActivityEntry[];
   settlementProgress?: {
@@ -213,6 +217,26 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
             'habitat',
           ].includes(entry.kind) ||
           (entry.time !== null && !finite(entry.time)),
+      ))
+  )
+    return false;
+  const discovered = value.discoveries,
+    simulationSeconds = value.simulationSeconds;
+  if (
+    value.discoveryRecord !== undefined &&
+    (!record(value.discoveryRecord) ||
+      Object.entries(value.discoveryRecord).some(
+        ([id, memory]) =>
+          id.length > 100 ||
+          !record(memory) ||
+          discovered[id] !== true ||
+          !finite(memory.time) ||
+          memory.time > simulationSeconds ||
+          !integer(memory.population) ||
+          !numberMap(memory.jobs) ||
+          Object.keys(memory.jobs).some((job) => job.length > 100) ||
+          Object.values(memory.jobs).reduce((a, b) => a + b, 0) >
+            memory.population,
       ))
   )
     return false;

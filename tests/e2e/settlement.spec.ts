@@ -76,7 +76,10 @@ test('camp production, shelter, wood camp and arrivals are player-controlled and
   await page
     .getByRole('button', { name: 'Build Wood Camp', exact: true })
     .click();
-  await expect(page.getByText('Built · 1', { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: /^Build Wood Camp(?::|$)/ }),
+  ).toBeVisible();
+  expect((await camp(page)).buildings['human.wood_camp']).toBe(1);
   await page.clock.runFor(41000);
   const grown = await snapshot(page);
   expect(grown.campaign.human.resources.population).toBe(7);
