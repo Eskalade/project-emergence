@@ -903,6 +903,11 @@ function OwnedEconomyView() {
         <OriginsView
           state={state}
           campaign={campaign}
+          updateTutorial={(originsTutorial) => {
+            const next = { ...latestCampaign.current, originsTutorial };
+            latestCampaign.current = next;
+            setCampaign(next);
+          }}
           buy={buy}
           gather={() => {
             const next = gatherOrigins(

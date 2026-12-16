@@ -1,3 +1,4 @@
+import { Tutorial, type GuideStep } from './Tutorial';
 import { useEffect, useState } from 'react';
 import type { HumanCamp } from '../engine/campaign';
 import {
@@ -121,6 +122,112 @@ export function SettlementView({
         onBuild={() => buy(b.id)}
       />
     ));
+  const b = (id: string) => (camp.buildings['human.' + id] ?? 0) > 0;
+  const d = (id: string) => camp.discoveries['human.' + id] === true;
+  const advanced = d('stoneworking') || b('stone_camp') || b('farm');
+  const guide: GuideStep[] = [
+    {
+      id: 'human.shelter',
+      text: 'Build a Shelter for more people.',
+      target: '#camp-buildings',
+      done: b('shelter') || advanced,
+    },
+    {
+      id: 'human.wood',
+      text: 'Move a spare worker to woodcutting.',
+      target: '#human-workers',
+      done: camp.workers.woodcutting >= 2 || free === 0 || advanced,
+    },
+    {
+      id: 'human.hearth',
+      text: 'Build a Hearth to explore practical discoveries.',
+      target: '#camp-buildings',
+      done: b('hearth') || advanced,
+    },
+    {
+      id: 'human.observe',
+      text: 'Assign an Observer to gain Knowledge.',
+      target: '#human-workers',
+      done:
+        camp.workers.observing + camp.workers.studying > 0 ||
+        camp.resources.knowledge > 0 ||
+        advanced,
+    },
+    {
+      id: 'human.knowledge_supply',
+      text: 'Assign an Observer or Study worker for Knowledge.',
+      target: '#human-workers',
+      done:
+        !hasHearth ||
+        supply.knowledge > 0 ||
+        research.length === 0 ||
+        research.some((d) => canDiscover(camp, d.id)),
+    },
+    {
+      id: 'human.stoneworking',
+      text: 'Discover Stoneworking.',
+      target: '#camp-discoveries',
+      done: d('stoneworking') || b('stone_camp'),
+    },
+    {
+      id: 'human.stonecamp',
+      text: 'Build a Stone Camp.',
+      target: '#camp-buildings',
+      done: b('stone_camp') || b('farm'),
+    },
+    {
+      id: 'human.stoneworker',
+      text: 'Assign a Stoneworker.',
+      target: '#human-workers',
+      done:
+        camp.workers.stoneworking > 0 || camp.produced.stone > 0 || b('farm'),
+    },
+    {
+      id: 'human.branch',
+      text: 'Discover farming, or improve your tools first.',
+      target: '#camp-discoveries',
+      done: d('cultivation') || d('toolmaking'),
+    },
+    {
+      id: 'human.cultivation',
+      text: 'Discover Cultivation to grow food more efficiently.',
+      target: '#camp-discoveries',
+      done: d('cultivation') || b('farm'),
+    },
+    {
+      id: 'human.farm',
+      text: 'Build a Farm, then assign a Farmer.',
+      target: '#camp-buildings',
+      done: b('farm'),
+    },
+    {
+      id: 'human.farmer',
+      text: 'Move a Forager to farming.',
+      target: '#human-workers',
+      done: camp.workers.farming > 0,
+    },
+    {
+      id: 'human.people',
+      text: 'Keep food and housing ready for eight people.',
+      target: '#human-workers',
+      done: camp.resources.population >= 8,
+    },
+    {
+      id: 'human.cooperation',
+      text: 'Discover Cooperation.',
+      target: '#camp-discoveries',
+      done: d('cooperation') || b('meeting_hall'),
+    },
+    {
+      id: 'human.village',
+      text: 'Build a Meeting Hall to establish your village.',
+      target: '#camp-buildings',
+      done: camp.settlementProgress?.villageEstablished === true,
+    },
+  ].map((step) => ({
+    ...step,
+    done: step.done || camp.settlementProgress?.villageEstablished === true,
+  }));
   return (
     <div className="origins-layout settlement-layout">
       <aside className="resource-sidebar" aria-label="Settlement resources">
@@ -163,25 +270,19 @@ export function SettlementView({
             ? 'Your village'
             : 'A human community begins'}
         </h2>
-        <p className="origin-prompt">
-          {camp.settlementProgress?.villageEstablished
-            ? 'Village established. Keep shaping your community.'
-            : !(camp.buildings['human.shelter'] ?? 0)
-              ? 'Build a Shelter to welcome more people.'
-              : !hasHearth
-                ? 'Improve woodcutting, or build a Hearth for Knowledge.'
-                : camp.workers.observing === 0 && camp.resources.knowledge === 0
-                  ? 'Assign an Observer to explore practical discoveries.'
-                  : 'Balance food, materials and Knowledge.'}
-        </p>
-        {supply.foodNet < -1e-10 && (
-          <p className="cannot" role="status">
-            {supply.fulfillment < 1
-              ? 'Food short. Material gathering and study are slowed.'
-              : 'Food is falling.'}{' '}
-            <a href="#human-workers">Assign food workers</a>
-          </p>
-        )}
+        <Tutorial
+          state={camp.tutorial}
+          steps={guide}
+          change={(tutorial) => update((c) => ({ ...c, tutorial }))}
+          {...(supply.foodNet < -1e-10
+            ? {
+                warning:
+                  supply.fulfillment < 1
+                    ? 'Food short. Assign food workers to restore production.'
+                    : 'Food is falling. Assign more food workers.',
+              }
+            : {})}
+        />
         <section aria-labelledby="human-workers">
           <h3 id="human-workers">
             Workers <span className="hint">{free} unassigned</span>

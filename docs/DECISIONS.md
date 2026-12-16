@@ -185,3 +185,5 @@ D45 — Accepted implementation task: the owner requests S3 food, wood, housing 
 ## S4 practical settlement discoveries — 16 December 2026
 
 D46 — Accepted implementation task: the owner requests S4 Hearth, Knowledge and practical discoveries from SETTLEMENT_PLAN, preserving existing saves and ongoing context. Implement player-directed Hearth/Observer, Stoneworking/Cultivation/Toolmaking/Food Storage/Cooperation, specialist buildings/workers, saved production/reveal progress and a permanent village milestone. Use the existing plan’s provisional coefficients and demonstrate both food/housing-first and wood/knowledge-first routes. Resource management, construction and research stay manual. S5 saved tutorial, human learning, later eras, deployment and new dependencies are excluded. D21 permits merge after exact-head CI.
+
+D47 — The owner instructed “continue” after S4 named S5 as next. Authorises saved skippable/replayable contextual guidance, preserving existing saves and manual choices. No balance changes, later content, human learning or deployment. D21 exact-head CI applies.
