@@ -1,3 +1,4 @@
+import { Tutorial } from './Tutorial';
 import { useState } from 'react';
 import type { EconomyState } from '../engine/economy';
 import { getEffectiveProductionRates, structureCost } from '../engine/economy';
@@ -21,6 +22,7 @@ export function OriginsView({
   gather,
   resume,
   continueHuman,
+  updateTutorial,
 }: {
   state: EconomyState;
   campaign: CampaignState;
@@ -28,18 +30,15 @@ export function OriginsView({
   gather: () => void;
   resume: () => void;
   continueHuman: () => void;
+  updateTutorial: (
+    tutorial: NonNullable<CampaignState['originsTutorial']>,
+  ) => void;
 }) {
   const [selected, setSelected] = useState<string | null>(null),
     [pinned, setPinned] = useState(false);
   const ready = originsReady(campaign, state);
   const stage = ready ? 2 : state.structures.membrane ? 1 : 0;
-  const next = !state.structures.membrane
-    ? 'membrane'
-    : !state.structures.ribosome
-      ? 'ribosome'
-      : !state.structures.colony
-        ? 'colony'
-        : null;
+
   const rates = getEffectiveProductionRates(
     state,
     originDefinitions(campaign),
@@ -104,11 +103,42 @@ export function OriginsView({
         <h2 id="origins-h">
           {ready ? 'A lineage reaches humanity' : 'Origins'}
         </h2>
-        <p className="origin-prompt">
-          {next
-            ? `Build ${originNames[next]!.toLowerCase()}.`
-            : 'Across deep time, complex life diversifies. One lineage leads to people.'}
-        </p>
+        <Tutorial
+          state={
+            campaign.originsTutorial ?? {
+              version: 1,
+              completed: [],
+              dismissed: false,
+            }
+          }
+          change={updateTutorial}
+          steps={[
+            {
+              id: 'origins.membrane',
+              text: 'Build a Membrane.',
+              target: '#origins-h',
+              done: !!state.structures.membrane,
+            },
+            {
+              id: 'origins.metabolism',
+              text: 'Build Metabolism to make energy.',
+              target: '#origins-h',
+              done: !!state.structures.ribosome,
+            },
+            {
+              id: 'origins.colony',
+              text: 'Build a Colony to support growth.',
+              target: '#origins-h',
+              done: !!state.structures.colony,
+            },
+            {
+              id: 'origins.human',
+              text: 'Continue to humanity when you are ready.',
+              target: '#origins-h',
+              done: !!campaign.human,
+            },
+          ]}
+        />
         {ready && (
           <section className="human-frontier">
             <h3>Humanity</h3>

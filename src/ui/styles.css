@@ -1263,3 +1263,22 @@ details li + li {
 .camp-discoveries {
   margin-top: 20px;
 }
+.tutorial {
+  border-left: 3px solid #b7dcb5;
+  padding: 8px 12px;
+  margin: 12px 0;
+}
+.tutorial p {
+  margin: 0 0 6px;
+}
+.tutorial button,
+.tutorial-help button {
+  font-size: 12px;
+}
+.tutorial-help {
+  margin: 12px 0;
+}
+.tutorial a {
+  color: #d8eadb;
+  text-underline-offset: 3px;
+}

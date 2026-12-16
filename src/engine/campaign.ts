@@ -28,7 +28,12 @@ export interface HumanCamp {
   remainderMs: number;
   arrivalProgressMs: number;
   produced: { food: number; stone: number };
-  tutorial: { version: 1; completed: string[]; dismissed: boolean };
+  tutorial: {
+    version: 1;
+    completed: string[];
+    dismissed: boolean;
+    replay?: boolean;
+  };
 }
 export interface CampaignState {
   activeChapter: Chapter;
@@ -37,6 +42,7 @@ export interface CampaignState {
   originsVersion?: 1;
   originsResting?: boolean;
   human: HumanCamp | null;
+  originsTutorial?: HumanCamp['tutorial'];
 }
 export function extendedOrigins(economy: EconomyState): boolean {
   return (
@@ -176,6 +182,8 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
   if (
     !record(value.tutorial) ||
     value.tutorial.version !== 1 ||
+    (value.tutorial.replay !== undefined &&
+      typeof value.tutorial.replay !== 'boolean') ||
     typeof value.tutorial.dismissed !== 'boolean' ||
     !Array.isArray(value.tutorial.completed) ||
     value.tutorial.completed.length > 100 ||
@@ -237,6 +245,11 @@ export function validCampaign(value: unknown): value is CampaignState {
   if (
     value.originsResting !== undefined &&
     typeof value.originsResting !== 'boolean'
+  )
+    return false;
+  if (
+    value.originsTutorial !== undefined &&
+    !validHumanCamp({ ...createHumanCamp(), tutorial: value.originsTutorial })
   )
     return false;
   if (value.human !== null && !validHumanCamp(value.human)) return false;

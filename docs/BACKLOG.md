@@ -4,7 +4,7 @@ This is the task source of truth until explicitly migrated to GitHub Issues. The
 
 ## Current priority — human-focused campaign and quieter UI
 
-D41 moves most intended play into human civilisation. S1–S3 are merged; D46 authorises S4 practical discoveries and village progression, now implemented with local verification. S5–S6 remain subsequent scope. [SETTLEMENT_PLAN](SETTLEMENT_PLAN.md) is the current specification proposal and holds complete briefs, acceptance and touch points.
+D41 moves most intended play into human civilisation. S1–S3 are merged; D46 authorises S4 practical discoveries and village progression, now implemented with local verification. D47 continues with S5 saved contextual guidance; S6 remains subsequent. [SETTLEMENT_PLAN](SETTLEMENT_PLAN.md) is the current specification proposal and holds complete briefs, acceptance and touch points.
 
 | Ref | Proposed package                                     | Current state                                                                                    |
 | --- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -12,7 +12,7 @@ D41 moves most intended play into human civilisation. S1–S3 are merged; D46 au
 | S2  | Short origins and compact purchase interface         | Implemented under D44;146 unit/31 browser tests passed; see S2_ORIGINS and PR for remote outcome |
 | S3  | Human camp kernel, workers, food, wood and shelter   | Implemented under D45;153 unit/36 browser tests passed; see S3_SETTLEMENT and PR                 |
 | S4  | Practical discoveries and village buildings          | Implemented under D46;161 unit/41 browser tests pass; see S4_DISCOVERIES and PR                  |
-| S5  | Contextual tutorial and progressive disclosure       | Planned; depends on S2/S4                                                                        |
+| S5  | Contextual tutorial and progressive disclosure       | Implemented under D47; see S5_TUTORIAL and STATUS                                                |
 | S6  | Measured pacing/comprehension refinement and release | Planned; depends on S1–S5; deployment needs approval                                             |
 
 Exact early cuts, eight buildings/five discoveries, chapter rules and numbers remain proposals. Preserve existing saves/earned progress and cell-to-space continuity. P1–P7 below record delivered foundations, not a requirement to retain all opening complexity.
