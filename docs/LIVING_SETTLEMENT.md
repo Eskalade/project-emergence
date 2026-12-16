@@ -54,3 +54,5 @@ Keep room for optional alternatives and strong milestone upgrades. Do not create
 ## Evidence and next gate
 
 Code and browser results are recorded in STATUS/PR. New checks cover seeded timing, save/load/frame equivalence, eligibility/repetition, caps, productive staffing, payments, repeated clicks, hidden/chapter pauses and malformed metadata. Disposable browser saves only. Research/provenance is in [DESIGN_RESEARCH](DESIGN_RESEARCH.md) and [AI_WORKFLOW](AI_WORKFLOW.md). Next: owner playtest of Full labels, extra Hearths and events, then a separately scoped, sourced technology slice. No Pages deployment is authorised by this package.
+
+CI follow-up: the initial study-first route used a platform-dependent unpinned hover assumption after Workshop moved into Built. It now explicitly pins the owned Workshop and checks its heading plus the unchanged disabled/no-price assertions. The full49/49 browser rerun passed in30.0s. No application rule changed for that correction; see STATUS/PR for final CI.
