@@ -17,7 +17,7 @@ export function StructureButton({
   label?: string;
   ok: boolean;
   reason?: string | undefined;
-  onInspect: (pin: boolean) => void;
+  onInspect: (pin: boolean, anchor: HTMLElement) => void;
   onBuild: () => void;
 }) {
   const maxed = structure.maxCount !== undefined && count >= structure.maxCount;
@@ -26,6 +26,9 @@ export function StructureButton({
     <li className="structure">
       <button
         className="structure-action"
+        id={`action-${structure.id}`}
+        data-structure-id={structure.id}
+        aria-controls="nearby-details"
         data-state={
           maxed
             ? 'maxed'
@@ -37,11 +40,20 @@ export function StructureButton({
         }
         aria-disabled={!ok}
         aria-label={`${verb} ${label}${!ok ? `: ${maxed ? 'Maxed' : locked ? reason : 'Not affordable'}` : ''}`}
-        onMouseEnter={() => onInspect(false)}
-        onFocus={() => onInspect(false)}
-        onClick={() => {
+        onMouseEnter={(event) => onInspect(false, event.currentTarget)}
+        onFocus={(event) => {
+          // Escape/Close restores the originating action without reopening it.
+          const from = event.relatedTarget;
+          if (
+            !(from instanceof Element) ||
+            from.closest<HTMLElement>('.floating-inspector')?.dataset
+              .anchorId !== structure.id
+          )
+            onInspect(false, event.currentTarget);
+        }}
+        onClick={(event) => {
           if (matchMedia('(pointer: coarse)').matches) {
-            onInspect(true);
+            onInspect(true, event.currentTarget);
             return;
           }
           if (ok) onBuild();
@@ -55,7 +67,14 @@ export function StructureButton({
       <button
         className="inspect-action"
         aria-label={`Inspect ${label}`}
-        onClick={() => onInspect(true)}
+        onClick={(event) =>
+          onInspect(
+            true,
+            event.currentTarget.parentElement!.querySelector<HTMLButtonElement>(
+              '.structure-action',
+            )!,
+          )
+        }
       >
         i
       </button>

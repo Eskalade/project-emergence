@@ -1,3 +1,4 @@
+import { FloatingInspector } from './FloatingInspector';
 import { SettlementView } from './SettlementView';
 import { advanceCamp } from '../engine/settlement';
 import type { HumanCamp } from '../engine/campaign';
@@ -724,9 +725,13 @@ function OwnedEconomyView() {
   const [view, setView] = useState('Structures');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [pinned, setPinned] = useState(false);
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const selected = structures.find((item) => item.id === selectedId);
-  const selectStructure = (id: string) => {
-    if (!pinned) setSelectedId(id);
+  const selectStructure = (id: string, target: HTMLElement) => {
+    if (!pinned) {
+      setSelectedId(id);
+      setAnchor(target);
+    }
   };
   useEffect(() => {
     const escape = (event: KeyboardEvent) => {
@@ -1022,6 +1027,7 @@ function OwnedEconomyView() {
                 <OpeningGuide
                   state={state}
                   inspect={(id) => {
+                    setAnchor(document.getElementById(`action-${id}`));
                     setSelectedId(id);
                     setPinned(true);
                   }}
@@ -1193,11 +1199,12 @@ function OwnedEconomyView() {
                       count={count}
                       ok={ok}
                       reason={reason}
-                      onInspect={(pin) => {
+                      onInspect={(pin, target) => {
                         if (pin) {
+                          setAnchor(target);
                           setSelectedId(structure.id);
                           setPinned(true);
-                        } else selectStructure(structure.id);
+                        } else selectStructure(structure.id, target);
                       }}
                       onBuild={() => buy(structure)}
                     />
@@ -1205,9 +1212,14 @@ function OwnedEconomyView() {
                 })}
               </ul>
               {selected && (
-                <section
-                  className="structure-inspector"
-                  aria-label="Structure details"
+                <FloatingInspector
+                  anchor={anchor}
+                  pinned={pinned}
+                  label="Structure details"
+                  onDismiss={() => {
+                    setPinned(false);
+                    setSelectedId(null);
+                  }}
                 >
                   <div className="inspector-header">
                     <p className="eyebrow">
@@ -1220,6 +1232,7 @@ function OwnedEconomyView() {
                       {pinned ? 'Unpin' : 'Pin'}
                     </button>
                     <button
+                      data-close-inspector
                       aria-label="Close structure details"
                       onClick={() => {
                         setPinned(false);
@@ -1313,7 +1326,7 @@ function OwnedEconomyView() {
                   >
                     Build one {selected.name}
                   </button>
-                </section>
+                </FloatingInspector>
               )}
             </section>
 

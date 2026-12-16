@@ -1307,16 +1307,45 @@ details li + li {
   width: 100%;
 }
 
-/* Hover/focus must not shrink the document between pointer-down and click.
-   Pinned details can grow after the deliberate inspection action completes. */
-.settlement-layout .compact-inspector:not(.is-pinned) {
-  box-sizing: border-box;
-  height: 280px;
-  overflow-y: auto;
-}
 .research-branch h4 {
   margin: 14px 0 6px;
   color: #b9cfc0;
   font-size: 12px;
   font-weight: 500;
+}
+
+.floating-inspector {
+  position: fixed;
+  z-index: 100;
+  width: min(330px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  box-sizing: border-box;
+  overflow-y: auto;
+  margin: 0;
+  padding: 12px;
+  box-shadow: 0 8px 28px #0008;
+  font-size: 13px;
+}
+.floating-inspector:focus {
+  outline: 2px solid #b7dcb5;
+  outline-offset: 1px;
+}
+.floating-inspector .inspector-header {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+}
+.floating-inspector .inspector-header h3 {
+  margin: 0;
+}
+
+/* A passive hover preview must never intercept the next structure click. */
+.floating-inspector:not(.is-pinned) {
+  pointer-events: none;
+}
+.floating-inspector:not(.is-pinned) button,
+.floating-inspector:not(.is-pinned) details {
+  display: none;
+}
+.floating-inspector .cannot {
+  color: #ff9999;
 }

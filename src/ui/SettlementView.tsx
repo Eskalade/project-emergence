@@ -1,3 +1,4 @@
+import { FloatingInspector } from './FloatingInspector';
 import { campEvents } from '../content/campEvents';
 import {
   eventChoicePreview,
@@ -50,7 +51,8 @@ export function SettlementView({
   returnOrigins: () => void;
 }) {
   const [selected, setSelected] = useState<Selection | null>(null),
-    [pinned, setPinned] = useState(false);
+    [pinned, setPinned] = useState(false),
+    [anchor, setAnchor] = useState<HTMLElement | null>(null);
   useEffect(() => {
     // A completed purchase can disable the focused button and return focus to
     // the document. Escape must still close this mounted chapter's inspector.
@@ -99,8 +101,9 @@ export function SettlementView({
   const other = Object.entries(camp.workers).filter(
     ([job, count]) => workerSlots(camp, job) === 0 && count > 0,
   );
-  const inspect = (selection: Selection, pin: boolean) => {
+  const inspect = (selection: Selection, pin: boolean, target: HTMLElement) => {
     if (pin || !pinned) {
+      setAnchor(target);
       setSelected(selection);
       setPinned(pin);
     }
@@ -164,7 +167,9 @@ export function SettlementView({
       verb="Discover"
       showCount={false}
       ok={canDiscover(camp, d.id)}
-      onInspect={(pin) => inspect({ kind: 'discovery', id: d.id }, pin)}
+      onInspect={(pin, target) =>
+        inspect({ kind: 'discovery', id: d.id }, pin, target)
+      }
       onBuild={() => learn(d.id)}
     />
   );
@@ -176,7 +181,9 @@ export function SettlementView({
         count={camp.buildings[b.id] ?? 0}
         ok={canBuildCamp(camp, b.id)}
         reason={built.includes(b) ? 'Maxed' : undefined}
-        onInspect={(pin) => inspect({ kind: 'building', id: b.id }, pin)}
+        onInspect={(pin, target) =>
+          inspect({ kind: 'building', id: b.id }, pin, target)
+        }
         onBuild={() => buy(b.id)}
       />
     ));
@@ -506,8 +513,8 @@ export function SettlementView({
                       verb="Discover"
                       showCount={false}
                       ok={false}
-                      onInspect={(pin) =>
-                        inspect({ kind: 'discovery', id: d.id }, pin)
+                      onInspect={(pin, target) =>
+                        inspect({ kind: 'discovery', id: d.id }, pin, target)
                       }
                       onBuild={() => learn(d.id)}
                     />
@@ -518,13 +525,19 @@ export function SettlementView({
           </section>
         )}
         {detail && (
-          <section
-            className={`structure-inspector compact-inspector${pinned ? ' is-pinned' : ''}`}
-            aria-label={building ? 'Building details' : 'Discovery details'}
+          <FloatingInspector
+            anchor={anchor}
+            pinned={pinned}
+            label={building ? 'Building details' : 'Discovery details'}
+            onDismiss={() => {
+              setSelected(null);
+              setPinned(false);
+            }}
           >
             <div className="inspector-header">
               <h3>{detail.name}</h3>
               <button
+                data-close-inspector
                 aria-label={
                   building
                     ? 'Close building details'
@@ -583,7 +596,7 @@ export function SettlementView({
               ) && (
                 <p className="hint">Expand material storage with Storeyards.</p>
               )}
-            {discovery?.requires && (
+            {pinned && discovery?.requires && (
               <p className="hint">
                 Builds on{' '}
                 {discovery.requires
@@ -592,13 +605,13 @@ export function SettlementView({
                 .
               </p>
             )}
-            {discovery?.science && (
+            {pinned && discovery?.science && (
               <details>
                 <summary>Science note</summary>
                 <p>{discovery.science}</p>
               </details>
             )}
-            {discovery && camp.discoveryRecord?.[discovery.id] && (
+            {pinned && discovery && camp.discoveryRecord?.[discovery.id] && (
               <p className="hint">
                 When we learned:{' '}
                 {memoryText(camp.discoveryRecord[discovery.id]!)}.
@@ -623,7 +636,7 @@ export function SettlementView({
                 </button>
               )
             )}
-          </section>
+          </FloatingInspector>
         )}
         <p className="arrival-note">
           {arrival === 'housing'
