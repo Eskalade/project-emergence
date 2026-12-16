@@ -1,5 +1,7 @@
 # Development guide
 
+D52: optional spinning/weaving assignments use assignedWorkers rather than assuming every old save has their keys. Fibre is continuous capped Forager output; textileWork is a versioned paid job whose kind selects input/output/crew. Advance it after ordinary production/firing, keep batch payouts out of rates, and preserve ready goods and unknown saved roles. TextilePanel supplies compact actions/status. See [contract](TEXTILE_CHAIN.md).
+
 D51 material production: optional schema2 resources.bricks/produced.bricks/firing are validated in campaign.ts. campStock reads absent legacy stock as zero. startFiring pays once and captures work/output; advanceFiring follows regular production per250ms active step, preserving ready output when storage fills. Tenders are subtracted from Study output and Apprenticeship; extra Kilns require assigned labour. Keep discrete batch payouts out of continuous rates. See [contract](KILN_CONSTRUCTION.md).
 
 D51: FloatingInspector portals one panel outside page flow, positions against StructureButton’s actual action element, and updates on scroll/resize/content changes. Passive previews do not intercept pointer events; pinned details expose explicit actions. Use anchor-aware callbacks in all three economy views. See [contract](NEARBY_COSTS.md).

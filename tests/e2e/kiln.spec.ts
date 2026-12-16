@@ -58,7 +58,7 @@ test('a village pays for firing, pauses saved jobs, builds with bricks and resea
   };
   human.discoveries = Object.fromEntries(
     discoveries
-      .filter((d) => d.branch !== 'Construction')
+      .filter((d) => d.branch !== 'Construction' && d.branch !== 'Textiles')
       .map((d) => [d.id, true]),
   );
   human.settlementProgress = {

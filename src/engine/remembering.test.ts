@@ -233,10 +233,11 @@ describe('an expanding, remembering village', () => {
       expect(validHumanCamp({ ...camp, discoveryRecord: bad })).toBe(false);
     }
   });
-  it('finances every connected technology through real active production and persists its exact payment and memory', () => {
+  it('finances the D50 technology branches through real active production and persists its exact payment and memory', () => {
     let camp = village();
     for (const d of discoveries.filter(
-      (d) => d.village && d.branch !== 'Construction',
+      (d) =>
+        d.village && d.branch !== 'Construction' && d.branch !== 'Textiles',
     )) {
       while (!canDiscover(camp, d.id)) {
         expect(camp.resources.knowledge).toBeLessThan(d.knowledge);

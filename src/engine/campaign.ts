@@ -2,7 +2,16 @@ import { validCampEvents, type CampEventState } from './campEvents';
 import type { EconomyState, ActivityEntry } from './economy';
 
 export type Chapter = 'origins' | 'human';
+export type TextileKind = 'spinning' | 'weaving';
 export interface HumanCamp {
+  textileWork?: {
+    version: 1;
+    kind: TextileKind;
+    batches: 1 | 5 | 25;
+    output: number;
+    workLeft: number;
+    inputPaid: number;
+  };
   firing?: {
     version: 1;
     batches: 1 | 5 | 25;
@@ -24,7 +33,7 @@ export interface HumanCamp {
   resources: Record<
     'food' | 'wood' | 'stone' | 'knowledge' | 'population',
     number
-  > & { bricks?: number };
+  > & { bricks?: number; fibre?: number; yarn?: number; cloth?: number };
   workers: Record<
     | 'foraging'
     | 'woodcutting'
@@ -33,14 +42,21 @@ export interface HumanCamp {
     | 'observing'
     | 'studying',
     number
-  >;
+  > & { spinning?: number; weaving?: number };
   buildings: Record<string, number>;
   discoveries: Record<string, boolean>;
   housing: number;
   simulationSeconds: number;
   remainderMs: number;
   arrivalProgressMs: number;
-  produced: { food: number; stone: number; bricks?: number };
+  produced: {
+    food: number;
+    stone: number;
+    bricks?: number;
+    fibre?: number;
+    yarn?: number;
+    cloth?: number;
+  };
   tutorial: {
     version: 1;
     completed: string[];
@@ -241,6 +257,29 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
       job.workLeft > (job.batches as number) * 30 ||
       !integer(job.woodPaid) ||
       ![4, 6].some((fuel) => job.woodPaid === fuel * (job.batches as number))
+    )
+      return false;
+  }
+  for (const id of ['fibre', 'yarn', 'cloth']) {
+    if (
+      (resources[id] !== undefined && !finite(resources[id])) ||
+      (value.produced[id] !== undefined && !finite(value.produced[id]))
+    )
+      return false;
+  }
+  if (value.textileWork !== undefined) {
+    const job = value.textileWork;
+    if (
+      !record(job) ||
+      job.version !== 1 ||
+      !['spinning', 'weaving'].includes(job.kind as string) ||
+      ![1, 5, 25].includes(job.batches as number) ||
+      job.output !== 4 * (job.batches as number) ||
+      !finite(job.workLeft) ||
+      job.workLeft >
+        (job.kind === 'spinning' ? 30 : 40) * (job.batches as number) ||
+      job.inputPaid !==
+        (job.kind === 'spinning' ? 8 : 4) * (job.batches as number)
     )
       return false;
   }
