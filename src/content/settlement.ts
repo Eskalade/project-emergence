@@ -19,7 +19,7 @@ export const CAMP = {
   shelterHousing: 2,
   costGrowth: 1.15,
 } as const;
-export type CampResource = 'food' | 'wood' | 'stone' | 'knowledge';
+export type CampResource = 'food' | 'wood' | 'stone' | 'knowledge' | 'bricks';
 export type CampJob =
   | 'foraging'
   | 'woodcutting'
@@ -45,7 +45,11 @@ export type CampBuildingId =
   | 'human.workshop'
   | 'human.meeting_hall'
   | 'human.storeyard'
-  | 'human.archive';
+  | 'human.archive'
+  | 'human.kiln'
+  | 'human.brick_house'
+  | 'human.storehouse'
+  | 'human.library';
 export type DiscoveryId =
   | 'human.stoneworking'
   | 'human.cultivation'
@@ -66,12 +70,19 @@ export type DiscoveryId =
   | 'human.tallying'
   | 'human.shared_measures'
   | 'human.written_records'
-  | 'human.apprenticeship';
+  | 'human.apprenticeship'
+  | 'human.brick_firing'
+  | 'human.masonry'
+  | 'human.storehouse_design'
+  | 'human.scribe_training'
+  | 'human.insulated_kilns'
+  | 'human.bonded_brickwork';
 export interface CampBuilding {
   id: CampBuildingId;
   name: string;
   wood: number;
   stone?: number;
+  bricks?: number;
   effect: string;
   maxCount?: number;
   costGrowth?: number;
@@ -150,6 +161,39 @@ export const campBuildings: CampBuilding[] = [
     stone: 15,
     discovery: 'human.tallying',
     effect: '+50 Knowledge storage per Archive · Written Records doubles this',
+  },
+  {
+    id: 'human.kiln',
+    name: 'Kiln',
+    wood: 24,
+    stone: 16,
+    discovery: 'human.brick_firing',
+    effect: '+1 firing place · assigned Study workers tend paid brick batches',
+  },
+  {
+    id: 'human.brick_house',
+    name: 'Brick House',
+    wood: 6,
+    stone: 4,
+    bricks: 8,
+    discovery: 'human.masonry',
+    effect: '+6 housing · Bonded Brickwork improves this to8',
+  },
+  {
+    id: 'human.storehouse',
+    name: 'Storehouse',
+    wood: 8,
+    bricks: 12,
+    discovery: 'human.storehouse_design',
+    effect: 'Wood, Stone and Brick storage ×1.4 per Storehouse',
+  },
+  {
+    id: 'human.library',
+    name: 'Library',
+    wood: 16,
+    bricks: 12,
+    discovery: 'human.scribe_training',
+    effect: '+2 Study slots · +75 Knowledge storage',
   },
 ];
 export interface CampDiscovery {
@@ -358,5 +402,72 @@ export const discoveries: CampDiscovery[] = [
     branch: 'Knowledge',
     science:
       'Hands-on instruction links practical work and shared knowledge. This conditional bonus is a designed interaction.',
+  },
+  {
+    id: 'human.brick_firing',
+    name: 'Moulded Bricks',
+    knowledge: 24,
+    effect: 'Unlock Kilns · finish a brick batch to reveal Masonry',
+    requires: ['human.controlled_firing', 'human.shared_measures'],
+    village: true,
+    branch: 'Construction',
+    science:
+      'Firing shaped clay makes a durable ceramic. This camp has local clay without a separate stock; Wood pays for fuel, not clay.',
+  },
+  {
+    id: 'human.masonry',
+    name: 'Masonry',
+    knowledge: 36,
+    effect: 'Unlock Brick Houses: six housing each',
+    requires: ['human.brick_firing', 'human.timber_joinery'],
+    village: true,
+    branch: 'Construction',
+    science:
+      'Fitted masonry units can form walls. This branch uses fired bricks; many real communities also built with sun-dried mud brick.',
+  },
+  {
+    id: 'human.storehouse_design',
+    name: 'Storehouse Design',
+    knowledge: 32,
+    effect: 'Unlock Storehouses: material storage \u00d71.4 each',
+    requires: ['human.brick_firing', 'human.baskets'],
+    village: true,
+    branch: 'Construction',
+    science:
+      'Containers and planned buildings support organised storage. The multiplied capacity is a game abstraction.',
+  },
+  {
+    id: 'human.scribe_training',
+    name: 'Scribe Training',
+    knowledge: 40,
+    effect: 'Unlock Libraries: more Study slots and Knowledge storage',
+    requires: ['human.written_records', 'human.brick_firing'],
+    village: true,
+    branch: 'Construction',
+    science:
+      'Institutions preserved and taught specialised knowledge. Our brick cost is a construction choice, not a claim that writing depends on fired bricks.',
+  },
+  {
+    id: 'human.insulated_kilns',
+    name: 'Insulated Kilns',
+    knowledge: 44,
+    effect:
+      'Future firing: 6 \u2192 4 Wood; 30 \u2192 24 worker-seconds per batch',
+    requires: ['human.masonry', 'human.pottery'],
+    village: true,
+    branch: 'Construction',
+    science:
+      'Controlling heat loss and airflow changes fuel use and firing conditions. These fixed savings are balance values, not measured historical efficiencies.',
+  },
+  {
+    id: 'human.bonded_brickwork',
+    name: 'Bonded Brickwork',
+    knowledge: 50,
+    effect: 'All Brick Houses: 6 \u2192 8 housing',
+    requires: ['human.masonry', 'human.shared_measures'],
+    village: true,
+    branch: 'Construction',
+    science:
+      'Arranging masonry units in overlapping courses helps walls act together. Housing bonuses simplify construction and structural design.',
   },
 ];

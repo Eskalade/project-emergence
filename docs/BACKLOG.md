@@ -1,5 +1,7 @@
 # Backlog
 
+D51 continuation: [Kiln construction](KILN_CONSTRUCTION.md) is the current material-process slice after nearby costs (PR19). Complete paid firing, actual work experience, scalable brick-funded housing/storage/Libraries and save/timing evidence. Next: playtest the research-versus-firing choice, then scope a preservation or fibre branch; define an ecological delayed-choice task before human learning.
+
 D51: complete [nearby cost inspection](NEARBY_COSTS.md), then continue a sourced material-production slice from D50’s roadmap. Keep compact previews, explicit payments and preserved saves.
 
 D50 current task: [Remembering village](REMEMBERING_VILLAGE.md). Uncap repeatable economic buildings, provide storage that can fund continued growth, build fifteen connected techniques and a persistent factual learning journal. Next slices should expand researched interacting technology families, then define a measurable human policy problem. D49 three-Hearth/future-only constraints are superseded; D21 CI merge and no deployment remain.

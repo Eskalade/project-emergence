@@ -1,5 +1,7 @@
 # Project Emergence — game design
 
+D51 continuation adds [kiln firing and brick construction](KILN_CONSTRUCTION.md): explicit fuel payments, saved active-only batches, a research/labour choice, experience-revealed Masonry, six connected technologies and four repeatable buildings. These coefficients are provisional; human learning and later eras remain subsequent work.
+
 D51 replaces distant cost panels with [anchored hover/focus previews and pinned/touch details](NEARBY_COSTS.md); costs/effects stay beside the chosen control. D50’s expanding human content direction continues.
 
 D50 confirms deep repeatable human-era construction and a civilisation that remembers how it learned. [Remembering village](REMEMBERING_VILLAGE.md) supersedes the D49 three-Hearth limit: repeatable producers/storage, fifteen connected village techniques and factual saved discovery memories. Later learning/eras remain subsequent tested slices; no human learner or deployment is included.

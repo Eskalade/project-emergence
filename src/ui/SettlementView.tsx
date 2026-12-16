@@ -28,6 +28,11 @@ import {
   campRates,
   campSupply,
   campProductivity,
+  campStock,
+  kilnCrew,
+  firingPreview,
+  startFiring,
+  studyWorkers,
   freeWorkers,
   workerSlots,
   campCapacity,
@@ -50,6 +55,8 @@ export function SettlementView({
   update: (change: (camp: HumanCamp) => HumanCamp) => void;
   returnOrigins: () => void;
 }) {
+  const [batches, setBatches] = useState<1 | 5 | 25>(1);
+  const preview = firingPreview(camp, batches);
   const [selected, setSelected] = useState<Selection | null>(null),
     [pinned, setPinned] = useState(false),
     [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -87,6 +94,12 @@ export function SettlementView({
     camp.resources.knowledge > 0
   )
     visibleResources.push('knowledge');
+  if (
+    camp.discoveries['human.brick_firing'] ||
+    campStock(camp, 'bricks') > 0 ||
+    camp.firing
+  )
+    visibleResources.push('bricks');
   const built = campBuildings.filter(
     (b) =>
       b.maxCount !== undefined && (camp.buildings[b.id] ?? 0) >= b.maxCount,
@@ -127,6 +140,8 @@ export function SettlementView({
   const currentBuildingEffect = () => {
     if (!building) return discovery?.effect;
     switch (building.id) {
+      case 'human.brick_house':
+        return `+${camp.discoveries['human.bonded_brickwork'] ? 8 : 6} housing`;
       case 'human.shelter':
         return `+${camp.discoveries['human.timber_joinery'] ? 4 : 2} housing`;
       case 'human.hearth':
@@ -155,7 +170,7 @@ export function SettlementView({
       Object.entries(memory.jobs)
         .map(
           ([job, count]) =>
-            `${count} ${campJobs.find((j) => j.id === job)?.name ?? job}`,
+            `${count} ${campJobs.find((j) => j.id === job)?.name ?? (job === 'kiln_tending' ? 'Kiln tenders' : job)}`,
         )
         .join(' · ') || 'no productive assignments'
     }`;
@@ -327,37 +342,47 @@ export function SettlementView({
                   <span>{id[0]!.toUpperCase() + id.slice(1)}</span>
                   <strong
                     className={
-                      camp.resources[id] >= caps[id]
+                      campStock(camp, id) >= caps[id]
                         ? 'storage-full'
                         : undefined
                     }
                   >
-                    {n(camp.resources[id])}
+                    {n(campStock(camp, id))}
                   </strong>
                   <small
                     className={
-                      camp.resources[id] >= caps[id]
+                      campStock(camp, id) >= caps[id]
                         ? 'storage-full'
                         : rates[id] < 0
                           ? 'cannot'
                           : ''
                     }
                   >
-                    {camp.resources[id] >= caps[id]
+                    {campStock(camp, id) >= caps[id]
                       ? rates[id] === 0
                         ? 'Full'
                         : `${rate(rates[id])} · Full`
-                      : rate(rates[id])}
+                      : id === 'bricks'
+                        ? camp.firing
+                          ? camp.firing.workLeft === 0
+                            ? 'Ready'
+                            : kilnCrew(camp) > 0 && supply.fulfillment > 0
+                              ? 'Firing'
+                              : 'Paused'
+                          : 'Made in Kilns'
+                        : rate(rates[id])}
                   </small>
                 </summary>
                 <p>
                   Storage {caps[id]}
-                  {camp.resources[id] >= caps[id] ? ' · Full' : ''}
+                  {campStock(camp, id) >= caps[id] ? ' · Full' : ''}
                 </p>
                 <p>
                   {id === 'food'
                     ? `Food work +${n(supply.food)}/s · Food demand −${n(supply.demand)}/s`
-                    : `Production +${n(supply[id])}/s · ${Math.round(supply.fulfillment * 100)}% fed`}
+                    : id === 'bricks'
+                      ? 'Fuel is paid when firing starts.'
+                      : `Production +${n(supply[id])}/s · ${Math.round(supply.fulfillment * 100)}% fed`}
                 </p>
               </details>
             </li>
@@ -462,6 +487,82 @@ export function SettlementView({
             </details>
           )}
         </section>
+        {(camp.discoveries['human.brick_firing'] || camp.firing) && (
+          <section aria-label="Brick firing" className="camp-firing">
+            <h3>Brick firing</h3>
+            {camp.firing ? (
+              <>
+                <p>
+                  {camp.firing.output} Bricks ·{' '}
+                  {camp.firing.workLeft === 0
+                    ? 'Ready · waiting for storage'
+                    : kilnCrew(camp) > 0 && supply.fulfillment > 0
+                      ? `~${Math.ceil(camp.firing.workLeft / (kilnCrew(camp) * supply.fulfillment))}s remaining`
+                      : 'Paused · assign a fed Study worker'}
+                </p>
+                <p className="hint">
+                  {kilnCrew(camp)} Study tending · {studyWorkers(camp)}{' '}
+                  researching. Fuel paid.
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="firing-actions">
+                  <label>
+                    Batch{' '}
+                    <select
+                      aria-label="Firing batch"
+                      value={batches}
+                      onChange={(event) =>
+                        setBatches(Number(event.target.value) as 1 | 5 | 25)
+                      }
+                    >
+                      <option value={1}>4 Bricks</option>
+                      <option value={5}>20 Bricks</option>
+                      <option value={25}>100 Bricks</option>
+                    </select>
+                  </label>
+                  <button
+                    disabled={!preview.canStart}
+                    onClick={() =>
+                      update((current) => startFiring(current, batches))
+                    }
+                  >
+                    Fire {preview.output} Bricks
+                  </button>
+                  <span
+                    className={
+                      camp.resources.wood >= preview.wood
+                        ? 'cost-ready'
+                        : 'cannot'
+                    }
+                  >
+                    {preview.wood} Wood
+                  </span>
+                </div>
+                {preview.crew > 0 && (
+                  <p className="hint">
+                    {supply.fulfillment > 0
+                      ? `~${Math.ceil(preview.work / (preview.crew * supply.fulfillment))}s · ${preview.crew} Study will pause research`
+                      : 'Feed assigned workers to start.'}
+                  </p>
+                )}
+                {(camp.buildings['human.kiln'] ?? 0) === 0 ? (
+                  <p className="hint">Build a Kiln.</p>
+                ) : preview.crew === 0 ? (
+                  <p className="hint">Assign a Study worker.</p>
+                ) : (
+                  campCapacity(camp).bricks - campStock(camp, 'bricks') <
+                    preview.output && (
+                    <p className="hint">
+                      Expand storage or choose a smaller batch.
+                    </p>
+                  )
+                )}
+              </>
+            )}
+          </section>
+        )}
         <section aria-labelledby="camp-buildings">
           <h3 id="camp-buildings">Buildings</h3>
           <ul className="structures">{renderBuildings(choices)}</ul>
@@ -481,19 +582,21 @@ export function SettlementView({
             <ul className="structures">
               {research.filter((d) => !d.branch).map(discoveryButton)}
             </ul>
-            {['Tools', 'Food', 'Containers', 'Knowledge'].map((branch) => {
-              const entries = research.filter((d) => d.branch === branch);
-              return (
-                entries.length > 0 && (
-                  <div key={branch} className="research-branch">
-                    <h4>{branch}</h4>
-                    <ul className="structures">
-                      {entries.map(discoveryButton)}
-                    </ul>
-                  </div>
-                )
-              );
-            })}
+            {['Tools', 'Food', 'Containers', 'Knowledge', 'Construction'].map(
+              (branch) => {
+                const entries = research.filter((d) => d.branch === branch);
+                return (
+                  entries.length > 0 && (
+                    <div key={branch} className="research-branch">
+                      <h4>{branch}</h4>
+                      <ul className="structures">
+                        {entries.map(discoveryButton)}
+                      </ul>
+                    </div>
+                  )
+                );
+              },
+            )}
             {research.length === 0 &&
               !camp.settlementProgress?.villageEstablished && (
                 <p className="hint">
@@ -558,7 +661,7 @@ export function SettlementView({
                   .map(([id, value]) => (
                     <span
                       className={
-                        camp.resources[id as 'wood' | 'stone'] >= value
+                        campStock(camp, id as CampResource) >= value
                           ? 'cost-ready'
                           : 'cannot'
                       }

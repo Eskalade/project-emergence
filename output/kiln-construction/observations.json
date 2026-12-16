@@ -1,0 +1,288 @@
+{
+  "records": [
+    {
+      "action": "Discover Moulded Bricks",
+      "time": 0,
+      "bricks": 0,
+      "wood": 200
+    },
+    { "action": "Build Kiln", "time": 0, "bricks": 0, "wood": 180 },
+    { "action": "Build Kiln", "time": 0, "bricks": 0, "wood": 157 },
+    {
+      "action": "First batch completed",
+      "time": 85,
+      "bricks": 20,
+      "wood": 169.5
+    },
+    { "action": "Discover Masonry", "time": 86, "bricks": 20, "wood": 170 },
+    { "action": "Build Brick House", "time": 86, "bricks": 13, "wood": 165 },
+    {
+      "action": "Discover Scribe Training",
+      "time": 86,
+      "bricks": 13,
+      "wood": 165
+    },
+    { "action": "Build Library", "time": 86, "bricks": 3, "wood": 152 },
+    {
+      "action": "Discover Storehouse Design",
+      "time": 91,
+      "bricks": 3,
+      "wood": 162.5
+    },
+    { "action": "Build Storehouse", "time": 166, "bricks": 13, "wood": 163 },
+    {
+      "action": "Discover Insulated Kilns",
+      "time": 166,
+      "bricks": 13,
+      "wood": 163
+    },
+    {
+      "action": "Discover Bonded Brickwork",
+      "time": 171,
+      "bricks": 13,
+      "wood": 165.5
+    }
+  ],
+  "final": {
+    "resources": {
+      "food": 120,
+      "wood": 161.5,
+      "stone": 48,
+      "knowledge": 0.8999999999993946,
+      "population": 13,
+      "bricks": 13
+    },
+    "workers": {
+      "foraging": 2,
+      "woodcutting": 1,
+      "stoneworking": 0,
+      "farming": 0,
+      "observing": 1,
+      "studying": 5
+    },
+    "buildings": {
+      "human.shelter": 3,
+      "human.hearth": 3,
+      "human.wood_camp": 1,
+      "human.stone_camp": 1,
+      "human.farm": 2,
+      "human.workshop": 3,
+      "human.meeting_hall": 1,
+      "human.kiln": 2,
+      "human.brick_house": 1,
+      "human.library": 1,
+      "human.storehouse": 1
+    },
+    "discoveries": {
+      "human.stoneworking": true,
+      "human.cultivation": true,
+      "human.toolmaking": true,
+      "human.food_storage": true,
+      "human.cooperation": true,
+      "human.flint_flaking": true,
+      "human.cordage": true,
+      "human.seed_selection": true,
+      "human.oral_tradition": true,
+      "human.baskets": true,
+      "human.hafted_tools": true,
+      "human.clay_preparation": true,
+      "human.controlled_firing": true,
+      "human.pottery": true,
+      "human.irrigation": true,
+      "human.timber_joinery": true,
+      "human.tallying": true,
+      "human.shared_measures": true,
+      "human.written_records": true,
+      "human.apprenticeship": true,
+      "human.brick_firing": true,
+      "human.masonry": true,
+      "human.scribe_training": true,
+      "human.storehouse_design": true,
+      "human.insulated_kilns": true,
+      "human.bonded_brickwork": true
+    },
+    "housing": 26,
+    "simulationSeconds": 171,
+    "remainderMs": 0,
+    "arrivalProgressMs": 36000,
+    "produced": { "food": 273.60000000000156, "stone": 0, "bricks": 40 },
+    "tutorial": { "version": 1, "completed": [], "dismissed": true },
+    "settlementProgress": {
+      "revealedDiscoveries": {
+        "human.stoneworking": true,
+        "human.cultivation": true,
+        "human.toolmaking": true,
+        "human.food_storage": true,
+        "human.cooperation": true,
+        "human.flint_flaking": true,
+        "human.cordage": true,
+        "human.seed_selection": true,
+        "human.oral_tradition": true,
+        "human.baskets": true,
+        "human.hafted_tools": true,
+        "human.clay_preparation": true,
+        "human.controlled_firing": true,
+        "human.pottery": true,
+        "human.irrigation": true,
+        "human.timber_joinery": true,
+        "human.tallying": true,
+        "human.shared_measures": true,
+        "human.written_records": true,
+        "human.apprenticeship": true,
+        "human.brick_firing": true,
+        "human.storehouse_design": true,
+        "human.scribe_training": true,
+        "human.masonry": true,
+        "human.insulated_kilns": true,
+        "human.bonded_brickwork": true
+      },
+      "villageEstablished": true,
+      "populationPeak": 13
+    },
+    "discoveryRecord": {
+      "human.brick_firing": {
+        "time": 0,
+        "population": 10,
+        "jobs": {
+          "foraging": 2,
+          "woodcutting": 1,
+          "observing": 1,
+          "studying": 3
+        }
+      },
+      "human.masonry": {
+        "time": 86,
+        "population": 11,
+        "jobs": {
+          "foraging": 2,
+          "woodcutting": 1,
+          "observing": 1,
+          "studying": 3
+        }
+      },
+      "human.scribe_training": {
+        "time": 86,
+        "population": 11,
+        "jobs": {
+          "foraging": 2,
+          "woodcutting": 1,
+          "observing": 1,
+          "studying": 3
+        }
+      },
+      "human.storehouse_design": {
+        "time": 91,
+        "population": 12,
+        "jobs": {
+          "foraging": 2,
+          "woodcutting": 1,
+          "observing": 1,
+          "studying": 5
+        }
+      },
+      "human.insulated_kilns": {
+        "time": 166,
+        "population": 13,
+        "jobs": {
+          "foraging": 2,
+          "woodcutting": 1,
+          "observing": 1,
+          "studying": 5
+        }
+      },
+      "human.bonded_brickwork": {
+        "time": 171,
+        "population": 13,
+        "jobs": {
+          "foraging": 2,
+          "woodcutting": 1,
+          "observing": 1,
+          "studying": 5
+        }
+      }
+    },
+    "history": [
+      { "message": "Discovered Moulded Bricks.", "kind": "upgrade", "time": 0 },
+      { "message": "Built Kiln.", "kind": "construction", "time": 0 },
+      { "message": "Built Kiln.", "kind": "construction", "time": 0 },
+      {
+        "message": "Started firing 20 Bricks; paid 30 Wood.",
+        "kind": "construction",
+        "time": 0
+      },
+      {
+        "message": "A new worker joined the camp.",
+        "kind": "milestone",
+        "time": 45
+      },
+      { "message": "Fired 20 Bricks.", "kind": "construction", "time": 85 },
+      { "message": "Discovered Masonry.", "kind": "upgrade", "time": 86 },
+      { "message": "Built Brick House.", "kind": "construction", "time": 86 },
+      {
+        "message": "Discovered Scribe Training.",
+        "kind": "upgrade",
+        "time": 86
+      },
+      { "message": "Built Library.", "kind": "construction", "time": 86 },
+      {
+        "message": "A new worker joined the camp.",
+        "kind": "milestone",
+        "time": 90
+      },
+      {
+        "message": "Wood after the wind. +8 wood.",
+        "kind": "habitat",
+        "time": 90
+      },
+      {
+        "message": "Discovered Storehouse Design.",
+        "kind": "upgrade",
+        "time": 91
+      },
+      {
+        "message": "Started firing 20 Bricks; paid 30 Wood.",
+        "kind": "construction",
+        "time": 91
+      },
+      {
+        "message": "A new worker joined the camp.",
+        "kind": "milestone",
+        "time": 135
+      },
+      { "message": "Fired 20 Bricks.", "kind": "construction", "time": 166 },
+      { "message": "Built Storehouse.", "kind": "construction", "time": 166 },
+      {
+        "message": "Discovered Insulated Kilns.",
+        "kind": "upgrade",
+        "time": 166
+      },
+      {
+        "message": "Discovered Bonded Brickwork.",
+        "kind": "upgrade",
+        "time": 171
+      },
+      {
+        "message": "Started firing 4 Bricks; paid 4 Wood.",
+        "kind": "construction",
+        "time": 171
+      }
+    ],
+    "worldEvents": {
+      "version": 1,
+      "rng": 2210651655,
+      "untilMs": 4000,
+      "last": "human.fallen_bough",
+      "sequence": 1,
+      "pending": null,
+      "resolved": {}
+    },
+    "firing": {
+      "version": 1,
+      "batches": 1,
+      "output": 4,
+      "workLeft": 24,
+      "woodPaid": 4
+    }
+  },
+  "note": "Disposable village-checkpoint route, not a human enjoyment measurement."
+}

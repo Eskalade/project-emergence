@@ -1211,7 +1211,7 @@ function OwnedEconomyView() {
                   );
                 })}
               </ul>
-              {selected && (
+              {selected && view === 'Structures' && (
                 <FloatingInspector
                   anchor={anchor}
                   pinned={pinned}

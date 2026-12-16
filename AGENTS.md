@@ -7,7 +7,7 @@ Read docs/AGENT_WORKFLOW.md, docs/engineering/PRACTICES.md, docs/STATUS.md, docs
 ## Preserve the game
 
 - Full scope: cell → complex life → civilisation → technology → space.
-- Human civilisation is the main game (D41); biology is a short prologue. S1–S6 and D49 events/storage are complete. D50 confirms deep, expanding technologies, uncapped repeatable economic construction and a civilisation that remembers how it learned. Read docs/REMEMBERING_VILLAGE.md for the current content contract and researched roadmap, and docs/SETTLEMENT_PLAN.md for the original route. Preserve manual economy and saves; historical habitat/learning milestones are not mandatory opening gates. No new deployment is approved.
+- Human civilisation is the main game (D41); biology is a short prologue. S1–S6 and D49 events/storage are complete. D50 confirms deep, expanding technologies, uncapped repeatable economic construction and a civilisation that remembers how it learned. Read docs/REMEMBERING_VILLAGE.md for the current content contract and researched roadmap, and docs/SETTLEMENT_PLAN.md for the original route. Preserve manual economy and saves; historical habitat/learning milestones are not mandatory opening gates. D51 adds nearby cost previews and continues with the kiln/brick/construction slice in docs/KILN_CONSTRUCTION.md. No new deployment is approved.
 - Resource management, construction and research remain player-controlled.
 - Policies add effects, conditional behaviour and synergies; they do not replace the economy.
 - Hybrid active/idle play, gentle setbacks and no mandatory prestige reset.

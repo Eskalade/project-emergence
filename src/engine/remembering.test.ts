@@ -235,7 +235,9 @@ describe('an expanding, remembering village', () => {
   });
   it('finances every connected technology through real active production and persists its exact payment and memory', () => {
     let camp = village();
-    for (const d of discoveries.filter((d) => d.village)) {
+    for (const d of discoveries.filter(
+      (d) => d.village && d.branch !== 'Construction',
+    )) {
       while (!canDiscover(camp, d.id)) {
         expect(camp.resources.knowledge).toBeLessThan(d.knowledge);
         camp = advanceCamp(camp, 1000);

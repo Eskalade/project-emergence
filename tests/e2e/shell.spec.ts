@@ -347,6 +347,12 @@ test('structure inspection pins, closes, and leaves locked actions inspectable',
   await expect(
     detail.getByRole('heading', { name: 'Scouting Cilia', exact: true }),
   ).toBeVisible();
+  await page.getByRole('button', { name: 'Policies', exact: true }).click();
+  await expect(detail).toHaveCount(0);
+  await page.getByRole('button', { name: 'Structures', exact: true }).click();
+  await expect(
+    detail.getByRole('heading', { name: 'Scouting Cilia', exact: true }),
+  ).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(detail).toHaveCount(0);
   await page
