@@ -63,3 +63,7 @@ Optional schema2 settlementProgress stores revealedDiscoveries, populationPeak a
 ## S5 tutorial
 
 Read [S5_TUTORIAL](S5_TUTORIAL.md). Tutorial.tsx presents current-state steps, bounded completion snapshots, skip/replay and critical food status. OriginsView/SettlementView supply chapter-specific predicates; metadata never gates economy actions. Optional campaign.originsTutorial and human.tutorial.replay validate through the canonical loader. UI preferences update latest campaign refs without resetting active clocks. Do not mutate imported saves on render.
+
+## S6 evidence and guide availability
+
+See [S6_PLAYTEST](S6_PLAYTEST.md). Guidance must use discoveryAvailable rather than treating any historical output as a revealed opportunity. Housing instructions link to construction when capacity is full. Discovery wait estimates use actual campRates and must stop when production stops. These are UI-only explanations, never a new economic rule. Set EMERGENCE_PLAYTEST_OUTPUT=output/s6 when rerunning measured browser routes to preserve older artifacts. Owner enjoyment is still an open gate.

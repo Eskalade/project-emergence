@@ -2,7 +2,7 @@
 
 Design and implementation plan · 15 December 2026 · D40–D42
 
-**Implementation status:** D43 authorises S1, D44 S2, D45 S3 and D46 S4; [S1 implementation](S1_CAMPAIGN.md) has passed local verification. S1–S3 are merged. [S4 practical discoveries](S4_DISCOVERIES.md) passes local verification; [S5 guide](S5_TUTORIAL.md) is implemented under D47; S6 remains planned; exact later costs/pacing are untested. The original D42 planning boundary is superseded for the authorised S1–S4 packages.
+**Implementation status:** D43 authorises S1, D44 S2, D45 S3 and D46 S4; [S1 implementation](S1_CAMPAIGN.md) has passed local verification. S1–S3 are merged. [S4 practical discoveries](S4_DISCOVERIES.md) passes local verification; [S5 guide](S5_TUTORIAL.md) is implemented under D47; [S6 technical refinement](S6_PLAYTEST.md) proceeds under D48, with owner playtest/release pending; exact later costs/pacing are untested. The original D42 planning boundary is superseded for the authorised S1–S4 packages.
 
 **Original planning brief.** D41 confirms that the majority of play belongs in human civilisation. D42 requests this detailed plan and context updates, explicitly without coding. The concrete gates, buildings, numbers and implementation packages below are proposals, not shipped mechanics or tested balance. This plan takes precedence over the old mandatory opening/tutorial proposals where they conflict; historical P1–P7 and learning evidence remain valid for their original rulesets.
 
