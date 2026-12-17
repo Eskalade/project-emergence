@@ -77,6 +77,7 @@ describe('human settlement economy', () => {
       bricks: 0,
       wood: 14,
       stone: 0,
+      fibre: 0,
     });
     expect(buildCamp(shelter.camp, 'human.wood_camp').success).toBe(false);
     const funded = advanceCamp(shelter.camp, 8000);
@@ -98,6 +99,7 @@ describe('human settlement economy', () => {
     expect(campRates(next)).toEqual({
       bricks: 0,
       preserved: 0,
+      fibre: 0,
       food: 0,
       wood: 0,
       stone: 0,

@@ -20,7 +20,7 @@ export const CAMP = {
   costGrowth: 1.15,
 } as const;
 export type CampResource =
-  'food' | 'wood' | 'stone' | 'knowledge' | 'bricks' | 'preserved';
+  'food' | 'wood' | 'stone' | 'knowledge' | 'bricks' | 'preserved' | 'fibre';
 export type CampJob =
   | 'foraging'
   | 'woodcutting'
@@ -53,7 +53,9 @@ export type CampBuildingId =
   | 'human.library'
   | 'human.drying_rack'
   | 'human.smokehouse'
-  | 'human.cellar';
+  | 'human.cellar'
+  | 'human.fibre_shed'
+  | 'human.woven_cabin';
 export type DiscoveryId =
   | 'human.stoneworking'
   | 'human.cultivation'
@@ -84,13 +86,17 @@ export type DiscoveryId =
   | 'human.drying'
   | 'human.smoking'
   | 'human.sealed_storage'
-  | 'human.fermentation';
+  | 'human.fermentation'
+  | 'human.fibre'
+  | 'human.weaving'
+  | 'human.treating';
 export interface CampBuilding {
   id: CampBuildingId;
   name: string;
   wood: number;
   stone?: number;
   bricks?: number;
+  fibre?: number;
   effect: string;
   maxCount?: number;
   costGrowth?: number;
@@ -230,6 +236,25 @@ export const campBuildings: CampBuilding[] = [
     discovery: 'human.sealed_storage',
     effect:
       '+90 Preserved capacity · salt-cured bulk that draws across shortages',
+  },
+  {
+    id: 'human.fibre_shed',
+    name: 'Fibre Shed',
+    wood: 14,
+    stone: 6,
+    costGrowth: 1.15,
+    discovery: 'human.fibre',
+    effect:
+      '+60 Fibre capacity · paid batch: wood into fibre, tends on spare hands',
+  },
+  {
+    id: 'human.woven_cabin',
+    name: 'Woven Cabin',
+    wood: 12,
+    fibre: 8,
+    costGrowth: 1.15,
+    discovery: 'human.weaving',
+    effect: '+6 housing · woven and warm',
   },
 ];
 export interface CampDiscovery {
@@ -551,5 +576,39 @@ export const discoveries: CampDiscovery[] = [
     requires: ['human.sealed_storage'],
     science:
       'Controlled microbes (lactic acid) preserve and aid digestibility among the oldest anthropogenic food uses; the sour taste trades immediate flavour for long shelf life. Unlocks only after the village has genuinely preserved.',
+  },
+  {
+    id: 'human.fibre',
+    name: 'Preparing Fibre',
+    knowledge: 8,
+    effect:
+      'Unlock Fibre Sheds: a paid batch turns wood into fibre, tends on spare hands',
+    village: true,
+    branch: 'Fibre',
+    science:
+      'Wood is chipped and soaked to separate stiff fibres, the earliest step in any fibre craft. This models preparing raw material, not a single historical site.',
+  },
+  {
+    id: 'human.weaving',
+    name: 'Weaving',
+    knowledge: 16,
+    effect: 'Unlock Woven Cabins: six housing each for fibre',
+    village: true,
+    branch: 'Fibre',
+    requires: ['human.fibre'],
+    science:
+      'Interlacing fibres over and under makes strong, flexible fabric. Woven walls and mats sheltered peoples long before masonry; housing values are abstractions, not measured yields.',
+  },
+  {
+    id: 'human.treating',
+    name: 'Fibre Treatments',
+    knowledge: 28,
+    effect:
+      'Fibre capacity \u00d71.5 and faster fill: batches keep longer and cost less labour',
+    village: true,
+    branch: 'Fibre',
+    requires: ['human.weaving'],
+    science:
+      'Coating and tightening fibres repels water and holds shape across seasons, so a shed keeps longer and fills with less effort. These capacity and speed gains are game models, not measured historical efficiencies.',
   },
 ];

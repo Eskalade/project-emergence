@@ -144,6 +144,7 @@ describe('practical settlement progression', () => {
       bricks: 0,
       wood: 21,
       stone: 7,
+      fibre: 0,
     });
     expect(canBuildCamp(camp, 'human.farm')).toBe(false);
     expect(buildCamp(camp, 'human.farm').camp).toBe(camp);
