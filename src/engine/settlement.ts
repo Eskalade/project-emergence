@@ -172,18 +172,21 @@ export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
       (has(camp, 'human.irrigation') && staffed(camp, 'stoneworking') > 0
         ? 1.5
         : 1) *
-      (camp.settlementProgress?.irrigation ? 1.3 : 1),
+      (camp.settlementProgress?.irrigation ? 1.3 : 1) *
+      (has(camp, 'human.bronze_working') ? 1.25 : 1),
     woodcutting:
       ((camp.buildings['human.wood_camp'] ?? 0) > 0
         ? CAMP.improvedWoodPerWorker
         : CAMP.woodPerWorker) *
       (1 + Math.max(0, (camp.buildings['human.wood_camp'] ?? 0) - 1) * 0.1) *
       (has(camp, 'human.cordage') ? 1.25 : 1) *
-      (has(camp, 'human.copper_working') ? 1.5 : 1),
+      (has(camp, 'human.copper_working') ? 1.5 : 1) *
+      (has(camp, 'human.bronze_working') ? 1.75 : 1),
     stoneworking:
       CAMP.stonePerWorker *
       (has(camp, 'human.hafted_tools') ? 2 : 1) *
-      (has(camp, 'human.copper_working') ? 1.5 : 1),
+      (has(camp, 'human.copper_working') ? 1.5 : 1) *
+      (has(camp, 'human.bronze_working') ? 1.75 : 1),
     observing:
       CAMP.observingPerWorker *
       (has(camp, 'human.oral_tradition') ? 1.5 : 1) *

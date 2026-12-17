@@ -88,7 +88,8 @@ export type DiscoveryId =
   | 'human.fermentation'
   | 'human.prospecting'
   | 'human.smelting'
-  | 'human.copper_working';
+  | 'human.copper_working'
+  | 'human.bronze_working';
 export interface CampBuilding {
   id: CampBuildingId;
   name: string;
@@ -599,5 +600,18 @@ export const discoveries: CampDiscovery[] = [
     input: { metal: 10 },
     science:
       'Pure copper is soft, so early artisans worked it cold and by annealing into axes and picks that softened wood and soft stone. The metal spent here buys the first tools; better alloys are a later step.',
+  },
+  {
+    id: 'human.bronze_working',
+    name: 'Bronze Working',
+    knowledge: 20,
+    effect:
+      'Bronze axes, picks and plough-tips: Woodcutters +75%, Stoneworkers +75%, Farmers +25%',
+    village: true,
+    branch: 'Metals',
+    requires: ['human.copper_working'],
+    input: { metal: 20 },
+    science:
+      'Bronze is copper alloyed with tin (or arsenic); the alloy is harder and, crucially, can be melted and cast in a kiln, so tools, picks and plough-tips could be made in quantity. Tin ore is itself read from the quarries, which is why bronze follows copper and smelting. These boosted wood, soft-stone and agricultural work across the village.',
   },
 ];

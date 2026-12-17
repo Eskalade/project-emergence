@@ -196,6 +196,44 @@ describe('paid active-only smelting and copper working', () => {
       campProductivity(smelt.camp).stoneworking * 1.5,
     );
   });
+  it('spends more Metal on Bronze Working only after Copper Working, then boosts Wood, Stone and Farm work', () => {
+    const c = village();
+    c.discoveries['human.bronze_working'] = false;
+    c.resources.knowledge = 40;
+    c.resources.metal = 40;
+    // Bronze follows the copper tools step and needs the alloying metal + kiln.
+    expect(discoveryAvailable(c, 'human.bronze_working')).toBe(true);
+    const noCopper = {
+      ...c,
+      discoveries: { ...c.discoveries, 'human.copper_working': false },
+    };
+    expect(discoveryAvailable(noCopper, 'human.bronze_working')).toBe(false);
+    const worked = discoverCamp(c, 'human.bronze_working');
+    expect(worked.success).toBe(true);
+    expect(worked.camp.discoveries['human.bronze_working']).toBe(true);
+    expect(worked.camp.resources.metal).toBe(20);
+    expect(worked.camp.resources.knowledge).toBe(20);
+    const copper = campProductivity(c);
+    expect(campProductivity(worked.camp).woodcutting).toBeCloseTo(
+      copper.woodcutting * 1.75,
+    );
+    expect(campProductivity(worked.camp).stoneworking).toBeCloseTo(
+      copper.stoneworking * 1.75,
+    );
+    expect(campProductivity(worked.camp).farming).toBeCloseTo(
+      copper.farming * 1.25,
+    );
+    // The discovery and its boosts survive a save/reload unchanged.
+    expect(reload(worked.camp)).toEqual(worked.camp);
+    // Too little alloying metal to begin the alloy.
+    const broke = village();
+    broke.discoveries = {
+      ...broke.discoveries,
+      'human.bronze_working': false,
+    };
+    broke.resources = { ...broke.resources, metal: 19, knowledge: 40 };
+    expect(discoverCamp(broke, 'human.bronze_working').success).toBe(false);
+  });
   it('rejects malformed optional resources and smelting jobs while accepting unchanged old camps', () => {
     const c = village();
     expect(reload(c)).toEqual(c);

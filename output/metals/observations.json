@@ -6,15 +6,17 @@
     { "action": "Smelt batch started", "time": 0, "metal": 0 },
     { "action": "First batch completed", "time": 40, "metal": 5 },
     { "action": "Discover Copper Working", "time": 71, "metal": 0 },
-    { "action": "Copper Working discovered", "time": 71, "metal": 0 }
+    { "action": "Copper Working discovered", "time": 71, "metal": 0 },
+    { "action": "Discover Bronze Working", "time": 191, "metal": 0 },
+    { "action": "Bronze Working discovered", "time": 191, "metal": 0 }
   ],
   "final": {
     "resources": {
       "food": 200,
-      "wood": 307.5,
-      "stone": 101,
-      "knowledge": 72.44000000000068,
-      "population": 11,
+      "wood": 373.5,
+      "stone": 93,
+      "knowledge": 80,
+      "population": 14,
       "metal": 0
     },
     "workers": {
@@ -68,13 +70,14 @@
       "human.fermentation": true,
       "human.prospecting": true,
       "human.smelting": true,
-      "human.copper_working": true
+      "human.copper_working": true,
+      "human.bronze_working": true
     },
     "housing": 18,
-    "simulationSeconds": 71,
+    "simulationSeconds": 191,
     "remainderMs": 0,
-    "arrivalProgressMs": 26000,
-    "produced": { "food": 298.2000000000016, "stone": 0, "metal": 10 },
+    "arrivalProgressMs": 11000,
+    "produced": { "food": 802.1999999999913, "stone": 0, "metal": 30 },
     "tutorial": { "version": 1, "completed": [], "dismissed": true },
     "settlementProgress": {
       "revealedDiscoveries": {
@@ -110,10 +113,11 @@
         "human.fermentation": true,
         "human.prospecting": true,
         "human.smelting": true,
-        "human.copper_working": true
+        "human.copper_working": true,
+        "human.bronze_working": true
       },
       "villageEstablished": true,
-      "populationPeak": 11
+      "populationPeak": 14
     },
     "discoveryRecord": {
       "human.prospecting": {
@@ -148,6 +152,17 @@
           "observing": 1,
           "studying": 2
         }
+      },
+      "human.bronze_working": {
+        "time": 191,
+        "population": 14,
+        "jobs": {
+          "foraging": 2,
+          "woodcutting": 1,
+          "farming": 2,
+          "observing": 1,
+          "studying": 2
+        }
       }
     },
     "history": [
@@ -175,16 +190,75 @@
         "time": 45
       },
       { "message": "Smelted 5 Metal.", "kind": "construction", "time": 71 },
-      { "message": "Discovered Copper Working.", "kind": "upgrade", "time": 71 }
+      {
+        "message": "Discovered Copper Working.",
+        "kind": "upgrade",
+        "time": 71
+      },
+      {
+        "message": "Started smelting 5 Metal; paid 6 Wood and 3 Stone.",
+        "kind": "construction",
+        "time": 71
+      },
+      {
+        "message": "A new worker joined the camp.",
+        "kind": "milestone",
+        "time": 90
+      },
+      {
+        "message": "A passing craftsperson. A choice is available.",
+        "kind": "habitat",
+        "time": 90
+      },
+      { "message": "Smelted 5 Metal.", "kind": "construction", "time": 101 },
+      {
+        "message": "Started smelting 5 Metal; paid 6 Wood and 3 Stone.",
+        "kind": "construction",
+        "time": 101
+      },
+      { "message": "Smelted 5 Metal.", "kind": "construction", "time": 131 },
+      {
+        "message": "Started smelting 5 Metal; paid 6 Wood and 3 Stone.",
+        "kind": "construction",
+        "time": 131
+      },
+      {
+        "message": "A new worker joined the camp.",
+        "kind": "milestone",
+        "time": 135
+      },
+      { "message": "Smelted 5 Metal.", "kind": "construction", "time": 161 },
+      {
+        "message": "Started smelting 5 Metal; paid 6 Wood and 3 Stone.",
+        "kind": "construction",
+        "time": 161
+      },
+      {
+        "message": "Stones in the riverbed. +4 stone.",
+        "kind": "habitat",
+        "time": 175
+      },
+      {
+        "message": "A new worker joined the camp.",
+        "kind": "milestone",
+        "time": 180
+      },
+      { "message": "Smelted 5 Metal.", "kind": "construction", "time": 191 },
+      {
+        "message": "Discovered Bronze Working.",
+        "kind": "upgrade",
+        "time": 191
+      }
     ],
     "worldEvents": {
       "version": 1,
-      "rng": 3141592653,
-      "untilMs": 19000,
-      "last": null,
-      "sequence": 0,
-      "pending": null,
-      "resolved": {}
+      "rng": 3656400849,
+      "untilMs": 55250,
+      "last": "human.river_gifts",
+      "sequence": 2,
+      "pending": { "id": "human.passing_maker", "sequence": 1 },
+      "resolved": {},
+      "delayed": null
     }
   },
   "note": "Disposable village-checkpoint route, not a human enjoyment measurement."

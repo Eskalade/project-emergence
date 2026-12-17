@@ -193,6 +193,22 @@ test('a village researches the Metals chain, pays for a smelt, pauses saved jobs
   expect((await camp(page)).resources.metal).toBe(0);
   expect((await camp(page)).discoveries['human.copper_working']).toBe(true);
   await record('Copper Working discovered');
+
+  // A further batch alloys enough Metal for Bronze Working; its tools widen the
+  // wood, stone and farming gains across the village.
+  while ((await camp(page)).resources.metal! < 20) {
+    await page.getByLabel('Smelting batch', { exact: true }).selectOption('1');
+    await page
+      .getByRole('button', { name: 'Smelt 5 Metal', exact: true })
+      .click();
+    await until((c) => !c.smelting);
+  }
+  expect((await camp(page)).resources.metal).toBeGreaterThanOrEqual(20);
+  await discover('Bronze Working');
+  expect((await camp(page)).resources.metal).toBe(0);
+  expect((await camp(page)).discoveries['human.bronze_working']).toBe(true);
+  await record('Bronze Working discovered');
+
   // hidden time advances nothing
   const steady = await camp(page);
   await page.evaluate(() => {
