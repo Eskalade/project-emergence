@@ -32,6 +32,8 @@ import {
   kilnCrew,
   firingPreview,
   startFiring,
+  preservingPreview,
+  startPreserve,
   studyWorkers,
   freeWorkers,
   workerSlots,
@@ -57,6 +59,8 @@ export function SettlementView({
 }) {
   const [batches, setBatches] = useState<1 | 5 | 25>(1);
   const preview = firingPreview(camp, batches);
+  const [preserveBatches, setPreserveBatches] = useState<1 | 5 | 25>(1);
+  const preserve = preservingPreview(camp, preserveBatches);
   const [selected, setSelected] = useState<Selection | null>(null),
     [pinned, setPinned] = useState(false),
     [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -77,6 +81,18 @@ export function SettlementView({
     arrival = arrivalStatus(camp),
     free = freeWorkers(camp),
     caps = campCapacity(camp);
+  const resourceStatus = (id: CampResource) => {
+    if (id === 'preserved') {
+      if (campStock(camp, 'preserved') >= caps.preserved) return 'Full';
+      if (!camp.preserving) return '';
+      return camp.preserving.workLeft === 0
+        ? 'Ready'
+        : preserve.crew > 0 && supply.fulfillment > 0
+          ? 'Preserving'
+          : 'Paused';
+    }
+    return undefined;
+  };
   const pendingEvent = campEvents.find(
     (e) => e.id === camp.worldEvents?.pending?.id,
   );
@@ -100,6 +116,12 @@ export function SettlementView({
     camp.firing
   )
     visibleResources.push('bricks');
+  if (
+    camp.discoveries['human.drying'] ||
+    campStock(camp, 'preserved') > 0 ||
+    camp.preserving
+  )
+    visibleResources.push('preserved');
   const built = campBuildings.filter(
     (b) =>
       b.maxCount !== undefined && (camp.buildings[b.id] ?? 0) >= b.maxCount,
@@ -358,19 +380,20 @@ export function SettlementView({
                           : ''
                     }
                   >
-                    {campStock(camp, id) >= caps[id]
-                      ? rates[id] === 0
-                        ? 'Full'
-                        : `${rate(rates[id])} · Full`
-                      : id === 'bricks'
-                        ? camp.firing
-                          ? camp.firing.workLeft === 0
-                            ? 'Ready'
-                            : kilnCrew(camp) > 0 && supply.fulfillment > 0
-                              ? 'Firing'
-                              : 'Paused'
-                          : 'Made in Kilns'
-                        : rate(rates[id])}
+                    {resourceStatus(id) ??
+                      (campStock(camp, id) >= caps[id]
+                        ? rates[id] === 0
+                          ? 'Full'
+                          : `${rate(rates[id])} · Full`
+                        : id === 'bricks'
+                          ? camp.firing
+                            ? camp.firing.workLeft === 0
+                              ? 'Ready'
+                              : kilnCrew(camp) > 0 && supply.fulfillment > 0
+                                ? 'Firing'
+                                : 'Paused'
+                            : 'Made in Kilns'
+                          : rate(rates[id]))}
                   </small>
                 </summary>
                 <p>
@@ -382,7 +405,11 @@ export function SettlementView({
                     ? `Food work +${n(supply.food)}/s · Food demand −${n(supply.demand)}/s`
                     : id === 'bricks'
                       ? 'Fuel is paid when firing starts.'
-                      : `Production +${n(supply[id])}/s · ${Math.round(supply.fulfillment * 100)}% fed`}
+                      : id === 'preserved'
+                        ? 'Fresh shortfalls are bridged from the reserve up to capacity.'
+                        : `Production +${n(supply[id])}/s · ${Math.round(
+                            supply.fulfillment * 100,
+                          )}% fed`}
                 </p>
               </details>
             </li>
@@ -563,6 +590,98 @@ export function SettlementView({
             )}
           </section>
         )}
+        {(camp.discoveries['human.drying'] ||
+          camp.discoveries['human.smoking'] ||
+          camp.preserving) && (
+          <section aria-label="Food preservation" className="camp-preserving">
+            <h3>Food preservation</h3>
+            {camp.preserving ? (
+              <>
+                <p>
+                  {camp.preserving.output} Food ·{' '}
+                  {camp.preserving.workLeft === 0
+                    ? 'Ready · waiting for storage'
+                    : preserve.crew > 0 && supply.fulfillment > 0
+                      ? `~${Math.ceil(
+                          camp.preserving.workLeft /
+                            (preserve.crew * supply.fulfillment),
+                        )}s remaining`
+                      : 'Paused · keep a spare hand'}
+                </p>
+                <p className="hint">
+                  {preserve.crew} spare hands tending ·{' '}
+                  {preserve.wood > 0 ? 'Fuel paid.' : 'Sun-dried: no fuel.'}
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="firing-actions">
+                  <label>
+                    Batch{' '}
+                    <select
+                      aria-label="Preserving batch"
+                      value={preserveBatches}
+                      onChange={(event) =>
+                        setPreserveBatches(
+                          Number(event.target.value) as 1 | 5 | 25,
+                        )
+                      }
+                    >
+                      <option value={1}>{preserve.output} Food</option>
+                      <option value={5}>{preserve.output * 5} Food</option>
+                      <option value={25}>{preserve.output * 25} Food</option>
+                    </select>
+                  </label>
+                  <button
+                    disabled={!preserve.canStart}
+                    onClick={() =>
+                      update((current) =>
+                        startPreserve(current, preserveBatches),
+                      )
+                    }
+                  >
+                    Preserve {preserve.output} Food
+                  </button>
+                  <span
+                    className={
+                      camp.resources.wood >= preserve.wood
+                        ? 'cost-ready'
+                        : 'cannot'
+                    }
+                  >
+                    {preserve.wood} Wood
+                  </span>
+                </div>
+                {preserve.output > 0 &&
+                camp.resources.food < preserve.output ? (
+                  <p className="hint">
+                    Needs a fresh surplus of {n(preserve.output)} food to begin.
+                  </p>
+                ) : null}
+                {preserve.output > 0 && preserve.crew > 0 ? (
+                  <p className="hint">
+                    {supply.fulfillment > 0
+                      ? `~${Math.ceil(
+                          preserve.work / (preserve.crew * supply.fulfillment),
+                        )}s · ${preserve.crew} spare hands will be busy`
+                      : 'Feed assigned workers to start.'}
+                  </p>
+                ) : preserve.output > 0 ? (
+                  <p className="hint">Keep a spare hand free.</p>
+                ) : (
+                  <p className="hint">Build a drying rack.</p>
+                )}
+                {preserve.output > 0 &&
+                  campCapacity(camp).preserved - campStock(camp, 'preserved') <
+                    preserve.output && (
+                    <p className="hint">
+                      Expand storage or choose a smaller batch.
+                    </p>
+                  )}
+              </>
+            )}
+          </section>
+        )}
         <section aria-labelledby="camp-buildings">
           <h3 id="camp-buildings">Buildings</h3>
           <ul className="structures">{renderBuildings(choices)}</ul>
@@ -582,21 +701,26 @@ export function SettlementView({
             <ul className="structures">
               {research.filter((d) => !d.branch).map(discoveryButton)}
             </ul>
-            {['Tools', 'Food', 'Containers', 'Knowledge', 'Construction'].map(
-              (branch) => {
-                const entries = research.filter((d) => d.branch === branch);
-                return (
-                  entries.length > 0 && (
-                    <div key={branch} className="research-branch">
-                      <h4>{branch}</h4>
-                      <ul className="structures">
-                        {entries.map(discoveryButton)}
-                      </ul>
-                    </div>
-                  )
-                );
-              },
-            )}
+            {[
+              'Tools',
+              'Food',
+              'Containers',
+              'Knowledge',
+              'Construction',
+              'Preservation',
+            ].map((branch) => {
+              const entries = research.filter((d) => d.branch === branch);
+              return (
+                entries.length > 0 && (
+                  <div key={branch} className="research-branch">
+                    <h4>{branch}</h4>
+                    <ul className="structures">
+                      {entries.map(discoveryButton)}
+                    </ul>
+                  </div>
+                )
+              );
+            })}
             {research.length === 0 &&
               !camp.settlementProgress?.villageEstablished && (
                 <p className="hint">

@@ -1,0 +1,177 @@
+{
+  "records": [
+    { "action": "Discover Drying", "time": 0, "preserved": 0 },
+    { "action": "Build Drying Rack", "time": 0, "preserved": 0 },
+    { "action": "Discover Smoking", "time": 0, "preserved": 0 },
+    { "action": "Build Smokehouse", "time": 0, "preserved": 0 },
+    { "action": "Discover Salt-curing", "time": 0, "preserved": 0 },
+    { "action": "Build Cellar", "time": 0, "preserved": 0 },
+    { "action": "Discover Fermentation", "time": 0, "preserved": 0 },
+    { "action": "Preserve batch started", "time": 0, "preserved": 0 },
+    { "action": "First batch completed", "time": 34, "preserved": 100 }
+  ],
+  "final": {
+    "resources": {
+      "food": 120,
+      "wood": 293,
+      "stone": 98,
+      "knowledge": 68.75999999999988,
+      "population": 10,
+      "preserved": 70
+    },
+    "workers": {
+      "foraging": 0,
+      "woodcutting": 1,
+      "stoneworking": 0,
+      "farming": 0,
+      "observing": 1,
+      "studying": 2
+    },
+    "buildings": {
+      "human.shelter": 3,
+      "human.hearth": 3,
+      "human.wood_camp": 1,
+      "human.stone_camp": 1,
+      "human.farm": 2,
+      "human.workshop": 3,
+      "human.meeting_hall": 1,
+      "human.drying_rack": 1,
+      "human.smokehouse": 1,
+      "human.cellar": 1
+    },
+    "discoveries": {
+      "human.stoneworking": true,
+      "human.cultivation": true,
+      "human.toolmaking": true,
+      "human.food_storage": true,
+      "human.cooperation": true,
+      "human.flint_flaking": true,
+      "human.cordage": true,
+      "human.seed_selection": true,
+      "human.oral_tradition": true,
+      "human.baskets": true,
+      "human.hafted_tools": true,
+      "human.clay_preparation": true,
+      "human.controlled_firing": true,
+      "human.pottery": true,
+      "human.irrigation": true,
+      "human.timber_joinery": true,
+      "human.tallying": true,
+      "human.shared_measures": true,
+      "human.written_records": true,
+      "human.apprenticeship": true,
+      "human.drying": true,
+      "human.smoking": true,
+      "human.sealed_storage": true,
+      "human.fermentation": true
+    },
+    "housing": 18,
+    "simulationSeconds": 64,
+    "remainderMs": 0,
+    "arrivalProgressMs": 0,
+    "produced": { "food": 170, "stone": 0 },
+    "tutorial": { "version": 1, "completed": [], "dismissed": true },
+    "settlementProgress": {
+      "revealedDiscoveries": {
+        "human.stoneworking": true,
+        "human.cultivation": true,
+        "human.toolmaking": true,
+        "human.food_storage": true,
+        "human.cooperation": true,
+        "human.flint_flaking": true,
+        "human.cordage": true,
+        "human.seed_selection": true,
+        "human.oral_tradition": true,
+        "human.baskets": true,
+        "human.hafted_tools": true,
+        "human.clay_preparation": true,
+        "human.controlled_firing": true,
+        "human.pottery": true,
+        "human.irrigation": true,
+        "human.timber_joinery": true,
+        "human.tallying": true,
+        "human.shared_measures": true,
+        "human.written_records": true,
+        "human.apprenticeship": true,
+        "human.brick_firing": true,
+        "human.drying": true,
+        "human.smoking": true,
+        "human.sealed_storage": true,
+        "human.fermentation": true
+      },
+      "villageEstablished": true,
+      "populationPeak": 10
+    },
+    "discoveryRecord": {
+      "human.drying": {
+        "time": 0,
+        "population": 10,
+        "jobs": {
+          "foraging": 2,
+          "woodcutting": 1,
+          "farming": 2,
+          "observing": 1,
+          "studying": 2
+        }
+      },
+      "human.smoking": {
+        "time": 0,
+        "population": 10,
+        "jobs": {
+          "foraging": 2,
+          "woodcutting": 1,
+          "farming": 2,
+          "observing": 1,
+          "studying": 2
+        }
+      },
+      "human.sealed_storage": {
+        "time": 0,
+        "population": 10,
+        "jobs": {
+          "foraging": 2,
+          "woodcutting": 1,
+          "farming": 2,
+          "observing": 1,
+          "studying": 2
+        }
+      },
+      "human.fermentation": {
+        "time": 0,
+        "population": 10,
+        "jobs": {
+          "foraging": 2,
+          "woodcutting": 1,
+          "farming": 2,
+          "observing": 1,
+          "studying": 2
+        }
+      }
+    },
+    "history": [
+      { "message": "Discovered Drying.", "kind": "upgrade", "time": 0 },
+      { "message": "Built Drying Rack.", "kind": "construction", "time": 0 },
+      { "message": "Discovered Smoking.", "kind": "upgrade", "time": 0 },
+      { "message": "Built Smokehouse.", "kind": "construction", "time": 0 },
+      { "message": "Discovered Salt-curing.", "kind": "upgrade", "time": 0 },
+      { "message": "Built Cellar.", "kind": "construction", "time": 0 },
+      { "message": "Discovered Fermentation.", "kind": "upgrade", "time": 0 },
+      {
+        "message": "Started preserving 100 Food; paid 4 Wood.",
+        "kind": "construction",
+        "time": 0
+      },
+      { "message": "Preserved 100 Food.", "kind": "construction", "time": 34 }
+    ],
+    "worldEvents": {
+      "version": 1,
+      "rng": 3141592653,
+      "untilMs": 26000,
+      "last": null,
+      "sequence": 0,
+      "pending": null,
+      "resolved": {}
+    }
+  },
+  "note": "Disposable village-checkpoint route, not a human enjoyment measurement."
+}
