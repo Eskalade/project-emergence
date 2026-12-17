@@ -90,13 +90,14 @@ and [browser journey](../tests/e2e/metals.spec.ts).
 ## Verification and evidence
 
 At the irrigation head plus the working tree: `npm run check` passed formatting,
-lint and strict types; **214 unit tests** passed (nine in `metals.test.ts`,
+lint and strict types; **215 unit tests** passed (ten in `metals.test.ts`,
 including the Bronze Working unlock, input/knowledge gate, the ×1.75/×1.75/×1.25
-boosts and a save/reload round-trip); and the production build succeeded. The full
-production-build Chromium e2e passed: the village works Copper, alloys a further
-batch of Metal, researches Bronze Working, and the discovery round-trips through
-export/reload/import unchanged. Existing metals, settlement and shell journeys
-pass.
+boosts and a save/reload round-trip); and the production build succeeded. The
+full production-build Chromium e2e suite passed (63/63): the metals journey works
+Copper, alloys a further batch of Metal, researches Bronze Working, and the
+discovery round-trips through export/reload/import unchanged; the settlement,
+shell and building-details journeys pass, with the farm build preview's per-farmer
+rate reading `2.44 Food/s each` once bronze is researched.
 
 Balance remains provisional.
 
