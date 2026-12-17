@@ -34,6 +34,8 @@ import {
   startFiring,
   preservingPreview,
   startPreserve,
+  fibrePreview,
+  startFibre,
   studyWorkers,
   freeWorkers,
   workerSlots,
@@ -61,6 +63,8 @@ export function SettlementView({
   const preview = firingPreview(camp, batches);
   const [preserveBatches, setPreserveBatches] = useState<1 | 5 | 25>(1);
   const preserve = preservingPreview(camp, preserveBatches);
+  const [fibreBatches, setFibreBatches] = useState<1 | 5 | 25>(1);
+  const fibre = fibrePreview(camp, fibreBatches);
   const [selected, setSelected] = useState<Selection | null>(null),
     [pinned, setPinned] = useState(false),
     [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -89,6 +93,15 @@ export function SettlementView({
         ? 'Ready'
         : preserve.crew > 0 && supply.fulfillment > 0
           ? 'Preserving'
+          : 'Paused';
+    }
+    if (id === 'fibre') {
+      if (campStock(camp, 'fibre') >= caps.fibre) return 'Full';
+      if (!camp.fibre) return '';
+      return camp.fibre.workLeft === 0
+        ? 'Ready'
+        : fibre.crew > 0 && supply.fulfillment > 0
+          ? 'Producing'
           : 'Paused';
     }
     return undefined;
@@ -122,6 +135,12 @@ export function SettlementView({
     camp.preserving
   )
     visibleResources.push('preserved');
+  if (
+    camp.discoveries['human.fibre'] ||
+    campStock(camp, 'fibre') > 0 ||
+    camp.fibre
+  )
+    visibleResources.push('fibre');
   const built = campBuildings.filter(
     (b) =>
       b.maxCount !== undefined && (camp.buildings[b.id] ?? 0) >= b.maxCount,
@@ -407,9 +426,11 @@ export function SettlementView({
                       ? 'Fuel is paid when firing starts.'
                       : id === 'preserved'
                         ? 'Fresh shortfalls are bridged from the reserve up to capacity.'
-                        : `Production +${n(supply[id])}/s · ${Math.round(
-                            supply.fulfillment * 100,
-                          )}% fed`}
+                        : id === 'fibre'
+                          ? 'Fibre Sheds spin Wood into Fibre on spare hands.'
+                          : `Production +${n(supply[id])}/s · ${Math.round(
+                              supply.fulfillment * 100,
+                            )}% fed`}
                 </p>
               </details>
             </li>
@@ -682,6 +703,87 @@ export function SettlementView({
             )}
           </section>
         )}
+        {(camp.discoveries['human.fibre'] || camp.fibre) && (
+          <section aria-label="Fibre weaving" className="camp-fibre">
+            <h3>Fibre weaving</h3>
+            {camp.fibre ? (
+              <>
+                <p>
+                  {camp.fibre.output} Fibre ·{' '}
+                  {camp.fibre.workLeft === 0
+                    ? 'Ready · waiting for storage'
+                    : fibre.crew > 0 && supply.fulfillment > 0
+                      ? `~${Math.ceil(
+                          camp.fibre.workLeft /
+                            (fibre.crew * supply.fulfillment),
+                        )}s remaining`
+                      : 'Paused · keep a spare hand'}
+                </p>
+                <p className="hint">
+                  {fibre.crew} spare hands tending · Fuel paid.
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="firing-actions">
+                  <label>
+                    Batch{' '}
+                    <select
+                      aria-label="Fibre batch"
+                      value={fibreBatches}
+                      onChange={(event) =>
+                        setFibreBatches(
+                          Number(event.target.value) as 1 | 5 | 25,
+                        )
+                      }
+                    >
+                      <option value={1}>{fibre.output} Fibre</option>
+                      <option value={5}>{fibre.output * 5} Fibre</option>
+                      <option value={25}>{fibre.output * 25} Fibre</option>
+                    </select>
+                  </label>
+                  <button
+                    disabled={!fibre.canStart}
+                    onClick={() =>
+                      update((current) => startFibre(current, fibreBatches))
+                    }
+                  >
+                    Prepare {fibre.output} Fibre
+                  </button>
+                  <span
+                    className={
+                      camp.resources.wood >= fibre.wood
+                        ? 'cost-ready'
+                        : 'cannot'
+                    }
+                  >
+                    {fibre.wood} Wood
+                  </span>
+                </div>
+                {fibre.output > 0 && fibre.crew > 0 ? (
+                  <p className="hint">
+                    {supply.fulfillment > 0
+                      ? `~${Math.ceil(
+                          fibre.work / (fibre.crew * supply.fulfillment),
+                        )}s · ${fibre.crew} spare hands will be busy`
+                      : 'Feed assigned workers to start.'}
+                  </p>
+                ) : fibre.output > 0 ? (
+                  <p className="hint">Keep a spare hand free.</p>
+                ) : (
+                  <p className="hint">Build a Fibre Shed.</p>
+                )}
+                {fibre.output > 0 &&
+                  campCapacity(camp).fibre - campStock(camp, 'fibre') <
+                    fibre.output && (
+                    <p className="hint">
+                      Expand storage or choose a smaller batch.
+                    </p>
+                  )}
+              </>
+            )}
+          </section>
+        )}
         <section aria-labelledby="camp-buildings">
           <h3 id="camp-buildings">Buildings</h3>
           <ul className="structures">{renderBuildings(choices)}</ul>
@@ -708,6 +810,7 @@ export function SettlementView({
               'Knowledge',
               'Construction',
               'Preservation',
+              'Fibre',
             ].map((branch) => {
               const entries = research.filter((d) => d.branch === branch);
               return (

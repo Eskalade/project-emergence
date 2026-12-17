@@ -20,7 +20,9 @@ const buildingHousing = (camp: HumanCamp, id: CampBuildingId) =>
     ? shelterPlaces(camp)
     : id === 'human.brick_house'
       ? brickHousePlaces(camp)
-      : 0;
+      : id === 'human.woven_cabin'
+        ? 6
+        : 0;
 export const campStock = (camp: HumanCamp, id: CampResource) =>
   camp.resources[id] ?? 0;
 export function campHousing(camp: HumanCamp) {
@@ -98,6 +100,7 @@ export function campBuildingCost(camp: HumanCamp, id: CampBuildingId) {
     wood: price(definition.wood),
     stone: price(definition.stone ?? 0),
     bricks: price(definition.bricks ?? 0),
+    fibre: price(definition.fibre ?? 0),
   };
 }
 export function campBuildingAvailable(camp: HumanCamp, id: CampBuildingId) {
@@ -119,6 +122,7 @@ export function canBuildCamp(camp: HumanCamp, id: CampBuildingId) {
     camp.resources.wood >= cost.wood &&
     camp.resources.stone >= cost.stone &&
     campStock(camp, 'bricks') >= cost.bricks &&
+    campStock(camp, 'fibre') >= cost.fibre &&
     Number.isSafeInteger(campHousing(camp) + buildingHousing(camp, id))
   );
 }
@@ -152,6 +156,9 @@ export function buildCamp(
         stone: camp.resources.stone - cost.stone,
         ...(cost.bricks > 0
           ? { bricks: campStock(camp, 'bricks') - cost.bricks }
+          : {}),
+        ...(cost.fibre > 0
+          ? { fibre: campStock(camp, 'fibre') - cost.fibre }
           : {}),
       },
       buildings: { ...camp.buildings, [id]: (camp.buildings[id] ?? 0) + 1 },
@@ -260,6 +267,12 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
         (camp.buildings['human.cellar'] ?? 0) * 90) *
         (has(camp, 'human.fermentation') ? 1.5 : 1),
     ),
+    fibre: Math.min(
+      safe,
+      (camp.buildings['human.fibre_shed'] ?? 0) *
+        FIBRE_CAPACITY_PER_SHED *
+        (has(camp, 'human.treating') ? 1.5 : 1),
+    ),
   };
 }
 function eligibleDiscovery(camp: HumanCamp, id: DiscoveryId) {
@@ -295,6 +308,8 @@ function eligibleDiscovery(camp: HumanCamp, id: DiscoveryId) {
         ) >= 8
       );
     case 'human.drying':
+      return camp.settlementProgress?.villageEstablished === true;
+    case 'human.fibre':
       return camp.settlementProgress?.villageEstablished === true;
   }
   return false;
@@ -483,6 +498,7 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
     next = stepCamp(next);
     next = advanceFiring(previous, next);
     next = advancePreserve(previous, next);
+    next = advanceFibre(previous, next);
     next = advanceCampEvents(next, campCapacity(next));
   }
   return { ...next, remainderMs: total % CAMP.stepMs };
@@ -494,6 +510,7 @@ export function campRates(camp: HumanCamp): Record<CampResource, number> {
   return {
     bricks: 0, // Fired batches are discrete payouts, never a continuous rate.
     preserved: 0, // Preserved batches are discrete payouts, never a continuous rate.
+    fibre: 0, // Prepared batches are discrete payouts, never a continuous rate.
     food: (next.resources.food - camp.resources.food) / dt,
     wood: (next.resources.wood - camp.resources.wood) / dt,
     stone: (next.resources.stone - camp.resources.stone) / dt,
@@ -654,6 +671,88 @@ function advancePreserve(previous: HumanCamp, next: HumanCamp): HumanCamp {
   delete completed.preserving;
   return refreshCampProgress(
     activity(completed, `Preserved ${job.output} Food.`, 'construction'),
+  );
+}
+// A single Fibre Shed tier: wood is processed into fibre on spare hands.
+// Capacity stacks per shed and is boosted by treatments; the batch converts
+// wood up front and credits the fibre reserve once there is room to hold it.
+const FIBRE_OUTPUT = 10;
+const FIBRE_FUEL = 4;
+const FIBRE_WORK = 6;
+const FIBRE_BATCHES = [1, 5, 25];
+const FIBRE_CAPACITY_PER_SHED = 60;
+const fibreShedCount = (camp: HumanCamp) =>
+  camp.buildings['human.fibre_shed'] ?? 0;
+const fibreCrew = (camp: HumanCamp) =>
+  Math.min(freeWorkers(camp), fibreShedCount(camp));
+export function fibrePreview(camp: HumanCamp, batches: number) {
+  const sheds = fibreShedCount(camp);
+  if (sheds === 0)
+    return { wood: 0, output: 0, work: 0, crew: 0, canStart: false };
+  const output = batches * FIBRE_OUTPUT,
+    wood = batches * FIBRE_FUEL,
+    work = batches * FIBRE_WORK,
+    crew = fibreCrew(camp),
+    headroom = campCapacity(camp).fibre - campStock(camp, 'fibre');
+  return {
+    wood,
+    output,
+    work,
+    crew,
+    canStart:
+      FIBRE_BATCHES.includes(batches) &&
+      !camp.fibre &&
+      crew > 0 &&
+      campSupply(camp).fulfillment > 0 &&
+      camp.resources.wood >= wood &&
+      headroom >= output,
+  };
+}
+export function startFibre(camp: HumanCamp, batches: number): HumanCamp {
+  const preview = fibrePreview(camp, batches);
+  if (!preview.canStart) return camp;
+  return activity(
+    {
+      ...camp,
+      resources: {
+        ...camp.resources,
+        wood: camp.resources.wood - preview.wood,
+      },
+      fibre: {
+        version: 1,
+        batches: batches as 1 | 5 | 25,
+        output: preview.output,
+        workLeft: preview.work,
+        woodPaid: preview.wood,
+      },
+    },
+    `Started preparing ${preview.output} Fibre; paid ${preview.wood} Wood.`,
+    'construction',
+  );
+}
+function advanceFibre(previous: HumanCamp, next: HumanCamp): HumanCamp {
+  if (!previous.fibre) return next;
+  const job = previous.fibre,
+    workLeft = Math.max(
+      0,
+      job.workLeft -
+        (fibreCrew(previous) * campSupply(previous).fulfillment * CAMP.stepMs) /
+          1000,
+    );
+  if (workLeft > 1e-9) return { ...next, fibre: { ...job, workLeft } };
+  const headroom = campCapacity(next).fibre - campStock(next, 'fibre');
+  if (headroom + 1e-9 < job.output)
+    return { ...next, fibre: { ...job, workLeft: 0 } };
+  const completed = {
+    ...next,
+    resources: {
+      ...next.resources,
+      fibre: campStock(next, 'fibre') + job.output,
+    },
+  };
+  delete completed.fibre;
+  return refreshCampProgress(
+    activity(completed, `Prepared ${job.output} Fibre.`, 'construction'),
   );
 }
 function advanceFiring(previous: HumanCamp, next: HumanCamp): HumanCamp {
