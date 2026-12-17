@@ -5,6 +5,8 @@ export interface CampEventChoice {
   name: string;
   cost: EventStock;
   gain: EventStock;
+  delayMs?: number;
+  delayedGain?: EventStock;
 }
 export interface CampEventDefinition {
   id: string;
@@ -12,6 +14,7 @@ export interface CampEventDefinition {
   text: string;
   job?: 'foraging' | 'woodcutting' | 'observing';
   building?: 'human.stone_camp' | 'human.hearth' | 'human.granary';
+  village?: boolean;
   gain?: EventStock;
   choices?: CampEventChoice[];
 }
@@ -82,6 +85,31 @@ export const campEvents: CampEventDefinition[] = [
         name: 'Work together',
         cost: { food: 20 },
         gain: { wood: 12 },
+      },
+    ],
+  },
+  {
+    id: 'human.leaning_season',
+    title: 'A leaning season',
+    text: 'The ground leans heavy with use: take now, or let the land recover.',
+    job: 'foraging',
+    village: true,
+    choices: [
+      {
+        id: 'harvest',
+        name: 'Harvest richly now',
+        cost: {},
+        gain: { food: 24 },
+        delayMs: 90000,
+        delayedGain: { food: -12 },
+      },
+      {
+        id: 'rotate',
+        name: 'Rotate the grounds',
+        cost: { food: 6 },
+        gain: { wood: 10, stone: 6 },
+        delayMs: 90000,
+        delayedGain: { food: 18 },
       },
     ],
   },

@@ -17,6 +17,7 @@ import {
   campBuildingCost,
 } from './settlement';
 import {
+  advanceCampEvents,
   eventChoicePreview,
   resolveCampEvent,
   validCampEvents,
@@ -30,6 +31,7 @@ const state = (): CampEventState => ({
   sequence: 0,
   pending: null,
   resolved: {},
+  delayed: null,
 });
 const save = (human: HumanCamp) =>
   createCampaignSave(structuredClone(initialEconomyState), {
@@ -202,5 +204,251 @@ describe('settlement world events and Hearth expansion', () => {
     expect(validateSaveData(save({ ...camp, worldEvents: state() }))).toBe(
       true,
     );
+  });
+});
+
+const foragerLean = (
+  override: {
+    resources?: Partial<HumanCamp['resources']>;
+    simulationSeconds?: number;
+  } = {},
+): HumanCamp => {
+  const camp = createHumanCamp();
+  camp.workers = {
+    foraging: 0,
+    woodcutting: 0,
+    stoneworking: 0,
+    farming: 0,
+    observing: 0,
+    studying: 0,
+  };
+  camp.resources.population = 0;
+  const merged: HumanCamp = { ...camp };
+  if (override.resources)
+    merged.resources = {
+      ...camp.resources,
+      ...override.resources,
+    } as HumanCamp['resources'];
+  if (override.simulationSeconds !== undefined)
+    merged.simulationSeconds = override.simulationSeconds;
+  merged.worldEvents = {
+    ...state(),
+    sequence: 1,
+    last: 'human.forest_larder',
+    pending: { id: 'human.leaning_season', sequence: 1 },
+  };
+  return merged;
+};
+
+describe('leaning-season delayed ecological consequences', () => {
+  it('pays the immediate gain, schedules a millisecond-delayed drain, and clears the pending choice', () => {
+    const camp = foragerLean({
+      resources: { food: 100 },
+      simulationSeconds: 100,
+    });
+    const paid = resolveCampEvent(camp, 1, 'harvest', campCapacity(camp));
+    expect(paid).not.toBe(camp);
+    expect(paid.resources.food).toBe(120); // 100 + 24, capped at the default food cap
+    expect(paid.worldEvents!.pending).toBeNull();
+    expect(paid.worldEvents!.delayed).toEqual({
+      at: 100 * 1000 + 90000,
+      event: 'human.leaning_season',
+      gain: { food: -12 },
+    });
+    expect(paid.worldEvents!.resolved['human.leaning_season/harvest']).toBe(1);
+    expect(paid.history!.at(-1)!.message).toContain('Harvest richly now');
+    expect(paid.history!.at(-1)!.message).toContain('+20 food');
+    expect(paid.history!.at(-1)!.message).toContain('delayed -12 food');
+  });
+
+  it('schedules a positive delayed bonus for the rotate choice, spending food up front', () => {
+    const camp = foragerLean({
+      resources: { food: 6, wood: 0, stone: 0 },
+      simulationSeconds: 40,
+    });
+    const paid = resolveCampEvent(camp, 1, 'rotate', campCapacity(camp));
+    expect(paid.resources.food).toBe(0);
+    expect(paid.resources.wood).toBe(10);
+    expect(paid.resources.stone).toBe(6);
+    expect(paid.worldEvents!.pending).toBeNull();
+    expect(paid.worldEvents!.delayed).toEqual({
+      at: 40 * 1000 + 90000,
+      event: 'human.leaning_season',
+      gain: { food: 18 },
+    });
+    expect(paid.history!.at(-1)!.message).toContain('Rotate the grounds');
+    expect(paid.history!.at(-1)!.message).toContain('delayed +18 food');
+  });
+
+  it('fires the scheduled drain on its own clock, not when the next opportunity arrives', () => {
+    // The drain is due at simSeconds*1000 + 90000 = 190000ms.
+    const camp = foragerLean({
+      resources: { food: 100 },
+      simulationSeconds: 100,
+    });
+    const paid = resolveCampEvent(camp, 1, 'harvest', campCapacity(camp));
+    // Under the due moment the drain holds; no opportunity appears either.
+    const waiting = advanceCampEvents(
+      { ...paid, simulationSeconds: 189 },
+      campCapacity({ ...paid, simulationSeconds: 189 }),
+    );
+    expect(waiting.worldEvents!.delayed).not.toBeNull();
+    // Crossing the due moment fires it on its own schedule, independent of the
+    // next opportunity (which stays gated by foragers).
+    const fired = advanceCampEvents(
+      { ...paid, simulationSeconds: 190 },
+      campCapacity({ ...paid, simulationSeconds: 190 }),
+    );
+    expect(fired.worldEvents!.delayed).toBeNull();
+    expect(fired.resources.food).toBe(120 - 12);
+  });
+
+  it('keeps a scheduled drain through save and reload', () => {
+    const camp = foragerLean({
+      resources: { food: 100 },
+      simulationSeconds: 100,
+    });
+    const paid = resolveCampEvent(camp, 1, 'harvest', campCapacity(camp));
+    const held = reload(paid);
+    expect(held.resources.food).toBe(120);
+    expect(held.worldEvents!.delayed).toEqual({
+      at: 190000,
+      event: 'human.leaning_season',
+      gain: { food: -12 },
+    });
+    expect(validCampEvents(held.worldEvents!)).toBe(true);
+    const fired = advanceCampEvents(
+      { ...held, simulationSeconds: 190 },
+      campCapacity(held),
+    );
+    expect(fired.worldEvents!.delayed).toBeNull();
+    expect(fired.resources.food).toBe(108);
+  });
+
+  it('floors a scheduled drain at zero and leaves unrelated supplies, and caps a scheduled gain, untouched', () => {
+    const drain = createHumanCamp();
+    drain.workers = {
+      ...drain.workers,
+      foraging: 0,
+      woodcutting: 0,
+      stoneworking: 0,
+    };
+    drain.resources.population = 0;
+    drain.resources.food = 5;
+    drain.resources.wood = 40;
+    drain.worldEvents = {
+      ...state(),
+      sequence: 3,
+      pending: null,
+      delayed: { at: 0, event: 'human.leaning_season', gain: { food: -100 } },
+    };
+    drain.simulationSeconds = 1;
+    const drained = advanceCamp(drain, 250);
+    expect(drained.resources.food).toBe(0);
+    expect(drained.resources.wood).toBe(40);
+    expect(drained.worldEvents!.delayed).toBeNull();
+
+    const capped = createHumanCamp();
+    capped.workers = {
+      ...capped.workers,
+      foraging: 0,
+      woodcutting: 0,
+      stoneworking: 0,
+    };
+    capped.resources.population = 0;
+    capped.resources.food = 118;
+    capped.worldEvents = {
+      ...state(),
+      sequence: 3,
+      pending: null,
+      delayed: { at: 0, event: 'human.leaning_season', gain: { food: 50 } },
+    };
+    capped.simulationSeconds = 1;
+    const cappedOut = advanceCamp(capped, 250);
+    expect(cappedOut.resources.food).toBe(120);
+    expect(cappedOut.worldEvents!.delayed).toBeNull();
+  });
+
+  it('previews the immediate trade and delayed line for each choice and drops declined ones', () => {
+    const camp = foragerLean({ resources: { food: 6 } });
+    const harvest = eventChoicePreview(camp, 'harvest', campCapacity(camp))!;
+    expect(harvest.affordable).toBe(true);
+    expect(harvest.delayed).toEqual({ food: -12 });
+    const rotate = eventChoicePreview(camp, 'rotate', campCapacity(camp))!;
+    expect(rotate.affordable).toBe(true);
+    expect(rotate.actual.wood).toBe(10);
+    expect(rotate.actual.stone).toBe(6);
+    expect(rotate.delayed).toEqual({ food: 18 });
+    // Declining is handled by the UI directly, not as a listed choice.
+    expect(eventChoicePreview(camp, 'decline', campCapacity(camp))).toBeNull();
+    // A cost that cannot be met still previews the delayed line but is flagged unaffordable.
+    const broke = foragerLean({ resources: { food: 2 } });
+    const unaffordable = eventChoicePreview(
+      broke,
+      'rotate',
+      campCapacity(broke),
+    )!;
+    expect(unaffordable.affordable).toBe(false);
+    expect(unaffordable.delayed).toEqual({ food: 18 });
+  });
+
+  it('accepts a well-formed delayed checkpoint and rejects malformed ones', () => {
+    const good = {
+      ...state(),
+      sequence: 2,
+      delayed: {
+        at: 190000,
+        event: 'human.leaning_season',
+        gain: { food: -12 },
+      },
+    };
+    expect(validCampEvents(good)).toBe(true);
+    // An old checkpoint that never carried the field still validates.
+    expect(validCampEvents(state())).toBe(true);
+    for (const bad of [
+      { ...good, delayed: { ...good.delayed, at: 'soon' } },
+      { ...good, delayed: { ...good.delayed, at: -1 } },
+      { ...good, delayed: { ...good.delayed, event: 'human.missing' } },
+      { ...good, delayed: { ...good.delayed, gain: { food: 'x' } } },
+      { ...good, delayed: { ...good.delayed, gain: [] } },
+    ]) {
+      expect(validCampEvents(bad)).toBe(false);
+      expect(
+        validateSaveData({
+          ...save(createHumanCamp()),
+          campaign: {
+            ...save(createHumanCamp()).campaign,
+            human: { ...createHumanCamp(), worldEvents: bad },
+          },
+        }),
+      ).toBe(false);
+    }
+  });
+
+  it('only offers the leaning season where a village and a forager both exist', () => {
+    const offer = (village: boolean, foragers: number) => {
+      const camp = createHumanCamp();
+      camp.workers = { ...camp.workers, foraging: foragers };
+      if (village)
+        camp.settlementProgress = {
+          villageEstablished: true,
+          populationPeak: 0,
+          revealedDiscoveries: {},
+        };
+      // forest_larder is the only other foraging windfall; mark it just seen so
+      // the leaning season is the sole foraging candidate in the pool.
+      camp.worldEvents = {
+        ...state(),
+        last: 'human.forest_larder',
+      };
+      return advanceCampEvents(camp, campCapacity(camp));
+    };
+    const allowed = offer(true, 1);
+    expect(allowed.worldEvents!.pending).toEqual({
+      id: 'human.leaning_season',
+      sequence: 1,
+    });
+    expect(offer(false, 1).worldEvents!.pending).toBeNull();
+    expect(offer(true, 0).worldEvents!.pending).toBeNull();
   });
 });

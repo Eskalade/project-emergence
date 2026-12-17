@@ -3,6 +3,7 @@ import { campEvents } from '../content/campEvents';
 import {
   eventChoicePreview,
   eventGainText,
+  eventStockText,
   resolveCampEvent,
 } from '../engine/campEvents';
 import { Tutorial, type GuideStep } from './Tutorial';
@@ -1102,6 +1103,12 @@ export function SettlementView({
                     {preview.affordable
                       ? eventGainText(preview.actual)
                       : 'Not affordable'}
+                    {choice.delayedGain &&
+                    Object.entries(choice.delayedGain).some(
+                      ([, n]) => n! !== 0,
+                    ) ? (
+                      <> · delayed {eventStockText(choice.delayedGain)}</>
+                    ) : null}
                   </small>
                 </div>
               );

@@ -45,12 +45,12 @@ progress.
 
 ## Smelting rules
 
-| Per batch   | Base          |
-| ----------- | ------------- |
-| Output      | 5 Metal       |
-| Upfront fuel| 6 Wood        |
-| Upfront ore | 3 Stone       |
-| Work needed | 30 worker-seconds |
+| Per batch    | Base              |
+| ------------ | ----------------- |
+| Output       | 5 Metal           |
+| Upfront fuel | 6 Wood            |
+| Upfront ore  | 3 Stone           |
+| Work needed  | 30 worker-seconds |
 
 Choose 1, 5 or 25 batches. Shared Measures discounts buildings, not this recipe.
 One fed tender contributes one second of work per active second; ordinary food
@@ -76,11 +76,11 @@ Made in Furnaces instead of suggesting continuous Metal production.
 All follow the established village and remain explicit Knowledge purchases.
 Dependencies are gameplay sequencing, not universal historical chronology.
 
-| Technique      | Knowledge | Prerequisites                                | Effect                                              |
-| -------------  | --------- | -------------------------------------------- | --------------------------------------------------- |
-| Prospecting    | 10        | Stoneworking                                 | Read the quarries; unlocks Smelting                 |
-| Smelting       | 18        | Prospecting + Controlled Firing              | Furnaces: pay Wood fuel and consume Stone to smelt  |
-| Copper Working | 14        | Smelting                                     | Spends 10 Metal · Woodcutters and Stoneworkers +50% |
+| Technique      | Knowledge | Prerequisites                   | Effect                                              |
+| -------------- | --------- | ------------------------------- | --------------------------------------------------- |
+| Prospecting    | 10        | Stoneworking                    | Read the quarries; unlocks Smelting                 |
+| Smelting       | 18        | Prospecting + Controlled Firing | Furnaces: pay Wood fuel and consume Stone to smelt  |
+| Copper Working | 14        | Smelting                        | Spends 10 Metal · Woodcutters and Stoneworkers +50% |
 
 The three techniques cost 42 Knowledge in total plus the 10 Metal of the last.
 Discovery records retain actual active time, population and productive work
@@ -94,9 +94,9 @@ atomically; there is no brick component. Ordinary price growth is 1.15 per copy;
 Shared Measures multiplies each component by 0.8 before rounding up. There is no
 `maxCount`, so Furnaces are repeatable and each adds another tending place.
 
-| Building          | Wood | Stone | Effect                                             |
-| ----------------- | ---- | ----- | -------------------------------------------------- |
-| Smelting Furnace  | 20   | 16    | One simultaneous tending place; needs Study labour |
+| Building         | Wood | Stone | Effect                                             |
+| ---------------- | ---- | ----- | -------------------------------------------------- |
+| Smelting Furnace | 20   | 16    | One simultaneous tending place; needs Study labour |
 
 Metal capacity is 40 times the same container multipliers as Wood and Stone: a
 Storeyard, Storehouse, Basketry, Clay Preparation and Pottery all enlarge it. The

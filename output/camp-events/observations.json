@@ -1,0 +1,58 @@
+{
+  "records": [
+    { "action": "leaning season offered", "time": 0, "food": 10 },
+    { "action": "harvest richly chosen", "time": 0, "food": 34 }
+  ],
+  "final": {
+    "resources": {
+      "food": 34,
+      "wood": 40,
+      "stone": 40,
+      "knowledge": 0,
+      "population": 1
+    },
+    "workers": {
+      "foraging": 0,
+      "woodcutting": 0,
+      "stoneworking": 0,
+      "farming": 0,
+      "observing": 0,
+      "studying": 0
+    },
+    "buildings": {},
+    "discoveries": {},
+    "housing": 6,
+    "simulationSeconds": 0,
+    "remainderMs": 0,
+    "arrivalProgressMs": 0,
+    "produced": { "food": 0, "stone": 0 },
+    "tutorial": { "version": 1, "completed": [], "dismissed": true },
+    "settlementProgress": {
+      "villageEstablished": true,
+      "populationPeak": 1,
+      "revealedDiscoveries": {}
+    },
+    "worldEvents": {
+      "version": 1,
+      "rng": 1234,
+      "untilMs": 250,
+      "last": null,
+      "sequence": 1,
+      "pending": null,
+      "resolved": { "human.leaning_season/harvest": 1 },
+      "delayed": {
+        "at": 90000,
+        "event": "human.leaning_season",
+        "gain": { "food": -12 }
+      }
+    },
+    "history": [
+      {
+        "message": "Harvest richly now. Spent ; +24 food · delayed -12 food.",
+        "kind": "habitat",
+        "time": 0
+      }
+    ]
+  },
+  "note": "Disposable village-checkpoint route, not a human enjoyment measurement."
+}

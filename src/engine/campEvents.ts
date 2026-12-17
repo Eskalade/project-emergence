@@ -9,6 +9,7 @@ export interface CampEventState {
   sequence: number;
   pending: { id: string; sequence: number } | null;
   resolved: Record<string, number>;
+  delayed: { at: number; event: string; gain: EventStock } | null;
 }
 const safe = Number.MAX_SAFE_INTEGER;
 const nextRandom = (rng: number) =>
@@ -20,6 +21,9 @@ export function validCampEvents(value: unknown): value is CampEventState {
     typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 && v <= safe;
   const known = (v: unknown) =>
     typeof v === 'string' && campEvents.some((e) => e.id === v);
+  const eventStock = (v: unknown): v is Record<CampResource, number> =>
+    record(v) &&
+    Object.values(v).every((n) => typeof n === 'number' && Number.isFinite(n));
   if (
     !record(value) ||
     value.version !== 1 ||
@@ -35,14 +39,22 @@ export function validCampEvents(value: unknown): value is CampEventState {
   )
     return false;
   const pending = value.pending;
+  const delayed = value.delayed ?? null;
   return (
-    pending === null ||
-    (record(pending) &&
-      known(pending.id) &&
-      integer(pending.sequence) &&
-      pending.sequence > 0 &&
-      pending.sequence <= value.sequence &&
-      !!campEvents.find((e) => e.id === pending.id)?.choices)
+    (pending === null ||
+      (record(pending) &&
+        known(pending.id) &&
+        integer(pending.sequence) &&
+        pending.sequence > 0 &&
+        pending.sequence <= value.sequence &&
+        !!campEvents.find((e) => e.id === pending.id)?.choices)) &&
+    (delayed === null ||
+      (record(delayed) &&
+        typeof delayed.at === 'number' &&
+        Number.isFinite(delayed.at) &&
+        delayed.at >= 0 &&
+        known(delayed.event) &&
+        eventStock(delayed.gain)))
   );
 }
 function log(camp: HumanCamp, message: string): HumanCamp {
@@ -79,6 +91,38 @@ export function eventGainText(gain: EventStock) {
       .join(', ') || 'Storage full; nothing added'
   );
 }
+export function eventStockText(stock: EventStock) {
+  return (
+    Object.entries(stock)
+      .filter(([, n]) => n! !== 0)
+      .map(([id, n]) => `${n > 0 ? '+' : ''}${n} ${id}`)
+      .join(', ') || 'No effect'
+  );
+}
+function applyEventStock(
+  camp: HumanCamp,
+  stock: EventStock,
+  caps: Record<CampResource, number>,
+) {
+  const resources = { ...camp.resources },
+    actual: EventStock = {};
+  for (const id of Object.keys(stock) as CampResource[]) {
+    const want = stock[id]!,
+      current = (resources[id] ?? 0) as number;
+    if (want > 0) {
+      // Cap new gains at capacity, matching give; never delete a prior holding.
+      const added = Math.min(want, Math.max(0, caps[id] - current));
+      resources[id] = current + added;
+      actual[id] = added;
+    } else if (want < 0) {
+      // A drain floors at zero so it never removes an older, unrelated stock.
+      const drained = Math.min(current, -want);
+      resources[id] = current - drained;
+      actual[id] = -drained;
+    }
+  }
+  return { camp: { ...camp, resources }, actual };
+}
 export function advanceCampEvents(
   camp: HumanCamp,
   caps: Record<CampResource, number>,
@@ -91,7 +135,25 @@ export function advanceCampEvents(
     sequence: 0,
     pending: null,
     resolved: {},
+    delayed: null,
   };
+  // A scheduled ecological consequence lands on its own clock, independent of
+  // the next opportunity, once the simulation has reached its due moment.
+  if (
+    state.delayed &&
+    camp.simulationSeconds * 1000 + 1e-6 >= state.delayed.at
+  ) {
+    const applied = applyEventStock(
+      { ...camp, worldEvents: { ...state, delayed: null } },
+      state.delayed.gain,
+      caps,
+    );
+    const event = campEvents.find((e) => e.id === state.delayed!.event);
+    return log(
+      applied.camp,
+      `${event?.title ?? 'The lean'}: ${eventStockText(applied.actual)}`,
+    );
+  }
   const untilMs = Math.max(0, state.untilMs - 250);
   if (untilMs > 0 || state.sequence >= safe)
     return { ...camp, worldEvents: { ...state, untilMs } };
@@ -99,6 +161,7 @@ export function advanceCampEvents(
     (e) =>
       (!e.job || camp.workers[e.job] > 0) &&
       (!e.building || (camp.buildings[e.building] ?? 0) > 0) &&
+      (!e.village || camp.settlementProgress?.villageEstablished === true) &&
       (!e.choices || !state.pending),
   );
   const variety = pool.filter((e) => e.id !== state.last),
@@ -140,14 +203,22 @@ export function eventChoicePreview(
     ([id, n]) => (camp.resources[id as CampResource] ?? 0) >= n!,
   );
   if (!affordable)
-    return { choice, affordable: false, actual: {} as EventStock, camp: null };
+    return {
+      choice,
+      affordable: false,
+      actual: {} as EventStock,
+      camp: null,
+      delayed: choice.delayedGain ?? null,
+    };
   const resources = { ...camp.resources };
   for (const [id, n] of Object.entries(choice.cost))
     resources[id as CampResource] = (resources[id as CampResource] ?? 0) - n!;
+  const given = give({ ...camp, resources }, choice.gain, caps);
   return {
     choice,
     affordable: true,
-    ...give({ ...camp, resources }, choice.gain, caps),
+    ...given,
+    delayed: choice.delayedGain ?? null,
   };
 }
 export function resolveCampEvent(
@@ -171,12 +242,20 @@ export function resolveCampEvent(
   )
     return camp;
   const key = `${state.pending.id}/${choiceId}`;
+  const delayed = preview.choice.delayMs
+    ? {
+        at: camp.simulationSeconds * 1000 + preview.choice.delayMs,
+        event: state.pending.id,
+        gain: preview.choice.delayedGain ?? {},
+      }
+    : null;
   return log(
     {
       ...preview.camp,
       worldEvents: {
         ...state,
         pending: null,
+        delayed,
         resolved: {
           ...state.resolved,
           [key]: Math.min(safe, (state.resolved[key] ?? 0) + 1),
@@ -185,6 +264,10 @@ export function resolveCampEvent(
     },
     `${preview.choice.name}. Spent ${Object.entries(preview.choice.cost)
       .map(([id, n]) => `${n} ${id}`)
-      .join(', ')}; ${eventGainText(preview.actual)}.`,
+      .join(', ')}; ${eventGainText(preview.actual)}${
+      delayed
+        ? ` · delayed ${eventStockText(preview.choice.delayedGain ?? {})}`
+        : ''
+    }.`,
   );
 }
