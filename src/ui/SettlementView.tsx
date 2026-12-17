@@ -36,6 +36,9 @@ import {
   startPreserve,
   fibrePreview,
   startFibre,
+  coppicePreview,
+  startCoppice,
+  regrowing,
   studyWorkers,
   freeWorkers,
   workerSlots,
@@ -65,6 +68,8 @@ export function SettlementView({
   const preserve = preservingPreview(camp, preserveBatches);
   const [fibreBatches, setFibreBatches] = useState<1 | 5 | 25>(1);
   const fibre = fibrePreview(camp, fibreBatches);
+  const [coppiceBatches, setCoppiceBatches] = useState<1 | 5 | 25>(1);
+  const coppice = coppicePreview(camp, coppiceBatches);
   const [selected, setSelected] = useState<Selection | null>(null),
     [pinned, setPinned] = useState(false),
     [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -611,6 +616,73 @@ export function SettlementView({
             )}
           </section>
         )}
+        {(camp.discoveries['human.coppicing'] || camp.woodland) && (
+          <section aria-label="Coppicing" className="camp-coppicing">
+            <h3>Coppicing</h3>
+            {camp.woodland ? (
+              <>
+                <p>
+                  {camp.woodland.woodGained} Wood gained ·{' '}
+                  {regrowing(camp)
+                    ? 'Regrowing · Woodcutters halved'
+                    : 'Harvesting on spare hands'}
+                </p>
+                <p className="hint">
+                  {regrowing(camp)
+                    ? 'The cut stand regrows; re-coppice only after it recovers.'
+                    : 'No fuel; spare hands turn the stand into stored Wood.'}
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="firing-actions">
+                  <label>
+                    Batch{' '}
+                    <select
+                      aria-label="Coppice batch"
+                      value={coppiceBatches}
+                      onChange={(event) =>
+                        setCoppiceBatches(
+                          Number(event.target.value) as 1 | 5 | 25,
+                        )
+                      }
+                    >
+                      <option value={1}>{coppice.output} Wood</option>
+                      <option value={5}>{coppice.output * 5} Wood</option>
+                      <option value={25}>{coppice.output * 25} Wood</option>
+                    </select>
+                  </label>
+                  <button
+                    disabled={!coppice.canStart}
+                    onClick={() =>
+                      update((current) => startCoppice(current, coppiceBatches))
+                    }
+                  >
+                    Coppice {coppice.output} Wood
+                  </button>
+                  <span className="hint">No fuel · spare hands</span>
+                </div>
+                {coppice.crew > 0 && supply.fulfillment > 0 && (
+                  <p className="hint">
+                    ~
+                    {Math.ceil(
+                      coppice.work / (coppice.crew * supply.fulfillment),
+                    )}
+                    s · then the stand regrows, halving Woodcutters
+                  </p>
+                )}
+                {(camp.buildings['human.wood_camp'] ?? 0) === 0 ? (
+                  <p className="hint">Build a Wood Camp.</p>
+                ) : campCapacity(camp).wood - campStock(camp, 'wood') <
+                  coppice.output ? (
+                  <p className="hint">
+                    Expand wood storage or choose a smaller batch.
+                  </p>
+                ) : null}
+              </>
+            )}
+          </section>
+        )}
         {(camp.discoveries['human.drying'] ||
           camp.discoveries['human.smoking'] ||
           camp.preserving) && (
@@ -811,6 +883,7 @@ export function SettlementView({
               'Construction',
               'Preservation',
               'Fibre',
+              'Woodlands',
             ].map((branch) => {
               const entries = research.filter((d) => d.branch === branch);
               return (

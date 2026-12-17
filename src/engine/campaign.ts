@@ -24,6 +24,14 @@ export interface HumanCamp {
     workLeft: number;
     woodPaid: number;
   };
+  woodland?: {
+    version: 1;
+    harvest: 1 | 5 | 25;
+    workLeft: number;
+    regrowLeft: number;
+    woodGained: number;
+    stored: boolean;
+  };
   discoveryRecord?: Record<
     string,
     { time: number; population: number; jobs: Record<string, number> }
@@ -294,6 +302,22 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
       job.workLeft > (job.batches as number) * 6 ||
       !integer(job.woodPaid) ||
       job.woodPaid !== (job.batches as number) * 4
+    )
+      return false;
+  }
+  if (value.woodland !== undefined) {
+    const job = value.woodland;
+    if (
+      !record(job) ||
+      job.version !== 1 ||
+      ![1, 5, 25].includes(job.harvest as number) ||
+      !integer(job.woodGained) ||
+      job.woodGained !== (job.harvest as number) * 20 ||
+      !finite(job.workLeft) ||
+      job.workLeft > (job.harvest as number) * 12 ||
+      !finite(job.regrowLeft) ||
+      job.regrowLeft > (job.harvest as number) * 24 ||
+      typeof job.stored !== 'boolean'
     )
       return false;
   }

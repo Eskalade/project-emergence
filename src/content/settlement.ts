@@ -89,7 +89,8 @@ export type DiscoveryId =
   | 'human.fermentation'
   | 'human.fibre'
   | 'human.weaving'
-  | 'human.treating';
+  | 'human.treating'
+  | 'human.coppicing';
 export interface CampBuilding {
   id: CampBuildingId;
   name: string;
@@ -610,5 +611,17 @@ export const discoveries: CampDiscovery[] = [
     requires: ['human.weaving'],
     science:
       'Coating and tightening fibres repels water and holds shape across seasons, so a shed keeps longer and fills with less effort. These capacity and speed gains are game models, not measured historical efficiencies.',
+  },
+  {
+    id: 'human.coppicing',
+    name: 'Coppicing',
+    knowledge: 16,
+    effect:
+      'A managed stand yields a Wood windfall now, then regrows slowly — present wood versus future supply',
+    requires: ['human.fibre'],
+    village: true,
+    branch: 'Woodlands',
+    science:
+      'Cutting a managed woodland stand to ground encourages it to sprout many straight shoots for firewood, fencing and poles, so the same plot feeds several generations instead of being logged once and left bare. The game models one such harvest: a present windfall traded against a regrowth pause in continuous Woodcutting, not a measured yield curve.',
   },
 ];
