@@ -60,6 +60,49 @@ function leanCamp(overrides: Partial<HumanCamp> = {}): HumanCamp {
   return { ...human, ...overrides };
 }
 
+// A settled village that leans on farming: one farmer cannot feed eight people,
+// so the irrigation project (a once-only material investment that unlocks a
+// permanent farming capability) is the only candidate that can spawn, and
+// ample wood and stone keep it affordable while nothing else disturbs counters.
+function irrigationCamp(overrides: Partial<HumanCamp> = {}): HumanCamp {
+  const human = createHumanCamp();
+  human.resources = {
+    food: 200,
+    wood: 200,
+    stone: 200,
+    knowledge: 0,
+    population: 8,
+  };
+  human.housing = 8;
+  human.workers = {
+    foraging: 0,
+    woodcutting: 0,
+    stoneworking: 0,
+    farming: 1,
+    observing: 0,
+    studying: 0,
+  };
+  human.buildings = { 'human.farm': 1 };
+  human.discoveries = {};
+  human.settlementProgress = {
+    villageEstablished: true,
+    populationPeak: 8,
+    revealedDiscoveries: {},
+  };
+  human.worldEvents = {
+    version: 1,
+    rng: 1234,
+    untilMs: 250,
+    last: null,
+    sequence: 1,
+    pending: { id: 'human.irrigation_project', sequence: 1 },
+    resolved: {},
+    delayed: null,
+  };
+  human.tutorial.dismissed = true;
+  return { ...human, ...overrides };
+}
+
 async function enter(page: Page, human: HumanCamp) {
   const save = createCampaignSave(structuredClone(initialEconomyState), {
     ...newCampaign(true),
@@ -269,6 +312,162 @@ test('a village can decline a leaning season with no change', async ({
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await enter(page, leanCamp());
+  await expect(
+    page.getByRole('region', { name: 'Settlement opportunity' }),
+  ).toBeVisible();
+
+  const before = await camp(page);
+  await page.getByRole('button', { name: 'Decline', exact: true }).click();
+  const after = await camp(page);
+  expect(after.resources).toEqual(before.resources);
+  expect(after.worldEvents!.pending).toBeNull();
+  expect(after.worldEvents!.delayed).toBeNull();
+  expect(after.history!.at(-1)!.message).toContain('declined');
+  expect(errors).toEqual([]);
+});
+
+test('a village opens irrigation channels, schedules the unlock, and round-trips the save', async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const records: {
+    action: string;
+    time: number;
+    wood: number;
+    stone: number;
+  }[] = [];
+  const record = async (action: string) => {
+    const c = await camp(page);
+    records.push({
+      action,
+      time: c.simulationSeconds,
+      wood: c.resources.wood,
+      stone: c.resources.stone,
+    });
+  };
+  await enter(page, irrigationCamp());
+
+  const opportunity = page.getByRole('region', {
+    name: 'Settlement opportunity',
+  });
+  await expect(opportunity).toBeVisible();
+  await expect(opportunity).toContainText('Open irrigation channels');
+  await expect(opportunity).toContainText('Open the channels');
+  await expect(opportunity).toContainText('40 wood');
+  await expect(opportunity).toContainText('32 stone');
+  await expect(opportunity).toContainText('unlocks Irrigation');
+  await record('irrigation project offered');
+
+  const before = await camp(page);
+  await page
+    .getByRole('button', { name: 'Open the channels', exact: true })
+    .click();
+  const after = await camp(page);
+  expect(after.resources.wood).toBe(before.resources.wood - 40);
+  expect(after.resources.stone).toBe(before.resources.stone - 32);
+  expect(after.worldEvents!.pending).toBeNull();
+  expect(after.worldEvents!.delayed).toEqual({
+    at: before.simulationSeconds * 1000 + 80000,
+    event: 'human.irrigation_project',
+    gain: {},
+    grant: 'irrigation',
+  });
+  expect(after.history!.at(-1)!.message).toContain('Open the channels');
+  expect(after.history!.at(-1)!.message).toContain('Spent 40 wood, 32 stone');
+  expect(after.history!.at(-1)!.message).toContain('unlocks Irrigation');
+  // The panel closes once the choice is made.
+  await expect(opportunity).not.toBeVisible();
+  await record('channels opened');
+
+  const finalState = await camp(page);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export save', exact: true }).click();
+  const exported = JSON.parse(
+    readFileSync((await (await download).path())!, 'utf8'),
+  );
+  expect(exported.campaign.human).toEqual(finalState);
+  await page.reload();
+  expect(await camp(page)).toEqual(finalState);
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'campaign.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(exported)),
+  });
+  expect(await camp(page)).toEqual(finalState);
+  expect(errors).toEqual([]);
+  writeFileSync(
+    'output/camp-events/irrigation.json',
+    await format(JSON.stringify({ records, final: finalState }), {
+      parser: 'json',
+    }),
+  );
+});
+
+test('a scheduled irrigation unlock holds while the camp is hidden, then lands on its own clock', async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await enter(page, irrigationCamp());
+  await expect(
+    page.getByRole('region', { name: 'Settlement opportunity' }),
+  ).toBeVisible();
+
+  await page
+    .getByRole('button', { name: 'Open the channels', exact: true })
+    .click();
+  const scheduled = await camp(page);
+  expect(scheduled.worldEvents!.delayed).not.toBeNull();
+  const dueAt = scheduled.worldEvents!.delayed!.at;
+
+  // Hidden time pays no catch-up progress, so the scheduled unlock is held.
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', {
+      configurable: true,
+      value: true,
+    });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  const frozen = await camp(page);
+  await page.clock.runFor(180000);
+  const stillHeld = await camp(page);
+  expect(stillHeld).toEqual(frozen);
+  expect(stillHeld.worldEvents!.delayed).toEqual(
+    scheduled.worldEvents!.delayed,
+  );
+
+  // Reveal: once the simulation reaches the due moment, the capability unlocks
+  // alone, independent of any next opportunity.
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', {
+      configurable: true,
+      value: false,
+    });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.clock.runFor(90000);
+  const unlocked = await camp(page);
+  expect(unlocked.worldEvents!.delayed).toBeNull();
+  expect(unlocked.settlementProgress!.irrigation).toBe(true);
+  expect(unlocked.history!.at(-1)!.message).toContain(
+    'Open irrigation channels: Irrigation unlocked',
+  );
+  expect(unlocked.simulationSeconds).toBeGreaterThanOrEqual(
+    Math.floor(dueAt / 1000),
+  );
+  expect(errors).toEqual([]);
+});
+
+test('a village can decline the irrigation channels with no change', async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await enter(page, irrigationCamp());
   await expect(
     page.getByRole('region', { name: 'Settlement opportunity' }),
   ).toBeVisible();

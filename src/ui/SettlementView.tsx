@@ -1,5 +1,5 @@
 import { FloatingInspector } from './FloatingInspector';
-import { campEvents } from '../content/campEvents';
+import { campEvents, capabilityName } from '../content/campEvents';
 import {
   eventChoicePreview,
   eventGainText,
@@ -1075,7 +1075,8 @@ export function SettlementView({
               const preview = eventChoicePreview(camp, choice.id, caps)!;
               const canChoose =
                 preview.affordable &&
-                Object.values(preview.actual).some((n) => n! > 0);
+                (preview.grant != null ||
+                  Object.values(preview.actual).some((n) => n! > 0));
               return (
                 <div key={choice.id} className="event-choice">
                   <button
@@ -1103,10 +1104,12 @@ export function SettlementView({
                     {preview.affordable
                       ? eventGainText(preview.actual)
                       : 'Not affordable'}
-                    {choice.delayedGain &&
-                    Object.entries(choice.delayedGain).some(
-                      ([, n]) => n! !== 0,
-                    ) ? (
+                    {choice.grant ? (
+                      <> · unlocks {capabilityName(choice.grant)}</>
+                    ) : choice.delayedGain &&
+                      Object.entries(choice.delayedGain).some(
+                        ([, n]) => n! !== 0,
+                      ) ? (
                       <> · delayed {eventStockText(choice.delayedGain)}</>
                     ) : null}
                   </small>

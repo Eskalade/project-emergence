@@ -12,6 +12,7 @@ import {
   assignWorker,
   buildCamp,
   campCapacity,
+  campProductivity,
   campRates,
   workerSlots,
   campBuildingCost,
@@ -450,5 +451,195 @@ describe('leaning-season delayed ecological consequences', () => {
     });
     expect(offer(false, 1).worldEvents!.pending).toBeNull();
     expect(offer(true, 0).worldEvents!.pending).toBeNull();
+  });
+});
+
+// A project the village commits to once: it spends real materials up front and
+// unlocks a permanent farming capability on its own clock, only while food is a
+// genuine squeeze.
+describe('irrigation project (gated delayed capability)', () => {
+  const irrigationCamp = (
+    overrides: { population?: number; farming?: number; food?: number } = {},
+  ): HumanCamp => {
+    const camp = createHumanCamp();
+    camp.resources.population = overrides.population ?? 8;
+    camp.resources.food = overrides.food ?? 60;
+    camp.resources.wood = overrides.food ?? 60;
+    camp.resources.stone = overrides.food ?? 60;
+    camp.workers = {
+      foraging: 0,
+      woodcutting: 0,
+      stoneworking: 0,
+      farming: overrides.farming ?? 1,
+      observing: 0,
+      studying: 0,
+    };
+    camp.buildings = { 'human.farm': 1 };
+    camp.settlementProgress = {
+      villageEstablished: true,
+      populationPeak: overrides.population ?? 8,
+      revealedDiscoveries: {},
+    };
+    camp.worldEvents = {
+      ...state(),
+      sequence: 1,
+      last: 'human.forest_larder',
+      pending: null,
+    };
+    return camp;
+  };
+
+  // Offer the project exactly as the engine would, so resolve/preview operate on
+  // a camp that already carries the pending choice.
+  const offer = (
+    overrides: { population?: number; farming?: number; food?: number } = {},
+  ) => {
+    const camp = irrigationCamp(overrides);
+    return advanceCampEvents(camp, campCapacity(camp));
+  };
+
+  it('offers the project only while food cannot meet demand', () => {
+    // Dry: one farmer (0.65/s) cannot cover eight people (0.8/s).
+    const dry = advanceCampEvents(
+      irrigationCamp(),
+      campCapacity(irrigationCamp()),
+    );
+    expect(dry.worldEvents!.pending).toEqual({
+      id: 'human.irrigation_project',
+      sequence: 2,
+    });
+    // Not dry: four farmers cover eight people, so no project is offered.
+    const ample = advanceCampEvents(
+      irrigationCamp({ farming: 4 }),
+      campCapacity(irrigationCamp({ farming: 4 })),
+    );
+    expect(ample.worldEvents!.pending).toBeNull();
+  });
+
+  it('spends wood and stone, schedules the grant, and clears the pending choice', () => {
+    const camp = offer({ food: 200 });
+    const paid = resolveCampEvent(
+      camp,
+      camp.worldEvents!.pending!.sequence,
+      'open',
+      campCapacity(camp),
+    );
+    expect(paid.resources).toEqual({
+      food: 200,
+      wood: 160,
+      stone: 168,
+      knowledge: 0,
+      population: 8,
+    });
+    expect(paid.worldEvents!.pending).toBeNull();
+    expect(paid.worldEvents!.delayed).toEqual({
+      at: 80000,
+      event: 'human.irrigation_project',
+      gain: {},
+      grant: 'irrigation',
+    });
+    expect(paid.worldEvents!.resolved['human.irrigation_project/open']).toBe(1);
+    const line = paid.history!.at(-1)!.message;
+    expect(line).toContain('Open the channels');
+    expect(line).toContain('Spent 40 wood, 32 stone');
+    expect(line).toContain('unlocks Irrigation');
+  });
+
+  it('grants the capability on its own clock and records it as progress', () => {
+    const camp = offer({ food: 200 });
+    const before = resolveCampEvent(
+      camp,
+      camp.worldEvents!.pending!.sequence,
+      'open',
+      campCapacity(camp),
+    );
+    const at = (seconds: number) =>
+      advanceCampEvents(
+        { ...before, simulationSeconds: seconds },
+        campCapacity({ ...before, simulationSeconds: seconds }),
+      );
+    // Before the due moment the grant is held.
+    expect(at(79).settlementProgress!.irrigation).toBeUndefined();
+    // Crossing the due moment unlocks it, independent of any next opportunity.
+    const fired = at(80);
+    expect(fired.worldEvents!.delayed).toBeNull();
+    expect(fired.settlementProgress!.irrigation).toBe(true);
+    expect(fired.history!.at(-1)!.message).toContain('Irrigation unlocked');
+  });
+
+  it('boosts farming yield by thirty percent once unlocked', () => {
+    const base = campProductivity(irrigationCamp());
+    const irrigated = irrigationCamp();
+    irrigated.settlementProgress!.irrigation = true;
+    const boosted = campProductivity(irrigated);
+    expect(boosted.farming).toBeCloseTo(base.farming * 1.3);
+  });
+
+  it('never reappears after the village has resolved it', () => {
+    const camp = offer({ food: 200 });
+    const declined = resolveCampEvent(
+      camp,
+      camp.worldEvents!.pending!.sequence,
+      'decline',
+      campCapacity(camp),
+    );
+    // A later draw must not re-offer a project the village already decided on.
+    const again = advanceCampEvents(declined, campCapacity(declined));
+    expect(again.worldEvents!.pending?.id).not.toBe('human.irrigation_project');
+  });
+
+  it('previews the grant line and flags an unaffordable project', () => {
+    const rich = offer({ food: 200 });
+    const ok = eventChoicePreview(rich, 'open', campCapacity(rich))!;
+    expect(ok.affordable).toBe(true);
+    expect(ok.grant).toEqual('irrigation');
+    const broke = offer({ food: 200 });
+    broke.resources.wood = 10;
+    const unaffordable = eventChoicePreview(
+      broke,
+      'open',
+      campCapacity(broke),
+    )!;
+    expect(unaffordable.affordable).toBe(false);
+    expect(unaffordable.grant).toEqual('irrigation');
+  });
+
+  it('accepts a well-formed delayed grant checkpoint and rejects malformed ones', () => {
+    const good = {
+      ...state(),
+      sequence: 2,
+      delayed: {
+        at: 80000,
+        event: 'human.irrigation_project',
+        gain: {},
+        grant: 'irrigation',
+      },
+    };
+    expect(validCampEvents(good)).toBe(true);
+    expect(
+      validateSaveData({
+        ...save(createHumanCamp()),
+        campaign: {
+          ...save(createHumanCamp()).campaign,
+          human: { ...createHumanCamp(), worldEvents: good },
+        },
+      }),
+    ).toBe(true);
+    for (const bad of [
+      { ...good, delayed: { ...good.delayed, grant: 'missing' } },
+      { ...good, delayed: { ...good.delayed, grant: 3 } },
+      { ...good, delayed: { ...good.delayed, gain: { food: 'x' } } },
+    ]) {
+      expect(validCampEvents(bad)).toBe(false);
+      expect(
+        validateSaveData({
+          ...save(createHumanCamp()),
+          campaign: {
+            ...save(createHumanCamp()).campaign,
+            human: { ...createHumanCamp(), worldEvents: bad },
+          },
+        }),
+      ).toBe(false);
+    }
   });
 });

@@ -1,0 +1,63 @@
+{
+  "records": [
+    {
+      "action": "irrigation project offered",
+      "time": 0,
+      "wood": 200,
+      "stone": 200
+    },
+    { "action": "channels opened", "time": 0, "wood": 160, "stone": 168 }
+  ],
+  "final": {
+    "resources": {
+      "food": 200,
+      "wood": 160,
+      "stone": 168,
+      "knowledge": 0,
+      "population": 8
+    },
+    "workers": {
+      "foraging": 0,
+      "woodcutting": 0,
+      "stoneworking": 0,
+      "farming": 1,
+      "observing": 0,
+      "studying": 0
+    },
+    "buildings": { "human.farm": 1 },
+    "discoveries": {},
+    "housing": 8,
+    "simulationSeconds": 0,
+    "remainderMs": 0,
+    "arrivalProgressMs": 0,
+    "produced": { "food": 0, "stone": 0 },
+    "tutorial": { "version": 1, "completed": [], "dismissed": true },
+    "settlementProgress": {
+      "villageEstablished": true,
+      "populationPeak": 8,
+      "revealedDiscoveries": {}
+    },
+    "worldEvents": {
+      "version": 1,
+      "rng": 1234,
+      "untilMs": 250,
+      "last": null,
+      "sequence": 1,
+      "pending": null,
+      "resolved": { "human.irrigation_project/open": 1 },
+      "delayed": {
+        "at": 80000,
+        "event": "human.irrigation_project",
+        "gain": {},
+        "grant": "irrigation"
+      }
+    },
+    "history": [
+      {
+        "message": "Open the channels. Spent 40 wood, 32 stone; unlocks Irrigation.",
+        "kind": "habitat",
+        "time": 0
+      }
+    ]
+  }
+}

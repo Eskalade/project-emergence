@@ -171,7 +171,8 @@ export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
       (has(camp, 'human.seed_selection') ? 2 : 1) *
       (has(camp, 'human.irrigation') && staffed(camp, 'stoneworking') > 0
         ? 1.5
-        : 1),
+        : 1) *
+      (camp.settlementProgress?.irrigation ? 1.3 : 1),
     woodcutting:
       ((camp.buildings['human.wood_camp'] ?? 0) > 0
         ? CAMP.improvedWoodPerWorker

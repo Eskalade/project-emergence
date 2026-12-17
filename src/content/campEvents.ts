@@ -1,5 +1,14 @@
 import type { CampResource } from './settlement';
 export type EventStock = Partial<Record<CampResource, number>>;
+// Permanent capabilities the village earns through projects, not discoveries.
+// They persist on the camp and modify ongoing yields.
+export const campCapabilities = [
+  { id: 'irrigation', name: 'Irrigation' } as const,
+] satisfies readonly { id: string; name: string }[];
+export type CampCapabilityId = (typeof campCapabilities)[number]['id'];
+export function capabilityName(id: string): string {
+  return campCapabilities.find((c) => c.id === id)?.name ?? id;
+}
 export interface CampEventChoice {
   id: string;
   name: string;
@@ -7,14 +16,23 @@ export interface CampEventChoice {
   gain: EventStock;
   delayMs?: number;
   delayedGain?: EventStock;
+  // Unlock a permanent capability when the scheduled project completes, rather
+  // than paying an immediate resource gain. Recorded on the camp as progress.
+  grant?: CampCapabilityId;
 }
+export type CampJob = 'foraging' | 'woodcutting' | 'observing' | 'farming';
 export interface CampEventDefinition {
   id: string;
   title: string;
   text: string;
-  job?: 'foraging' | 'woodcutting' | 'observing';
+  job?: CampJob;
   building?: 'human.stone_camp' | 'human.hearth' | 'human.granary';
   village?: boolean;
+  // Only offer while the village's food cannot meet demand (the dry stretch
+  // that makes the project worthwhile), not merely when farms exist.
+  dry?: boolean;
+  // A project the village commits to once; it never reappears after it resolves.
+  once?: boolean;
   gain?: EventStock;
   choices?: CampEventChoice[];
 }
@@ -110,6 +128,25 @@ export const campEvents: CampEventDefinition[] = [
         gain: { wood: 10, stone: 6 },
         delayMs: 90000,
         delayedGain: { food: 18 },
+      },
+    ],
+  },
+  {
+    id: 'human.irrigation_project',
+    title: 'Open irrigation channels',
+    text: 'Your farms lean on the seasons. With spare wood and stone you could open channels to hold the river\x27s bounty through the dry stretch \u2014 a project, not a quick harvest.',
+    job: 'farming',
+    village: true,
+    dry: true,
+    once: true,
+    choices: [
+      {
+        id: 'open',
+        name: 'Open the channels',
+        cost: { wood: 40, stone: 32 },
+        gain: {},
+        delayMs: 80000,
+        grant: 'irrigation',
       },
     ],
   },

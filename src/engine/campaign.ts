@@ -35,6 +35,7 @@ export interface HumanCamp {
     revealedDiscoveries: Record<string, boolean>;
     populationPeak: number;
     villageEstablished: boolean;
+    irrigation?: boolean;
   };
   resources: Record<
     'food' | 'wood' | 'stone' | 'knowledge' | 'population',
@@ -333,7 +334,9 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
       !record(progress.revealedDiscoveries) ||
       !Object.values(progress.revealedDiscoveries).every(
         (v) => typeof v === 'boolean',
-      )
+      ) ||
+      (Object.hasOwn(progress, 'irrigation') &&
+        typeof progress.irrigation !== 'boolean')
     )
       return false;
   }
