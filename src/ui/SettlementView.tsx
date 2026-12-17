@@ -32,6 +32,8 @@ import {
   kilnCrew,
   firingPreview,
   startFiring,
+  smeltingPreview,
+  startSmelting,
   preservingPreview,
   startPreserve,
   studyWorkers,
@@ -59,6 +61,8 @@ export function SettlementView({
 }) {
   const [batches, setBatches] = useState<1 | 5 | 25>(1);
   const preview = firingPreview(camp, batches);
+  const [smeltingBatches, setSmeltingBatches] = useState<1 | 5 | 25>(1);
+  const smelting = smeltingPreview(camp, smeltingBatches);
   const [preserveBatches, setPreserveBatches] = useState<1 | 5 | 25>(1);
   const preserve = preservingPreview(camp, preserveBatches);
   const [selected, setSelected] = useState<Selection | null>(null),
@@ -91,6 +95,15 @@ export function SettlementView({
           ? 'Preserving'
           : 'Paused';
     }
+    if (id === 'metal') {
+      if (campStock(camp, 'metal') >= caps.metal) return 'Full';
+      if (!camp.smelting) return '';
+      return camp.smelting.workLeft === 0
+        ? 'Ready'
+        : smelting.crew > 0 && supply.fulfillment > 0
+          ? 'Smelting'
+          : 'Paused';
+    }
     return undefined;
   };
   const pendingEvent = campEvents.find(
@@ -116,6 +129,12 @@ export function SettlementView({
     camp.firing
   )
     visibleResources.push('bricks');
+  if (
+    camp.discoveries['human.smelting'] ||
+    campStock(camp, 'metal') > 0 ||
+    camp.smelting
+  )
+    visibleResources.push('metal');
   if (
     camp.discoveries['human.drying'] ||
     campStock(camp, 'preserved') > 0 ||
@@ -393,7 +412,15 @@ export function SettlementView({
                                 ? 'Firing'
                                 : 'Paused'
                             : 'Made in Kilns'
-                          : rate(rates[id]))}
+                          : id === 'metal'
+                            ? camp.smelting
+                              ? camp.smelting.workLeft === 0
+                                ? 'Ready'
+                                : smelting.crew > 0 && supply.fulfillment > 0
+                                  ? 'Smelting'
+                                  : 'Paused'
+                              : 'Made in Furnaces'
+                            : rate(rates[id]))}
                   </small>
                 </summary>
                 <p>
@@ -405,11 +432,13 @@ export function SettlementView({
                     ? `Food work +${n(supply.food)}/s · Food demand −${n(supply.demand)}/s`
                     : id === 'bricks'
                       ? 'Fuel is paid when firing starts.'
-                      : id === 'preserved'
-                        ? 'Fresh shortfalls are bridged from the reserve up to capacity.'
-                        : `Production +${n(supply[id])}/s · ${Math.round(
-                            supply.fulfillment * 100,
-                          )}% fed`}
+                      : id === 'metal'
+                        ? 'Fuel and stone are paid when smelting starts.'
+                        : id === 'preserved'
+                          ? 'Fresh shortfalls are bridged from the reserve up to capacity.'
+                          : `Production +${n(supply[id])}/s · ${Math.round(
+                              supply.fulfillment * 100,
+                            )}% fed`}
                 </p>
               </details>
             </li>
@@ -590,6 +619,100 @@ export function SettlementView({
             )}
           </section>
         )}
+        {(camp.discoveries['human.smelting'] || camp.smelting) && (
+          <section aria-label="Smelting" className="camp-smelting">
+            <h3>Smelting</h3>
+            {camp.smelting ? (
+              <>
+                <p>
+                  {camp.smelting.output} Metal ·{' '}
+                  {camp.smelting.workLeft === 0
+                    ? 'Ready · waiting for storage'
+                    : smelting.crew > 0 && supply.fulfillment > 0
+                      ? `~${Math.ceil(
+                          camp.smelting.workLeft /
+                            (smelting.crew * supply.fulfillment),
+                        )}s remaining`
+                      : 'Paused · assign a fed Study worker'}
+                </p>
+                <p className="hint">
+                  {smelting.crew} Study tending · {studyWorkers(camp)}{' '}
+                  researching. Fuel and stone paid.
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="firing-actions">
+                  <label>
+                    Batch{' '}
+                    <select
+                      aria-label="Smelting batch"
+                      value={smeltingBatches}
+                      onChange={(event) =>
+                        setSmeltingBatches(
+                          Number(event.target.value) as 1 | 5 | 25,
+                        )
+                      }
+                    >
+                      <option value={1}>{smelting.output} Metal</option>
+                      <option value={5}>{smelting.output * 5} Metal</option>
+                      <option value={25}>{smelting.output * 25} Metal</option>
+                    </select>
+                  </label>
+                  <button
+                    disabled={!smelting.canStart}
+                    onClick={() =>
+                      update((current) =>
+                        startSmelting(current, smeltingBatches),
+                      )
+                    }
+                  >
+                    Smelt {smelting.output} Metal
+                  </button>
+                  <span
+                    className={
+                      camp.resources.wood >= smelting.wood
+                        ? 'cost-ready'
+                        : 'cannot'
+                    }
+                  >
+                    {smelting.wood} Wood
+                  </span>
+                  <span
+                    className={
+                      camp.resources.stone >= smelting.stone
+                        ? 'cost-ready'
+                        : 'cannot'
+                    }
+                  >
+                    {smelting.stone} Stone
+                  </span>
+                </div>
+                {smelting.crew > 0 && (
+                  <p className="hint">
+                    {supply.fulfillment > 0
+                      ? `~${Math.ceil(
+                          smelting.work / (smelting.crew * supply.fulfillment),
+                        )}s · ${smelting.crew} Study will pause research`
+                      : 'Feed assigned workers to start.'}
+                  </p>
+                )}
+                {(camp.buildings['human.smelting_furnace'] ?? 0) === 0 ? (
+                  <p className="hint">Build a Smelting Furnace.</p>
+                ) : smelting.crew === 0 ? (
+                  <p className="hint">Assign a Study worker.</p>
+                ) : (
+                  campCapacity(camp).metal - campStock(camp, 'metal') <
+                    smelting.output && (
+                    <p className="hint">
+                      Expand storage or choose a smaller batch.
+                    </p>
+                  )
+                )}
+              </>
+            )}
+          </section>
+        )}
         {(camp.discoveries['human.drying'] ||
           camp.discoveries['human.smoking'] ||
           camp.preserving) && (
@@ -708,6 +831,7 @@ export function SettlementView({
               'Knowledge',
               'Construction',
               'Preservation',
+              'Metals',
             ].map((branch) => {
               const entries = research.filter((d) => d.branch === branch);
               return (
@@ -805,6 +929,20 @@ export function SettlementView({
                   }
                 >
                   {discovery.knowledge} Knowledge
+                  {discovery.input &&
+                    Object.entries(discovery.input).map(([resource, want]) => (
+                      <span
+                        key={resource}
+                        className={
+                          campStock(camp, resource as CampResource) >= want
+                            ? 'cost-ready'
+                            : 'cannot'
+                        }
+                      >
+                        {' '}
+                        · {n(want)} {resource}
+                      </span>
+                    ))}
                   {!camp.discoveries[discovery.id] &&
                     camp.resources.knowledge < discovery.knowledge && (
                       <small className="research-wait">

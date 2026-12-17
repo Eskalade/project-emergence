@@ -177,9 +177,12 @@ export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
         ? CAMP.improvedWoodPerWorker
         : CAMP.woodPerWorker) *
       (1 + Math.max(0, (camp.buildings['human.wood_camp'] ?? 0) - 1) * 0.1) *
-      (has(camp, 'human.cordage') ? 1.25 : 1),
+      (has(camp, 'human.cordage') ? 1.25 : 1) *
+      (has(camp, 'human.copper_working') ? 1.5 : 1),
     stoneworking:
-      CAMP.stonePerWorker * (has(camp, 'human.hafted_tools') ? 2 : 1),
+      CAMP.stonePerWorker *
+      (has(camp, 'human.hafted_tools') ? 2 : 1) *
+      (has(camp, 'human.copper_working') ? 1.5 : 1),
     observing:
       CAMP.observingPerWorker *
       (has(camp, 'human.oral_tradition') ? 1.5 : 1) *
@@ -223,6 +226,7 @@ export function campSupply(camp: HumanCamp) {
       (staffed(camp, 'observing') * yieldPerWorker.observing +
         studyWorkers(camp) * yieldPerWorker.studying) *
       fulfillment,
+    metal: 0, // Metal arrives discretely from smelting, never as a continuous rate.
     foodNet: food - demand,
   };
 }
@@ -244,6 +248,7 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
     bricks: Math.min(safe, 40 * containers),
     wood: Math.min(safe, CAMP.woodCap * containers),
     stone: Math.min(safe, CAMP.stoneCap * containers),
+    metal: Math.min(safe, 40 * containers),
     knowledge: Math.min(
       safe,
       CAMP.knowledgeCap +
@@ -312,6 +317,10 @@ export function canDiscover(camp: HumanCamp, id: DiscoveryId) {
     camp.discoveries[id] !== true &&
     discoveryAvailable(camp, id) &&
     (!definition.requires || eligibleDiscovery(camp, id)) &&
+    (!definition.input ||
+      Object.entries(definition.input).every(
+        ([resource, want]) => campStock(camp, resource as CampResource) >= want,
+      )) &&
     camp.resources.knowledge >= definition.knowledge
   );
 }
@@ -330,6 +339,14 @@ export function discoverCamp(
           resources: {
             ...camp.resources,
             knowledge: camp.resources.knowledge - definition.knowledge,
+            ...(definition.input
+              ? Object.fromEntries(
+                  Object.entries(definition.input).map(([resource, want]) => [
+                    resource,
+                    (camp.resources[resource as CampResource] ?? 0) - want,
+                  ]),
+                )
+              : {}),
           },
           discoveries: { ...camp.discoveries, [id]: true },
           housing: Math.min(
@@ -347,21 +364,25 @@ export function discoverCamp(
               time: camp.simulationSeconds,
               population: camp.resources.population,
               jobs: Object.fromEntries(
-                [...Object.keys(camp.workers), 'kiln_tending'].flatMap(
-                  (job) => {
-                    const count =
-                      job === 'kiln_tending'
-                        ? kilnCrew(camp)
+                [
+                  ...Object.keys(camp.workers),
+                  'kiln_tending',
+                  'smelting_tending',
+                ].flatMap((job) => {
+                  const count =
+                    job === 'kiln_tending'
+                      ? kilnCrew(camp)
+                      : job === 'smelting_tending'
+                        ? smeltingCrew(camp)
                         : job === 'studying'
                           ? studyWorkers(camp)
                           : staffed(camp, job as CampJob);
-                    return count > 0 &&
-                      (['foraging', 'farming'].includes(job) ||
-                        campSupply(camp).fulfillment > 0)
-                      ? [[job, count]]
-                      : [];
-                  },
-                ),
+                  return count > 0 &&
+                    (['foraging', 'farming'].includes(job) ||
+                      campSupply(camp).fulfillment > 0)
+                    ? [[job, count]]
+                    : [];
+                }),
               ),
             },
           },
@@ -482,6 +503,7 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
     const previous = next;
     next = stepCamp(next);
     next = advanceFiring(previous, next);
+    next = advanceSmelting(previous, next);
     next = advancePreserve(previous, next);
     next = advanceCampEvents(next, campCapacity(next));
   }
@@ -494,6 +516,7 @@ export function campRates(camp: HumanCamp): Record<CampResource, number> {
   return {
     bricks: 0, // Fired batches are discrete payouts, never a continuous rate.
     preserved: 0, // Preserved batches are discrete payouts, never a continuous rate.
+    metal: 0, // Smelted batches are discrete payouts, never a continuous rate.
     food: (next.resources.food - camp.resources.food) / dt,
     wood: (next.resources.wood - camp.resources.wood) / dt,
     stone: (next.resources.stone - camp.resources.stone) / dt,
@@ -506,8 +529,16 @@ export function kilnCrew(camp: HumanCamp) {
     ? Math.min(camp.buildings['human.kiln'] ?? 0, staffed(camp, 'studying'))
     : 0;
 }
+export function smeltingCrew(camp: HumanCamp) {
+  return camp.smelting && camp.smelting.workLeft > 0
+    ? Math.min(
+        camp.buildings['human.smelting_furnace'] ?? 0,
+        staffed(camp, 'studying'),
+      )
+    : 0;
+}
 export const studyWorkers = (camp: HumanCamp) =>
-  Math.max(0, staffed(camp, 'studying') - kilnCrew(camp));
+  Math.max(0, staffed(camp, 'studying') - kilnCrew(camp) - smeltingCrew(camp));
 export function firingPreview(camp: HumanCamp, batches: number) {
   const insulated = has(camp, 'human.insulated_kilns');
   const wood = batches * (insulated ? 4 : 6),
@@ -551,6 +582,56 @@ export function startFiring(camp: HumanCamp, batches: number): HumanCamp {
       },
     },
     `Started firing ${preview.output} Bricks; paid ${preview.wood} Wood.`,
+    'construction',
+  );
+}
+export function smeltingPreview(camp: HumanCamp, batches: number) {
+  const wood = batches * 6,
+    stone = batches * 3,
+    output = batches * 5,
+    work = batches * 30;
+  const crew = Math.min(
+    camp.buildings['human.smelting_furnace'] ?? 0,
+    staffed(camp, 'studying'),
+  );
+  return {
+    wood,
+    stone,
+    output,
+    work,
+    crew,
+    canStart:
+      [1, 5, 25].includes(batches) &&
+      !camp.smelting &&
+      has(camp, 'human.smelting') &&
+      crew > 0 &&
+      campSupply(camp).fulfillment > 0 &&
+      camp.resources.wood >= wood &&
+      camp.resources.stone >= stone &&
+      campCapacity(camp).metal - campStock(camp, 'metal') >= output,
+  };
+}
+export function startSmelting(camp: HumanCamp, batches: number): HumanCamp {
+  const preview = smeltingPreview(camp, batches);
+  if (!preview.canStart) return camp;
+  return activity(
+    {
+      ...camp,
+      resources: {
+        ...camp.resources,
+        wood: camp.resources.wood - preview.wood,
+        stone: camp.resources.stone - preview.stone,
+      },
+      smelting: {
+        version: 1,
+        batches: batches as 1 | 5 | 25,
+        output: preview.output,
+        workLeft: preview.work,
+        woodPaid: preview.wood,
+        stonePaid: preview.stone,
+      },
+    },
+    `Started smelting ${preview.output} Metal; paid ${preview.wood} Wood and ${preview.stone} Stone.`,
     'construction',
   );
 }
@@ -682,5 +763,35 @@ function advanceFiring(previous: HumanCamp, next: HumanCamp): HumanCamp {
   delete completed.firing;
   return refreshCampProgress(
     activity(completed, `Fired ${job.output} Bricks.`, 'construction'),
+  );
+}
+function advanceSmelting(previous: HumanCamp, next: HumanCamp): HumanCamp {
+  if (!previous.smelting) return next;
+  const job = previous.smelting;
+  const workLeft = Math.max(
+    0,
+    job.workLeft -
+      (smeltingCrew(previous) *
+        campSupply(previous).fulfillment *
+        CAMP.stepMs) /
+        1000,
+  );
+  if (workLeft > 1e-9) return { ...next, smelting: { ...job, workLeft } };
+  if (campCapacity(next).metal - campStock(next, 'metal') + 1e-9 < job.output)
+    return { ...next, smelting: { ...job, workLeft: 0 } };
+  const completed = {
+    ...next,
+    produced: {
+      ...next.produced,
+      metal: Math.min(safe, (next.produced.metal ?? 0) + job.output),
+    },
+    resources: {
+      ...next.resources,
+      metal: campStock(next, 'metal') + job.output,
+    },
+  };
+  delete completed.smelting;
+  return refreshCampProgress(
+    activity(completed, `Smelted ${job.output} Metal.`, 'construction'),
   );
 }

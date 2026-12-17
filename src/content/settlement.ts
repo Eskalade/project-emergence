@@ -20,7 +20,7 @@ export const CAMP = {
   costGrowth: 1.15,
 } as const;
 export type CampResource =
-  'food' | 'wood' | 'stone' | 'knowledge' | 'bricks' | 'preserved';
+  'food' | 'wood' | 'stone' | 'knowledge' | 'bricks' | 'preserved' | 'metal';
 export type CampJob =
   | 'foraging'
   | 'woodcutting'
@@ -53,7 +53,8 @@ export type CampBuildingId =
   | 'human.library'
   | 'human.drying_rack'
   | 'human.smokehouse'
-  | 'human.cellar';
+  | 'human.cellar'
+  | 'human.smelting_furnace';
 export type DiscoveryId =
   | 'human.stoneworking'
   | 'human.cultivation'
@@ -84,7 +85,10 @@ export type DiscoveryId =
   | 'human.drying'
   | 'human.smoking'
   | 'human.sealed_storage'
-  | 'human.fermentation';
+  | 'human.fermentation'
+  | 'human.prospecting'
+  | 'human.smelting'
+  | 'human.copper_working';
 export interface CampBuilding {
   id: CampBuildingId;
   name: string;
@@ -231,6 +235,14 @@ export const campBuildings: CampBuilding[] = [
     effect:
       '+90 Preserved capacity · salt-cured bulk that draws across shortages',
   },
+  {
+    id: 'human.smelting_furnace',
+    name: 'Smelting Furnace',
+    wood: 20,
+    stone: 16,
+    discovery: 'human.smelting',
+    effect: 'One smelting place · assigned Study workers tend paid smelting',
+  },
 ];
 export interface CampDiscovery {
   id: DiscoveryId;
@@ -241,6 +253,7 @@ export interface CampDiscovery {
   village?: boolean;
   branch?: string;
   science?: string;
+  input?: Partial<Record<CampResource, number>>;
 }
 export const discoveries: CampDiscovery[] = [
   {
@@ -551,5 +564,40 @@ export const discoveries: CampDiscovery[] = [
     requires: ['human.sealed_storage'],
     science:
       'Controlled microbes (lactic acid) preserve and aid digestibility among the oldest anthropogenic food uses; the sour taste trades immediate flavour for long shelf life. Unlocks only after the village has genuinely preserved.',
+  },
+  {
+    id: 'human.prospecting',
+    name: 'Prospecting',
+    knowledge: 10,
+    effect: 'Read the quarries for workable ore; unlocks Smelting',
+    village: true,
+    branch: 'Metals',
+    requires: ['human.stoneworking'],
+    science:
+      'Early miners recognised ore by colour, streak and accompanying minerals across the Fertile Crescent and Anatolia. Recognising workable stone, rather than inventing mining, is what this discovery models.',
+  },
+  {
+    id: 'human.smelting',
+    name: 'Smelting',
+    knowledge: 18,
+    effect:
+      'Unlock Smelting Furnaces: pay Wood fuel and consume Stone to smelt Metal',
+    village: true,
+    branch: 'Metals',
+    requires: ['human.prospecting', 'human.controlled_firing'],
+    science:
+      'Drawing metal from ore needs sustained heat and a reducing fuel, which is why the furnace is tied to controlled firing and pays Wood for charcoal-like heat. The Stone consumed stands in for crushed ore; no separate ore stock is modelled here.',
+  },
+  {
+    id: 'human.copper_working',
+    name: 'Copper Working',
+    knowledge: 14,
+    effect: 'Copper axes and picks: Woodcutters +50%, Stoneworkers +50%',
+    village: true,
+    branch: 'Metals',
+    requires: ['human.smelting'],
+    input: { metal: 10 },
+    science:
+      'Pure copper is soft, so early artisans worked it cold and by annealing into axes and picks that softened wood and soft stone. The metal spent here buys the first tools; better alloys are a later step.',
   },
 ];

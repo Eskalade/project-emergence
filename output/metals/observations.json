@@ -1,0 +1,191 @@
+{
+  "records": [
+    { "action": "Discover Prospecting", "time": 0, "metal": 0 },
+    { "action": "Discover Smelting", "time": 0, "metal": 0 },
+    { "action": "Build Smelting Furnace", "time": 0, "metal": 0 },
+    { "action": "Smelt batch started", "time": 0, "metal": 0 },
+    { "action": "First batch completed", "time": 40, "metal": 5 },
+    { "action": "Discover Copper Working", "time": 71, "metal": 0 },
+    { "action": "Copper Working discovered", "time": 71, "metal": 0 }
+  ],
+  "final": {
+    "resources": {
+      "food": 200,
+      "wood": 307.5,
+      "stone": 101,
+      "knowledge": 72.44000000000068,
+      "population": 11,
+      "metal": 0
+    },
+    "workers": {
+      "foraging": 2,
+      "woodcutting": 1,
+      "stoneworking": 0,
+      "farming": 2,
+      "observing": 1,
+      "studying": 2
+    },
+    "buildings": {
+      "human.shelter": 3,
+      "human.hearth": 3,
+      "human.wood_camp": 1,
+      "human.stone_camp": 1,
+      "human.farm": 2,
+      "human.workshop": 3,
+      "human.meeting_hall": 1,
+      "human.smelting_furnace": 1
+    },
+    "discoveries": {
+      "human.stoneworking": true,
+      "human.cultivation": true,
+      "human.toolmaking": true,
+      "human.food_storage": true,
+      "human.cooperation": true,
+      "human.flint_flaking": true,
+      "human.cordage": true,
+      "human.seed_selection": true,
+      "human.oral_tradition": true,
+      "human.baskets": true,
+      "human.hafted_tools": true,
+      "human.clay_preparation": true,
+      "human.controlled_firing": true,
+      "human.pottery": true,
+      "human.irrigation": true,
+      "human.timber_joinery": true,
+      "human.tallying": true,
+      "human.shared_measures": true,
+      "human.written_records": true,
+      "human.apprenticeship": true,
+      "human.brick_firing": true,
+      "human.masonry": true,
+      "human.storehouse_design": true,
+      "human.scribe_training": true,
+      "human.insulated_kilns": true,
+      "human.bonded_brickwork": true,
+      "human.drying": true,
+      "human.smoking": true,
+      "human.sealed_storage": true,
+      "human.fermentation": true,
+      "human.prospecting": true,
+      "human.smelting": true,
+      "human.copper_working": true
+    },
+    "housing": 18,
+    "simulationSeconds": 71,
+    "remainderMs": 0,
+    "arrivalProgressMs": 26000,
+    "produced": { "food": 298.2000000000016, "stone": 0, "metal": 10 },
+    "tutorial": { "version": 1, "completed": [], "dismissed": true },
+    "settlementProgress": {
+      "revealedDiscoveries": {
+        "human.stoneworking": true,
+        "human.cultivation": true,
+        "human.toolmaking": true,
+        "human.food_storage": true,
+        "human.cooperation": true,
+        "human.flint_flaking": true,
+        "human.cordage": true,
+        "human.seed_selection": true,
+        "human.oral_tradition": true,
+        "human.baskets": true,
+        "human.hafted_tools": true,
+        "human.clay_preparation": true,
+        "human.controlled_firing": true,
+        "human.pottery": true,
+        "human.irrigation": true,
+        "human.timber_joinery": true,
+        "human.tallying": true,
+        "human.shared_measures": true,
+        "human.written_records": true,
+        "human.apprenticeship": true,
+        "human.brick_firing": true,
+        "human.masonry": true,
+        "human.storehouse_design": true,
+        "human.scribe_training": true,
+        "human.insulated_kilns": true,
+        "human.bonded_brickwork": true,
+        "human.drying": true,
+        "human.smoking": true,
+        "human.sealed_storage": true,
+        "human.fermentation": true,
+        "human.prospecting": true,
+        "human.smelting": true,
+        "human.copper_working": true
+      },
+      "villageEstablished": true,
+      "populationPeak": 11
+    },
+    "discoveryRecord": {
+      "human.prospecting": {
+        "time": 0,
+        "population": 10,
+        "jobs": {
+          "foraging": 2,
+          "woodcutting": 1,
+          "farming": 2,
+          "observing": 1,
+          "studying": 2
+        }
+      },
+      "human.smelting": {
+        "time": 0,
+        "population": 10,
+        "jobs": {
+          "foraging": 2,
+          "woodcutting": 1,
+          "farming": 2,
+          "observing": 1,
+          "studying": 2
+        }
+      },
+      "human.copper_working": {
+        "time": 71,
+        "population": 11,
+        "jobs": {
+          "foraging": 2,
+          "woodcutting": 1,
+          "farming": 2,
+          "observing": 1,
+          "studying": 2
+        }
+      }
+    },
+    "history": [
+      { "message": "Discovered Prospecting.", "kind": "upgrade", "time": 0 },
+      { "message": "Discovered Smelting.", "kind": "upgrade", "time": 0 },
+      {
+        "message": "Built Smelting Furnace.",
+        "kind": "construction",
+        "time": 0
+      },
+      {
+        "message": "Started smelting 5 Metal; paid 6 Wood and 3 Stone.",
+        "kind": "construction",
+        "time": 0
+      },
+      { "message": "Smelted 5 Metal.", "kind": "construction", "time": 40 },
+      {
+        "message": "Started smelting 5 Metal; paid 6 Wood and 3 Stone.",
+        "kind": "construction",
+        "time": 41
+      },
+      {
+        "message": "A new worker joined the camp.",
+        "kind": "milestone",
+        "time": 45
+      },
+      { "message": "Smelted 5 Metal.", "kind": "construction", "time": 71 },
+      { "message": "Discovered Copper Working.", "kind": "upgrade", "time": 71 }
+    ],
+    "worldEvents": {
+      "version": 1,
+      "rng": 3141592653,
+      "untilMs": 19000,
+      "last": null,
+      "sequence": 0,
+      "pending": null,
+      "resolved": {}
+    }
+  },
+  "note": "Disposable village-checkpoint route, not a human enjoyment measurement."
+}

@@ -17,6 +17,14 @@ export interface HumanCamp {
     workLeft: number;
     woodPaid: number;
   };
+  smelting?: {
+    version: 1;
+    batches: 1 | 5 | 25;
+    output: number;
+    workLeft: number;
+    woodPaid: number;
+    stonePaid: number;
+  };
   discoveryRecord?: Record<
     string,
     { time: number; population: number; jobs: Record<string, number> }
@@ -31,7 +39,7 @@ export interface HumanCamp {
   resources: Record<
     'food' | 'wood' | 'stone' | 'knowledge' | 'population',
     number
-  > & { bricks?: number; preserved?: number };
+  > & { bricks?: number; preserved?: number; metal?: number };
   workers: Record<
     | 'foraging'
     | 'woodcutting'
@@ -51,6 +59,7 @@ export interface HumanCamp {
     food: number;
     stone: number;
     bricks?: number;
+    metal?: number;
   };
   tutorial: {
     version: 1;
@@ -201,7 +210,8 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
     !record(value.produced) ||
     !finite(value.produced.food) ||
     !finite(value.produced.stone) ||
-    (value.produced.bricks !== undefined && !finite(value.produced.bricks))
+    (value.produced.bricks !== undefined && !finite(value.produced.bricks)) ||
+    (value.produced.metal !== undefined && !finite(value.produced.metal))
   )
     return false;
   if (
@@ -242,6 +252,7 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
   if (resources.bricks !== undefined && !finite(resources.bricks)) return false;
   if (resources.preserved !== undefined && !finite(resources.preserved))
     return false;
+  if (resources.metal !== undefined && !finite(resources.metal)) return false;
   if (value.firing !== undefined) {
     const job = value.firing;
     if (
@@ -254,6 +265,23 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
       job.workLeft > (job.batches as number) * 30 ||
       !integer(job.woodPaid) ||
       ![4, 6].some((fuel) => job.woodPaid === fuel * (job.batches as number))
+    )
+      return false;
+  }
+  if (value.smelting !== undefined) {
+    const job = value.smelting;
+    if (
+      !record(job) ||
+      job.version !== 1 ||
+      ![1, 5, 25].includes(job.batches as number) ||
+      !integer(job.output) ||
+      job.output !== (job.batches as number) * 5 ||
+      !finite(job.workLeft) ||
+      job.workLeft > (job.batches as number) * 30 ||
+      !integer(job.woodPaid) ||
+      job.woodPaid !== (job.batches as number) * 6 ||
+      !integer(job.stonePaid) ||
+      job.stonePaid !== (job.batches as number) * 3
     )
       return false;
   }
