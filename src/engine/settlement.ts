@@ -184,7 +184,10 @@ export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
         ? CAMP.improvedWoodPerWorker
         : CAMP.woodPerWorker) *
       (1 + Math.max(0, (camp.buildings['human.wood_camp'] ?? 0) - 1) * 0.1) *
-      (has(camp, 'human.cordage') ? 1.25 : 1),
+      (has(camp, 'human.cordage') ? 1.25 : 1) *
+      // A recently coppiced stand regrows; its cut shoots yield less wood until
+      // the regrowth pause ends, the delayed cost of the present windfall.
+      (regrowing(camp) ? 0.5 : 1),
     stoneworking:
       CAMP.stonePerWorker * (has(camp, 'human.hafted_tools') ? 2 : 1),
     observing:
@@ -499,6 +502,7 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
     next = advanceFiring(previous, next);
     next = advancePreserve(previous, next);
     next = advanceFibre(previous, next);
+    next = advanceWoodland(previous, next);
     next = advanceCampEvents(next, campCapacity(next));
   }
   return { ...next, remainderMs: total % CAMP.stepMs };
@@ -782,4 +786,112 @@ function advanceFiring(previous: HumanCamp, next: HumanCamp): HumanCamp {
   return refreshCampProgress(
     activity(completed, `Fired ${job.output} Bricks.`, 'construction'),
   );
+}
+// A coppiced managed stand: the harvest credits a Wood windfall (bounded by
+// storage), and the cut plot then regrows, halving Woodcutting yield until the
+// regrowth pause ends. One harvest at a time; the stand cannot be coppiced
+// again until it has recovered — the present windfall versus future supply.
+const COPPICE_OUTPUT = 20;
+const COPPICE_WORK = 12;
+const COPPICE_BATCHES = [1, 5, 25];
+const COPPICE_REGROW_PER_BATCH = 24;
+const woodCampCount = (camp: HumanCamp) =>
+  camp.buildings['human.wood_camp'] ?? 0;
+const coppiceCrew = (camp: HumanCamp) =>
+  Math.min(freeWorkers(camp), woodCampCount(camp));
+// Regrowth is active only while a stand is recovering from a recent harvest;
+// campProductivity.woodcutting applies the halving when this is true.
+export function regrowing(camp: HumanCamp) {
+  return !!(camp.woodland && camp.woodland.regrowLeft > 0);
+}
+export function coppicePreview(camp: HumanCamp, batches: number) {
+  if (woodCampCount(camp) === 0)
+    return { output: 0, work: 0, crew: 0, regrow: 0, canStart: false };
+  const output = batches * COPPICE_OUTPUT,
+    work = batches * COPPICE_WORK,
+    regrow = batches * COPPICE_REGROW_PER_BATCH,
+    crew = coppiceCrew(camp),
+    headroom = campCapacity(camp).wood - campStock(camp, 'wood');
+  return {
+    output,
+    work,
+    crew,
+    regrow,
+    canStart:
+      COPPICE_BATCHES.includes(batches) &&
+      !camp.woodland &&
+      has(camp, 'human.coppicing') &&
+      crew > 0 &&
+      campSupply(camp).fulfillment > 0 &&
+      headroom >= output,
+  };
+}
+export function startCoppice(camp: HumanCamp, batches: number): HumanCamp {
+  const preview = coppicePreview(camp, batches);
+  if (!preview.canStart) return camp;
+  return activity(
+    {
+      ...camp,
+      woodland: {
+        version: 1,
+        harvest: batches as 1 | 5 | 25,
+        workLeft: preview.work,
+        regrowLeft: 0,
+        woodGained: preview.output,
+        stored: false,
+      },
+    },
+    `Coppiced ${preview.output} Wood from a managed stand; it must regrow.`,
+    'construction',
+  );
+}
+function advanceWoodland(previous: HumanCamp, next: HumanCamp): HumanCamp {
+  const job = previous.woodland;
+  if (!job) return next;
+  // Phase 1: harvesting the stand on spare hands, then crediting the windfall.
+  if (!job.stored) {
+    if (job.workLeft > 1e-9) {
+      const workLeft = Math.max(
+        0,
+        job.workLeft -
+          (coppiceCrew(previous) *
+            campSupply(previous).fulfillment *
+            CAMP.stepMs) /
+            1000,
+      );
+      if (workLeft > 1e-9) return { ...next, woodland: { ...job, workLeft } };
+    }
+    // Harvest finished; credit only if there is room, otherwise wait.
+    const headroom = campCapacity(next).wood - campStock(next, 'wood');
+    if (headroom + 1e-9 < job.woodGained)
+      return { ...next, woodland: { ...job, workLeft: 0 } };
+    const harvested = {
+      ...next,
+      resources: {
+        ...next.resources,
+        wood: Math.min(safe, campStock(next, 'wood') + job.woodGained),
+      },
+    };
+    return refreshCampProgress(
+      activity(
+        {
+          ...harvested,
+          woodland: {
+            ...job,
+            workLeft: 0,
+            stored: true,
+            regrowLeft: job.harvest * COPPICE_REGROW_PER_BATCH,
+          },
+        },
+        `Coppiced ${job.woodGained} Wood; the stand is regrowing.`,
+        'construction',
+      ),
+    );
+  }
+  // Phase 2: regrowth — Woodcutting is reduced until the stand recovers.
+  const regrowLeft = Math.max(0, job.regrowLeft - CAMP.stepMs / 1000);
+  if (regrowLeft > 1e-9) return { ...next, woodland: { ...job, regrowLeft } };
+  const recovered = { ...next };
+  delete recovered.woodland;
+  return recovered;
 }

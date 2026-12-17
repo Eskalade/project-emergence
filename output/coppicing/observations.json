@@ -1,0 +1,178 @@
+{
+  "before": 0.5,
+  "during": 0.25,
+  "after": 0.5,
+  "final": {
+    "resources": {
+      "food": 300,
+      "wood": 314,
+      "stone": 188.00000000000858,
+      "knowledge": 104,
+      "population": 14
+    },
+    "workers": {
+      "foraging": 2,
+      "woodcutting": 1,
+      "stoneworking": 1,
+      "farming": 2,
+      "observing": 0,
+      "studying": 0
+    },
+    "buildings": {
+      "human.shelter": 3,
+      "human.hearth": 3,
+      "human.wood_camp": 1,
+      "human.stone_camp": 1,
+      "human.farm": 1,
+      "human.workshop": 1,
+      "human.meeting_hall": 1
+    },
+    "discoveries": {
+      "human.stoneworking": true,
+      "human.cultivation": true,
+      "human.toolmaking": true,
+      "human.food_storage": true,
+      "human.cooperation": true,
+      "human.flint_flaking": true,
+      "human.cordage": true,
+      "human.seed_selection": true,
+      "human.oral_tradition": true,
+      "human.baskets": true,
+      "human.hafted_tools": true,
+      "human.clay_preparation": true,
+      "human.controlled_firing": true,
+      "human.pottery": true,
+      "human.irrigation": true,
+      "human.timber_joinery": true,
+      "human.tallying": true,
+      "human.shared_measures": true,
+      "human.written_records": true,
+      "human.apprenticeship": true,
+      "human.brick_firing": true,
+      "human.masonry": true,
+      "human.storehouse_design": true,
+      "human.scribe_training": true,
+      "human.insulated_kilns": true,
+      "human.bonded_brickwork": true,
+      "human.drying": true,
+      "human.smoking": true,
+      "human.sealed_storage": true,
+      "human.fermentation": true,
+      "human.fibre": true,
+      "human.weaving": true,
+      "human.treating": true,
+      "human.coppicing": true
+    },
+    "housing": 18,
+    "simulationSeconds": 200,
+    "remainderMs": 0,
+    "arrivalProgressMs": 20000,
+    "produced": { "food": 1100, "stone": 63.99999999999899 },
+    "tutorial": { "version": 1, "completed": [], "dismissed": true },
+    "settlementProgress": {
+      "revealedDiscoveries": {
+        "human.stoneworking": true,
+        "human.cultivation": true,
+        "human.toolmaking": true,
+        "human.food_storage": true,
+        "human.cooperation": true,
+        "human.flint_flaking": true,
+        "human.cordage": true,
+        "human.seed_selection": true,
+        "human.oral_tradition": true,
+        "human.baskets": true,
+        "human.hafted_tools": true,
+        "human.clay_preparation": true,
+        "human.controlled_firing": true,
+        "human.pottery": true,
+        "human.irrigation": true,
+        "human.timber_joinery": true,
+        "human.tallying": true,
+        "human.shared_measures": true,
+        "human.written_records": true,
+        "human.apprenticeship": true,
+        "human.brick_firing": true,
+        "human.masonry": true,
+        "human.storehouse_design": true,
+        "human.scribe_training": true,
+        "human.insulated_kilns": true,
+        "human.bonded_brickwork": true,
+        "human.drying": true,
+        "human.smoking": true,
+        "human.sealed_storage": true,
+        "human.fermentation": true,
+        "human.fibre": true,
+        "human.weaving": true,
+        "human.treating": true,
+        "human.coppicing": true
+      },
+      "villageEstablished": true,
+      "populationPeak": 14
+    },
+    "discoveryRecord": {
+      "human.coppicing": {
+        "time": 0,
+        "population": 10,
+        "jobs": {
+          "foraging": 2,
+          "woodcutting": 1,
+          "stoneworking": 1,
+          "farming": 2
+        }
+      }
+    },
+    "history": [
+      { "message": "Discovered Coppicing.", "kind": "upgrade", "time": 0 },
+      {
+        "message": "Coppiced 20 Wood from a managed stand; it must regrow.",
+        "kind": "construction",
+        "time": 0
+      },
+      {
+        "message": "Coppiced 20 Wood; the stand is regrowing.",
+        "kind": "construction",
+        "time": 12
+      },
+      {
+        "message": "A new worker joined the camp.",
+        "kind": "milestone",
+        "time": 45
+      },
+      {
+        "message": "A new worker joined the camp.",
+        "kind": "milestone",
+        "time": 90
+      },
+      {
+        "message": "A hidden berry patch. Storage full; nothing added.",
+        "kind": "habitat",
+        "time": 90
+      },
+      {
+        "message": "A new worker joined the camp.",
+        "kind": "milestone",
+        "time": 135
+      },
+      {
+        "message": "Stones in the riverbed. +4 stone.",
+        "kind": "habitat",
+        "time": 175
+      },
+      {
+        "message": "A new worker joined the camp.",
+        "kind": "milestone",
+        "time": 180
+      }
+    ],
+    "worldEvents": {
+      "version": 1,
+      "rng": 3656400849,
+      "untilMs": 46250,
+      "last": "human.river_gifts",
+      "sequence": 2,
+      "pending": null,
+      "resolved": {}
+    }
+  },
+  "note": "Disposable village-checkpoint route, not a human enjoyment measurement."
+}
