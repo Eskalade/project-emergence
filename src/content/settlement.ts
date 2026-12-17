@@ -87,6 +87,7 @@ export type DiscoveryId =
   | 'human.smoking'
   | 'human.sealed_storage'
   | 'human.fermentation'
+  | 'human.crop_rotation'
   | 'human.fibre'
   | 'human.weaving'
   | 'human.treating';
@@ -407,6 +408,18 @@ export const discoveries: CampDiscovery[] = [
     branch: 'Food',
     science:
       'Channels redirect water to crops. The staffed Stoneworker condition is a simplified maintenance choice, not a universal labour rule.',
+  },
+  {
+    id: 'human.crop_rotation',
+    name: 'Crop Rotation',
+    knowledge: 40,
+    effect:
+      'Farmers +25% Food · rotating crops or fallow keeps the soil productive',
+    requires: ['human.irrigation'],
+    village: true,
+    branch: 'Food',
+    science:
+      'Alternating crops — cereals with legumes or a fallow field — restores nitrogen and breaks pests, so the same land feeds people year after year without being worked to exhaustion. Bronze plough-tips turned the soil; rotation keeps it fertile. This models the sustainable-yield practice, not a measured historical factor.',
   },
   {
     id: 'human.timber_joinery',
