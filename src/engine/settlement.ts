@@ -190,6 +190,13 @@ export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
       (has(camp, 'human.written_records') ? 1.5 : 1),
   };
 }
+function foodReserveCover(camp: HumanCamp, netDelta: number) {
+  // During a fresh-food shortfall, the reserve covers the deficit so current
+  // stock is not drained; it is depleted instead and never below zero.
+  const reserved = campStock(camp, 'preserved');
+  if (netDelta >= 0 || reserved <= 0) return 0;
+  return Math.min(reserved, -netDelta);
+}
 export function campSupply(camp: HumanCamp) {
   const yieldPerWorker = campProductivity(camp);
   const food =
@@ -246,6 +253,13 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
           (has(camp, 'human.written_records') ? 2 : 1) +
         (camp.buildings['human.library'] ?? 0) * 75,
     ),
+    preserved: Math.min(
+      safe,
+      ((camp.buildings['human.drying_rack'] ?? 0) * 20 +
+        (camp.buildings['human.smokehouse'] ?? 0) * 40 +
+        (camp.buildings['human.cellar'] ?? 0) * 90) *
+        (has(camp, 'human.fermentation') ? 1.5 : 1),
+    ),
   };
 }
 function eligibleDiscovery(camp: HumanCamp, id: DiscoveryId) {
@@ -280,6 +294,8 @@ function eligibleDiscovery(camp: HumanCamp, id: DiscoveryId) {
           camp.settlementProgress?.populationPeak ?? 0,
         ) >= 8
       );
+    case 'human.drying':
+      return camp.settlementProgress?.villageEstablished === true;
   }
   return false;
 }
@@ -416,12 +432,13 @@ export function arrivalStatus(camp: HumanCamp): 'housing' | 'food' | 'ready' {
 function stepCamp(camp: HumanCamp): HumanCamp {
   const dt = CAMP.stepMs / 1000,
     supply = campSupply(camp),
-    caps = campCapacity(camp);
+    caps = campCapacity(camp),
+    cover = foodReserveCover(camp, supply.foodNet * dt);
   const next: HumanCamp = {
     ...camp,
     resources: {
       ...camp.resources,
-      food: stock(camp.resources.food, supply.foodNet * dt, caps.food),
+      food: stock(camp.resources.food, supply.foodNet * dt + cover, caps.food),
       wood: stock(camp.resources.wood, supply.wood * dt, caps.wood),
       stone: stock(camp.resources.stone, supply.stone * dt, caps.stone),
       knowledge: stock(
@@ -429,6 +446,9 @@ function stepCamp(camp: HumanCamp): HumanCamp {
         supply.knowledge * dt,
         caps.knowledge,
       ),
+      ...(cover > 0
+        ? { preserved: Math.max(0, campStock(camp, 'preserved') - cover) }
+        : {}),
     },
     housing: campHousing(camp),
     simulationSeconds: Math.min(safe, camp.simulationSeconds + dt),
@@ -462,6 +482,7 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
     const previous = next;
     next = stepCamp(next);
     next = advanceFiring(previous, next);
+    next = advancePreserve(previous, next);
     next = advanceCampEvents(next, campCapacity(next));
   }
   return { ...next, remainderMs: total % CAMP.stepMs };
@@ -472,6 +493,7 @@ export function campRates(camp: HumanCamp): Record<CampResource, number> {
     dt = CAMP.stepMs / 1000;
   return {
     bricks: 0, // Fired batches are discrete payouts, never a continuous rate.
+    preserved: 0, // Preserved batches are discrete payouts, never a continuous rate.
     food: (next.resources.food - camp.resources.food) / dt,
     wood: (next.resources.wood - camp.resources.wood) / dt,
     stone: (next.resources.stone - camp.resources.stone) / dt,
@@ -530,6 +552,108 @@ export function startFiring(camp: HumanCamp, batches: number): HumanCamp {
     },
     `Started firing ${preview.output} Bricks; paid ${preview.wood} Wood.`,
     'construction',
+  );
+}
+
+// Preservation tiers by the best building owned: 0 none, 1 drying, 2 smoking,
+// 3 salt cellar. Output, fuel and work scale with tier; infrastructure provides
+// the spare-hand tenders and the reserve capacity that holds the batch.
+const PRESERVE_OUTPUT = [0, 10, 25, 100] as const;
+const PRESERVE_FUEL = [0, 0, 2, 4] as const;
+const PRESERVE_WORK = [0, 6, 6, 4] as const;
+const PRESERVE_BATCHES = [1, 5, 25];
+const preservingSlots = (camp: HumanCamp) =>
+  (camp.buildings['human.drying_rack'] ?? 0) +
+  (camp.buildings['human.smokehouse'] ?? 0) +
+  (camp.buildings['human.cellar'] ?? 0);
+const preservingTier = (camp: HumanCamp): 0 | 1 | 2 | 3 =>
+  (camp.buildings['human.cellar'] ?? 0) > 0
+    ? 3
+    : (camp.buildings['human.smokehouse'] ?? 0) > 0
+      ? 2
+      : (camp.buildings['human.drying_rack'] ?? 0) > 0
+        ? 1
+        : 0;
+const preservingCrew = (camp: HumanCamp) =>
+  Math.min(freeWorkers(camp), preservingSlots(camp));
+export function preservingPreview(camp: HumanCamp, batches: number) {
+  const tier = preservingTier(camp);
+  if (tier === 0)
+    return {
+      wood: 0,
+      output: 0,
+      work: 0,
+      crew: 0,
+      canStart: false,
+    };
+  const output = batches * PRESERVE_OUTPUT[tier],
+    wood = batches * PRESERVE_FUEL[tier],
+    work = batches * PRESERVE_WORK[tier],
+    crew = preservingCrew(camp),
+    headroom = campCapacity(camp).preserved - campStock(camp, 'preserved');
+  return {
+    wood,
+    output,
+    work,
+    crew,
+    canStart:
+      PRESERVE_BATCHES.includes(batches) &&
+      !camp.preserving &&
+      crew > 0 &&
+      campSupply(camp).fulfillment > 0 &&
+      camp.resources.food >= output &&
+      camp.resources.wood >= wood &&
+      headroom >= output,
+  };
+}
+export function startPreserve(camp: HumanCamp, batches: number): HumanCamp {
+  const preview = preservingPreview(camp, batches);
+  if (!preview.canStart) return camp;
+  return activity(
+    {
+      ...camp,
+      resources: {
+        ...camp.resources,
+        wood: camp.resources.wood - preview.wood,
+        food: camp.resources.food - preview.output,
+      },
+      preserving: {
+        version: 1,
+        batches: batches as 1 | 5 | 25,
+        output: preview.output,
+        workLeft: preview.work,
+        woodPaid: preview.wood,
+      },
+    },
+    `Started preserving ${preview.output} Food; paid ${preview.wood} Wood.`,
+    'construction',
+  );
+}
+function advancePreserve(previous: HumanCamp, next: HumanCamp): HumanCamp {
+  if (!previous.preserving) return next;
+  const job = previous.preserving,
+    workLeft = Math.max(
+      0,
+      job.workLeft -
+        (preservingCrew(previous) *
+          campSupply(previous).fulfillment *
+          CAMP.stepMs) /
+          1000,
+    );
+  if (workLeft > 1e-9) return { ...next, preserving: { ...job, workLeft } };
+  const headroom = campCapacity(next).preserved - campStock(next, 'preserved');
+  if (headroom + 1e-9 < job.output)
+    return { ...next, preserving: { ...job, workLeft: 0 } };
+  const completed = {
+    ...next,
+    resources: {
+      ...next.resources,
+      preserved: campStock(next, 'preserved') + job.output,
+    },
+  };
+  delete completed.preserving;
+  return refreshCampProgress(
+    activity(completed, `Preserved ${job.output} Food.`, 'construction'),
   );
 }
 function advanceFiring(previous: HumanCamp, next: HumanCamp): HumanCamp {

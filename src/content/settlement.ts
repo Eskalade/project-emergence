@@ -19,7 +19,8 @@ export const CAMP = {
   shelterHousing: 2,
   costGrowth: 1.15,
 } as const;
-export type CampResource = 'food' | 'wood' | 'stone' | 'knowledge' | 'bricks';
+export type CampResource =
+  'food' | 'wood' | 'stone' | 'knowledge' | 'bricks' | 'preserved';
 export type CampJob =
   | 'foraging'
   | 'woodcutting'
@@ -49,7 +50,10 @@ export type CampBuildingId =
   | 'human.kiln'
   | 'human.brick_house'
   | 'human.storehouse'
-  | 'human.library';
+  | 'human.library'
+  | 'human.drying_rack'
+  | 'human.smokehouse'
+  | 'human.cellar';
 export type DiscoveryId =
   | 'human.stoneworking'
   | 'human.cultivation'
@@ -76,7 +80,11 @@ export type DiscoveryId =
   | 'human.storehouse_design'
   | 'human.scribe_training'
   | 'human.insulated_kilns'
-  | 'human.bonded_brickwork';
+  | 'human.bonded_brickwork'
+  | 'human.drying'
+  | 'human.smoking'
+  | 'human.sealed_storage'
+  | 'human.fermentation';
 export interface CampBuilding {
   id: CampBuildingId;
   name: string;
@@ -194,6 +202,34 @@ export const campBuildings: CampBuilding[] = [
     bricks: 12,
     discovery: 'human.scribe_training',
     effect: '+2 Study slots · +75 Knowledge storage',
+  },
+  {
+    id: 'human.drying_rack',
+    name: 'Drying Rack',
+    wood: 8,
+    costGrowth: 1.15,
+    discovery: 'human.drying',
+    effect: '+20 Preserved capacity · sun-dried: no fuel, runs on spare hands',
+  },
+  {
+    id: 'human.smokehouse',
+    name: 'Smokehouse',
+    wood: 14,
+    stone: 8,
+    costGrowth: 1.15,
+    discovery: 'human.smoking',
+    effect:
+      '+40 Preserved capacity · wood-fueled, staffed: balances speed and size',
+  },
+  {
+    id: 'human.cellar',
+    name: 'Cellar',
+    wood: 20,
+    stone: 18,
+    costGrowth: 1.15,
+    discovery: 'human.sealed_storage',
+    effect:
+      '+90 Preserved capacity · salt-cured bulk that draws across shortages',
   },
 ];
 export interface CampDiscovery {
@@ -469,5 +505,51 @@ export const discoveries: CampDiscovery[] = [
     branch: 'Construction',
     science:
       'Arranging masonry units in overlapping courses helps walls act together. Housing bonuses simplify construction and structural design.',
+  },
+  {
+    id: 'human.drying',
+    name: 'Drying',
+    knowledge: 8,
+    effect: 'Unlock Drying Racks: a fuel-free reserve from spare hands and sun',
+    village: true,
+    branch: 'Preservation',
+    science:
+      'Sun, air and wind drying remove moisture to inhibit spoilage; it is the earliest curing method. This models the fuel-free baseline rather than any single site.',
+  },
+  {
+    id: 'human.smoking',
+    name: 'Smoking',
+    knowledge: 14,
+    effect:
+      'Unlock Smokehouses: wood-fueled, staffed preservation that dries and protects with smoke',
+    village: true,
+    branch: 'Preservation',
+    requires: ['human.drying'],
+    science:
+      'Slow hardwood smoke deposits antimicrobial phenols on top of drying, and smokehouses were secured outbuildings needing a steady fire \u2014 hence the fuel and a tender.',
+  },
+  {
+    id: 'human.sealed_storage',
+    name: 'Salt-curing',
+    knowledge: 22,
+    effect:
+      'Unlock Cellars: large salt-cured reserves that hold surplus across seasons',
+    village: true,
+    branch: 'Preservation',
+    requires: ['human.smoking'],
+    science:
+      'Salt draws moisture by osmosis, making food inhospitable to microbes; salted and stored food eased dependence on the seasonal harvest and funded long trade. No separate salt stock is modelled \u2014 curing stands in for the process.',
+  },
+  {
+    id: 'human.fermentation',
+    name: 'Fermentation',
+    knowledge: 30,
+    effect:
+      'Preserve capacity \u00d71.5 and faster fill: preserves keep longer and cost less labour',
+    village: true,
+    branch: 'Preservation',
+    requires: ['human.sealed_storage'],
+    science:
+      'Controlled microbes (lactic acid) preserve and aid digestibility among the oldest anthropogenic food uses; the sour taste trades immediate flavour for long shelf life. Unlocks only after the village has genuinely preserved.',
   },
 ];
