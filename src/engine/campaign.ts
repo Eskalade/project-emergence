@@ -9,6 +9,14 @@ export interface HumanCamp {
     output: number;
     workLeft: number;
     woodPaid: number;
+    charcoal?: number;
+  };
+  charcoal?: {
+    version: 1;
+    batches: 1 | 5 | 25;
+    output: number;
+    workLeft: number;
+    woodPaid: number;
   };
   preserving?: {
     version: 1;
@@ -46,7 +54,12 @@ export interface HumanCamp {
   resources: Record<
     'food' | 'wood' | 'stone' | 'knowledge' | 'population',
     number
-  > & { bricks?: number; preserved?: number; fibre?: number };
+  > & {
+    bricks?: number;
+    preserved?: number;
+    fibre?: number;
+    charcoal?: number;
+  };
   workers: Record<
     | 'foraging'
     | 'woodcutting'
@@ -258,6 +271,8 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
   if (resources.preserved !== undefined && !finite(resources.preserved))
     return false;
   if (resources.fibre !== undefined && !finite(resources.fibre)) return false;
+  if (resources.charcoal !== undefined && !finite(resources.charcoal))
+    return false;
   if (value.firing !== undefined) {
     const job = value.firing;
     if (
@@ -267,9 +282,33 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
       !integer(job.output) ||
       job.output !== (job.batches as number) * 4 ||
       !finite(job.workLeft) ||
+      job.workLeft > (job.batches as number) * 30
+    )
+      return false;
+    const batches = job.batches as number;
+    const paysCharcoal = job.charcoal !== undefined;
+    if (
+      paysCharcoal
+        ? job.woodPaid !== 0 ||
+          !integer(job.charcoal) ||
+          ![4, 6].some((fuel) => job.charcoal === fuel * batches)
+        : !integer(job.woodPaid) ||
+          ![4, 6].some((fuel) => job.woodPaid === fuel * batches)
+    )
+      return false;
+  }
+  if (value.charcoal !== undefined) {
+    const job = value.charcoal;
+    if (
+      !record(job) ||
+      job.version !== 1 ||
+      ![1, 5, 25].includes(job.batches as number) ||
+      !integer(job.output) ||
+      job.output !== (job.batches as number) * 4 ||
+      !finite(job.workLeft) ||
       job.workLeft > (job.batches as number) * 30 ||
       !integer(job.woodPaid) ||
-      ![4, 6].some((fuel) => job.woodPaid === fuel * (job.batches as number))
+      job.woodPaid !== (job.batches as number) * 6
     )
       return false;
   }

@@ -30,12 +30,15 @@ import {
   campProductivity,
   campStock,
   kilnCrew,
+  charKilnCrew,
   firingPreview,
   startFiring,
   preservingPreview,
   startPreserve,
   fibrePreview,
   startFibre,
+  charcoalPreview,
+  startCharcoal,
   coppicePreview,
   startCoppice,
   regrowing,
@@ -63,13 +66,20 @@ export function SettlementView({
   returnOrigins: () => void;
 }) {
   const [batches, setBatches] = useState<1 | 5 | 25>(1);
-  const preview = firingPreview(camp, batches);
+  const [firingFuel, setFiringFuel] = useState<'wood' | 'charcoal'>('wood');
+  const preview = firingPreview(camp, batches, firingFuel);
   const [preserveBatches, setPreserveBatches] = useState<1 | 5 | 25>(1);
   const preserve = preservingPreview(camp, preserveBatches);
   const [fibreBatches, setFibreBatches] = useState<1 | 5 | 25>(1);
   const fibre = fibrePreview(camp, fibreBatches);
   const [coppiceBatches, setCoppiceBatches] = useState<1 | 5 | 25>(1);
   const coppice = coppicePreview(camp, coppiceBatches);
+  const [charcoalBatches, setCharcoalBatches] = useState<1 | 5 | 25>(1);
+  const charcoal = charcoalPreview(camp, charcoalBatches);
+  const charcoalRelevant =
+    camp.discoveries['human.charcoal'] ||
+    campStock(camp, 'charcoal') > 0 ||
+    !!camp.charcoal;
   const [selected, setSelected] = useState<Selection | null>(null),
     [pinned, setPinned] = useState(false),
     [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -109,6 +119,15 @@ export function SettlementView({
           ? 'Producing'
           : 'Paused';
     }
+    if (id === 'charcoal') {
+      if (campStock(camp, 'charcoal') >= caps.charcoal) return 'Full';
+      if (!camp.charcoal) return '';
+      return camp.charcoal.workLeft === 0
+        ? 'Ready'
+        : charcoal.crew > 0 && supply.fulfillment > 0
+          ? 'Preparing'
+          : 'Paused';
+    }
     return undefined;
   };
   const pendingEvent = campEvents.find(
@@ -146,6 +165,12 @@ export function SettlementView({
     camp.fibre
   )
     visibleResources.push('fibre');
+  if (
+    camp.discoveries['human.charcoal'] ||
+    campStock(camp, 'charcoal') > 0 ||
+    !!camp.charcoal
+  )
+    visibleResources.push('charcoal');
   const built = campBuildings.filter(
     (b) =>
       b.maxCount !== undefined && (camp.buildings[b.id] ?? 0) >= b.maxCount,
@@ -433,9 +458,11 @@ export function SettlementView({
                         ? 'Fresh shortfalls are bridged from the reserve up to capacity.'
                         : id === 'fibre'
                           ? 'Fibre Sheds spin Wood into Fibre on spare hands.'
-                          : `Production +${n(supply[id])}/s · ${Math.round(
-                              supply.fulfillment * 100,
-                            )}% fed`}
+                          : id === 'charcoal'
+                            ? 'Char Kilns burn Wood into Charcoal as a firing ingredient.'
+                            : `Production +${n(supply[id])}/s · ${Math.round(
+                                supply.fulfillment * 100,
+                              )}% fed`}
                 </p>
               </details>
             </li>
@@ -555,7 +582,10 @@ export function SettlementView({
                 </p>
                 <p className="hint">
                   {kilnCrew(camp)} Study tending · {studyWorkers(camp)}{' '}
-                  researching. Fuel paid.
+                  researching.{' '}
+                  {camp.firing.charcoal !== undefined
+                    ? 'Charcoal paid.'
+                    : 'Fuel paid.'}
                 </p>
               </>
             ) : (
@@ -575,22 +605,47 @@ export function SettlementView({
                       <option value={25}>100 Bricks</option>
                     </select>
                   </label>
+                  {charcoalRelevant && (
+                    <label>
+                      Fuel{' '}
+                      <select
+                        aria-label="Firing fuel"
+                        value={firingFuel}
+                        onChange={(event) =>
+                          setFiringFuel(
+                            event.target.value as 'wood' | 'charcoal',
+                          )
+                        }
+                      >
+                        <option value="wood">Wood</option>
+                        <option value="charcoal">Charcoal</option>
+                      </select>
+                    </label>
+                  )}
                   <button
                     disabled={!preview.canStart}
                     onClick={() =>
-                      update((current) => startFiring(current, batches))
+                      update((current) =>
+                        startFiring(current, batches, firingFuel),
+                      )
                     }
                   >
                     Fire {preview.output} Bricks
                   </button>
                   <span
                     className={
-                      camp.resources.wood >= preview.wood
-                        ? 'cost-ready'
-                        : 'cannot'
+                      firingFuel === 'charcoal'
+                        ? campStock(camp, 'charcoal') >= preview.charcoal
+                          ? 'cost-ready'
+                          : 'cannot'
+                        : camp.resources.wood >= preview.wood
+                          ? 'cost-ready'
+                          : 'cannot'
                     }
                   >
-                    {preview.wood} Wood
+                    {firingFuel === 'charcoal'
+                      ? `${preview.charcoal} Charcoal`
+                      : `${preview.wood} Wood`}
                   </span>
                 </div>
                 {preview.crew > 0 && (
@@ -679,6 +734,91 @@ export function SettlementView({
                     Expand wood storage or choose a smaller batch.
                   </p>
                 ) : null}
+              </>
+            )}
+          </section>
+        )}
+        {(camp.discoveries['human.charcoal'] || camp.charcoal) && (
+          <section aria-label="Char burning" className="camp-charcoal">
+            <h3>Char burning</h3>
+            {camp.charcoal ? (
+              <>
+                <p>
+                  {camp.charcoal.output} Charcoal ·{' '}
+                  {camp.charcoal.workLeft === 0
+                    ? 'Ready · waiting for storage'
+                    : charKilnCrew(camp) > 0 && supply.fulfillment > 0
+                      ? `~${Math.ceil(
+                          camp.charcoal.workLeft /
+                            (charKilnCrew(camp) * supply.fulfillment),
+                        )}s remaining`
+                      : 'Paused · assign a fed Study worker'}
+                </p>
+                <p className="hint">
+                  {charKilnCrew(camp)} Study tending · {studyWorkers(camp)}{' '}
+                  researching. Wood paid.
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="firing-actions">
+                  <label>
+                    Batch{' '}
+                    <select
+                      aria-label="Charcoal batch"
+                      value={charcoalBatches}
+                      onChange={(event) =>
+                        setCharcoalBatches(
+                          Number(event.target.value) as 1 | 5 | 25,
+                        )
+                      }
+                    >
+                      <option value={1}>4 Charcoal</option>
+                      <option value={5}>20 Charcoal</option>
+                      <option value={25}>100 Charcoal</option>
+                    </select>
+                  </label>
+                  <button
+                    disabled={!charcoal.canStart}
+                    onClick={() =>
+                      update((current) =>
+                        startCharcoal(current, charcoalBatches),
+                      )
+                    }
+                  >
+                    Prepare {charcoal.output} Charcoal
+                  </button>
+                  <span
+                    className={
+                      camp.resources.wood >= charcoal.wood
+                        ? 'cost-ready'
+                        : 'cannot'
+                    }
+                  >
+                    {charcoal.wood} Wood
+                  </span>
+                </div>
+                {charcoal.crew > 0 && supply.fulfillment > 0 && (
+                  <p className="hint">
+                    ~
+                    {Math.ceil(
+                      charcoal.work / (charcoal.crew * supply.fulfillment),
+                    )}
+                    s · then {charcoal.output} Charcoal is banked
+                  </p>
+                )}
+                {(camp.buildings['human.char_kiln'] ?? 0) === 0 ? (
+                  <p className="hint">Build a Char Kiln.</p>
+                ) : charcoal.crew === 0 ? (
+                  <p className="hint">Assign a Study worker.</p>
+                ) : (
+                  campCapacity(camp).charcoal - campStock(camp, 'charcoal') <
+                    charcoal.output && (
+                    <p className="hint">
+                      Expand storage or choose a smaller batch.
+                    </p>
+                  )
+                )}
               </>
             )}
           </section>

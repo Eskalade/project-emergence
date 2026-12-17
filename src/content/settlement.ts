@@ -20,7 +20,14 @@ export const CAMP = {
   costGrowth: 1.15,
 } as const;
 export type CampResource =
-  'food' | 'wood' | 'stone' | 'knowledge' | 'bricks' | 'preserved' | 'fibre';
+  | 'food'
+  | 'wood'
+  | 'stone'
+  | 'knowledge'
+  | 'bricks'
+  | 'preserved'
+  | 'fibre'
+  | 'charcoal';
 export type CampJob =
   | 'foraging'
   | 'woodcutting'
@@ -55,7 +62,8 @@ export type CampBuildingId =
   | 'human.smokehouse'
   | 'human.cellar'
   | 'human.fibre_shed'
-  | 'human.woven_cabin';
+  | 'human.woven_cabin'
+  | 'human.char_kiln';
 export type DiscoveryId =
   | 'human.stoneworking'
   | 'human.cultivation'
@@ -90,7 +98,8 @@ export type DiscoveryId =
   | 'human.fibre'
   | 'human.weaving'
   | 'human.treating'
-  | 'human.coppicing';
+  | 'human.coppicing'
+  | 'human.charcoal';
 export interface CampBuilding {
   id: CampBuildingId;
   name: string;
@@ -184,6 +193,15 @@ export const campBuildings: CampBuilding[] = [
     stone: 16,
     discovery: 'human.brick_firing',
     effect: '+1 firing place · assigned Study workers tend paid brick batches',
+  },
+  {
+    id: 'human.char_kiln',
+    name: 'Char Kiln',
+    wood: 24,
+    stone: 16,
+    discovery: 'human.charcoal',
+    effect:
+      '+1 charcoal place · assigned Study workers burn Wood into Charcoal, a firing ingredient',
   },
   {
     id: 'human.brick_house',
@@ -623,5 +641,17 @@ export const discoveries: CampDiscovery[] = [
     branch: 'Woodlands',
     science:
       'Cutting a managed woodland stand to ground encourages it to sprout many straight shoots for firewood, fencing and poles, so the same plot feeds several generations instead of being logged once and left bare. The game models one such harvest: a present windfall traded against a regrowth pause in continuous Woodcutting, not a measured yield curve.',
+  },
+  {
+    id: 'human.charcoal',
+    name: 'Char Burning',
+    knowledge: 20,
+    effect:
+      'Unlock Char Kilns: burn Wood into Charcoal, a denser ingredient for firing bricks — present wood versus a banked future material',
+    requires: ['human.coppicing'],
+    village: true,
+    branch: 'Woodlands',
+    science:
+      'Smothering wood in an oxygen-poor kiln drives off gases and leaves carbon-rich charcoal, a denser, hotter-burning material that sticks around as a bankable ingredient rather than burning up at once. This game models the char kiln as one step in the Woodlands line: present wood traded for a stored firing ingredient, not a measured historical yield.',
   },
 ];
