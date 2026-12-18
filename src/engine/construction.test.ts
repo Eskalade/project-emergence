@@ -21,7 +21,7 @@ const CONSTRUCTION = ['human.mortar', 'human.arches'] as const;
 
 function village() {
   const c = createHumanCamp();
-  c.housing = 20;
+  c.housing = 18;
   c.resources = {
     food: 100,
     wood: 100,

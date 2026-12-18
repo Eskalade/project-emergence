@@ -13,7 +13,7 @@ async function start(page: Page) {
   await page.clock.install();
   await page.clock.pauseAt(new Date());
   const human = createHumanCamp();
-  human.housing = 20;
+  human.housing = 18;
   human.resources = {
     food: 200,
     wood: 400,

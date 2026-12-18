@@ -101,6 +101,11 @@ export type DiscoveryId =
   | 'human.bonded_brickwork'
   | 'human.mortar'
   | 'human.arches'
+  | 'human.timber_trusses'
+  | 'human.vault'
+  | 'human.dome'
+  | 'human.flying_buttress'
+  | 'human.ribbed_vault'
   | 'human.drying'
   | 'human.smoking'
   | 'human.sealed_storage'
@@ -878,5 +883,63 @@ export const discoveries: CampDiscovery[] = [
     branch: 'Construction',
     science:
       'An arch routes load along a curve to its supports, spanning openings a stone lintel cannot. This models the capacity and housing gains from that shaping; exact stone volumes vary by period and region.',
+  },
+  {
+    id: 'human.timber_trusses',
+    name: 'Timber Trusses',
+    knowledge: 48,
+    effect: 'Timber trusses widen column-free halls · Brick Houses +1 housing',
+    requires: ['human.arches'],
+    village: true,
+    branch: 'Construction',
+    science:
+      'A truss ties and braces timbers into a rigid frame that carries a roof across a column-free span, letting walls rise higher than a plain beam. The housing gain models the denser, taller hall that frame encloses; span and timber size vary by region and availability.',
+  },
+  {
+    id: 'human.vault',
+    name: 'Barrel Vaults',
+    knowledge: 52,
+    effect:
+      'Stone barrel vaults fireproof and raise walls · Brick Houses +1 housing',
+    requires: ['human.timber_trusses'],
+    village: true,
+    branch: 'Construction',
+    science:
+      'A barrel vault turns an arch into a roof of stone, spanning a hall without wood to burn and taller than a stone lintel. The housing gain models that shier, higher masonry volume; vault heights and spans depend on local practice and material.',
+  },
+  {
+    id: 'human.dome',
+    name: 'Domes',
+    knowledge: 56,
+    effect: 'Domes crown a column-free central room · Brick Houses +1 housing',
+    requires: ['human.vault'],
+    village: true,
+    branch: 'Construction',
+    science:
+      'A dome is an arch turned all the way round, covering a round or central room with no inner supports. The housing gain models the denser, taller space its shell encloses; dome sizes range from small cupolas to great central roofs.',
+  },
+  {
+    id: 'human.flying_buttress',
+    name: 'Flying Buttresses',
+    knowledge: 60,
+    effect:
+      'External arches throw roof thrust out to piers · Brick Houses +1 housing, Libraries +100 Knowledge',
+    requires: ['human.dome'],
+    village: true,
+    branch: 'Construction',
+    science:
+      'A flying buttress carries a roof-thrust over an aisle to a separate pier, so a wall need no longer brace itself and can rise tall and open. The housing and library-storage gains model that taller, lighter, brighter volume; the exact thrusts depend on the building and its roof.',
+  },
+  {
+    id: 'human.ribbed_vault',
+    name: 'Ribbed Vaults',
+    knowledge: 64,
+    effect:
+      'Diagonal ribs route loads to piers · Brick Houses +2 housing, Libraries +150 Knowledge',
+    requires: ['human.flying_buttress'],
+    village: true,
+    branch: 'Construction',
+    science:
+      'A ribbed vault routes its loads along diagonal ribs down to a few piers, letting the infill be light and the walls tallest of all. The housing and library-storage gains model that concentrated, soaring structure; rib geometries vary widely by region and period.',
   },
 ];

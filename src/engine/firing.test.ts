@@ -26,7 +26,7 @@ import {
 } from './settlement';
 function village() {
   const c = createHumanCamp();
-  c.housing = 20;
+  c.housing = 18;
   c.resources = {
     food: 100,
     wood: 100,
@@ -176,7 +176,8 @@ describe('paid active-only brick firing and construction', () => {
     c.resources.bricks = 100;
     const housing = campHousing(c);
     c = buildCamp(c, 'human.brick_house').camp;
-    expect(campHousing(c)).toBe(housing + 6);
+    // Base six from Masonry, plus the full architecture spine's +6 per house.
+    expect(campHousing(c)).toBe(housing + 12);
     c.resources.knowledge = 50;
     c = discoverCamp(c, 'human.bonded_brickwork').camp;
     expect(campHousing(c)).toBeGreaterThanOrEqual(housing + 8);
