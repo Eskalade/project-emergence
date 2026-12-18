@@ -97,7 +97,7 @@ describe('paid active-only brick firing and construction', () => {
     let active = startFiring(c, 1);
     expect(kilnCrew(active)).toBe(2);
     expect(studyWorkers(active)).toBe(1);
-    expect(before - campSupply(active).knowledge).toBeCloseTo(0.6);
+    expect(before - campSupply(active).knowledge).toBeCloseTo(0.8625);
     const beforeBricks = active.resources.bricks;
     expect(campRates(active).bricks).toBe(0);
     expect(active.resources.bricks).toBe(beforeBricks);
@@ -112,7 +112,7 @@ describe('paid active-only brick firing and construction', () => {
       { ...c, workers: { ...c.workers, studying: 2 } },
       1,
     );
-    expect(campSupply(noSpare).knowledge).toBeCloseTo(2 * 0.08 * 1.5); // no active scholar for apprenticeship
+    expect(campSupply(noSpare).knowledge).toBeCloseTo(2 * 0.08 * 1.5 * 1.25); // no active scholar for apprenticeship; proto-writing enriches observers
   });
   it('pauses safely without assigned workers or food and advances identically across saved partial steps', () => {
     let c = startFiring(village(), 5);

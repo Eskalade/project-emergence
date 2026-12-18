@@ -180,6 +180,66 @@ describe('an expanding, remembering village', () => {
     camp.workers.farming = 0;
     expect(campSupply(camp).knowledge).toBe(0);
   });
+  it('banks durable records as an observer knowledge multiplier', () => {
+    let camp = village();
+    camp.resources.knowledge = 100;
+    camp = learn(camp, 'human.oral_tradition', 'human.tallying');
+    camp.workers = { ...camp.workers, observing: 2, studying: 0 };
+    const before = campSupply(camp);
+    camp = learn(camp, 'human.proto_writing');
+    const after = campSupply(camp);
+    expect(after.knowledge).toBeCloseTo(before.knowledge * 1.25);
+    expect(reload(camp)).toEqual(camp);
+  });
+  it('gives the phonetic alphabet a study knowledge multiplier', () => {
+    let camp = village();
+    camp.resources.knowledge = 200;
+    camp = learn(
+      camp,
+      'human.oral_tradition',
+      'human.tallying',
+      'human.proto_writing',
+    );
+    camp.workers = { ...camp.workers, observing: 0, studying: 2 };
+    const before = campSupply(camp);
+    camp = learn(camp, 'human.alphabet');
+    const after = campSupply(camp);
+    expect(after.knowledge).toBeCloseTo(before.knowledge * 1.25);
+  });
+  it('turns paper into more stored and studied knowledge', () => {
+    let camp = village();
+    camp.resources.knowledge = 200;
+    camp = learn(
+      camp,
+      'human.oral_tradition',
+      'human.tallying',
+      'human.proto_writing',
+      'human.alphabet',
+    );
+    camp.workers = { ...camp.workers, observing: 0, studying: 2 };
+    const studyBefore = campSupply(camp);
+    const capBefore = campCapacity(camp);
+    camp = learn(camp, 'human.writing_materials');
+    const studyAfter = campSupply(camp);
+    const capAfter = campCapacity(camp);
+    expect(studyAfter.knowledge).toBeCloseTo(studyBefore.knowledge * 1.15);
+    expect(capAfter.knowledge).toBe(capBefore.knowledge + 150);
+  });
+  it('gates the alphabet on proto-writing and paper on the alphabet', () => {
+    const seeded = {
+      ...village(),
+      discoveries: {
+        ...Object.fromEntries(
+          discoveries.filter((d) => !d.village).map((d) => [d.id, true]),
+        ),
+        'human.tallying': true,
+      },
+      resources: { ...village().resources, knowledge: 200 },
+    };
+    expect(canDiscover(seeded, 'human.proto_writing')).toBe(true);
+    expect(canDiscover(seeded, 'human.alphabet')).toBe(false);
+    expect(canDiscover(seeded, 'human.writing_materials')).toBe(false);
+  });
   it('retrofits existing storage and housing without losing imported stocks or increasing current population', () => {
     let camp = learn(
       village(),
@@ -247,10 +307,10 @@ describe('an expanding, remembering village', () => {
       expect(camp.resources.knowledge).toBe(before - d.knowledge);
       expect(reload(camp)).toEqual(camp);
     }
-    expect(Object.keys(camp.discoveryRecord!)).toHaveLength(24);
+    expect(Object.keys(camp.discoveryRecord!)).toHaveLength(27);
     expect(camp.simulationSeconds).toBeLessThan(1200);
     camp = buildCamp(camp, 'human.archive').camp;
-    expect(campCapacity(camp).knowledge).toBe(200);
+    expect(campCapacity(camp).knowledge).toBe(350);
     const cost = campBuildingCost(camp, 'human.shelter');
     expect(cost.wood).toBe(Math.ceil(12 * 1.15 ** 3 * 0.8));
     camp.buildings['human.hearth'] = Number.MAX_SAFE_INTEGER;

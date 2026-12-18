@@ -82,7 +82,10 @@ export type DiscoveryId =
   | 'human.irrigation'
   | 'human.timber_joinery'
   | 'human.tallying'
+  | 'human.proto_writing'
   | 'human.shared_measures'
+  | 'human.alphabet'
+  | 'human.writing_materials'
   | 'human.written_records'
   | 'human.apprenticeship'
   | 'human.brick_firing'
@@ -450,6 +453,17 @@ export const discoveries: CampDiscovery[] = [
       'Marks and counters can track quantities without encoding spoken language. Tallying and writing are distinct capabilities.',
   },
   {
+    id: 'human.proto_writing',
+    name: 'Proto-Writing',
+    knowledge: 22,
+    effect: 'Observers ×1.25 Knowledge · durable records enlarge storage',
+    requires: ['human.tallying'],
+    village: true,
+    branch: 'Knowledge',
+    science:
+      'Clay tokens and picture writing recorded transactions before full scripts. This game models durable records as a study bonus, not the origin of writing itself.',
+  },
+  {
     id: 'human.shared_measures',
     name: 'Shared Measures',
     knowledge: 28,
@@ -459,6 +473,28 @@ export const discoveries: CampDiscovery[] = [
     branch: 'Knowledge',
     science:
       'Agreed measures make quantities comparable. The universal material saving is a game model of coordination.',
+  },
+  {
+    id: 'human.alphabet',
+    name: 'The Alphabet',
+    knowledge: 30,
+    effect: 'Study workers ×1.25 Knowledge · phonetic literacy',
+    requires: ['human.proto_writing'],
+    village: true,
+    branch: 'Knowledge',
+    science:
+      'An abjad gained vowel letters to mark spoken sound directly. The study bonus models literacy spreading faster than logographic writing; this is one simplified branch, not a universal sequence.',
+  },
+  {
+    id: 'human.writing_materials',
+    name: 'Writing Materials',
+    knowledge: 38,
+    effect: 'Study workers ×1.15 Knowledge · paper enlarges Knowledge storage',
+    requires: ['human.alphabet'],
+    village: true,
+    branch: 'Knowledge',
+    science:
+      'Papyrus, parchment and paper each carried writing further than clay tablets. The storage and study gains model more recordable knowledge per site; these are design values, not measured capacities.',
   },
   {
     id: 'human.written_records',

@@ -193,11 +193,14 @@ export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
     observing:
       CAMP.observingPerWorker *
       (has(camp, 'human.oral_tradition') ? 1.5 : 1) *
-      (has(camp, 'human.apprenticeship') && studyWorkers(camp) > 0 ? 2 : 1),
+      (has(camp, 'human.apprenticeship') && studyWorkers(camp) > 0 ? 2 : 1) *
+      (has(camp, 'human.proto_writing') ? 1.25 : 1),
     studying:
       CAMP.studyingPerWorker *
       (has(camp, 'human.controlled_firing') ? 1.25 : 1) *
-      (has(camp, 'human.written_records') ? 1.5 : 1),
+      (has(camp, 'human.written_records') ? 1.5 : 1) *
+      (has(camp, 'human.alphabet') ? 1.25 : 1) *
+      (has(camp, 'human.writing_materials') ? 1.15 : 1),
   };
 }
 function foodReserveCover(camp: HumanCamp, netDelta: number) {
@@ -262,7 +265,8 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
         (camp.buildings['human.archive'] ?? 0) *
           50 *
           (has(camp, 'human.written_records') ? 2 : 1) +
-        (camp.buildings['human.library'] ?? 0) * 75,
+        (camp.buildings['human.library'] ?? 0) * 75 +
+        (has(camp, 'human.writing_materials') ? 150 : 0),
     ),
     preserved: Math.min(
       safe,
