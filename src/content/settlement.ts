@@ -144,7 +144,12 @@ export type DiscoveryId =
   | 'human.dougong_bracketing'
   | 'human.pillared_halls'
   | 'human.stone_stelae'
-  | 'human.codex';
+  | 'human.codex'
+  // Density headroom: the thin Preservation and Fibre ladders each take one
+  // more node when more content is wanted (design doc: "one node each only if
+  // density is wanted"; low priority). Content-authoring only.
+  | 'human.curing'
+  | 'human.tailoring';
 export interface CampBuilding {
   id: CampBuildingId;
   name: string;
@@ -1130,5 +1135,27 @@ export const discoveries: CampDiscovery[] = [
     branch: 'Knowledge',
     science:
       'Folded bark or hide pages hold far more than a single stone, letting many records, accounts and images be kept together and carried. The knowledge gain models the extra storage a codex tradition adds; the number of leaves and their annotation differ by tradition.',
+  },
+  {
+    id: 'human.curing',
+    name: 'Salt-Curing',
+    knowledge: 36,
+    effect: 'Salt-cured meat and fish lean-season stores — Preserved Food +60',
+    requires: ['human.fermentation'],
+    village: true,
+    branch: 'Preservation',
+    science:
+      'Drawing moisture out with salt lets meat and fish keep for months without refrigeration, the great archaic way to bank protein for the lean season. The gain models that extra preserved buffer layered on top of drying, smoking and sealed pots; salting rigor varies by product and climate.',
+  },
+  {
+    id: 'human.tailoring',
+    name: 'Tailoring',
+    knowledge: 34,
+    effect: 'Cut-and-sewn cloth wastes less — Fibre capacity +40',
+    requires: ['human.treating'],
+    village: true,
+    branch: 'Fibre',
+    science:
+      'Cutting cloth to a body shape and sewing the pieces fits more garment from less weave and keeps it in shape through use, so each unit of fibre lasts and trades further than flat undressed cloth. The gain models that material efficiency over the woven total; seam patterns and fastenings differ by culture.',
   },
 ];

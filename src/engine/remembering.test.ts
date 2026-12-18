@@ -323,7 +323,7 @@ describe('an expanding, remembering village', () => {
         }
       }
     }
-    expect(Object.keys(camp.discoveryRecord!)).toHaveLength(47);
+    expect(Object.keys(camp.discoveryRecord!)).toHaveLength(49);
     expect(camp.simulationSeconds).toBeLessThan(1500);
     camp = buildCamp(camp, 'human.archive').camp;
     expect(campCapacity(camp).knowledge).toBe(600);

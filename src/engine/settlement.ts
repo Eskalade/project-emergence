@@ -341,13 +341,17 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
       safe,
       ((camp.buildings['human.drying_rack'] ?? 0) * 20 +
         (camp.buildings['human.smokehouse'] ?? 0) * 40 +
-        (camp.buildings['human.cellar'] ?? 0) * 90) *
+        (camp.buildings['human.cellar'] ?? 0) * 90 +
+        // Density headroom: salt-curing stocks lean-season food on top of
+        // drying, smoking and sealed stores.
+        (has(camp, 'human.curing') ? 60 : 0)) *
         (has(camp, 'human.fermentation') ? 1.5 : 1),
     ),
     fibre: Math.min(
       safe,
-      (camp.buildings['human.fibre_shed'] ?? 0) *
-        FIBRE_CAPACITY_PER_SHED *
+      ((camp.buildings['human.fibre_shed'] ?? 0) * FIBRE_CAPACITY_PER_SHED +
+        // Density headroom: tailoring fits more garment from less woven cloth.
+        (has(camp, 'human.tailoring') ? 40 : 0)) *
         (has(camp, 'human.treating') ? 1.5 : 1),
     ),
   };

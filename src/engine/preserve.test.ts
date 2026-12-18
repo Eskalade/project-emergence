@@ -70,6 +70,11 @@ describe('paid active-only food preservation and reserve reliability', () => {
       'human.smokehouse': 1,
       'human.cellar': 1,
     });
+    // Salt-curing adds a constant preserved buffer in this all-discovered
+    // village; unset it so this case measures reserve growth by building tier
+    // and the fermentation upgrade alone.
+    drying.discoveries['human.curing'] = false;
+    cellar.discoveries['human.curing'] = false;
 
     // tier 1: sun-dried, no fuel, smallest batch
     expect(preservingPreview(drying, 1)).toMatchObject({
