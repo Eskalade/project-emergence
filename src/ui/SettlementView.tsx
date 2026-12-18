@@ -39,6 +39,8 @@ import {
   startFibre,
   charcoalPreview,
   startCharcoal,
+  limePreview,
+  startLime,
   coppicePreview,
   startCoppice,
   regrowing,
@@ -80,6 +82,8 @@ export function SettlementView({
     camp.discoveries['human.charcoal'] ||
     campStock(camp, 'charcoal') > 0 ||
     !!camp.charcoal;
+  const [limeBatches, setLimeBatches] = useState<1 | 5 | 25>(1);
+  const lime = limePreview(camp, limeBatches);
   const [selected, setSelected] = useState<Selection | null>(null),
     [pinned, setPinned] = useState(false),
     [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -128,6 +132,15 @@ export function SettlementView({
           ? 'Preparing'
           : 'Paused';
     }
+    if (id === 'lime') {
+      if (campStock(camp, 'lime') >= caps.lime) return 'Full';
+      if (!camp.lime) return '';
+      return camp.lime.workLeft === 0
+        ? 'Ready'
+        : lime.crew > 0 && supply.fulfillment > 0
+          ? 'Preparing'
+          : 'Paused';
+    }
     return undefined;
   };
   const pendingEvent = campEvents.find(
@@ -171,6 +184,12 @@ export function SettlementView({
     !!camp.charcoal
   )
     visibleResources.push('charcoal');
+  if (
+    camp.discoveries['human.lime_burning'] ||
+    campStock(camp, 'lime') > 0 ||
+    !!camp.lime
+  )
+    visibleResources.push('lime');
   const built = campBuildings.filter(
     (b) =>
       b.maxCount !== undefined && (camp.buildings[b.id] ?? 0) >= b.maxCount,
@@ -460,9 +479,11 @@ export function SettlementView({
                           ? 'Fibre Sheds spin Wood into Fibre on spare hands.'
                           : id === 'charcoal'
                             ? 'Char Kilns burn Wood into Charcoal as a firing ingredient.'
-                            : `Production +${n(supply[id])}/s · ${Math.round(
-                                supply.fulfillment * 100,
-                              )}% fed`}
+                            : id === 'lime'
+                              ? 'Lime Kilns burn Stone into Lime for plaster and lime-concrete.'
+                              : `Production +${n(supply[id])}/s · ${Math.round(
+                                  supply.fulfillment * 100,
+                                )}% fed`}
                 </p>
               </details>
             </li>
@@ -814,6 +835,83 @@ export function SettlementView({
                 ) : (
                   campCapacity(camp).charcoal - campStock(camp, 'charcoal') <
                     charcoal.output && (
+                    <p className="hint">
+                      Expand storage or choose a smaller batch.
+                    </p>
+                  )
+                )}
+              </>
+            )}
+          </section>
+        )}
+        {(camp.discoveries['human.lime_burning'] || camp.lime) && (
+          <section aria-label="Lime burning" className="camp-lime">
+            <h3>Lime burning</h3>
+            {camp.lime ? (
+              <>
+                <p>
+                  {camp.lime.output} Lime ·{' '}
+                  {camp.lime.workLeft === 0
+                    ? 'Ready · waiting for storage'
+                    : lime.crew > 0 && supply.fulfillment > 0
+                      ? `~${Math.ceil(
+                          camp.lime.workLeft / (lime.crew * supply.fulfillment),
+                        )}s remaining`
+                      : 'Paused · assign a fed Study worker'}
+                </p>
+                <p className="hint">
+                  {lime.crew} Study tending · {studyWorkers(camp)} researching.
+                  Stone paid.
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="firing-actions">
+                  <label>
+                    Batch{' '}
+                    <select
+                      aria-label="Lime batch"
+                      value={limeBatches}
+                      onChange={(event) =>
+                        setLimeBatches(Number(event.target.value) as 1 | 5 | 25)
+                      }
+                    >
+                      <option value={1}>4 Lime</option>
+                      <option value={5}>20 Lime</option>
+                      <option value={25}>100 Lime</option>
+                    </select>
+                  </label>
+                  <button
+                    disabled={!lime.canStart}
+                    onClick={() =>
+                      update((current) => startLime(current, limeBatches))
+                    }
+                  >
+                    Prepare {lime.output} Lime
+                  </button>
+                  <span
+                    className={
+                      camp.resources.stone >= lime.stone
+                        ? 'cost-ready'
+                        : 'cannot'
+                    }
+                  >
+                    {lime.stone} Stone
+                  </span>
+                </div>
+                {lime.crew > 0 && supply.fulfillment > 0 && (
+                  <p className="hint">
+                    ~{Math.ceil(lime.work / (lime.crew * supply.fulfillment))}s
+                    · then {lime.output} Lime is banked
+                  </p>
+                )}
+                {(camp.buildings['human.lime_kiln'] ?? 0) === 0 ? (
+                  <p className="hint">Build a Lime Kiln.</p>
+                ) : lime.crew === 0 ? (
+                  <p className="hint">Assign a Study worker.</p>
+                ) : (
+                  campCapacity(camp).lime - campStock(camp, 'lime') <
+                    lime.output && (
                     <p className="hint">
                       Expand storage or choose a smaller batch.
                     </p>
