@@ -48,7 +48,7 @@ test('the lime and plaster ladder — a lime kiln burns stone, plaster boosts st
   await page.clock.install();
   await page.clock.pauseAt(new Date());
   const human = createHumanCamp();
-  human.housing = 20;
+  human.housing = 18;
   human.resources = {
     food: 400,
     wood: 400,
@@ -74,7 +74,8 @@ test('the lime and plaster ladder — a lime kiln burns stone, plaster boosts st
   };
   // Everything but the three lime-under-ladder discoveries (and bonded brickwork,
   // so a Brick House starts at its base 6 housing), so Masonry — the prerequisite
-  // for the Lime Kiln, Granary, Archive and Brick House — already exists.
+  // for the Lime Kiln, Granary, Archive and Brick House — already exists. The
+  // architecture spine is held off too so the Brick House probe stays at base six.
   human.discoveries = Object.fromEntries(
     discoveries
       .filter(
@@ -82,7 +83,12 @@ test('the lime and plaster ladder — a lime kiln burns stone, plaster boosts st
           d.id !== 'human.lime_burning' &&
           d.id !== 'human.plasterwork' &&
           d.id !== 'human.limecrete' &&
-          d.id !== 'human.bonded_brickwork',
+          d.id !== 'human.bonded_brickwork' &&
+          d.id !== 'human.timber_trusses' &&
+          d.id !== 'human.vault' &&
+          d.id !== 'human.dome' &&
+          d.id !== 'human.flying_buttress' &&
+          d.id !== 'human.ribbed_vault',
       )
       .map((d) => [d.id, true]),
   );
@@ -156,15 +162,17 @@ test('the lime and plaster ladder — a lime kiln burns stone, plaster boosts st
   const capAfter = campCapacity(await camp(page));
   expect(capAfter.food).toBe(capBefore.food + 180);
   expect(capAfter.knowledge).toBe(capBefore.knowledge + 100);
-  // A Brick House starts at +6; discovering Limecrete strengthens brick houses.
+  // A Brick House starts at +6; discovering Limecrete strengthens the standing
+  // house before the second one is raised.
   const housingBefore = campHousing(await camp(page));
   await build(page, 'Brick House', 'human.brick_house');
   expect(campHousing(await camp(page))).toBe(housingBefore + 6);
   await discover(page, 'Limecrete');
   expect((await camp(page)).discoveries['human.limecrete']).toBe(true);
+  expect(campHousing(await camp(page))).toBe(housingBefore + 6 + 2);
   // A second house added after Limecrete gains the full +8 (+6 base, +2 limecrete).
   await build(page, 'Brick House', 'human.brick_house');
-  expect(campHousing(await camp(page))).toBe(housingBefore + 6 + 8);
+  expect(campHousing(await camp(page))).toBe(housingBefore + 6 + 2 + 8);
   // The lime batch, plastered storage and limecrete house survive reload + export.
   const final = await camp(page);
   await page.reload();

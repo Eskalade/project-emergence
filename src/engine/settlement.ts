@@ -19,7 +19,12 @@ const shelterPlaces = (camp: HumanCamp) =>
   has(camp, 'human.timber_joinery') ? 4 : CAMP.shelterHousing;
 const brickHousePlaces = (camp: HumanCamp) =>
   (has(camp, 'human.bonded_brickwork') ? 8 : 6) +
-  (has(camp, 'human.limecrete') ? 2 : 0);
+  (has(camp, 'human.limecrete') ? 2 : 0) +
+  (has(camp, 'human.timber_trusses') ? 1 : 0) +
+  (has(camp, 'human.vault') ? 1 : 0) +
+  (has(camp, 'human.dome') ? 1 : 0) +
+  (has(camp, 'human.flying_buttress') ? 1 : 0) +
+  (has(camp, 'human.ribbed_vault') ? 2 : 0);
 const STONE_STORE_CAPACITY = 100;
 const rubbleHousePlaces = (camp: HumanCamp) =>
   has(camp, 'human.arches') ? 6 : 4;
@@ -161,10 +166,17 @@ export function buildCamp(
   if (!canBuildCamp(camp, id)) return { success: false, camp };
   const definition = campBuildings.find((b) => b.id === id)!,
     cost = campBuildingCost(camp, id);
+  const withBuilding: HumanCamp = {
+    ...camp,
+    buildings: { ...camp.buildings, [id]: (camp.buildings[id] ?? 0) + 1 },
+  };
   const next = activity(
     {
-      ...camp,
-      housing: campHousing(camp) + buildingHousing(camp, id),
+      ...withBuilding,
+      // Keep housing at the camp's full current capacity: a new building's
+      // capacity is already folded into campHousing, so store that rather than
+      // adding the marginal on top of the existing floor.
+      housing: Math.min(safe, campHousing(withBuilding)),
       resources: {
         ...camp.resources,
         wood: camp.resources.wood - cost.wood,
@@ -176,7 +188,6 @@ export function buildCamp(
           ? { fibre: campStock(camp, 'fibre') - cost.fibre }
           : {}),
       },
-      buildings: { ...camp.buildings, [id]: (camp.buildings[id] ?? 0) + 1 },
     },
     `Built ${definition.name}.`,
     'construction',
@@ -301,7 +312,9 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
         (camp.buildings['human.library'] ?? 0) * 75 +
         (has(camp, 'human.plasterwork') ? PLASTER_KNOWN_PER_ARCHIVE : 0) *
           (camp.buildings['human.archive'] ?? 0) +
-        (has(camp, 'human.writing_materials') ? 150 : 0),
+        (has(camp, 'human.writing_materials') ? 150 : 0) +
+        (has(camp, 'human.flying_buttress') ? 100 : 0) +
+        (has(camp, 'human.ribbed_vault') ? 150 : 0),
     ),
     preserved: Math.min(
       safe,
@@ -379,26 +392,24 @@ export function discoverCamp(
 ): { success: boolean; camp: HumanCamp } {
   if (!canDiscover(camp, id)) return { success: false, camp };
   const definition = discoveries.find((d) => d.id === id)!;
+  const withDiscovery: HumanCamp = {
+    ...camp,
+    resources: {
+      ...camp.resources,
+      knowledge: camp.resources.knowledge - definition.knowledge,
+    },
+    discoveries: { ...camp.discoveries, [id]: true },
+  };
   return {
     success: true,
     camp: refreshCampProgress(
       activity(
         {
-          ...camp,
-          resources: {
-            ...camp.resources,
-            knowledge: camp.resources.knowledge - definition.knowledge,
-          },
-          discoveries: { ...camp.discoveries, [id]: true },
-          housing: Math.min(
-            safe,
-            campHousing(camp) +
-              (id === 'human.timber_joinery'
-                ? 2 * (camp.buildings['human.shelter'] ?? 0)
-                : id === 'human.bonded_brickwork'
-                  ? 2 * (camp.buildings['human.brick_house'] ?? 0)
-                  : 0),
-          ),
+          ...withDiscovery,
+          // Housing reflects the camp's full current capacity, so a discovery
+          // that widens the span of houses already standing is applied at once
+          // rather than deferred to the next building.
+          housing: Math.min(safe, campHousing(withDiscovery)),
           discoveryRecord: {
             ...camp.discoveryRecord,
             [id]: {
