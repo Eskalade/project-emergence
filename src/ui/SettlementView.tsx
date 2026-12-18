@@ -1021,6 +1021,7 @@ export function SettlementView({
               'Containers',
               'Knowledge',
               'Construction',
+              'Metals',
               'Preservation',
               'Fibre',
               'Woodlands',

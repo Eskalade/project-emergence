@@ -123,7 +123,9 @@ test('a village learns Coppicing, takes a windfall that halves Woodcutting while
   await page.clock.runFor(20000);
   await expect(page.getByText(/Regrowing · Woodcutters halved/)).toBeVisible();
   const during = await woodRate(page);
-  expect(during).toBeCloseTo(before * 0.5, 2);
+  // Both rates are dashboard values rounded to 2 decimals, so compare at that
+  // display precision rather than against the unrounded half.
+  expect(during).toBeCloseTo(Math.round(before * 0.5 * 100) / 100, 2);
   expect((await camp(page)).resources.wood).toBeGreaterThanOrEqual(
     woodBefore + 20,
   );
