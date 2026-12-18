@@ -43,6 +43,7 @@ function village() {
   c.discoveries = Object.fromEntries(discoveries.map((d) => [d.id, true]));
   c.discoveries['human.insulated_kilns'] = false;
   c.discoveries['human.bonded_brickwork'] = false;
+  c.discoveries['human.limecrete'] = false;
   c.workers = {
     foraging: 2,
     woodcutting: 1,

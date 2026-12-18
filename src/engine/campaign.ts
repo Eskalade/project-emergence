@@ -18,6 +18,13 @@ export interface HumanCamp {
     workLeft: number;
     woodPaid: number;
   };
+  lime?: {
+    version: 1;
+    batches: 1 | 5 | 25;
+    output: number;
+    workLeft: number;
+    stonePaid: number;
+  };
   preserving?: {
     version: 1;
     batches: 1 | 5 | 25;
@@ -59,6 +66,7 @@ export interface HumanCamp {
     preserved?: number;
     fibre?: number;
     charcoal?: number;
+    lime?: number;
   };
   workers: Record<
     | 'foraging'
@@ -273,6 +281,7 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
   if (resources.fibre !== undefined && !finite(resources.fibre)) return false;
   if (resources.charcoal !== undefined && !finite(resources.charcoal))
     return false;
+  if (resources.lime !== undefined && !finite(resources.lime)) return false;
   if (value.firing !== undefined) {
     const job = value.firing;
     if (
@@ -309,6 +318,21 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
       job.workLeft > (job.batches as number) * 30 ||
       !integer(job.woodPaid) ||
       job.woodPaid !== (job.batches as number) * 6
+    )
+      return false;
+  }
+  if (value.lime !== undefined) {
+    const job = value.lime;
+    if (
+      !record(job) ||
+      job.version !== 1 ||
+      ![1, 5, 25].includes(job.batches as number) ||
+      !integer(job.output) ||
+      job.output !== (job.batches as number) * 4 ||
+      !finite(job.workLeft) ||
+      job.workLeft > (job.batches as number) * 30 ||
+      !integer(job.stonePaid) ||
+      job.stonePaid !== (job.batches as number) * 6
     )
       return false;
   }

@@ -11,10 +11,15 @@ import {
 import type { HumanCamp } from './campaign';
 const safe = Number.MAX_SAFE_INTEGER;
 const has = (camp: HumanCamp, id: DiscoveryId) => camp.discoveries[id] === true;
+// Provisional plaster coverage: a lime-washed wall seals moisture and pest
+// ingress, so the per-building storage bonus is a tunable model of that benefit.
+const PLASTER_FOOD_PER_GRANARY = 180;
+const PLASTER_KNOWN_PER_ARCHIVE = 100;
 const shelterPlaces = (camp: HumanCamp) =>
   has(camp, 'human.timber_joinery') ? 4 : CAMP.shelterHousing;
 const brickHousePlaces = (camp: HumanCamp) =>
-  has(camp, 'human.bonded_brickwork') ? 8 : 6;
+  (has(camp, 'human.bonded_brickwork') ? 8 : 6) +
+  (has(camp, 'human.limecrete') ? 2 : 0);
 const buildingHousing = (camp: HumanCamp, id: CampBuildingId) =>
   id === 'human.shelter'
     ? shelterPlaces(camp)
@@ -262,10 +267,13 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
       CAMP.foodCap +
         (CAMP.granaryFoodCap - CAMP.foodCap) *
           (camp.buildings['human.granary'] ?? 0) *
-          (has(camp, 'human.pottery') ? 2 : 1),
+          (has(camp, 'human.pottery') ? 2 : 1) +
+        (has(camp, 'human.plasterwork') ? PLASTER_FOOD_PER_GRANARY : 0) *
+          (camp.buildings['human.granary'] ?? 0),
     ),
     bricks: Math.min(safe, 40 * containers),
     charcoal: Math.min(safe, 40 * containers),
+    lime: Math.min(safe, 40 * containers),
     wood: Math.min(safe, CAMP.woodCap * containers),
     stone: Math.min(safe, CAMP.stoneCap * containers),
     knowledge: Math.min(
@@ -275,7 +283,9 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
         (camp.buildings['human.archive'] ?? 0) *
           50 *
           (has(camp, 'human.written_records') ? 2 : 1) +
-        (camp.buildings['human.library'] ?? 0) * 75,
+        (camp.buildings['human.library'] ?? 0) * 75 +
+        (has(camp, 'human.plasterwork') ? PLASTER_KNOWN_PER_ARCHIVE : 0) *
+          (camp.buildings['human.archive'] ?? 0),
     ),
     preserved: Math.min(
       safe,
@@ -522,6 +532,7 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
     next = advanceFibre(previous, next);
     next = advanceWoodland(previous, next);
     next = advanceCharcoal(previous, next);
+    next = advanceLime(previous, next);
     next = advanceCampEvents(next, campCapacity(next));
   }
   return { ...next, remainderMs: total % CAMP.stepMs };
@@ -533,6 +544,7 @@ export function campRates(camp: HumanCamp): Record<CampResource, number> {
   return {
     bricks: 0, // Fired batches are discrete payouts, never a continuous rate.
     charcoal: 0, // Burned batches are discrete payouts, never a continuous rate.
+    lime: 0, // Burned batches are discrete payouts, never a continuous rate.
     preserved: 0, // Preserved batches are discrete payouts, never a continuous rate.
     fibre: 0, // Prepared batches are discrete payouts, never a continuous rate.
     food: (next.resources.food - camp.resources.food) / dt,
@@ -555,8 +567,22 @@ export function charKilnCrew(camp: HumanCamp) {
       )
     : 0;
 }
+export function limeCrew(camp: HumanCamp) {
+  return camp.lime && camp.lime.workLeft > 0
+    ? Math.min(
+        camp.buildings['human.lime_kiln'] ?? 0,
+        staffed(camp, 'studying'),
+      )
+    : 0;
+}
 export const studyWorkers = (camp: HumanCamp) =>
-  Math.max(0, staffed(camp, 'studying') - kilnCrew(camp) - charKilnCrew(camp));
+  Math.max(
+    0,
+    staffed(camp, 'studying') -
+      kilnCrew(camp) -
+      charKilnCrew(camp) -
+      limeCrew(camp),
+  );
 export function firingPreview(
   camp: HumanCamp,
   batches: number,
@@ -708,6 +734,95 @@ function advanceCharcoal(previous: HumanCamp, next: HumanCamp): HumanCamp {
   delete completed.charcoal;
   return refreshCampProgress(
     activity(completed, `Prepared ${job.output} Charcoal.`, 'construction'),
+  );
+}
+
+// Lime Burning: a single Lime Kiln tier, Study-tended like a firing kiln. Stone
+// is paid up front as the kiln charge; the batch converts it into Lime, a
+// binder for plaster and lime-concrete. One batch at a time; the output is
+// credited only once there is room to hold it — present stone banked as a future
+// lime, exactly as the char kiln banks wood as a future firing ingredient.
+const LIME_OUTPUT = 4;
+const LIME_STONE = 6;
+const LIME_WORK = 30;
+const LIME_BATCHES = [1, 5, 25];
+const limeKilnCount = (camp: HumanCamp) =>
+  camp.buildings['human.lime_kiln'] ?? 0;
+export function limePreview(camp: HumanCamp, batches: number) {
+  if (limeKilnCount(camp) === 0)
+    return {
+      stone: 0,
+      lime: 0,
+      output: 0,
+      work: 0,
+      crew: 0,
+      canStart: false,
+    };
+  const output = batches * LIME_OUTPUT,
+    stone = batches * LIME_STONE,
+    work = batches * LIME_WORK,
+    crew = Math.min(limeKilnCount(camp), studyWorkers(camp)),
+    headroom = campCapacity(camp).lime - campStock(camp, 'lime');
+  return {
+    stone,
+    lime: 0,
+    output,
+    work,
+    crew,
+    canStart:
+      LIME_BATCHES.includes(batches) &&
+      !camp.lime &&
+      has(camp, 'human.lime_burning') &&
+      crew > 0 &&
+      campSupply(camp).fulfillment > 0 &&
+      camp.resources.stone >= stone &&
+      headroom >= output,
+  };
+}
+export function startLime(camp: HumanCamp, batches: number): HumanCamp {
+  const preview = limePreview(camp, batches);
+  if (!preview.canStart) return camp;
+  return activity(
+    {
+      ...camp,
+      resources: {
+        ...camp.resources,
+        stone: camp.resources.stone - preview.stone,
+      },
+      lime: {
+        version: 1,
+        batches: batches as 1 | 5 | 25,
+        output: preview.output,
+        workLeft: preview.work,
+        stonePaid: preview.stone,
+      },
+    },
+    `Prepared ${preview.output} Lime from Stone; paid ${preview.stone} Stone.`,
+    'construction',
+  );
+}
+function advanceLime(previous: HumanCamp, next: HumanCamp): HumanCamp {
+  if (!previous.lime) return next;
+  const job = previous.lime,
+    workLeft = Math.max(
+      0,
+      job.workLeft -
+        (limeCrew(previous) * campSupply(previous).fulfillment * CAMP.stepMs) /
+          1000,
+    );
+  if (workLeft > 1e-9) return { ...next, lime: { ...job, workLeft } };
+  if (campCapacity(next).lime - campStock(next, 'lime') + 1e-9 < job.output)
+    return { ...next, lime: { ...job, workLeft: 0 } };
+  const completed = {
+    ...next,
+    resources: {
+      ...next.resources,
+      lime: campStock(next, 'lime') + job.output,
+    },
+  };
+  delete completed.lime;
+  return refreshCampProgress(
+    activity(completed, `Prepared ${job.output} Lime.`, 'construction'),
   );
 }
 
