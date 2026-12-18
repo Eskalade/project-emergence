@@ -86,12 +86,20 @@ describe('paid active-only fibre weaving and reserve reliability', () => {
     // capacity stacks per shed and doubles under the Treatments upgrade
     const untreated = village({ 'human.fibre_shed': 1 });
     untreated.discoveries['human.treating'] = false;
+    // Tailoring adds a constant fibre-capacity bonus in this all-discovered
+    // village; unset it so this case measures woven capacity by shed count and
+    // the Treatments doubling alone.
+    untreated.discoveries['human.tailoring'] = false;
+    shed.discoveries['human.tailoring'] = false;
     expect(campCapacity(untreated).fibre).toBe(60);
     expect(campCapacity(shed).fibre).toBe(90);
     const three = village({ 'human.fibre_shed': 3 });
     three.discoveries['human.treating'] = false;
+    three.discoveries['human.tailoring'] = false;
     expect(campCapacity(three).fibre).toBe(180);
-    expect(campCapacity(village({ 'human.fibre_shed': 3 })).fibre).toBe(270);
+    const threeOn = village({ 'human.fibre_shed': 3 });
+    threeOn.discoveries['human.tailoring'] = false;
+    expect(campCapacity(threeOn).fibre).toBe(270);
 
     const started = startFibre(shed, 1);
     expect(started.resources.wood).toBe(300 - 4);
