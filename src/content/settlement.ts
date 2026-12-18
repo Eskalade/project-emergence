@@ -63,7 +63,8 @@ export type CampBuildingId =
   | 'human.cellar'
   | 'human.fibre_shed'
   | 'human.woven_cabin'
-  | 'human.char_kiln';
+  | 'human.char_kiln'
+  | 'human.metal_works';
 export type DiscoveryId =
   | 'human.stoneworking'
   | 'human.cultivation'
@@ -99,7 +100,14 @@ export type DiscoveryId =
   | 'human.weaving'
   | 'human.treating'
   | 'human.coppicing'
-  | 'human.charcoal';
+  | 'human.charcoal'
+  | 'human.copper_smelting'
+  | 'human.bronze_working'
+  | 'human.lead_bronze'
+  | 'human.iron_smelting'
+  | 'human.iron_tools'
+  | 'human.carbon_control'
+  | 'human.crucible_steel';
 export interface CampBuilding {
   id: CampBuildingId;
   name: string;
@@ -274,6 +282,16 @@ export const campBuildings: CampBuilding[] = [
     costGrowth: 1.15,
     discovery: 'human.weaving',
     effect: '+6 housing · woven and warm',
+  },
+  {
+    id: 'human.metal_works',
+    name: 'Metal Works',
+    wood: 20,
+    stone: 20,
+    costGrowth: 1.15,
+    discovery: 'human.copper_smelting',
+    effect:
+      '+1 Stoneworker slot · smelt ore into metal · required to advance the Metals ladder',
   },
 ];
 export interface CampDiscovery {
@@ -653,5 +671,82 @@ export const discoveries: CampDiscovery[] = [
     branch: 'Woodlands',
     science:
       'Smothering wood in an oxygen-poor kiln drives off gases and leaves carbon-rich charcoal, a denser, hotter-burning material that sticks around as a bankable ingredient rather than burning up at once. This game models the char kiln as one step in the Woodlands line: present wood traded for a stored firing ingredient, not a measured historical yield.',
+  },
+  {
+    id: 'human.copper_smelting',
+    name: 'Copper Smelting',
+    knowledge: 14,
+    effect: 'Unlock Metal Works: +1 slot · Stoneworkers +10%',
+    requires: ['human.stoneworking'],
+    village: true,
+    branch: 'Metals',
+    science:
+      'Native copper was hammered cold until smelting freed it from ore with heat. The Metal Works is one such furnace; the +10% models refined tools, not every ancient copper-working site.',
+  },
+  {
+    id: 'human.bronze_working',
+    name: 'Bronze Working',
+    knowledge: 20,
+    effect: 'Stoneworkers +50%',
+    requires: ['human.copper_smelting'],
+    village: true,
+    branch: 'Metals',
+    science:
+      'Alloying copper with tin makes a far harder metal than either on its own. The step models bronze tools enabling larger mines; exact recipes varied across regions and centuries.',
+  },
+  {
+    id: 'human.lead_bronze',
+    name: 'Leaded Bronze',
+    knowledge: 26,
+    effect: 'Stoneworkers +25%',
+    requires: ['human.bronze_working'],
+    village: true,
+    branch: 'Metals',
+    science:
+      'Adding lead improved casting flow into finer, sharper tools. The gain models improved tool quality rather than a single invented alloy; leaded bronze coexisted with pure bronze.',
+  },
+  {
+    id: 'human.iron_smelting',
+    name: 'Iron Smelting',
+    knowledge: 32,
+    effect: 'Stoneworkers +50%',
+    requires: ['human.lead_bronze'],
+    village: true,
+    branch: 'Metals',
+    science:
+      'The bloomery produced workable iron at higher heat than copper — a leap that reshaped economies. The step models iron tools opening deeper mines, not a universal historical sequence.',
+  },
+  {
+    id: 'human.iron_tools',
+    name: 'Iron Tools',
+    knowledge: 38,
+    effect: 'Woodcutters +20% · Farmers +10%',
+    requires: ['human.iron_smelting'],
+    village: true,
+    branch: 'Metals',
+    science:
+      'Iron axes, saws and ploughtips spread into wood, stone and field work. The gains model widely adopted iron implements; early iron and still-present bronze tools coexisted for long.',
+  },
+  {
+    id: 'human.carbon_control',
+    name: 'Carbon Control',
+    knowledge: 44,
+    effect: 'Stoneworkers +20%',
+    requires: ['human.iron_tools'],
+    village: true,
+    branch: 'Metals',
+    science:
+      'Learning to control carbon in iron produced steel. This models organized control of the carburizing process; the knowledge cost compresses a slow empirical tradition.',
+  },
+  {
+    id: 'human.crucible_steel',
+    name: 'Crucible Steel',
+    knowledge: 52,
+    effect: 'Woodcutters +25%',
+    requires: ['human.carbon_control'],
+    village: true,
+    branch: 'Metals',
+    science:
+      'Crucible (wootz) steel melted iron with carbon in a vessel for consistent, hard steel. It is the pre-modern capstone here; later industrial steel is out of scope for this ladder.',
   },
 ];

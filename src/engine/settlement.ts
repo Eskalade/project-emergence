@@ -56,7 +56,11 @@ export function workerSlots(camp: HumanCamp, job: string): number {
           2 * (camp.buildings['human.library'] ?? 0),
       );
     case 'stoneworking':
-      return Math.min(safe, 2 * (camp.buildings['human.stone_camp'] ?? 0));
+      return Math.min(
+        safe,
+        2 * (camp.buildings['human.stone_camp'] ?? 0) +
+          (camp.buildings['human.metal_works'] ?? 0),
+      );
     case 'farming':
       return Math.min(safe, 2 * (camp.buildings['human.farm'] ?? 0));
     default:
@@ -178,7 +182,8 @@ export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
       (has(camp, 'human.seed_selection') ? 2 : 1) *
       (has(camp, 'human.irrigation') && staffed(camp, 'stoneworking') > 0
         ? 1.5
-        : 1),
+        : 1) *
+      (has(camp, 'human.iron_tools') ? 1.1 : 1),
     woodcutting:
       ((camp.buildings['human.wood_camp'] ?? 0) > 0
         ? CAMP.improvedWoodPerWorker
@@ -187,9 +192,17 @@ export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
       (has(camp, 'human.cordage') ? 1.25 : 1) *
       // A recently coppiced stand regrows; its cut shoots yield less wood until
       // the regrowth pause ends, the delayed cost of the present windfall.
-      (regrowing(camp) ? 0.5 : 1),
+      (regrowing(camp) ? 0.5 : 1) *
+      (has(camp, 'human.iron_tools') ? 1.2 : 1) *
+      (has(camp, 'human.crucible_steel') ? 1.25 : 1),
     stoneworking:
-      CAMP.stonePerWorker * (has(camp, 'human.hafted_tools') ? 2 : 1),
+      CAMP.stonePerWorker *
+      (has(camp, 'human.hafted_tools') ? 2 : 1) *
+      (has(camp, 'human.copper_smelting') ? 1.1 : 1) *
+      (has(camp, 'human.bronze_working') ? 1.5 : 1) *
+      (has(camp, 'human.lead_bronze') ? 1.25 : 1) *
+      (has(camp, 'human.iron_smelting') ? 1.5 : 1) *
+      (has(camp, 'human.carbon_control') ? 1.2 : 1),
     observing:
       CAMP.observingPerWorker *
       (has(camp, 'human.oral_tradition') ? 1.5 : 1) *
