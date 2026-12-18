@@ -66,6 +66,8 @@ export type CampBuildingId =
   | 'human.woven_cabin'
   | 'human.char_kiln'
   | 'human.metal_works'
+  | 'human.stone_store'
+  | 'human.rubble_house'
   | 'human.lime_kiln';
 export type DiscoveryId =
   | 'human.stoneworking'
@@ -94,6 +96,8 @@ export type DiscoveryId =
   | 'human.scribe_training'
   | 'human.insulated_kilns'
   | 'human.bonded_brickwork'
+  | 'human.mortar'
+  | 'human.arches'
   | 'human.drying'
   | 'human.smoking'
   | 'human.sealed_storage'
@@ -297,6 +301,24 @@ export const campBuildings: CampBuilding[] = [
     discovery: 'human.copper_smelting',
     effect:
       '+1 Stoneworker slot · smelt ore into metal · required to advance the Metals ladder',
+  },
+  {
+    id: 'human.stone_store',
+    name: 'Stone Stores',
+    wood: 10,
+    stone: 12,
+    costGrowth: 1.15,
+    discovery: 'human.mortar',
+    effect: '+100 Stone capacity per Stone Stores',
+  },
+  {
+    id: 'human.rubble_house',
+    name: 'Rubble House',
+    wood: 5,
+    stone: 8,
+    costGrowth: 1.15,
+    discovery: 'human.mortar',
+    effect: '+4 housing · Arches improve this to 6',
   },
   {
     id: 'human.lime_kiln',
@@ -797,5 +819,28 @@ export const discoveries: CampDiscovery[] = [
     branch: 'Construction',
     science:
       'Lime-rich mixes set harder and resist cracking, letting masonry act as a unit. Housing values are abstractions of that durability, not measured yields.',
+  },
+  {
+    id: 'human.mortar',
+    name: 'Mortar',
+    knowledge: 34,
+    effect:
+      'Unlock Stone Stores and Rubble Houses — capacity from local Stone and Wood, fewer Bricks',
+    requires: ['human.masonry', 'human.shared_measures'],
+    village: true,
+    branch: 'Construction',
+    science:
+      'Mixing lime or cement with sand makes a binder that sets hard, letting rubble and ashlar carry load without precisely dressed stone. This models the mortar that unites masonry, not one hydraulic recipe.',
+  },
+  {
+    id: 'human.arches',
+    name: 'Structural Arches',
+    knowledge: 44,
+    effect: 'Stone Stores +50% capacity · Rubble Houses +2 housing',
+    requires: ['human.mortar'],
+    village: true,
+    branch: 'Construction',
+    science:
+      'An arch routes load along a curve to its supports, spanning openings a stone lintel cannot. This models the capacity and housing gains from that shaping; exact stone volumes vary by period and region.',
   },
 ];
