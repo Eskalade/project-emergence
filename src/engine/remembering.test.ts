@@ -295,19 +295,35 @@ describe('an expanding, remembering village', () => {
   });
   it('finances every connected technology through real active production and persists its exact payment and memory', () => {
     let camp = village();
-    for (const d of discoveries.filter(
+    // Discover every connected technology in prerequisite order. Re-scanning
+    // until a full pass makes no progress lets cross-branch interlocks (a Food
+    // node gated on a later Metals node) resolve as knowledge accumulates,
+    // rather than assuming the discovery array is already dependency-ordered.
+    const candidates = discoveries.filter(
       (d) => d.village && d.branch !== 'Construction',
-    )) {
-      while (!canDiscover(camp, d.id)) {
-        expect(camp.resources.knowledge).toBeLessThan(d.knowledge);
-        camp = advanceCamp(camp, 1000);
+    );
+    let progress = true;
+    while (progress) {
+      progress = false;
+      for (const d of candidates) {
+        if (camp.discoveries[d.id]) continue;
+        while (
+          !canDiscover(camp, d.id) &&
+          camp.resources.knowledge < d.knowledge
+        ) {
+          expect(camp.resources.knowledge).toBeLessThan(d.knowledge);
+          camp = advanceCamp(camp, 1000);
+        }
+        if (canDiscover(camp, d.id)) {
+          const before = camp.resources.knowledge;
+          camp = learn(camp, d.id);
+          expect(camp.resources.knowledge).toBe(before - d.knowledge);
+          expect(reload(camp)).toEqual(camp);
+          progress = true;
+        }
       }
-      const before = camp.resources.knowledge;
-      camp = learn(camp, d.id);
-      expect(camp.resources.knowledge).toBe(before - d.knowledge);
-      expect(reload(camp)).toEqual(camp);
     }
-    expect(Object.keys(camp.discoveryRecord!)).toHaveLength(37);
+    expect(Object.keys(camp.discoveryRecord!)).toHaveLength(43);
     expect(camp.simulationSeconds).toBeLessThan(1200);
     camp = buildCamp(camp, 'human.archive').camp;
     expect(campCapacity(camp).knowledge).toBe(350);

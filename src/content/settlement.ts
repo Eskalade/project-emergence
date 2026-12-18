@@ -88,6 +88,12 @@ export type DiscoveryId =
   | 'human.faience'
   | 'human.glassmaking'
   | 'human.irrigation'
+  | 'human.light_plough'
+  | 'human.draft_animals'
+  | 'human.heavy_plough'
+  | 'human.two_field_rotation'
+  | 'human.three_field_rotation'
+  | 'human.selective_breeding'
   | 'human.timber_joinery'
   | 'human.tallying'
   | 'human.proto_writing'
@@ -528,6 +534,72 @@ export const discoveries: CampDiscovery[] = [
     branch: 'Food',
     science:
       'Channels redirect water to crops. The staffed Stoneworker condition is a simplified maintenance choice, not a universal labour rule.',
+  },
+  {
+    id: 'human.light_plough',
+    name: 'The Plough',
+    knowledge: 16,
+    effect: 'Farmers +20% Food · a plough breaks and turns the soil',
+    requires: ['human.seed_selection'],
+    village: true,
+    branch: 'Food',
+    science:
+      'A mouldboard plough cuts, lifts and turns the turf that a digging stick cannot. The gain models the deeper, aerated seedbed the plough prepares, not a measured historical yield.',
+  },
+  {
+    id: 'human.draft_animals',
+    name: 'Draft Animals',
+    knowledge: 22,
+    effect: 'Farmers +20% Food · oxen and horses pull the plough',
+    requires: ['human.light_plough'],
+    village: true,
+    branch: 'Food',
+    science:
+      'Traction animals hauled the plough and hauled the harvest, converting stored grain into field power. The gain models that muscle behind the tool, not a single domestication site.',
+  },
+  {
+    id: 'human.heavy_plough',
+    name: 'Heavy Plough',
+    knowledge: 28,
+    effect: 'Farmers +50% Food · the iron-share plough turns heavy soils',
+    requires: ['human.draft_animals', 'human.iron_tools'],
+    village: true,
+    branch: 'Food',
+    science:
+      'A reinforced iron share and drawn plough opened the dense, wet soils of northern Europe that ard hoeing could not. The Metals prerequisite models the iron share this needs; housing and yield values are abstractions.',
+  },
+  {
+    id: 'human.two_field_rotation',
+    name: 'Two-Field Rotation',
+    knowledge: 36,
+    effect: 'Farmers +20% Food · a field is laid down in fallow each year',
+    requires: ['human.heavy_plough'],
+    village: true,
+    branch: 'Food',
+    science:
+      'Splitting arable into two fields, one of them fallow, let the soil recover while still cropping most of the land each year. The gain models that restored fertility, not a universal calendar.',
+  },
+  {
+    id: 'human.three_field_rotation',
+    name: 'Three-Field Rotation',
+    knowledge: 42,
+    effect: 'Farmers +25% Food · spring, autumn and fallow cycle with legumes',
+    requires: ['human.two_field_rotation'],
+    village: true,
+    branch: 'Food',
+    science:
+      'Spring and autumn crops with a fallow, later legumes in the spring turn, fed more people from the same acres and fixed the nitrogen-rich beans and peas. The gain models that sustained fertility, a regional convention.',
+  },
+  {
+    id: 'human.selective_breeding',
+    name: 'Selective Breeding',
+    knowledge: 48,
+    effect: 'Farmers +20% Food · breeding stronger draft and herd livestock',
+    requires: ['human.three_field_rotation'],
+    village: true,
+    branch: 'Food',
+    science:
+      'Choosing which animals breed concentrates strength, fleece and milk over generations. The gain models the better draft and herd stock that sustained surplus, not a single invented technique.',
   },
   {
     id: 'human.timber_joinery',
