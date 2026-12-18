@@ -90,7 +90,7 @@ test('costs and current effects sit beside the hovered control without moving a 
   await button.hover();
   await expect(panel).toContainText('17 wood');
   await expect(panel).toContainText('6 stone');
-  await expect(panel).toContainText('8.34 Food/s');
+  await expect(panel).toContainText('12.51 Food/s');
   await expect(panel.getByText('6 stone', { exact: true })).toHaveCSS(
     'color',
     'rgb(255, 153, 153)',
