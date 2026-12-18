@@ -84,6 +84,9 @@ export type DiscoveryId =
   | 'human.clay_preparation'
   | 'human.controlled_firing'
   | 'human.pottery'
+  | 'human.glazed_ware'
+  | 'human.faience'
+  | 'human.glassmaking'
   | 'human.irrigation'
   | 'human.timber_joinery'
   | 'human.tallying'
@@ -478,6 +481,42 @@ export const discoveries: CampDiscovery[] = [
     branch: 'Containers',
     science:
       'Fired clay makes durable containers. Pottery existed among some hunter-gatherers before farming; this game is not a universal sequence.',
+  },
+  {
+    id: 'human.glazed_ware',
+    name: 'Glazed Ware',
+    knowledge: 30,
+    effect:
+      'Glazed interiors are watertight and pest-proof · Wood and Stone storage ×1.25',
+    requires: ['human.pottery'],
+    village: true,
+    branch: 'Containers',
+    science:
+      'A glaze of melted silica seals fired clay, letting jars and bins hold grain, oil and wine without leakage or pests. The storage gain models that tighter container, not a measured historical yield.',
+  },
+  {
+    id: 'human.faience',
+    name: 'Faience',
+    knowledge: 36,
+    effect:
+      'Fired silica beads and liners extend that seal · Wood and Stone storage ×1.25',
+    requires: ['human.glazed_ware'],
+    village: true,
+    branch: 'Containers',
+    science:
+      'Glazed quadrilaterals of crushed quartz form a blue-green glassy body used for beads, tiles and small containers. The storage gain models a finer, more uniform liner, not a universal technique.',
+  },
+  {
+    id: 'human.glassmaking',
+    name: 'Glassmaking',
+    knowledge: 44,
+    effect:
+      'Glass vessels and glazing lose almost nothing · Wood and Stone storage ×1.35',
+    requires: ['human.faience'],
+    village: true,
+    branch: 'Containers',
+    science:
+      'Melting sand with a soda flux at high heat makes glass — clear vessels, windows and bright glazes. It loses virtually nothing to permeation, so storage holds best; furnaces and timing set the product, and this models one such workshop.',
   },
   {
     id: 'human.irrigation',
