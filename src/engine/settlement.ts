@@ -252,6 +252,7 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
           (has(camp, 'human.pottery') ? 2 : 1),
     ),
     bricks: Math.min(safe, 40 * containers),
+    charcoal: Math.min(safe, 40 * containers),
     wood: Math.min(safe, CAMP.woodCap * containers),
     stone: Math.min(safe, CAMP.stoneCap * containers),
     knowledge: Math.min(
@@ -365,21 +366,25 @@ export function discoverCamp(
               time: camp.simulationSeconds,
               population: camp.resources.population,
               jobs: Object.fromEntries(
-                [...Object.keys(camp.workers), 'kiln_tending'].flatMap(
-                  (job) => {
-                    const count =
-                      job === 'kiln_tending'
-                        ? kilnCrew(camp)
+                [
+                  ...Object.keys(camp.workers),
+                  'kiln_tending',
+                  'charcoal_tending',
+                ].flatMap((job) => {
+                  const count =
+                    job === 'kiln_tending'
+                      ? kilnCrew(camp)
+                      : job === 'charcoal_tending'
+                        ? charKilnCrew(camp)
                         : job === 'studying'
                           ? studyWorkers(camp)
                           : staffed(camp, job as CampJob);
-                    return count > 0 &&
-                      (['foraging', 'farming'].includes(job) ||
-                        campSupply(camp).fulfillment > 0)
-                      ? [[job, count]]
-                      : [];
-                  },
-                ),
+                  return count > 0 &&
+                    (['foraging', 'farming'].includes(job) ||
+                      campSupply(camp).fulfillment > 0)
+                    ? [[job, count]]
+                    : [];
+                }),
               ),
             },
           },
@@ -503,6 +508,7 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
     next = advancePreserve(previous, next);
     next = advanceFibre(previous, next);
     next = advanceWoodland(previous, next);
+    next = advanceCharcoal(previous, next);
     next = advanceCampEvents(next, campCapacity(next));
   }
   return { ...next, remainderMs: total % CAMP.stepMs };
@@ -513,6 +519,7 @@ export function campRates(camp: HumanCamp): Record<CampResource, number> {
     dt = CAMP.stepMs / 1000;
   return {
     bricks: 0, // Fired batches are discrete payouts, never a continuous rate.
+    charcoal: 0, // Burned batches are discrete payouts, never a continuous rate.
     preserved: 0, // Preserved batches are discrete payouts, never a continuous rate.
     fibre: 0, // Prepared batches are discrete payouts, never a continuous rate.
     food: (next.resources.food - camp.resources.food) / dt,
@@ -527,19 +534,30 @@ export function kilnCrew(camp: HumanCamp) {
     ? Math.min(camp.buildings['human.kiln'] ?? 0, staffed(camp, 'studying'))
     : 0;
 }
+export function charKilnCrew(camp: HumanCamp) {
+  return camp.charcoal && camp.charcoal.workLeft > 0
+    ? Math.min(
+        camp.buildings['human.char_kiln'] ?? 0,
+        staffed(camp, 'studying'),
+      )
+    : 0;
+}
 export const studyWorkers = (camp: HumanCamp) =>
-  Math.max(0, staffed(camp, 'studying') - kilnCrew(camp));
-export function firingPreview(camp: HumanCamp, batches: number) {
+  Math.max(0, staffed(camp, 'studying') - kilnCrew(camp) - charKilnCrew(camp));
+export function firingPreview(
+  camp: HumanCamp,
+  batches: number,
+  fuel: 'wood' | 'charcoal' = 'wood',
+) {
   const insulated = has(camp, 'human.insulated_kilns');
-  const wood = batches * (insulated ? 4 : 6),
+  const wood = fuel === 'charcoal' ? 0 : batches * (insulated ? 4 : 6),
+    charcoal = fuel === 'charcoal' ? batches * (insulated ? 4 : 6) : 0,
     output = batches * 4,
     work = batches * (insulated ? 24 : 30);
-  const crew = Math.min(
-    camp.buildings['human.kiln'] ?? 0,
-    staffed(camp, 'studying'),
-  );
+  const crew = Math.min(camp.buildings['human.kiln'] ?? 0, studyWorkers(camp));
   return {
     wood,
+    charcoal,
     output,
     work,
     crew,
@@ -549,12 +567,87 @@ export function firingPreview(camp: HumanCamp, batches: number) {
       has(camp, 'human.brick_firing') &&
       crew > 0 &&
       campSupply(camp).fulfillment > 0 &&
-      camp.resources.wood >= wood &&
+      (fuel === 'charcoal'
+        ? campStock(camp, 'charcoal') >= charcoal
+        : camp.resources.wood >= wood) &&
       campCapacity(camp).bricks - campStock(camp, 'bricks') >= output,
   };
 }
-export function startFiring(camp: HumanCamp, batches: number): HumanCamp {
-  const preview = firingPreview(camp, batches);
+export function startFiring(
+  camp: HumanCamp,
+  batches: number,
+  fuel: 'wood' | 'charcoal' = 'wood',
+): HumanCamp {
+  const preview = firingPreview(camp, batches, fuel);
+  if (!preview.canStart) return camp;
+  const paid =
+    fuel === 'charcoal'
+      ? { charcoal: camp.resources.charcoal! - preview.charcoal }
+      : { wood: camp.resources.wood - preview.wood };
+  return activity(
+    {
+      ...camp,
+      resources: { ...camp.resources, ...paid },
+      firing: {
+        version: 1,
+        batches: batches as 1 | 5 | 25,
+        output: preview.output,
+        workLeft: preview.work,
+        woodPaid: fuel === 'charcoal' ? 0 : preview.wood,
+        ...(fuel === 'charcoal' ? { charcoal: preview.charcoal } : {}),
+      },
+    },
+    `Started firing ${preview.output} Bricks; paid ${
+      fuel === 'charcoal' ? preview.charcoal : preview.wood
+    } ${fuel === 'charcoal' ? 'Charcoal' : 'Wood'}.`,
+    'construction',
+  );
+}
+
+// Char Burning: a single Char Kiln tier, Study-tended like a firing kiln. Wood
+// is paid up front as the kiln charge; the batch converts it into Charcoal, a
+// denser ingredient used when firing bricks. One batch at a time; the output is
+// credited only once there is room to hold it — present wood banked as a future
+// firing ingredient.
+const CHARCOAL_OUTPUT = 4;
+const CHARCOAL_FUEL = 6;
+const CHARCOAL_WORK = 30;
+const CHARCOAL_BATCHES = [1, 5, 25];
+const charKilnCount = (camp: HumanCamp) =>
+  camp.buildings['human.char_kiln'] ?? 0;
+export function charcoalPreview(camp: HumanCamp, batches: number) {
+  if (charKilnCount(camp) === 0)
+    return {
+      wood: 0,
+      charcoal: 0,
+      output: 0,
+      work: 0,
+      crew: 0,
+      canStart: false,
+    };
+  const output = batches * CHARCOAL_OUTPUT,
+    wood = batches * CHARCOAL_FUEL,
+    work = batches * CHARCOAL_WORK,
+    crew = Math.min(charKilnCount(camp), studyWorkers(camp)),
+    headroom = campCapacity(camp).charcoal - campStock(camp, 'charcoal');
+  return {
+    wood,
+    charcoal: 0,
+    output,
+    work,
+    crew,
+    canStart:
+      CHARCOAL_BATCHES.includes(batches) &&
+      !camp.charcoal &&
+      has(camp, 'human.charcoal') &&
+      crew > 0 &&
+      campSupply(camp).fulfillment > 0 &&
+      camp.resources.wood >= wood &&
+      headroom >= output,
+  };
+}
+export function startCharcoal(camp: HumanCamp, batches: number): HumanCamp {
+  const preview = charcoalPreview(camp, batches);
   if (!preview.canStart) return camp;
   return activity(
     {
@@ -563,7 +656,7 @@ export function startFiring(camp: HumanCamp, batches: number): HumanCamp {
         ...camp.resources,
         wood: camp.resources.wood - preview.wood,
       },
-      firing: {
+      charcoal: {
         version: 1,
         batches: batches as 1 | 5 | 25,
         output: preview.output,
@@ -571,8 +664,37 @@ export function startFiring(camp: HumanCamp, batches: number): HumanCamp {
         woodPaid: preview.wood,
       },
     },
-    `Started firing ${preview.output} Bricks; paid ${preview.wood} Wood.`,
+    `Prepared ${preview.output} Charcoal from Wood; paid ${preview.wood} Wood.`,
     'construction',
+  );
+}
+function advanceCharcoal(previous: HumanCamp, next: HumanCamp): HumanCamp {
+  if (!previous.charcoal) return next;
+  const job = previous.charcoal,
+    workLeft = Math.max(
+      0,
+      job.workLeft -
+        (charKilnCrew(previous) *
+          campSupply(previous).fulfillment *
+          CAMP.stepMs) /
+          1000,
+    );
+  if (workLeft > 1e-9) return { ...next, charcoal: { ...job, workLeft } };
+  if (
+    campCapacity(next).charcoal - campStock(next, 'charcoal') + 1e-9 <
+    job.output
+  )
+    return { ...next, charcoal: { ...job, workLeft: 0 } };
+  const completed = {
+    ...next,
+    resources: {
+      ...next.resources,
+      charcoal: campStock(next, 'charcoal') + job.output,
+    },
+  };
+  delete completed.charcoal;
+  return refreshCampProgress(
+    activity(completed, `Prepared ${job.output} Charcoal.`, 'construction'),
   );
 }
 
