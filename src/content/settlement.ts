@@ -27,7 +27,8 @@ export type CampResource =
   | 'bricks'
   | 'preserved'
   | 'fibre'
-  | 'charcoal';
+  | 'charcoal'
+  | 'lime';
 export type CampJob =
   | 'foraging'
   | 'woodcutting'
@@ -66,7 +67,8 @@ export type CampBuildingId =
   | 'human.char_kiln'
   | 'human.metal_works'
   | 'human.stone_store'
-  | 'human.rubble_house';
+  | 'human.rubble_house'
+  | 'human.lime_kiln';
 export type DiscoveryId =
   | 'human.stoneworking'
   | 'human.cultivation'
@@ -111,7 +113,10 @@ export type DiscoveryId =
   | 'human.iron_smelting'
   | 'human.iron_tools'
   | 'human.carbon_control'
-  | 'human.crucible_steel';
+  | 'human.crucible_steel'
+  | 'human.lime_burning'
+  | 'human.plasterwork'
+  | 'human.limecrete';
 export interface CampBuilding {
   id: CampBuildingId;
   name: string;
@@ -314,6 +319,16 @@ export const campBuildings: CampBuilding[] = [
     costGrowth: 1.15,
     discovery: 'human.mortar',
     effect: '+4 housing · Arches improve this to 6',
+  },
+  {
+    id: 'human.lime_kiln',
+    name: 'Lime Kiln',
+    wood: 24,
+    stone: 16,
+    costGrowth: 1.15,
+    discovery: 'human.lime_burning',
+    effect:
+      '+1 lime place · assigned Study workers burn Stone into Lime, used in plaster and lime-concrete',
   },
 ];
 export interface CampDiscovery {
@@ -770,6 +785,40 @@ export const discoveries: CampDiscovery[] = [
     branch: 'Metals',
     science:
       'Crucible (wootz) steel melted iron with carbon in a vessel for consistent, hard steel. It is the pre-modern capstone here; later industrial steel is out of scope for this ladder.',
+  },
+  {
+    id: 'human.lime_burning',
+    name: 'Lime Burning',
+    knowledge: 14,
+    effect: 'Unlock the Lime Kiln · burn Stone into Lime · opens Plasterwork',
+    requires: ['human.masonry'],
+    village: true,
+    branch: 'Construction',
+    science:
+      'Heating limestone drives off carbon dioxide, turning rock into quicklime that slakes into a binder. Fire temperature and timing set the product; this is one simplification.',
+  },
+  {
+    id: 'human.plasterwork',
+    name: 'Plasterwork',
+    knowledge: 20,
+    effect:
+      'lime-washed Granaries hold more Food and Archives hold more Knowledge',
+    requires: ['human.lime_burning'],
+    village: true,
+    branch: 'Construction',
+    science:
+      'Slaked lime coated storage walls, sealing out moisture and vermin. The per-building bonus models that protective wash, not a universal improvement.',
+  },
+  {
+    id: 'human.limecrete',
+    name: 'Limecrete',
+    knowledge: 26,
+    effect: 'Brick Houses gain +2 housing when bonded with lime-concrete',
+    requires: ['human.plasterwork'],
+    village: true,
+    branch: 'Construction',
+    science:
+      'Lime-rich mixes set harder and resist cracking, letting masonry act as a unit. Housing values are abstractions of that durability, not measured yields.',
   },
   {
     id: 'human.mortar',

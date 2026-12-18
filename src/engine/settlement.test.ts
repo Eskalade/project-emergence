@@ -99,6 +99,7 @@ describe('human settlement economy', () => {
     expect(campRates(next)).toEqual({
       bricks: 0,
       charcoal: 0,
+      lime: 0,
       preserved: 0,
       fibre: 0,
       food: 0,
