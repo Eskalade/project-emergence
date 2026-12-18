@@ -280,7 +280,10 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
     1.4 ** (camp.buildings['human.storehouse'] ?? 0) *
     (has(camp, 'human.baskets') ? 2 : 1) *
     (has(camp, 'human.clay_preparation') ? 1.25 : 1) *
-    (has(camp, 'human.pottery') ? 2 : 1);
+    (has(camp, 'human.pottery') ? 2 : 1) *
+    (has(camp, 'human.glazed_ware') ? 1.25 : 1) *
+    (has(camp, 'human.faience') ? 1.25 : 1) *
+    (has(camp, 'human.glassmaking') ? 1.35 : 1);
   return {
     food: Math.min(
       safe,
