@@ -15,14 +15,19 @@ const shelterPlaces = (camp: HumanCamp) =>
   has(camp, 'human.timber_joinery') ? 4 : CAMP.shelterHousing;
 const brickHousePlaces = (camp: HumanCamp) =>
   has(camp, 'human.bonded_brickwork') ? 8 : 6;
+const STONE_STORE_CAPACITY = 100;
+const rubbleHousePlaces = (camp: HumanCamp) =>
+  has(camp, 'human.arches') ? 6 : 4;
 const buildingHousing = (camp: HumanCamp, id: CampBuildingId) =>
   id === 'human.shelter'
     ? shelterPlaces(camp)
     : id === 'human.brick_house'
       ? brickHousePlaces(camp)
-      : id === 'human.woven_cabin'
-        ? 6
-        : 0;
+      : id === 'human.rubble_house'
+        ? rubbleHousePlaces(camp)
+        : id === 'human.woven_cabin'
+          ? 6
+          : 0;
 export const campStock = (camp: HumanCamp, id: CampResource) =>
   camp.resources[id] ?? 0;
 export function campHousing(camp: HumanCamp) {
@@ -32,7 +37,8 @@ export function campHousing(camp: HumanCamp) {
       safe,
       CAMP.baseHousing +
         shelterPlaces(camp) * (camp.buildings['human.shelter'] ?? 0) +
-        brickHousePlaces(camp) * (camp.buildings['human.brick_house'] ?? 0),
+        brickHousePlaces(camp) * (camp.buildings['human.brick_house'] ?? 0) +
+        rubbleHousePlaces(camp) * (camp.buildings['human.rubble_house'] ?? 0),
     ),
   );
 }
@@ -267,7 +273,13 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
     bricks: Math.min(safe, 40 * containers),
     charcoal: Math.min(safe, 40 * containers),
     wood: Math.min(safe, CAMP.woodCap * containers),
-    stone: Math.min(safe, CAMP.stoneCap * containers),
+    stone: Math.min(
+      safe,
+      CAMP.stoneCap * containers +
+        (camp.buildings['human.stone_store'] ?? 0) *
+          STONE_STORE_CAPACITY *
+          (has(camp, 'human.arches') ? 1.5 : 1),
+    ),
     knowledge: Math.min(
       safe,
       CAMP.knowledgeCap +
