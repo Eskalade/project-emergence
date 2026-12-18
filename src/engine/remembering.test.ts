@@ -323,10 +323,10 @@ describe('an expanding, remembering village', () => {
         }
       }
     }
-    expect(Object.keys(camp.discoveryRecord!)).toHaveLength(43);
-    expect(camp.simulationSeconds).toBeLessThan(1200);
+    expect(Object.keys(camp.discoveryRecord!)).toHaveLength(47);
+    expect(camp.simulationSeconds).toBeLessThan(1500);
     camp = buildCamp(camp, 'human.archive').camp;
-    expect(campCapacity(camp).knowledge).toBe(350);
+    expect(campCapacity(camp).knowledge).toBe(600);
     const cost = campBuildingCost(camp, 'human.shelter');
     expect(cost.wood).toBe(Math.ceil(12 * 1.15 ** 3 * 0.8));
     camp.buildings['human.hearth'] = Number.MAX_SAFE_INTEGER;

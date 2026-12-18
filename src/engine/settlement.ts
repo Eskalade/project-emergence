@@ -48,7 +48,11 @@ export function campHousing(camp: HumanCamp) {
       CAMP.baseHousing +
         shelterPlaces(camp) * (camp.buildings['human.shelter'] ?? 0) +
         brickHousePlaces(camp) * (camp.buildings['human.brick_house'] ?? 0) +
-        rubbleHousePlaces(camp) * (camp.buildings['human.rubble_house'] ?? 0),
+        rubbleHousePlaces(camp) * (camp.buildings['human.rubble_house'] ?? 0) +
+        // Choose-your-tradition: bracket carpentry and pillared halls enclose
+        // more people without heavier walls.
+        (has(camp, 'human.dougong_bracketing') ? 4 : 0) +
+        (has(camp, 'human.pillared_halls') ? 6 : 0),
     ),
   );
 }
@@ -211,7 +215,11 @@ export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
       (has(camp, 'human.heavy_plough') ? 1.5 : 1) *
       (has(camp, 'human.two_field_rotation') ? 1.2 : 1) *
       (has(camp, 'human.three_field_rotation') ? 1.25 : 1) *
-      (has(camp, 'human.selective_breeding') ? 1.2 : 1),
+      (has(camp, 'human.selective_breeding') ? 1.2 : 1) *
+      // Choose-your-tradition: Mesoamerican terracing and floating gardens
+      // push the same farms past the plough-and-rotation ceiling.
+      (has(camp, 'human.terracing') ? 1.2 : 1) *
+      (has(camp, 'human.chinampas') ? 1.25 : 1),
     woodcutting:
       ((camp.buildings['human.wood_camp'] ?? 0) > 0
         ? CAMP.improvedWoodPerWorker
@@ -323,7 +331,11 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
           (camp.buildings['human.archive'] ?? 0) +
         (has(camp, 'human.writing_materials') ? 150 : 0) +
         (has(camp, 'human.flying_buttress') ? 100 : 0) +
-        (has(camp, 'human.ribbed_vault') ? 150 : 0),
+        (has(camp, 'human.ribbed_vault') ? 150 : 0) +
+        // Choose-your-tradition: carved stelae and folded codices extend the
+        // volume a village can record, on top of libraries and archives.
+        (has(camp, 'human.stone_stelae') ? 100 : 0) +
+        (has(camp, 'human.codex') ? 150 : 0),
     ),
     preserved: Math.min(
       safe,

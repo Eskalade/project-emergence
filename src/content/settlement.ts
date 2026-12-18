@@ -133,7 +133,18 @@ export type DiscoveryId =
   | 'human.crucible_steel'
   | 'human.lime_burning'
   | 'human.plasterwork'
-  | 'human.limecrete';
+  | 'human.limecrete'
+  // Choose-your-tradition: parallel late chains past a literacy or iron
+  // threshold — Mesoamerican terracing and chinampas, East-Asian bracket
+  // carpentry, Old-World carved and written records. Same resources, different
+  // tech identity; the player invests in a tradition rather than topping every
+  // ladder. Content-authoring only; effects live in settlement.ts.
+  | 'human.terracing'
+  | 'human.chinampas'
+  | 'human.dougong_bracketing'
+  | 'human.pillared_halls'
+  | 'human.stone_stelae'
+  | 'human.codex';
 export interface CampBuilding {
   id: CampBuildingId;
   name: string;
@@ -1052,5 +1063,72 @@ export const discoveries: CampDiscovery[] = [
     branch: 'Construction',
     science:
       'A ribbed vault routes its loads along diagonal ribs down to a few piers, letting the infill be light and the walls tallest of all. The housing and library-storage gains model that concentrated, soaring structure; rib geometries vary widely by region and period.',
+  },
+  {
+    id: 'human.terracing',
+    name: 'Terracing',
+    knowledge: 52,
+    effect: 'Farmers +20% Food · slopes turned to arable land',
+    requires: ['human.iron_tools', 'human.heavy_plough'],
+    village: true,
+    branch: 'Food',
+    science:
+      'Hillside steps cut erosion and hold moisture, turning steep, otherwise unusable slopes into fields. The gain models the extra arable area terraced slopes yield; stone-facing and their retaining labour vary region to region.',
+  },
+  {
+    id: 'human.chinampas',
+    name: 'Floating Gardens',
+    knowledge: 57,
+    effect: 'Farmers +25% Food · canals feed floating garden beds',
+    requires: ['human.terracing', 'human.alphabet'],
+    village: true,
+    branch: 'Food',
+    science:
+      'Raised beds woven from plant fibres and mudded with canal silt float on shallow lakes, giving continuously irrigated, intensely fertile ground. The gain models the sustained high yields chinampas produce; their layout follows local water and crop.',
+  },
+  {
+    id: 'human.dougong_bracketing',
+    name: 'Dougong Bracketing',
+    knowledge: 54,
+    effect:
+      '+4 housing · interlocking brackets span wide halls without columns',
+    requires: ['human.writing_materials', 'human.timber_trusses'],
+    village: true,
+    branch: 'Construction',
+    science:
+      'Interlocking wooden brackets carry deep eaves across a column-free plan, letting great halls rise from joinery rather than load-bearing walls. The housing gain models the wider, taller enclosed volume a bracket frame enables; bracket sets differ by building status and region.',
+  },
+  {
+    id: 'human.pillared_halls',
+    name: 'Pillared Halls',
+    knowledge: 59,
+    effect: '+6 housing · columns carry a broad roof, freeing the plan',
+    requires: ['human.dougong_bracketing'],
+    village: true,
+    branch: 'Construction',
+    science:
+      'A row of columns under a broad roof encloses a large, clear interior without massive walls, a layout many building cultures made routine. The housing gain models the extra enclosed floor area a pillared hall provides; span and height depend on the timber.',
+  },
+  {
+    id: 'human.stone_stelae',
+    name: 'Stelae',
+    knowledge: 54,
+    effect: '+100 Knowledge · carved stelae fix the calendar and the counts',
+    requires: ['human.alphabet'],
+    village: true,
+    branch: 'Knowledge',
+    science:
+      'Tall carved stones record the calendar, the counts and the deeds of a place, giving a community a durable public memory across generations. The knowledge gain models the extra record-keeping a stele tradition supports; carving depth and content vary by culture.',
+  },
+  {
+    id: 'human.codex',
+    name: 'Codices',
+    knowledge: 60,
+    effect: '+150 Knowledge · folded book-pages gather many records at once',
+    requires: ['human.stone_stelae', 'human.writing_materials'],
+    village: true,
+    branch: 'Knowledge',
+    science:
+      'Folded bark or hide pages hold far more than a single stone, letting many records, accounts and images be kept together and carried. The knowledge gain models the extra storage a codex tradition adds; the number of leaves and their annotation differ by tradition.',
   },
 ];
