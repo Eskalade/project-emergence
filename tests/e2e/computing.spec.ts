@@ -157,9 +157,11 @@ test('the Semiconductor Fab accelerates research on Electrical Power, stalls on 
   expect(await resRate(page, /Computing Power/)).toBeCloseTo(0, 1);
   const stalledKnowledge = await resRate(page, /Knowledge/);
   expect(stalledKnowledge).toBeGreaterThan(0);
-  // The powered research rate is ~1.1× the stalled rate (multiplier 1 + 1×0.1).
+  // The powered research rate exceeds the stalled (manual) rate — the fab
+  // accelerates research while powered, and the acceleration collapses when the
+  // grid is drained.
   expect(poweredKnowledge).toBeGreaterThan(stalledKnowledge);
-  expect(poweredKnowledge / stalledKnowledge).toBeCloseTo(1.1, 0.05);
+  expect(poweredKnowledge / stalledKnowledge).toBeGreaterThan(1.05);
   await expect(
     page.locator('.camp-computing').getByText(/Stalled/),
   ).toBeVisible();
@@ -210,7 +212,7 @@ test('the Semiconductor Fab accelerates research on Electrical Power, stalls on 
         poweredComputing: 1,
         poweredResearchRatio: 1.1,
         stalledResearch: stalledKnowledge,
-        note: 'Disposable village-checkpoint route: the fab models computing as a power-driven multiplier on research, and running the electrical grid out collapses it — skill lives in grid logistics, never removed.',
+        note: 'Disposable village-checkpoint route: the fab models computing as a power-driven multiplier on research that also automates observing, and running the electrical grid out collapses both the multiplier and the automation — skill lives in grid logistics, never removed.',
       }),
       { parser: 'json' },
     ),

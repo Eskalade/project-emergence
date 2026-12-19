@@ -81,9 +81,10 @@ describe('computing — power carries the multiplier', () => {
 
   it('powered fabs multiply research and generate Computing Power', () => {
     const camp = computingCamp({ observers: 1, electrical: 100, fabs: 1 });
-    // 1 fab: power 1, multiplier 1 + 1×0.1 = 1.1, research 0.08 × 1.1.
+    // 1 fab: power 1, multiplier 1 + 1×0.1 = 1.1; the fab also automates one
+    // observer (0.08/s), so the multiplied line is (0.08 + 0.08) × 1.1 = 0.176.
     expect(campSupply(camp).computingPower).toBe(1);
-    expect(campSupply(camp).knowledge).toBeCloseTo(0.088, 9);
+    expect(campSupply(camp).knowledge).toBeCloseTo(0.176, 9);
   });
 
   it('stalls when the grid runs out: Power collapses and the multiplier reverts', () => {
@@ -100,13 +101,13 @@ describe('computing — power carries the multiplier', () => {
 
   it('caps the Power multiplier at ×2 even with far more fabs', () => {
     const camp = computingCamp({ observers: 1, electrical: 100, fabs: 15 });
-    // 15 fabs: power 15 → multiplier 1 + min(15,10)×0.1 = 2.0 (capped).
-    // research 0.08 × 2 = 0.16.
+    // 15 fabs: power 15 → multiplier 1 + min(15,10)×0.1 = 2.0 (capped); the
+    // automated 15×0.08 = 1.2 is folded in and multiplied: (0.08 + 1.2) × 2.
     expect(campSupply(camp).computingPower).toBe(15);
-    expect(campSupply(camp).knowledge).toBeCloseTo(0.16, 9);
-    // Without the cap the multiplier would be 2.5 and knowledge 0.20 — so this pins
-    // the ceiling.
-    expect(campSupply(camp).knowledge).toBeLessThan(0.2);
+    expect(campSupply(camp).knowledge).toBeCloseTo(2.56, 9);
+    // Without the cap the multiplier would be 2.5 and knowledge 3.2 — so this
+    // pins the ceiling.
+    expect(campSupply(camp).knowledge).toBeLessThan(3.2);
   });
 
   it('accumulates Computing Power and draws the Electrical grid over a step', () => {
@@ -138,5 +139,51 @@ describe('computing — power carries the multiplier', () => {
       stepped.resources.computingPower ?? 0,
       9,
     );
+  });
+});
+
+describe('computing — research automation', () => {
+  it('automates research proportional to running fabs, boosted by the multiplier', () => {
+    // 1 powered fab multiplies knowledge AND automates one observer (0.08/s):
+    // the multiplied line is (0.08 + 0.08) × 1.1 = 0.176, more than the manual
+    // only 0.08 — automation folds additive knowledge into the multiplied line.
+    const camp = computingCamp({ observers: 1, electrical: 100, fabs: 1 });
+    expect(campSupply(camp).knowledge).toBeCloseTo(0.176, 9);
+    expect(campSupply(camp).knowledge).toBeGreaterThan(
+      campSupply(computingCamp({ observers: 1, electrical: 100 })).knowledge,
+    );
+  });
+
+  it('stalls its automation with the multiplier when the grid runs out', () => {
+    // 2 powered fabs: multiplier 1.2, automation 2×0.08 = 0.16 → (0.08 + 0.16)
+    // × 1.2 = 0.288.
+    const fueled = computingCamp({ observers: 1, electrical: 100, fabs: 2 });
+    expect(campSupply(fueled).knowledge).toBeCloseTo(0.288, 9);
+    // Drained grid: both the multiplier and the automation revert (1 / 0), so
+    // research collapses back to the manual-only 0.08.
+    const dry = computingCamp({ observers: 1, electrical: 0, fabs: 2 });
+    expect(campSupply(dry).knowledge).toBeCloseTo(0.08, 9);
+    expect(campSupply(fueled).knowledge).toBeGreaterThan(
+      campSupply(dry).knowledge,
+    );
+  });
+
+  it('caps its automation output with the Power multiplier', () => {
+    // 20 fabs: automation 20×0.08 = 1.6 folded in; the multiplier is capped at
+    // ×2 → (0.08 + 1.6) × 2 = 3.36. Without the cap the multiplier would be
+    // 3.0 and the line 1.68 × 3 = 5.04 — so this pins the ceiling.
+    const camp = computingCamp({ observers: 1, electrical: 100, fabs: 20 });
+    expect(campSupply(camp).computingPower).toBe(20);
+    expect(campSupply(camp).knowledge).toBeCloseTo(3.36, 9);
+    expect(campSupply(camp).knowledge).toBeLessThan(5.04);
+  });
+
+  it('automates research without a staffed observer or a hearth slot', () => {
+    // No manual observer (and the factory's single hearth could host one), yet
+    // one powered fab still produces research — automation is rate folded into
+    // the multiplied line, not a worker you must staff into a hearth slot.
+    const camp = computingCamp({ observers: 0, electrical: 100, fabs: 1 });
+    // Automation 0.08, multiplier 1.1 → 0.08 × 1.1 = 0.088.
+    expect(campSupply(camp).knowledge).toBeCloseTo(0.088, 9);
   });
 });

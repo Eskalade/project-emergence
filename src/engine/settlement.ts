@@ -128,16 +128,16 @@ const ELECTRICITY_POWER_CONFIG: PowerConfig = {
   drainLine: true,
 };
 // Computing (the post-electricity era): a Semiconductor Fab on Electrical Power
-// and purified silicon generates Computing Power and multiplies the knowledge
-// (research) line. Like Electricity it is multiplier-only this slice (automated
-// research deferred); the multiplier alone carries the era's gain. Power is the
-// generation rate driving the multiplier; the power stock is banked in
-// campCapacity. Running the Electrical grid out stalls the fab — so skill lives
-// in grid logistics, never removed. The input (electrical) is not a multiplied
-// line, so the fab's electrical draw is netted against the grid rate in
-// campSupply rather than through drainLine (which burns the wood fuel line).
-// Coefficients provisional, pinned by tests — the shared ×2 cap curve matches
-// Steam/Electricity.
+// and purified silicon generates Computing Power, multiplies the knowledge
+// (research) line, and automates the observing job — additive knowledge output,
+// the analog of the Steam engine automating Woodcutting. Power is the generation
+// rate driving the multiplier and the automation; the power stock is banked in
+// campCapacity. Running the Electrical grid out stalls the fab — the multiplier
+// collapses and automation stops — so skill lives in grid logistics, never
+// removed. The input (electrical) is not a multiplied line, so the fab's
+// electrical draw is netted against the grid rate in campSupply rather than
+// through drainLine (which burns the wood fuel line). Coefficients provisional,
+// pinned by tests — the shared ×2 cap curve matches Steam/Electricity.
 const COMPUTING_POWER_CONFIG: PowerConfig = {
   id: 'computing',
   buildings: ['human.semiconductor_fab'],
@@ -148,7 +148,7 @@ const COMPUTING_POWER_CONFIG: PowerConfig = {
   inputPerUnit: 0.1,
   stockCap: 100,
   line: 'observing',
-  automated: () => 0,
+  automated: (running) => running * CAMP.observingPerWorker,
   drainLine: false,
 };
 const shelterPlaces = (camp: HumanCamp) =>
@@ -464,14 +464,15 @@ export function campSupply(camp: HumanCamp) {
       ep.multiplier,
     knowledge:
       (staffed(camp, 'observing') * yieldPerWorker.observing +
-        studyWorkers(camp) * yieldPerWorker.studying) *
+        studyWorkers(camp) * yieldPerWorker.studying +
+        cs.automated) *
       fulfillment *
       cs.multiplier,
-    // Power generation this second (rate), driving the multiplier. The
-    // Semiconductor Fab draws the Electrical grid (cs.drain is 0 because its
-    // electrical input is not a multiplied line), so the electrical supply rate
-    // nets that draw out of plant generation — a fab with no power back-stops
-    // stalls here and the multiplier reverts to 1.
+    // Power generation this second (rate), driving the multiplier and the fab's
+    // automated research. The Semiconductor Fab draws the Electrical grid
+    // (cs.drain is 0 because its electrical input is not a multiplied line), so
+    // the electrical supply rate nets that draw out of plant generation — a fab
+    // with no power back-stops stalls here and the multiplier reverts to 1.
     mechanicalPower: ps.power,
     electricalPower:
       ep.power - cs.running * COMPUTING_POWER_CONFIG.inputPerUnit,

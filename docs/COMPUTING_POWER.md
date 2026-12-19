@@ -10,11 +10,12 @@ electricity era: **computing / silicon**.
 **Computing Power** as the era's power/resource plus a single
 **Semiconductor Fab** that, on Electrical Power and purified silicon, generates
 computing and applies a **research (knowledge) multiplier**. It is
-**multiplier-only** for this slice (direct automation of the observing job is
+**multiplier-only** for this slice (direct automation of the observing job was
 deliberately deferred to a later slice, exactly as Electricity deferred direct
 line automation — "factories deferred, the multiplier alone carries the
-era's gain"). Everything past that (transistor → IC → microprocessor, memory,
-automated research, the space era) is **out of scope** for this PR.
+era's gain"). The deferred automation of the observing job was implemented in a
+follow-up slice; everything past that (transistor → IC → microprocessor, memory,
+the space era) is **out of scope** for this PR.
 
 **Engine-surface authorization:** every content slice has been
 **content-authoring only** — add a discovery + its `has()` effect + red→green
@@ -196,10 +197,12 @@ is ever produced without visible active electrical power being consumed
 (mechanically, the drain subtracts from the electrical stock exactly as the
 Power Plant's wood burn subtracts from wood).
 
-**Deferred automation (slice 2):** computing automating the _observing_ job
-(additive knowledge output, like the Steam engine automates woodcutting) is
-intentionally out of scope for this slice — matching how Electricity kept
-`automated: () => 0` (multiplier-only). It is the natural slice-2 automation.
+**Research automation (implemented):** computing automating the _observing_ job
+(additive knowledge output folded into the multiplied line, like the Steam engine
+automates Woodcutting) was implemented in a follow-up slice — the analog of
+Steam's woodcutting automation. Each running Fab adds `CAMP.observingPerWorker`
+knowledge to the multiplied research line; it stalls with the multiplier when the
+Electrical grid runs out, so the skill stays in grid logistics, never removed.
 
 ### 2.6 Automation-with-skill guardrails
 
@@ -216,10 +219,10 @@ intentionally out of scope for this slice — matching how Electricity kept
 
 ### 2.7 What is OUT of scope for this PR (the arc, not this slice)
 
-Automation of the observing job (slice 2, parallel to post-electricity
-factories); aluminum and broad electrolysis; the transistor → IC → microprocessor
-progression; memory/storage; research queues / research directives; and the space
-era (rocket alloys / launches). Each is its own later slice. Keeping them out
+Automation of the observing job was implemented in a follow-up slice; aluminum
+and broad electrolysis; the transistor → IC → microprocessor progression;
+memory/storage; research queues / research directives; and the space era
+(rocket alloys / launches). Each is its own later slice. Keeping them out
 keeps this one connected and testable.
 
 ---
@@ -299,8 +302,8 @@ See the merge-pr-gate.
 ## 7. Slice roadmap (this PR, and the arc after it)
 
 - **This PR (slice 1):** Computing Power + Semiconductor Fab + research
-  multiplier, multiplier-only, gated by electricity + cement + silicon.
-- **Slice 2:** compute automation of the observing job (research
+  multiplier, gated by electricity + cement + silicon.
+- **Follow-up slice (implemented):** automation of the observing job (research
   automation-with-skill), the analog of Steam's woodcutting automation.
 - **Later slices:** aluminum + broad electrolysis; transistor→IC→microprocessor;
   memory; the space era (rocket alloys, launches, a visible milestone).
