@@ -56,6 +56,9 @@ test('a village researches the full Fibre chain and spins Wood into Fibre on spa
       .filter((d) => d.branch !== 'Construction' && d.branch !== 'Fibre')
       .map((d) => [d.id, true]),
   );
+  // The Cement branch's Hydraulic Lime also lifts fibre capacity; hold it back
+  // so these assertions isolate the Fibre Shed and Treatments effects.
+  human.discoveries['human.hydraulic_lime'] = false;
   human.settlementProgress = {
     revealedDiscoveries: {},
     villageEstablished: true,

@@ -141,6 +141,10 @@ export function campHousing(camp: HumanCamp) {
         shelterPlaces(camp) * (camp.buildings['human.shelter'] ?? 0) +
         brickHousePlaces(camp) * (camp.buildings['human.brick_house'] ?? 0) +
         rubbleHousePlaces(camp) * (camp.buildings['human.rubble_house'] ?? 0) +
+        // Cement branch: iron rebar reinforces the village; each structure yard
+        // houses more, but only once reinforced concrete is researched.
+        (camp.buildings['human.rebar_yard'] ?? 0) *
+          (has(camp, 'human.reinforced_concrete') ? 2 : 0) +
         // Choose-your-tradition: bracket carpentry and pillared halls enclose
         // more people without heavier walls.
         (has(camp, 'human.dougong_bracketing') ? 4 : 0) +
@@ -435,6 +439,17 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
     bricks: Math.min(safe, 40 * containers),
     charcoal: Math.min(safe, 40 * containers),
     lime: Math.min(safe, 40 * containers),
+    concrete: Math.min(
+      safe,
+      (40 * containers +
+        // Portland cement is the first true concrete binder; the Cement Kiln
+        // and Concrete Mixer each enlarge concrete stores, and pre-stressing
+        // lets a village bank far more.
+        (has(camp, 'human.portland_cement') ? 40 : 0) +
+        (camp.buildings['human.cement_kiln'] ?? 0) * 30 +
+        (camp.buildings['human.concrete_mixer'] ?? 0) * 30) *
+        (has(camp, 'human.prestress_concrete') ? 1.5 : 1),
+    ),
     wood: Math.min(safe, CAMP.woodCap * containers),
     stone: Math.min(
       safe,
@@ -474,6 +489,9 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
     fibre: Math.min(
       safe,
       ((camp.buildings['human.fibre_shed'] ?? 0) * FIBRE_CAPACITY_PER_SHED +
+        // Cement branch: predictable hydraulic binder lifts a low-tier fibre
+        // reserve before the village reaches high-temperature firing.
+        (has(camp, 'human.hydraulic_lime') ? 30 : 0) +
         // Density headroom: tailoring fits more garment from less woven cloth.
         (has(camp, 'human.tailoring') ? 40 : 0)) *
         (has(camp, 'human.treating') ? 1.5 : 1),
@@ -748,6 +766,7 @@ export function campRates(camp: HumanCamp): Record<CampResource, number> {
     bricks: 0, // Fired batches are discrete payouts, never a continuous rate.
     charcoal: 0, // Burned batches are discrete payouts, never a continuous rate.
     lime: 0, // Burned batches are discrete payouts, never a continuous rate.
+    concrete: 0, // Stored material, never a continuous rate.
     preserved: 0, // Preserved batches are discrete payouts, never a continuous rate.
     fibre: 0, // Prepared batches are discrete payouts, never a continuous rate.
     food: (next.resources.food - camp.resources.food) / dt,

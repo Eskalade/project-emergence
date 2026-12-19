@@ -48,6 +48,7 @@ export type CampResource =
   | 'fibre'
   | 'charcoal'
   | 'lime'
+  | 'concrete'
   | 'mechanicalPower';
 export type CampJob =
   | 'foraging'
@@ -89,6 +90,9 @@ export type CampBuildingId =
   | 'human.stone_store'
   | 'human.rubble_house'
   | 'human.lime_kiln'
+  | 'human.cement_kiln'
+  | 'human.concrete_mixer'
+  | 'human.rebar_yard'
   | 'human.steam_engine';
 export type DiscoveryId =
   | 'human.stoneworking'
@@ -154,6 +158,10 @@ export type DiscoveryId =
   | 'human.crucible_steel'
   | 'human.steam_engine'
   | 'human.lime_burning'
+  | 'human.hydraulic_lime'
+  | 'human.portland_cement'
+  | 'human.reinforced_concrete'
+  | 'human.prestress_concrete'
   | 'human.plasterwork'
   | 'human.limecrete'
   // Choose-your-tradition: parallel late chains past a literacy or iron
@@ -384,6 +392,38 @@ export const campBuildings: CampBuilding[] = [
     discovery: 'human.lime_burning',
     effect:
       '+1 lime place · assigned Study workers burn Stone into Lime, used in plaster and lime-concrete',
+  },
+  {
+    id: 'human.cement_kiln',
+    name: 'Cement Kiln',
+    wood: 32,
+    stone: 24,
+    bricks: 8,
+    costGrowth: 1.15,
+    discovery: 'human.portland_cement',
+    effect:
+      '+1 cement place · a hotter kiln for clinker; reinforces concrete stores',
+  },
+  {
+    id: 'human.concrete_mixer',
+    name: 'Concrete Mixer',
+    wood: 28,
+    stone: 32,
+    costGrowth: 1.15,
+    discovery: 'human.portland_cement',
+    effect:
+      'Wet-mixes cement and stone into concrete; each mixer enlarges concrete stores',
+  },
+  {
+    id: 'human.rebar_yard',
+    name: 'Rebar / Structure Yard',
+    wood: 20,
+    stone: 20,
+    bricks: 6,
+    costGrowth: 1.15,
+    discovery: 'human.reinforced_concrete',
+    effect:
+      '+2 housing · Iron rebar reinforces the village; reinforced structures hold more people',
   },
   {
     id: 'human.steam_engine',
@@ -1032,6 +1072,54 @@ export const discoveries: CampDiscovery[] = [
     branch: 'Construction',
     science:
       'Lime-rich mixes set harder and resist cracking, letting masonry act as a unit. Housing values are abstractions of that durability, not measured yields.',
+  },
+  {
+    id: 'human.hydraulic_lime',
+    name: 'Hydraulic Lime',
+    knowledge: 18,
+    effect:
+      "Clay-rich lime sets even underwater — Smeaton's docks, standardized by Vicat. A cheap binder that lifts fibre stores.",
+    requires: ['human.lime_burning'],
+    village: true,
+    branch: 'Cement',
+    science:
+      'Clay in the lime burns into a binder that hardens under water, so it works where water gets in. This documents the Smeaton–Vicat advance; the game models the milestone, not a measured yield.',
+  },
+  {
+    id: 'human.portland_cement',
+    name: 'Portland Cement',
+    knowledge: 26,
+    effect:
+      'Burned lime and clay to clinker, then ground it — cement that sets like rock. Unlocks the Cement Kiln and Concrete Mixer and jumps concrete stores.',
+    requires: ['human.insulated_kilns'],
+    village: true,
+    branch: 'Cement',
+    science:
+      'Aspdin burned lime and clay to a clinker and ground it into a cement that sets like rock. Cement needs a hotter kiln than brick or lime — hence the Insulated Kilns lock. Documented history; the game models the milestone, not a measured yield.',
+  },
+  {
+    id: 'human.reinforced_concrete',
+    name: 'Reinforced Concrete',
+    knowledge: 40,
+    effect:
+      "Concrete takes compression; iron rebar takes tension. Hennebique's reinforced concrete made beams, tanks and silos. Opens the Rebar and Structure Yard.",
+    requires: ['human.iron_tools'],
+    village: true,
+    branch: 'Cement',
+    science:
+      "Embedded iron carries concrete's tension; Hennebique's reinforced concrete made long-span beams, tanks and silos. A documented advance; the game models the capability, not a measured yield.",
+  },
+  {
+    id: 'human.prestress_concrete',
+    name: 'Prestressed Concrete',
+    knowledge: 48,
+    effect:
+      'Pre-stress the rebar before the load arrives, so spans go farther and parts ship ready. Reinforces every concrete store.',
+    requires: ['human.reinforced_concrete'],
+    village: true,
+    branch: 'Cement',
+    science:
+      'Pre-stressing the steel before loading lets concrete carry larger spans and lets parts ship ready-cast. A twentieth-century advance. Documented history; the game models the capability, not a measured yield.',
   },
   {
     id: 'human.mortar',
