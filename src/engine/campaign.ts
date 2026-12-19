@@ -69,6 +69,7 @@ export interface HumanCamp {
     lime?: number;
     concrete?: number;
     mechanicalPower?: number;
+    electricalPower?: number;
   };
   workers: Record<
     | 'foraging'
@@ -291,6 +292,11 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
   if (
     resources.mechanicalPower !== undefined &&
     !finite(resources.mechanicalPower)
+  )
+    return false;
+  if (
+    resources.electricalPower !== undefined &&
+    !finite(resources.electricalPower)
   )
     return false;
   if (value.firing !== undefined) {

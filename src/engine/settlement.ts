@@ -107,6 +107,26 @@ const STEAM_POWER_CONFIG: PowerConfig = {
   automated: (running) => running * CAMP.improvedWoodPerWorker,
   drainLine: true,
 };
+// Electricity (the era's second power): a fuel-fired Power Plant burns Wood to
+// generate Electrical Power and multiplies Quarrying (stoneworking). Factories
+// that would automate a line directly are deferred, so automated output is 0 —
+// the multiplier alone carries the era's exponential gain. Wood is the fuel for
+// this slice (coal is later), and its burn nets against the wood stock just like
+// the steam engine, so the decision is fuel logistics, never removed. Same
+// coefficients as steam — the ×2 cap and fuel drain are the arc's shared curve.
+const ELECTRICITY_POWER_CONFIG: PowerConfig = {
+  id: 'electricity',
+  buildings: ['human.power_plant'],
+  input: 'wood',
+  powerPerUnit: 1,
+  rateCap: 10,
+  multiplier: 0.1,
+  inputPerUnit: 0.1,
+  stockCap: 100,
+  line: 'stoneworking',
+  automated: () => 0,
+  drainLine: true,
+};
 const shelterPlaces = (camp: HumanCamp) =>
   has(camp, 'human.timber_joinery') ? 4 : CAMP.shelterHousing;
 const brickHousePlaces = (camp: HumanCamp) =>
@@ -358,6 +378,7 @@ function foodReserveCover(camp: HumanCamp, netDelta: number) {
 export function campSupply(camp: HumanCamp) {
   const yieldPerWorker = campProductivity(camp);
   const ps = powerState(camp, STEAM_POWER_CONFIG);
+  const ep = powerState(camp, ELECTRICITY_POWER_CONFIG);
   const food =
     staffed(camp, 'foraging') * yieldPerWorker.foraging +
     staffed(camp, 'farming') * yieldPerWorker.farming;
@@ -404,15 +425,20 @@ export function campSupply(camp: HumanCamp) {
         ps.automated) *
         ps.multiplier *
         fulfillment -
-      ps.drain,
+      ps.drain -
+      ep.drain,
     stone:
-      staffed(camp, 'stoneworking') * yieldPerWorker.stoneworking * fulfillment,
+      staffed(camp, 'stoneworking') *
+      yieldPerWorker.stoneworking *
+      fulfillment *
+      ep.multiplier,
     knowledge:
       (staffed(camp, 'observing') * yieldPerWorker.observing +
         studyWorkers(camp) * yieldPerWorker.studying) *
       fulfillment,
     // Power generation this second (rate), driving the multiplier.
     mechanicalPower: ps.power,
+    electricalPower: ep.power,
   };
 }
 export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
@@ -436,6 +462,7 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
           (camp.buildings['human.granary'] ?? 0),
     ),
     mechanicalPower: Math.min(safe, STEAM_POWER_CONFIG.stockCap),
+    electricalPower: Math.min(safe, ELECTRICITY_POWER_CONFIG.stockCap),
     bricks: Math.min(safe, 40 * containers),
     charcoal: Math.min(safe, 40 * containers),
     lime: Math.min(safe, 40 * containers),
@@ -702,6 +729,11 @@ function stepCamp(camp: HumanCamp): HumanCamp {
         supply.mechanicalPower * dt,
         caps.mechanicalPower,
       ),
+      electricalPower: stock(
+        campStock(camp, 'electricalPower'),
+        supply.electricalPower * dt,
+        caps.electricalPower,
+      ),
       ...(cover > 0
         ? { preserved: Math.max(0, campStock(camp, 'preserved') - cover) }
         : {}),
@@ -776,6 +808,10 @@ export function campRates(camp: HumanCamp): Record<CampResource, number> {
     mechanicalPower:
       ((next.resources.mechanicalPower ?? 0) -
         campStock(camp, 'mechanicalPower')) /
+      dt,
+    electricalPower:
+      ((next.resources.electricalPower ?? 0) -
+        campStock(camp, 'electricalPower')) /
       dt,
   };
 }

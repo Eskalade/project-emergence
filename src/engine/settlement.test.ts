@@ -102,6 +102,7 @@ describe('human settlement economy', () => {
       concrete: 0,
       lime: 0,
       mechanicalPower: 0,
+      electricalPower: 0,
       preserved: 0,
       fibre: 0,
       food: 0,
