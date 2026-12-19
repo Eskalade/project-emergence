@@ -130,7 +130,7 @@ test('a starved all-wood team can freely recover food without population or buil
   initial.workers.woodcutting = 6;
   initial.arrivalProgressMs = 30000;
   await start(page, initial);
-  await expect(page.getByRole('status')).toContainText('Food short');
+  await expect(page.getByRole('status')).toContainText('Starvation!');
   await expect(
     page.getByRole('button', { name: 'Increase Foragers', exact: true }),
   ).toBeDisabled();
