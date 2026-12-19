@@ -106,6 +106,11 @@ export function SettlementView({
     arrival = arrivalStatus(camp),
     free = freeWorkers(camp),
     caps = campCapacity(camp);
+  // Steam Power: how many engines exist and whether they are burning fuel. An
+  // engine stalls (produces nothing) while Wood is out — the skill is fuel, not
+  // the click. `supply.mechanicalPower` is the current generation rate, 0 when stalled.
+  const steamEngines = camp.buildings['human.steam_engine'] ?? 0,
+    steamFueled = steamEngines > 0 && camp.resources.wood > 0;
   const resourceStatus = (id: CampResource) => {
     if (id === 'preserved') {
       if (campStock(camp, 'preserved') >= caps.preserved) return 'Full';
@@ -145,6 +150,10 @@ export function SettlementView({
     }
     return undefined;
   };
+  const resourceLabel = (id: CampResource) =>
+    id === 'mechanicalPower'
+      ? 'Mechanical Power'
+      : id[0]!.toUpperCase() + id.slice(1);
   const pendingEvent = campEvents.find(
     (e) => e.id === camp.worldEvents?.pending?.id,
   );
@@ -192,6 +201,12 @@ export function SettlementView({
     !!camp.lime
   )
     visibleResources.push('lime');
+  if (
+    camp.discoveries['human.steam_engine'] ||
+    (camp.buildings['human.steam_engine'] ?? 0) > 0 ||
+    campStock(camp, 'mechanicalPower') > 0
+  )
+    visibleResources.push('mechanicalPower');
   const built = campBuildings.filter(
     (b) =>
       b.maxCount !== undefined && (camp.buildings[b.id] ?? 0) >= b.maxCount,
@@ -453,7 +468,7 @@ export function SettlementView({
             <li key={id}>
               <details>
                 <summary>
-                  <span>{id[0]!.toUpperCase() + id.slice(1)}</span>
+                  <span>{resourceLabel(id)}</span>
                   <strong
                     className={
                       campStock(camp, id) >= caps[id]
@@ -966,6 +981,22 @@ export function SettlementView({
             )}
           </section>
         )}
+        {(steamEngines > 0 || camp.discoveries['human.steam_engine']) && (
+          <section aria-label="Steam power" className="camp-steam">
+            <h3>Steam power</h3>
+            <p>
+              {steamEngines} engine
+              {steamEngines === 1 ? '' : 's'} · {supply.mechanicalPower} Mk/s
+            </p>
+            <p className="hint">
+              {steamEngines === 0
+                ? 'Build a Steam Engine to turn Wood into Mechanical Power.'
+                : steamFueled
+                  ? 'Burning Wood: powers Woodcutting and automates it. Stalls when fuel runs out.'
+                  : 'Stalled — Wood fuel is out. The engines stop until there is Wood to burn.'}
+            </p>
+          </section>
+        )}
         {(camp.discoveries['human.drying'] ||
           camp.discoveries['human.smoking'] ||
           camp.preserving) && (
@@ -1168,6 +1199,7 @@ export function SettlementView({
               'Preservation',
               'Fibre',
               'Woodlands',
+              'Industrial',
             ].map((branch) => {
               const entries = research.filter((d) => d.branch === branch);
               return (

@@ -47,7 +47,8 @@ export type CampResource =
   | 'preserved'
   | 'fibre'
   | 'charcoal'
-  | 'lime';
+  | 'lime'
+  | 'mechanicalPower';
 export type CampJob =
   | 'foraging'
   | 'woodcutting'
@@ -87,7 +88,8 @@ export type CampBuildingId =
   | 'human.metal_works'
   | 'human.stone_store'
   | 'human.rubble_house'
-  | 'human.lime_kiln';
+  | 'human.lime_kiln'
+  | 'human.steam_engine';
 export type DiscoveryId =
   | 'human.stoneworking'
   | 'human.cultivation'
@@ -150,6 +152,7 @@ export type DiscoveryId =
   | 'human.iron_tools'
   | 'human.carbon_control'
   | 'human.crucible_steel'
+  | 'human.steam_engine'
   | 'human.lime_burning'
   | 'human.plasterwork'
   | 'human.limecrete'
@@ -381,6 +384,16 @@ export const campBuildings: CampBuilding[] = [
     discovery: 'human.lime_burning',
     effect:
       '+1 lime place · assigned Study workers burn Stone into Lime, used in plaster and lime-concrete',
+  },
+  {
+    id: 'human.steam_engine',
+    name: 'Steam Engine',
+    wood: 40,
+    stone: 40,
+    costGrowth: 1.15,
+    discovery: 'human.steam_engine',
+    effect:
+      'Burns Wood to make Mechanical Power and automate Woodcutting; stalls when fuel runs out',
   },
 ];
 export interface CampDiscovery {
@@ -972,6 +985,19 @@ export const discoveries: CampDiscovery[] = [
     branch: 'Metals',
     science:
       'Crucible (wootz) steel melted iron with carbon in a vessel for consistent, hard steel. It is the pre-modern capstone here; later industrial steel is out of scope for this ladder.',
+  },
+  {
+    id: 'human.steam_engine',
+    name: 'Steam Engine',
+    knowledge: 60,
+    effect:
+      'Unlock the Steam Engine: burn Wood to make Mechanical Power that boosts Woodcutting',
+    requires: ['human.crucible_steel'],
+    village: true,
+    branch: 'Industrial',
+    science:
+      "Watt's rotative engine turned heat into factory power independent of rivers. " +
+      'The engine models on-demand machine power, not a measured output.',
   },
   {
     id: 'human.lime_burning',

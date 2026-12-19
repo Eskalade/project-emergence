@@ -182,7 +182,10 @@ test('legacy human stocks, history and unsupported holdings are retained with no
   expect(await camp(page)).toEqual(old);
   await page.clock.runFor(1000);
   const next = await camp(page);
-  expect(next.resources).toEqual(old.resources);
+  // A legacy load keeps its fields as-is, so the pre-step snapshot has no
+  // Mechanical Power; once the camp steps, the additive-optional resource is
+  // initialized to 0, which is the only difference from the legacy holdings.
+  expect(next.resources).toEqual({ ...old.resources, mechanicalPower: 0 });
   expect(next.buildings).toEqual(old.buildings);
   expect(next.history).toEqual(old.history);
   expect(next.simulationSeconds).toBe(43);
