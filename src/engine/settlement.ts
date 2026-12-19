@@ -127,6 +127,30 @@ const ELECTRICITY_POWER_CONFIG: PowerConfig = {
   automated: () => 0,
   drainLine: true,
 };
+// Computing (the post-electricity era): a Semiconductor Fab on Electrical Power
+// and purified silicon generates Computing Power and multiplies the knowledge
+// (research) line. Like Electricity it is multiplier-only this slice (automated
+// research deferred); the multiplier alone carries the era's gain. Power is the
+// generation rate driving the multiplier; the power stock is banked in
+// campCapacity. Running the Electrical grid out stalls the fab — so skill lives
+// in grid logistics, never removed. The input (electrical) is not a multiplied
+// line, so the fab's electrical draw is netted against the grid rate in
+// campSupply rather than through drainLine (which burns the wood fuel line).
+// Coefficients provisional, pinned by tests — the shared ×2 cap curve matches
+// Steam/Electricity.
+const COMPUTING_POWER_CONFIG: PowerConfig = {
+  id: 'computing',
+  buildings: ['human.semiconductor_fab'],
+  input: 'electricalPower',
+  powerPerUnit: 1,
+  rateCap: 10,
+  multiplier: 0.1,
+  inputPerUnit: 0.1,
+  stockCap: 100,
+  line: 'observing',
+  automated: () => 0,
+  drainLine: false,
+};
 const shelterPlaces = (camp: HumanCamp) =>
   has(camp, 'human.timber_joinery') ? 4 : CAMP.shelterHousing;
 const brickHousePlaces = (camp: HumanCamp) =>
@@ -241,6 +265,7 @@ export function campBuildingCost(camp: HumanCamp, id: CampBuildingId) {
     stone: price(definition.stone ?? 0),
     bricks: price(definition.bricks ?? 0),
     fibre: price(definition.fibre ?? 0),
+    concrete: price(definition.concrete ?? 0),
   };
 }
 export function campBuildingAvailable(camp: HumanCamp, id: CampBuildingId) {
@@ -263,6 +288,7 @@ export function canBuildCamp(camp: HumanCamp, id: CampBuildingId) {
     camp.resources.stone >= cost.stone &&
     campStock(camp, 'bricks') >= cost.bricks &&
     campStock(camp, 'fibre') >= cost.fibre &&
+    campStock(camp, 'concrete') >= cost.concrete &&
     Number.isSafeInteger(campHousing(camp) + buildingHousing(camp, id))
   );
 }
@@ -306,6 +332,9 @@ export function buildCamp(
           : {}),
         ...(cost.fibre > 0
           ? { fibre: campStock(camp, 'fibre') - cost.fibre }
+          : {}),
+        ...(cost.concrete > 0
+          ? { concrete: campStock(camp, 'concrete') - cost.concrete }
           : {}),
       },
     },
@@ -379,6 +408,7 @@ export function campSupply(camp: HumanCamp) {
   const yieldPerWorker = campProductivity(camp);
   const ps = powerState(camp, STEAM_POWER_CONFIG);
   const ep = powerState(camp, ELECTRICITY_POWER_CONFIG);
+  const cs = powerState(camp, COMPUTING_POWER_CONFIG);
   const food =
     staffed(camp, 'foraging') * yieldPerWorker.foraging +
     staffed(camp, 'farming') * yieldPerWorker.farming;
@@ -435,10 +465,17 @@ export function campSupply(camp: HumanCamp) {
     knowledge:
       (staffed(camp, 'observing') * yieldPerWorker.observing +
         studyWorkers(camp) * yieldPerWorker.studying) *
-      fulfillment,
-    // Power generation this second (rate), driving the multiplier.
+      fulfillment *
+      cs.multiplier,
+    // Power generation this second (rate), driving the multiplier. The
+    // Semiconductor Fab draws the Electrical grid (cs.drain is 0 because its
+    // electrical input is not a multiplied line), so the electrical supply rate
+    // nets that draw out of plant generation — a fab with no power back-stops
+    // stalls here and the multiplier reverts to 1.
     mechanicalPower: ps.power,
-    electricalPower: ep.power,
+    electricalPower:
+      ep.power - cs.running * COMPUTING_POWER_CONFIG.inputPerUnit,
+    computingPower: cs.power,
   };
 }
 export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
@@ -463,6 +500,7 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
     ),
     mechanicalPower: Math.min(safe, STEAM_POWER_CONFIG.stockCap),
     electricalPower: Math.min(safe, ELECTRICITY_POWER_CONFIG.stockCap),
+    computingPower: Math.min(safe, COMPUTING_POWER_CONFIG.stockCap),
     bricks: Math.min(safe, 40 * containers),
     charcoal: Math.min(safe, 40 * containers),
     lime: Math.min(safe, 40 * containers),
@@ -734,6 +772,11 @@ function stepCamp(camp: HumanCamp): HumanCamp {
         supply.electricalPower * dt,
         caps.electricalPower,
       ),
+      computingPower: stock(
+        campStock(camp, 'computingPower'),
+        supply.computingPower * dt,
+        caps.computingPower,
+      ),
       ...(cover > 0
         ? { preserved: Math.max(0, campStock(camp, 'preserved') - cover) }
         : {}),
@@ -812,6 +855,10 @@ export function campRates(camp: HumanCamp): Record<CampResource, number> {
     electricalPower:
       ((next.resources.electricalPower ?? 0) -
         campStock(camp, 'electricalPower')) /
+      dt,
+    computingPower:
+      ((next.resources.computingPower ?? 0) -
+        campStock(camp, 'computingPower')) /
       dt,
   };
 }

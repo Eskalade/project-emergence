@@ -117,6 +117,13 @@ export function SettlementView({
   // power it. `supply.electricalPower` is the current generation rate, 0 stalled.
   const powerPlants = camp.buildings['human.power_plant'] ?? 0,
     powerFueled = powerPlants > 0 && camp.resources.wood > 0;
+  // Computing: how many Semiconductor Fabs exist and whether they run on
+  // Electrical Power. A fab stalls (produces nothing, multiplier 1) while the
+  // grid is drained; the multiplier multiplies research, so a village keeps its
+  // power plants running. `supply.computingPower` is the current generation rate,
+  // 0 stalled.
+  const fabs = camp.buildings['human.semiconductor_fab'] ?? 0,
+    fabFueled = fabs > 0 && (camp.resources.electricalPower ?? 0) > 0;
   const resourceStatus = (id: CampResource) => {
     if (id === 'preserved') {
       if (campStock(camp, 'preserved') >= caps.preserved) return 'Full';
@@ -161,7 +168,9 @@ export function SettlementView({
       ? 'Mechanical Power'
       : id === 'electricalPower'
         ? 'Electrical Power'
-        : id[0]!.toUpperCase() + id.slice(1);
+        : id === 'computingPower'
+          ? 'Computing Power'
+          : id[0]!.toUpperCase() + id.slice(1);
   const pendingEvent = campEvents.find(
     (e) => e.id === camp.worldEvents?.pending?.id,
   );
@@ -226,6 +235,12 @@ export function SettlementView({
     campStock(camp, 'electricalPower') > 0
   )
     visibleResources.push('electricalPower');
+  if (
+    camp.discoveries['human.silicon_purification'] ||
+    (camp.buildings['human.semiconductor_fab'] ?? 0) > 0 ||
+    campStock(camp, 'computingPower') > 0
+  )
+    visibleResources.push('computingPower');
   const built = campBuildings.filter(
     (b) =>
       b.maxCount !== undefined && (camp.buildings[b.id] ?? 0) >= b.maxCount,
@@ -1036,6 +1051,22 @@ export function SettlementView({
             </p>
           </section>
         )}
+        {(fabs > 0 || camp.discoveries['human.transistor']) && (
+          <section aria-label="Computing" className="camp-computing">
+            <h3>Computing</h3>
+            <p>
+              {fabs} fab
+              {fabs === 1 ? '' : 's'} · {supply.computingPower} Gf/s
+            </p>
+            <p className="hint">
+              {fabs === 0
+                ? 'Discover the Transistor to build a Semiconductor Fab on Electrical Power.'
+                : fabFueled
+                  ? 'On Electrical Power: multiplies research. Stalls if the grid is drained.'
+                  : 'Stalled — the Electrical grid is drained. The fabs stop until there is power.'}
+            </p>
+          </section>
+        )}
         {(camp.discoveries['human.drying'] ||
           camp.discoveries['human.smoking'] ||
           camp.preserving) && (
@@ -1240,6 +1271,7 @@ export function SettlementView({
               'Fibre',
               'Woodlands',
               'Industrial',
+              'Computing',
             ].map((branch) => {
               const entries = research.filter((d) => d.branch === branch);
               return (
