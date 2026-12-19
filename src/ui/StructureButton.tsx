@@ -52,7 +52,10 @@ export function StructureButton({
             onInspect(false, event.currentTarget);
         }}
         onClick={(event) => {
-          if (matchMedia('(pointer: coarse)').matches) {
+          // On touch, tapping a structure buys it outright, removing the old
+          // two-tap flow. A discovery keeps inspecting first so its knowledge
+          // cost stays visible before the irreparable research action.
+          if (verb === 'Discover' && matchMedia('(pointer: coarse)').matches) {
             onInspect(true, event.currentTarget);
             return;
           }

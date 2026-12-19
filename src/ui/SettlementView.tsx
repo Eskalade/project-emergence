@@ -14,6 +14,7 @@ import {
   campJobs,
   discoveries,
   type CampBuildingId,
+  type CampJob,
   type DiscoveryId,
   type CampResource,
 } from '../content/settlement';
@@ -50,6 +51,7 @@ import {
   campCapacity,
   canDiscover,
   discoverCamp,
+  staffed,
   discoveryAvailable,
 } from '../engine/settlement';
 import { StructureButton } from './StructureButton';
@@ -227,6 +229,28 @@ export function SettlementView({
     (camp.buildings[building.id] ?? 0) >= building.maxCount;
   const detail = building ?? discovery;
   const productivity = campProductivity(camp);
+  const jobResource: Record<CampJob, string> = {
+    foraging: 'Food',
+    farming: 'Food',
+    woodcutting: 'Wood',
+    stoneworking: 'Stone',
+    observing: 'Knowledge',
+    studying: 'Knowledge',
+  };
+  const jobRate = (job: CampJob): number => {
+    const raw =
+      (productivity[job] ?? 0) *
+      (job === 'studying' ? studyWorkers(camp) : staffed(camp, job));
+    // Food has no fulfillment penalty; wood, stone and knowledge slow while the
+    // camp is underfed, so mirror that when naming each job's live output.
+    return job === 'foraging' || job === 'farming'
+      ? raw
+      : raw * supply.fulfillment;
+  };
+  const jobHoverLabel = (job: CampJob): string | undefined => {
+    const value = jobRate(job);
+    return value <= 0.005 ? undefined : `+${n(value)} ${jobResource[job]}/s`;
+  };
   const currentBuildingEffect = () => {
     if (!building) return discovery?.effect;
     switch (building.id) {
@@ -527,7 +551,11 @@ export function SettlementView({
                 const slots = workerSlots(camp, job.id),
                   limited = slots !== Number.MAX_SAFE_INTEGER;
                 return (
-                  <div className="camp-job" key={job.id}>
+                  <div
+                    className="camp-job"
+                    key={job.id}
+                    title={jobHoverLabel(job.id)}
+                  >
                     <span>{job.name}</span>
                     <button
                       aria-label={`Decrease ${job.name}`}

@@ -417,9 +417,7 @@ test('dashboard essentials fit desktop and narrow screens without horizontal ove
   }
 });
 
-test('touch structure inspection never purchases until the explicit build action', async ({
-  browser,
-}) => {
+test('touch structure buys on the first tap', async ({ browser }) => {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
@@ -429,11 +427,6 @@ test('touch structure inspection never purchases until the explicit build action
   await openLegacy(page);
   await page
     .getByRole('button', { name: 'Build Protective Membrane', exact: true })
-    .tap();
-  await expect(page.locator('.structure-count').first()).toHaveText('×0');
-  await page
-    .getByRole('region', { name: 'Structure details' })
-    .getByRole('button', { name: 'Build one Protective Membrane', exact: true })
     .tap();
   await expect(page.locator('.structure-count').first()).toHaveText('×1');
   await context.close();

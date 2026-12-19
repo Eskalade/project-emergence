@@ -201,7 +201,7 @@ test('pre-S2 campaign saves retain legacy systems and their exact original befor
   ).toBe(raw);
 });
 
-test('fresh touch inspection never buys until the explicit purchase and unavailable details remain readable', async ({
+test('fresh touch buys on the first tap and unavailable details stay readable', async ({
   browser,
 }) => {
   const context = await browser.newContext({
@@ -214,15 +214,11 @@ test('fresh touch inspection never buys until the explicit purchase and unavaila
   await page.clock.pauseAt(new Date());
   await page.goto('/');
   await page.getByRole('button', { name: 'Build Membrane', exact: true }).tap();
-  await expect(page.locator('.structure-count').first()).toHaveText('×0');
-  const detail = page.getByRole('region', { name: 'Structure details' });
-  await detail
-    .getByRole('button', { name: 'Build one Membrane', exact: true })
-    .tap();
   await expect(page.locator('.structure-count').first()).toHaveText('×1');
   await page
     .getByRole('button', { name: 'Inspect Metabolism', exact: true })
     .tap();
+  const detail = page.getByRole('region', { name: 'Structure details' });
   await expect(detail).toContainText('60 nutrients');
   await expect(
     detail.getByRole('button', { name: 'Build one Metabolism', exact: true }),
