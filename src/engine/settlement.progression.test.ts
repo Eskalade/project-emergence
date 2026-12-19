@@ -105,17 +105,17 @@ describe('practical settlement progression', () => {
     const camp = developed();
     camp.resources.food = 0;
     const wellFed = advanceCamp(camp, 1000);
-    expect(wellFed.resources.food).toBeCloseTo(0.9);
+    expect(wellFed.resources.food).toBeCloseTo(0.84);
     expect(wellFed.resources.stone).toBeCloseTo(0.32);
     expect(wellFed.resources.knowledge).toBeCloseTo(0.24);
     const partial = developed();
     partial.resources.food = 0;
     partial.workers.farming = 0;
     const supply = campSupply(partial);
-    expect(supply.fulfillment).toBeCloseTo(0.5);
-    expect(supply.wood).toBeCloseTo(0.125);
-    expect(supply.stone).toBeCloseTo(0.16);
-    expect(supply.knowledge).toBeCloseTo(0.12);
+    expect(supply.fulfillment).toBeCloseTo(0.4651, 4);
+    expect(supply.wood).toBeCloseTo(0.1163, 4);
+    expect(supply.stone).toBeCloseTo(0.1488, 4);
+    expect(supply.knowledge).toBeCloseTo(0.1116, 4);
     const step = advanceCamp(partial, 250),
       rates = campRates(partial);
     for (const id of ['food', 'wood', 'stone', 'knowledge'] as const)
@@ -157,7 +157,7 @@ describe('practical settlement progression', () => {
     expect(granary.resources).toMatchObject({ wood: 84, stone: 0 });
     expect(campCapacity(granary).food).toBe(300);
     granary.resources.food = 120;
-    expect(advanceCamp(granary, 1000).resources.food).toBeCloseTo(120.9);
+    expect(advanceCamp(granary, 1000).resources.food).toBeCloseTo(120.84);
     expect(campSupply(granary).knowledge).toBeCloseTo(0.24);
     expect(buildCamp(granary, 'human.granary').camp).toBe(granary);
   });
@@ -248,5 +248,69 @@ describe('practical settlement progression', () => {
     ).toBe(true);
     expect(split.resources.population).toBe(9);
     expect(reload(split)).toEqual(split);
+  });
+  it('bleeds a villager only after sustained starvation and clears pressure once food returns', () => {
+    const starving = () => {
+      const camp = createHumanCamp();
+      camp.resources.food = 0;
+      camp.resources.preserved = 0;
+      camp.workers = { ...camp.workers, foraging: 0, farming: 0 };
+      return camp;
+    };
+    // Below the 30s threshold, no villager is lost even under a total shortage.
+    const partial = advanceCamp(starving(), 20000);
+    expect(partial.resources.population).toBe(6);
+    expect(partial.starvationProgress).toBeCloseTo(20);
+    // A mid-starvation supply clears the pressure before any loss accrues.
+    const restored = advanceCamp(
+      { ...partial, resources: { ...partial.resources, food: 100 } },
+      20000,
+    );
+    expect(restored.resources.population).toBe(6);
+    expect(restored.starvationProgress).toBe(0);
+    // A fresh, full 30s of total shortage costs exactly one villager, then resets.
+    const collapsed = advanceCamp(starving(), 30000);
+    expect(collapsed.resources.population).toBe(5);
+    expect(collapsed.starvationProgress).toBe(0);
+  });
+  it('never declines past one villager and never grows while starving', () => {
+    const starving = () => {
+      const camp = createHumanCamp();
+      camp.resources.food = 0;
+      camp.workers = { ...camp.workers, foraging: 0, farming: 0 };
+      return camp;
+    };
+    // A starving camp reaches neither decline-below-one nor the arrival timer.
+    const camp = starving();
+    camp.resources.population = 1;
+    expect(advanceCamp(camp, 60000).resources.population).toBe(1);
+    const growth = advanceCamp(starving(), 45000);
+    expect(growth.arrivalProgressMs).toBe(0);
+    expect(growth.resources.food).toBe(0);
+  });
+  it('reports an exact runway and starving flag only under a real shortfall', () => {
+    const short = createHumanCamp();
+    short.resources.food = 30;
+    short.resources.preserved = 6;
+    short.workers = { ...short.workers, foraging: 0, farming: 0 };
+    const supply = campSupply(short);
+    expect(supply.starving).toBe(false);
+    expect(supply.foodNet).toBeCloseTo(-0.6);
+    // (30 fresh + 6 reserve) drained at 0.6/s = 60s until starvation begins.
+    expect(supply.runway).toBeCloseTo(36 / 0.6);
+    const reserveLeft = {
+      ...short,
+      resources: { ...short.resources, food: 0, preserved: 6 },
+    };
+    // Reserve still bridges: not starving, runway counts down to its end.
+    expect(campSupply(reserveLeft).starving).toBe(false);
+    expect(campSupply(reserveLeft).runway).toBeCloseTo(6 / 0.6);
+    const drained = {
+      ...reserveLeft,
+      resources: { ...reserveLeft.resources, preserved: 0 },
+    };
+    // Reserve spent too: starving now, runway zero.
+    expect(campSupply(drained).starving).toBe(true);
+    expect(campSupply(drained).runway).toBe(0);
   });
 });

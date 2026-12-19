@@ -116,6 +116,10 @@ describe('paid active-only food preservation and reserve reliability', () => {
       c.resources.food = 60;
       c.workers.foraging = 0;
       c.workers.farming = 0;
+      // Isolate the per-capita demand this test documents: drop the structures
+      // that now carry Food upkeep so the deficit is purely 12 x 0.1/s.
+      for (const id of ['human.hearth', 'human.workshop'])
+        delete c.buildings[id];
       return c;
     };
     const noReserve = seeded();

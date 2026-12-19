@@ -494,7 +494,21 @@ export function SettlementView({
                 </p>
                 <p>
                   {id === 'food'
-                    ? `Food work +${n(supply.food)}/s · Food demand −${n(supply.demand)}/s`
+                    ? [
+                        `Food work +${n(supply.food)}/s`,
+                        `demand −${n(supply.demand)}/s`,
+                        supply.buildingUpkeep > 0
+                          ? `upkeep −${n(supply.buildingUpkeep)}/s`
+                          : null,
+                        supply.foodNet >= 0
+                          ? `net +${n(supply.foodNet)}/s`
+                          : `net −${n(-supply.foodNet)}/s`,
+                        supply.foodNet < 0
+                          ? `starvation in ~${Math.round(supply.runway)}s`
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')
                     : id === 'bricks'
                       ? 'Fuel is paid when firing starts.'
                       : id === 'preserved'
@@ -517,7 +531,9 @@ export function SettlementView({
             <strong>
               {camp.resources.population} / {campHousing(camp)}
             </strong>
-            <small>Housing</small>
+            <small className={supply.starving ? 'cannot' : undefined}>
+              {supply.starving ? 'Starving!' : 'Housing'}
+            </small>
           </li>
         </ul>
       </aside>
@@ -533,8 +549,9 @@ export function SettlementView({
           change={(tutorial) => update((c) => ({ ...c, tutorial }))}
           {...(supply.foodNet < -1e-10
             ? {
-                warning:
-                  supply.fulfillment < 1
+                warning: supply.starving
+                  ? 'Starvation! The camp is losing people — add food workers or a reserve now.'
+                  : supply.fulfillment < 1
                     ? 'Food short. Assign food workers to restore production.'
                     : 'Food is falling. Assign more food workers.',
               }

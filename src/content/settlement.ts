@@ -19,6 +19,25 @@ export const CAMP = {
   shelterHousing: 2,
   costGrowth: 1.15,
 } as const;
+// Track B: village upkeep. Every settled structure beyond shelter and the food
+// backbone (housing + food production/storage, which are fed through per-capita
+// demand) and the meeting hall itself carries a small running Food upkeep, so
+// growth and specialization raise the food floor even when the player is not
+// watching — the "you solved food, then it bites again" pressure. Tunable and
+// kept small so expansion is a slow ramp, not a wall.
+export const foodBuildingUpkeep = 0.02;
+export const FOOD_UPKEEP_EXEMPT: ReadonlySet<CampBuildingId> = new Set([
+  'human.shelter',
+  'human.brick_house',
+  'human.rubble_house',
+  'human.woven_cabin',
+  'human.farm',
+  'human.granary',
+  'human.drying_rack',
+  'human.smokehouse',
+  'human.cellar',
+  'human.meeting_hall',
+]);
 export type CampResource =
   | 'food'
   | 'wood'

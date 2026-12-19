@@ -51,37 +51,37 @@
     {
       "action": "Increase Stoneworkers ×1",
       "seconds": 90,
-      "prompt": "Discover farming, or improve your tools first."
+      "prompt": "Food is falling. Assign more food workers."
     },
     {
       "action": "Discover Toolmaking",
       "seconds": 150,
-      "prompt": "Discover Cultivation to grow food more efficiently."
+      "prompt": "Food is falling. Assign more food workers."
     },
     {
       "action": "Build Workshop",
       "seconds": 150,
-      "prompt": "Discover Cultivation to grow food more efficiently."
+      "prompt": "Food is falling. Assign more food workers."
     },
     {
       "action": "Decrease Woodcutters ×1",
       "seconds": 150,
-      "prompt": "Discover Cultivation to grow food more efficiently."
+      "prompt": "Food is falling. Assign more food workers."
     },
     {
       "action": "Increase Study ×1",
       "seconds": 150,
-      "prompt": "Discover Cultivation to grow food more efficiently."
+      "prompt": "Food is falling. Assign more food workers."
     },
     {
       "action": "Discover Cultivation",
       "seconds": 175,
-      "prompt": "Build a Farm, then assign a Farmer."
+      "prompt": "Food is falling. Assign more food workers."
     },
     {
       "action": "Build Farm",
       "seconds": 175,
-      "prompt": "Move a Forager to farming."
+      "prompt": "Food is falling. Assign more food workers."
     },
     {
       "action": "Decrease Foragers ×1",
@@ -103,7 +103,7 @@
   "openingVisibleWords": 81,
   "maximumActionGapSeconds": 60,
   "resources": {
-    "food": 79.75000000000051,
+    "food": 68.05000000000187,
     "wood": 68.00000000000057,
     "stone": 3.599999999999529,
     "knowledge": 0.19999999999988027,

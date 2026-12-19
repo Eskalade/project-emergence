@@ -9,7 +9,11 @@ import {
 import { discoveries } from '../../src/content/settlement';
 import { initialEconomyState } from '../../src/engine/economy';
 import { createCampaignSave } from '../../src/engine/save';
-import { campBuildingCost, campCapacity } from '../../src/engine/settlement';
+import {
+  campBuildingCost,
+  campCapacity,
+  campSupply,
+} from '../../src/engine/settlement';
 const key = 'emergence/economy/v1';
 async function snapshot(page: Page) {
   return page.evaluate((key) => {
@@ -199,7 +203,9 @@ test('a village researches the full Preservation chain and draws on the reserve 
     ),
   ).toHaveLength(1);
   await record('First batch completed');
-  // the reserve bridges a food shortage: steady food, spend only what it covers
+  // the reserve bridges a food shortage: steady food, spend only what it covers.
+  // With village upkeep the deficit is per-capita plus each structure's upkeep;
+  // campSupply() reports that total demand so the reserve is checked exactly.
   const food0 = (await camp(page)).resources.food;
   const reserve0 = (await camp(page)).resources.preserved ?? 0;
   expect(reserve0).toBeGreaterThan(30);
@@ -215,12 +221,14 @@ test('a village researches the full Preservation chain and draws on the reserve 
         .getByRole('button', { name: 'Decrease Farmers', exact: true })
         .click();
   }
-  await page.clock.runFor(30_000); // 0.1/s x 10 people = 30 food over 30s
+  const steady = await camp(page);
+  const demand = campSupply(steady).demand; // per second, includes building upkeep
+  await page.clock.runFor(30_000); // reserve covers demand x 30s of food
   const bridged = await camp(page);
   expect(bridged.resources.food).toBeCloseTo(food0, 0); // reserve held food steady
   expect(bridged.resources.preserved ?? 0).toBeLessThan(reserve0); // reserve spent
   expect(reserve0 - (bridged.resources.preserved ?? 0)).toBeCloseTo(
-    30 - (food0 - (bridged.resources.food ?? 0)),
+    demand * 30 - (food0 - (bridged.resources.food ?? 0)),
     2,
   );
   await page.reload();

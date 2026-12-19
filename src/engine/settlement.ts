@@ -7,9 +7,15 @@ import {
   type CampJob,
   type DiscoveryId,
   type CampResource,
+  FOOD_UPKEEP_EXEMPT,
+  foodBuildingUpkeep,
 } from '../content/settlement';
 import type { HumanCamp } from './campaign';
 const safe = Number.MAX_SAFE_INTEGER;
+// Track B: sustained starvation costs a villager every STARVATION_THRESHOLD_S.
+// A starving camp has foodNet < 0, so it cannot reach the arrival timer in the
+// same step — decline and growth never both fire.
+const STARVATION_THRESHOLD_S = 30;
 const has = (camp: HumanCamp, id: DiscoveryId) => camp.discoveries[id] === true;
 // Provisional plaster coverage: a lime-washed wall seals moisture and pest
 // ingress, so the per-building storage bonus is a tunable model of that benefit.
@@ -264,7 +270,28 @@ export function campSupply(camp: HumanCamp) {
   const food =
     staffed(camp, 'foraging') * yieldPerWorker.foraging +
     staffed(camp, 'farming') * yieldPerWorker.farming;
-  const demand = camp.resources.population * CAMP.foodPerPerson;
+  // Track B: village upkeep — every structure beyond shelter and the food
+  // backbone costs a little Food each second, so expansion raises the food
+  // floor even when the player is not watching. Only real buildings count, so
+  // unrelated chapter fields stored in `buildings` (e.g. a past outpost) do not.
+  let buildingUpkeep = 0;
+  for (const building of campBuildings)
+    if (!FOOD_UPKEEP_EXEMPT.has(building.id))
+      buildingUpkeep += foodBuildingUpkeep * (camp.buildings[building.id] ?? 0);
+  const demand =
+    camp.resources.population * CAMP.foodPerPerson + buildingUpkeep;
+  const foodNet = food - demand;
+  // Track B: runway is a live countdown — while total food assets (fresh food
+  // plus reserves) drain at −foodNet under a shortfall, buffer/−foodNet is the
+  // exact seconds until starvation begins. Starvation itself only starts once
+  // both food and reserves are gone.
+  const buffer = camp.resources.food + (camp.resources.preserved ?? 0);
+  const starving =
+    camp.resources.food <= 1e-9 &&
+    (camp.resources.preserved ?? 0) <= 0 &&
+    foodNet < -1e-10;
+  const runway =
+    foodNet < -1e-10 ? buffer / -foodNet : Number.POSITIVE_INFINITY;
   const fulfillment =
     demand === 0
       ? 1
@@ -276,6 +303,10 @@ export function campSupply(camp: HumanCamp) {
   return {
     food,
     demand,
+    buildingUpkeep,
+    foodNet,
+    starving,
+    runway,
     fulfillment,
     wood:
       staffed(camp, 'woodcutting') * yieldPerWorker.woodcutting * fulfillment,
@@ -285,7 +316,6 @@ export function campSupply(camp: HumanCamp) {
       (staffed(camp, 'observing') * yieldPerWorker.observing +
         studyWorkers(camp) * yieldPerWorker.studying) *
       fulfillment,
-    foodNet: food - demand,
   };
 }
 export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
@@ -532,8 +562,19 @@ function stepCamp(camp: HumanCamp): HumanCamp {
     supply = campSupply(camp),
     caps = campCapacity(camp),
     cover = foodReserveCover(camp, supply.foodNet * dt);
+  // Track B: starvation pressure accumulates while fresh food and reserves are
+  // both gone and demand still outruns production. It is weighted by how severe
+  // the shortage is, so a total collapse bleeds people faster than a mild dip.
+  const shortfallRatio =
+    supply.demand <= 0
+      ? 0
+      : Math.max(0, Math.min(1, -supply.foodNet / supply.demand));
+  const starvationProgress = supply.starving
+    ? (camp.starvationProgress ?? 0) + shortfallRatio * dt
+    : 0;
   const next: HumanCamp = {
     ...camp,
+    starvationProgress,
     resources: {
       ...camp.resources,
       food: stock(camp.resources.food, supply.foodNet * dt + cover, caps.food),
@@ -560,6 +601,17 @@ function stepCamp(camp: HumanCamp): HumanCamp {
         ? camp.arrivalProgressMs + CAMP.stepMs
         : 0,
   };
+  // Track B: sustained starvation costs a villager once the pressure threshold
+  // is reached; a starving camp cannot reach the arrival timer in the same step,
+  // so decline and growth never both fire.
+  if (
+    supply.starving &&
+    starvationProgress >= STARVATION_THRESHOLD_S &&
+    camp.resources.population > 1
+  ) {
+    next.resources.population = camp.resources.population - 1;
+    next.starvationProgress = 0;
+  }
   if (next.arrivalProgressMs >= CAMP.arrivalMs) {
     next.arrivalProgressMs = 0;
     next.resources.population++;

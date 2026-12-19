@@ -83,6 +83,7 @@ export interface HumanCamp {
   simulationSeconds: number;
   remainderMs: number;
   arrivalProgressMs: number;
+  starvationProgress?: number;
   produced: {
     food: number;
     stone: number;
@@ -141,6 +142,7 @@ export function createHumanCamp(): HumanCamp {
     simulationSeconds: 0,
     remainderMs: 0,
     arrivalProgressMs: 0,
+    starvationProgress: 0,
     produced: { food: 0, stone: 0 },
     tutorial: { version: 1, completed: [], dismissed: false },
   };
@@ -419,6 +421,11 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
     )
       return false;
   }
+  if (
+    value.starvationProgress !== undefined &&
+    !finite(value.starvationProgress)
+  )
+    return false;
   return (
     value.learnedPolicy === undefined &&
     value.previousLearnedPolicy === undefined

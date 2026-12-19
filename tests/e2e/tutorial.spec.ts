@@ -96,11 +96,11 @@ test('advanced saves bypass early steps; shortage status survives skip and clear
     { key, save },
   );
   await page.goto('/');
-  await expect(page.getByRole('status')).toContainText('Food short');
+  await expect(page.getByRole('status')).toContainText('Starvation!');
   await page
     .getByRole('button', { name: 'Skip tutorial', exact: true })
     .click();
-  await expect(page.getByRole('status')).toContainText('Food short');
+  await expect(page.getByRole('status')).toContainText('Starvation!');
   await page.getByText('Tutorial help', { exact: true }).click();
   await page
     .getByRole('button', { name: 'Replay tutorial', exact: true })
