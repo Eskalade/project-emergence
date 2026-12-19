@@ -50,7 +50,8 @@ export type CampResource =
   | 'lime'
   | 'concrete'
   | 'mechanicalPower'
-  | 'electricalPower';
+  | 'electricalPower'
+  | 'computingPower';
 export type CampJob =
   | 'foraging'
   | 'woodcutting'
@@ -95,7 +96,8 @@ export type CampBuildingId =
   | 'human.concrete_mixer'
   | 'human.rebar_yard'
   | 'human.steam_engine'
-  | 'human.power_plant';
+  | 'human.power_plant'
+  | 'human.semiconductor_fab';
 export type DiscoveryId =
   | 'human.stoneworking'
   | 'human.cultivation'
@@ -160,6 +162,8 @@ export type DiscoveryId =
   | 'human.crucible_steel'
   | 'human.steam_engine'
   | 'human.power_plant'
+  | 'human.silicon_purification'
+  | 'human.transistor'
   | 'human.lime_burning'
   | 'human.hydraulic_lime'
   | 'human.portland_cement'
@@ -190,6 +194,7 @@ export interface CampBuilding {
   stone?: number;
   bricks?: number;
   fibre?: number;
+  concrete?: number;
   effect: string;
   maxCount?: number;
   costGrowth?: number;
@@ -448,6 +453,18 @@ export const campBuildings: CampBuilding[] = [
     discovery: 'human.power_plant',
     effect:
       'Burns Wood to generate Electrical Power that multiplies quarrying; stalls without fuel',
+  },
+  {
+    id: 'human.semiconductor_fab',
+    name: 'Semiconductor Fab',
+    wood: 80,
+    stone: 120,
+    bricks: 40,
+    concrete: 40,
+    costGrowth: 1.15,
+    discovery: 'human.transistor',
+    effect:
+      'Runs on Electrical Power and silicon to produce Computing Power that accelerates research; stalls if the power grid fails',
   },
 ];
 export interface CampDiscovery {
@@ -1069,6 +1086,30 @@ export const discoveries: CampDiscovery[] = [
     science:
       'A fuel-fired generator turned heat into a storable current that could drive machinery anywhere. ' +
       'The plant models power as a decision: run the fuel out and the multiplier collapses, so skill lives in fuel logistics, never removed.',
+  },
+  {
+    id: 'human.silicon_purification',
+    name: 'Silicon Purification',
+    knowledge: 35,
+    effect:
+      'Purify silicon from sand via energy-intensive electrolysis — the feedstock for chips',
+    requires: ['human.power_plant', 'human.portland_cement'],
+    village: true,
+    branch: 'Computing',
+    science:
+      'Semiconductor-grade silicon must be about 99.9999999% pure; growing it into single crystals is energy-hungry, so the feedstock only exists where power and refractories do.',
+  },
+  {
+    id: 'human.transistor',
+    name: 'Transistor',
+    knowledge: 55,
+    effect:
+      'Unlock the Semiconductor Fab: compute on silicon to accelerate research',
+    requires: ['human.silicon_purification'],
+    village: true,
+    branch: 'Computing',
+    science:
+      'Bardeen, Brattain and Shockley turned silicon into a switch; Noyce and Kilby put many on one chip. The chip models knowledge acceleration, not a measured output.',
   },
   {
     id: 'human.lime_burning',
