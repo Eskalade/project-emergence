@@ -202,6 +202,11 @@ export function SettlementView({
   )
     visibleResources.push('lime');
   if (
+    camp.discoveries['human.portland_cement'] ||
+    campStock(camp, 'concrete') > 0
+  )
+    visibleResources.push('concrete');
+  if (
     camp.discoveries['human.steam_engine'] ||
     (camp.buildings['human.steam_engine'] ?? 0) > 0 ||
     campStock(camp, 'mechanicalPower') > 0
@@ -500,7 +505,9 @@ export function SettlementView({
                                 ? 'Firing'
                                 : 'Paused'
                             : 'Made in Kilns'
-                          : rate(rates[id]))}
+                          : id === 'concrete'
+                            ? 'In concrete storage'
+                            : rate(rates[id]))}
                   </small>
                 </summary>
                 <p>
@@ -534,9 +541,11 @@ export function SettlementView({
                             ? 'Char Kilns burn Wood into Charcoal as a firing ingredient.'
                             : id === 'lime'
                               ? 'Lime Kilns burn Stone into Lime for plaster and lime-concrete.'
-                              : `Production +${n(supply[id])}/s · ${Math.round(
-                                  supply.fulfillment * 100,
-                                )}% fed`}
+                              : id === 'concrete'
+                                ? 'Concrete stores grow with the Cement Kiln and Mixer.'
+                                : `Production +${n(supply[id])}/s · ${Math.round(
+                                    supply.fulfillment * 100,
+                                  )}% fed`}
                 </p>
               </details>
             </li>
@@ -1195,6 +1204,7 @@ export function SettlementView({
               'Containers',
               'Knowledge',
               'Construction',
+              'Cement',
               'Metals',
               'Preservation',
               'Fibre',

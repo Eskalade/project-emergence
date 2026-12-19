@@ -67,6 +67,7 @@ export interface HumanCamp {
     fibre?: number;
     charcoal?: number;
     lime?: number;
+    concrete?: number;
     mechanicalPower?: number;
   };
   workers: Record<
@@ -285,6 +286,8 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
   if (resources.charcoal !== undefined && !finite(resources.charcoal))
     return false;
   if (resources.lime !== undefined && !finite(resources.lime)) return false;
+  if (resources.concrete !== undefined && !finite(resources.concrete))
+    return false;
   if (
     resources.mechanicalPower !== undefined &&
     !finite(resources.mechanicalPower)
