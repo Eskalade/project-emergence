@@ -1,5 +1,5 @@
 import type { HumanCamp } from './campaign';
-import type { CampResource } from '../content/settlement';
+import { CAMP, type CampResource } from '../content/settlement';
 import { campEvents, type EventStock } from '../content/campEvents';
 export interface CampEventState {
   version: 1;
@@ -11,6 +11,22 @@ export interface CampEventState {
   resolved: Record<string, number>;
 }
 const safe = Number.MAX_SAFE_INTEGER;
+const BASELINE: Partial<Record<CampResource, number>> = {
+  food: CAMP.foodCap,
+  wood: CAMP.woodCap,
+  stone: CAMP.stoneCap,
+  knowledge: CAMP.knowledgeCap,
+};
+// Each resource's windfall scales with how far its storage has outpaced its
+// base size, so a granary, storeyard or archive makes the same opportunity
+// worth more without ever shrinking it below the original amount.
+const gainScale = (
+  caps: Record<CampResource, number>,
+  id: CampResource,
+): number => {
+  const base = BASELINE[id];
+  return base && caps[id]! > base ? caps[id]! / base : 1;
+};
 const nextRandom = (rng: number) =>
   (Math.imul(rng, 1664525) + 1013904223) >>> 0;
 export function validCampEvents(value: unknown): value is CampEventState {
@@ -63,7 +79,7 @@ function give(
     actual: EventStock = {};
   for (const id of Object.keys(gain) as CampResource[]) {
     const amount = Math.min(
-      gain[id]!,
+      Math.round(gain[id]! * gainScale(caps, id)),
       Math.max(0, caps[id] - (resources[id] ?? 0)),
     );
     resources[id] = (resources[id] ?? 0) + amount;

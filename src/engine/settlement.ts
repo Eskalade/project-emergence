@@ -87,7 +87,7 @@ export function workerSlots(camp: HumanCamp, job: string): number {
       return 0;
   }
 }
-const staffed = (camp: HumanCamp, job: CampJob) =>
+export const staffed = (camp: HumanCamp, job: CampJob) =>
   Math.min(camp.workers[job], workerSlots(camp, job));
 export function assignWorker(
   camp: HumanCamp,

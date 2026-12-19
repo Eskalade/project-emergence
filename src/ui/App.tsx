@@ -1,4 +1,5 @@
 import { EconomyView } from './EconomyView';
+import { ThemeSelector } from './theme';
 
 export function App() {
   return (
@@ -16,6 +17,7 @@ export function App() {
             <p className="eyebrow">A civilisation in the making</p>
           </div>
         </div>
+        <ThemeSelector />
         <span className="badge">Campaign</span>
       </header>
       <main id="main" tabIndex={-1}>

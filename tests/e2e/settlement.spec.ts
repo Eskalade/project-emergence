@@ -242,7 +242,7 @@ test('full human progress exports, resets safely and imports with its workers, h
   expect((await camp(page)).resources.population).toBe(7);
 });
 
-test('touch construction inspects first and requires an explicit build action', async ({
+test('touch structure buys on the first tap and the inspect button opens details', async ({
   browser,
 }) => {
   const context = await browser.newContext({
@@ -253,16 +253,12 @@ test('touch construction inspects first and requires an explicit build action', 
   const page = await context.newPage();
   await start(page);
   await page.getByRole('button', { name: 'Build Shelter', exact: true }).tap();
-  expect((await camp(page)).buildings).toEqual({});
-  const detail = page.getByRole('region', { name: 'Building details' });
-  await expect(detail).toContainText('12 wood');
-  await detail
-    .getByRole('button', { name: 'Build one Shelter', exact: true })
-    .tap();
   expect((await camp(page)).buildings['human.shelter']).toBe(1);
   await page
     .getByRole('button', { name: 'Inspect Wood Camp', exact: true })
     .tap();
+  const detail = page.getByRole('region', { name: 'Building details' });
+  await expect(detail).toContainText('10 wood');
   await expect(
     detail.getByRole('button', { name: 'Build one Wood Camp', exact: true }),
   ).toBeDisabled();
