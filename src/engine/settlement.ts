@@ -21,19 +21,92 @@ const has = (camp: HumanCamp, id: DiscoveryId) => camp.discoveries[id] === true;
 // ingress, so the per-building storage bonus is a tunable model of that benefit.
 const PLASTER_FOOD_PER_GRANARY = 180;
 const PLASTER_KNOWN_PER_ARCHIVE = 100;
-// Steam Power (industrial era): a fueled steam engine automates Woodcutting and
-// generates Mechanical Power, which multiplies the whole Woodcutting line up to
-// a cap. Engines burn Wood as fuel; with no Wood in stock they stall — power and
-// the multiplier collapse and the job reverts to manual. The skill is therefore
-// fuel logistics, never removed. Power here is the generation *rate* (running
-// engines), which drives the multiplier; the Mechanical Power resource is the
-// cumulative stock shown in the HUD, capped in campCapacity. Provisional
-// coefficients, pinned by tests.
-const STEAM_POWER_PER_ENGINE = 1;
-const STEAM_POWER_RATE_CAP = 10;
-const STEAM_POWER_MULTIPLIER = 0.1;
-const STEAM_FUEL_PER_ENGINE = 0.1;
-const STEAM_POWER_STOCK_CAP = 100;
+// Power (industrial+ era): a generic, reusable model of a fueled power source.
+// A source is a set of identical buildings that, while fed by their input,
+// generate a *rate* of a Power resource (running units x powerPerUnit) and, up
+// to a rate cap, apply a multiplicative bonus to one productivity line. Run the
+// input out and the running units drop to zero, the multiplier collapses, and
+// the line reverts to manual — so the skill lives in fuel/input logistics,
+// never removed. Power here is the generation *rate* (running units), which
+// drives the multiplier; the Power resource is the cumulative stock shown in the
+// HUD, capped in campCapacity. The core is era-agnostic; each era binds its own
+// PowerConfig (see STEAM_POWER_CONFIG). Coefficients are provisional, pinned by
+// tests. This is the single surface reused by Steam (Mechanical Power),
+// Electricity (Electrical Power) and Computing (Computing Power).
+interface PowerConfig {
+  /** Stable id, e.g. 'steam' | 'electricity' | 'computing'. */
+  readonly id: string;
+  /** Buildings that generate this power; their camp counts are summed. */
+  readonly buildings: readonly CampBuildingId[];
+  /** Input resource drained by running units; absent => infinite input (hydro/wind). */
+  readonly input?: keyof HumanCamp['resources'];
+  /** Power rate generated per running unit per second. */
+  readonly powerPerUnit: number;
+  /** Cap on the power rate that drives the multiplier (the multiplier saturates here). */
+  readonly rateCap: number;
+  /** Multiplier per unit of available power: 1 + min(power, rateCap) x multiplier. */
+  readonly multiplier: number;
+  /** Input drained per running unit per second. */
+  readonly inputPerUnit: number;
+  /** Cap on the banked Power resource stock. */
+  readonly stockCap: number;
+  /** Productivity line the multiplier (and automated output) applies to. */
+  readonly line: CampJob;
+  /** Extra output folded into the line per running unit (0 => multiplier-only). */
+  readonly automated: (running: number) => number;
+  /** True when the input is the line's own resource, so its drain nets the line rate. */
+  readonly drainLine: boolean;
+}
+
+/** Generation/stall/multiplier state for one powered source, this step. */
+function powerState(camp: HumanCamp, cfg: PowerConfig) {
+  const buildings = cfg.buildings.reduce(
+    (total, id) => total + (camp.buildings[id] ?? 0),
+    0,
+  );
+  // No source built, or its input is exhausted: idle. Power 0, multiplier 1,
+  // nothing automated, no input drain — the line reverts to manual.
+  if (buildings === 0 || (cfg.input && (camp.resources[cfg.input] ?? 0) <= 0))
+    return {
+      running: 0,
+      power: 0,
+      multiplier: 1,
+      automated: 0,
+      drain: 0,
+    };
+  const running = buildings;
+  const power = running * cfg.powerPerUnit;
+  const multiplier = 1 + Math.min(power, cfg.rateCap) * cfg.multiplier;
+  const out = {
+    running,
+    power,
+    multiplier,
+    automated: cfg.automated(running),
+    // Line drain resolved here: a fuel-fed source burns its input into the
+    // multiplied line (drainLine) and campSupply subtracts it; an infinite-input
+    // source (hydro/wind, drainLine false) drains nothing.
+    drain: cfg.drainLine ? running * cfg.inputPerUnit : 0,
+  };
+  return out;
+}
+
+// Steam Power (the era's first power): a fueled steam engine automates Woodcutting
+// and generates Mechanical Power. Engines burn Wood (the fuel == the multiplied
+// line, so its drain nets the wood rate); run the Wood out and the engine stalls.
+// Coefficients provisional, pinned by tests.
+const STEAM_POWER_CONFIG: PowerConfig = {
+  id: 'steam',
+  buildings: ['human.steam_engine'],
+  input: 'wood',
+  powerPerUnit: 1,
+  rateCap: 10,
+  multiplier: 0.1,
+  inputPerUnit: 0.1,
+  stockCap: 100,
+  line: 'woodcutting',
+  automated: (running) => running * CAMP.improvedWoodPerWorker,
+  drainLine: true,
+};
 const shelterPlaces = (camp: HumanCamp) =>
   has(camp, 'human.timber_joinery') ? 4 : CAMP.shelterHousing;
 const brickHousePlaces = (camp: HumanCamp) =>
@@ -278,37 +351,9 @@ function foodReserveCover(camp: HumanCamp, netDelta: number) {
   if (netDelta >= 0 || reserved <= 0) return 0;
   return Math.min(reserved, -netDelta);
 }
-// Steam Power: how many engines run this step and what they produce. Engines
-// burn Wood as fuel and run only while Wood is in stock; run out and they stall
-// (zero power, multiplier 1, no automated Wood). Power here is the generation
-// rate, which campSupply uses to multiply the Woodcutting line.
-function steamState(camp: HumanCamp) {
-  const engines = camp.buildings['human.steam_engine'] ?? 0;
-  if (engines === 0)
-    return {
-      runningEngines: 0,
-      power: 0,
-      multiplier: 1,
-      engineWood: 0,
-      fuelDrain: 0,
-    };
-  const runningEngines = camp.resources.wood > 0 ? engines : 0;
-  const power = runningEngines * STEAM_POWER_PER_ENGINE;
-  const multiplier =
-    1 + Math.min(power, STEAM_POWER_RATE_CAP) * STEAM_POWER_MULTIPLIER;
-  return {
-    runningEngines,
-    power,
-    multiplier,
-    // A machine beats a manual axe; the power multiplier is folded into the
-    // whole Woodcutting line in campSupply, applied once.
-    engineWood: runningEngines * CAMP.improvedWoodPerWorker,
-    fuelDrain: runningEngines * STEAM_FUEL_PER_ENGINE,
-  };
-}
 export function campSupply(camp: HumanCamp) {
   const yieldPerWorker = campProductivity(camp);
-  const steam = steamState(camp);
+  const ps = powerState(camp, STEAM_POWER_CONFIG);
   const food =
     staffed(camp, 'foraging') * yieldPerWorker.foraging +
     staffed(camp, 'farming') * yieldPerWorker.farming;
@@ -352,18 +397,18 @@ export function campSupply(camp: HumanCamp) {
     fulfillment,
     wood:
       (staffed(camp, 'woodcutting') * yieldPerWorker.woodcutting +
-        steam.engineWood) *
-        steam.multiplier *
+        ps.automated) *
+        ps.multiplier *
         fulfillment -
-      steam.fuelDrain,
+      ps.drain,
     stone:
       staffed(camp, 'stoneworking') * yieldPerWorker.stoneworking * fulfillment,
     knowledge:
       (staffed(camp, 'observing') * yieldPerWorker.observing +
         studyWorkers(camp) * yieldPerWorker.studying) *
       fulfillment,
-    // Mechanical Power generation this second (rate), driving the multiplier.
-    mechanicalPower: steam.power,
+    // Power generation this second (rate), driving the multiplier.
+    mechanicalPower: ps.power,
   };
 }
 export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
@@ -386,7 +431,7 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
         (has(camp, 'human.plasterwork') ? PLASTER_FOOD_PER_GRANARY : 0) *
           (camp.buildings['human.granary'] ?? 0),
     ),
-    mechanicalPower: Math.min(safe, STEAM_POWER_STOCK_CAP),
+    mechanicalPower: Math.min(safe, STEAM_POWER_CONFIG.stockCap),
     bricks: Math.min(safe, 40 * containers),
     charcoal: Math.min(safe, 40 * containers),
     lime: Math.min(safe, 40 * containers),
