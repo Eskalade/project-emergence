@@ -1,0 +1,6 @@
+{
+  "fueledPower": 1,
+  "fueledWood": 1.99,
+  "stalledWood": 1.5,
+  "note": "Disposable village-checkpoint route: automation transfers the Woodcutting decision to fuel logistics, never removing it."
+}

@@ -21,6 +21,19 @@ const has = (camp: HumanCamp, id: DiscoveryId) => camp.discoveries[id] === true;
 // ingress, so the per-building storage bonus is a tunable model of that benefit.
 const PLASTER_FOOD_PER_GRANARY = 180;
 const PLASTER_KNOWN_PER_ARCHIVE = 100;
+// Steam Power (industrial era): a fueled steam engine automates Woodcutting and
+// generates Mechanical Power, which multiplies the whole Woodcutting line up to
+// a cap. Engines burn Wood as fuel; with no Wood in stock they stall — power and
+// the multiplier collapse and the job reverts to manual. The skill is therefore
+// fuel logistics, never removed. Power here is the generation *rate* (running
+// engines), which drives the multiplier; the Mechanical Power resource is the
+// cumulative stock shown in the HUD, capped in campCapacity. Provisional
+// coefficients, pinned by tests.
+const STEAM_POWER_PER_ENGINE = 1;
+const STEAM_POWER_RATE_CAP = 10;
+const STEAM_POWER_MULTIPLIER = 0.1;
+const STEAM_FUEL_PER_ENGINE = 0.1;
+const STEAM_POWER_STOCK_CAP = 100;
 const shelterPlaces = (camp: HumanCamp) =>
   has(camp, 'human.timber_joinery') ? 4 : CAMP.shelterHousing;
 const brickHousePlaces = (camp: HumanCamp) =>
@@ -265,8 +278,37 @@ function foodReserveCover(camp: HumanCamp, netDelta: number) {
   if (netDelta >= 0 || reserved <= 0) return 0;
   return Math.min(reserved, -netDelta);
 }
+// Steam Power: how many engines run this step and what they produce. Engines
+// burn Wood as fuel and run only while Wood is in stock; run out and they stall
+// (zero power, multiplier 1, no automated Wood). Power here is the generation
+// rate, which campSupply uses to multiply the Woodcutting line.
+function steamState(camp: HumanCamp) {
+  const engines = camp.buildings['human.steam_engine'] ?? 0;
+  if (engines === 0)
+    return {
+      runningEngines: 0,
+      power: 0,
+      multiplier: 1,
+      engineWood: 0,
+      fuelDrain: 0,
+    };
+  const runningEngines = camp.resources.wood > 0 ? engines : 0;
+  const power = runningEngines * STEAM_POWER_PER_ENGINE;
+  const multiplier =
+    1 + Math.min(power, STEAM_POWER_RATE_CAP) * STEAM_POWER_MULTIPLIER;
+  return {
+    runningEngines,
+    power,
+    multiplier,
+    // A machine beats a manual axe; the power multiplier is folded into the
+    // whole Woodcutting line in campSupply, applied once.
+    engineWood: runningEngines * CAMP.improvedWoodPerWorker,
+    fuelDrain: runningEngines * STEAM_FUEL_PER_ENGINE,
+  };
+}
 export function campSupply(camp: HumanCamp) {
   const yieldPerWorker = campProductivity(camp);
+  const steam = steamState(camp);
   const food =
     staffed(camp, 'foraging') * yieldPerWorker.foraging +
     staffed(camp, 'farming') * yieldPerWorker.farming;
@@ -309,13 +351,19 @@ export function campSupply(camp: HumanCamp) {
     runway,
     fulfillment,
     wood:
-      staffed(camp, 'woodcutting') * yieldPerWorker.woodcutting * fulfillment,
+      (staffed(camp, 'woodcutting') * yieldPerWorker.woodcutting +
+        steam.engineWood) *
+        steam.multiplier *
+        fulfillment -
+      steam.fuelDrain,
     stone:
       staffed(camp, 'stoneworking') * yieldPerWorker.stoneworking * fulfillment,
     knowledge:
       (staffed(camp, 'observing') * yieldPerWorker.observing +
         studyWorkers(camp) * yieldPerWorker.studying) *
       fulfillment,
+    // Mechanical Power generation this second (rate), driving the multiplier.
+    mechanicalPower: steam.power,
   };
 }
 export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
@@ -338,6 +386,7 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
         (has(camp, 'human.plasterwork') ? PLASTER_FOOD_PER_GRANARY : 0) *
           (camp.buildings['human.granary'] ?? 0),
     ),
+    mechanicalPower: Math.min(safe, STEAM_POWER_STOCK_CAP),
     bricks: Math.min(safe, 40 * containers),
     charcoal: Math.min(safe, 40 * containers),
     lime: Math.min(safe, 40 * containers),
@@ -585,6 +634,11 @@ function stepCamp(camp: HumanCamp): HumanCamp {
         supply.knowledge * dt,
         caps.knowledge,
       ),
+      mechanicalPower: stock(
+        campStock(camp, 'mechanicalPower'),
+        supply.mechanicalPower * dt,
+        caps.mechanicalPower,
+      ),
       ...(cover > 0
         ? { preserved: Math.max(0, campStock(camp, 'preserved') - cover) }
         : {}),
@@ -655,6 +709,10 @@ export function campRates(camp: HumanCamp): Record<CampResource, number> {
     wood: (next.resources.wood - camp.resources.wood) / dt,
     stone: (next.resources.stone - camp.resources.stone) / dt,
     knowledge: (next.resources.knowledge - camp.resources.knowledge) / dt,
+    mechanicalPower:
+      ((next.resources.mechanicalPower ?? 0) -
+        campStock(camp, 'mechanicalPower')) /
+      dt,
   };
 }
 
