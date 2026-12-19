@@ -111,6 +111,12 @@ export function SettlementView({
   // the click. `supply.mechanicalPower` is the current generation rate, 0 when stalled.
   const steamEngines = camp.buildings['human.steam_engine'] ?? 0,
     steamFueled = steamEngines > 0 && camp.resources.wood > 0;
+  // Electricity: how many Power Plants exist and whether they are burning fuel.
+  // A plant stalls (generates no Electrical Power) while Wood is out; its
+  // multiplier multiplies quarrying, so a village keeps its Wood line fed to
+  // power it. `supply.electricalPower` is the current generation rate, 0 stalled.
+  const powerPlants = camp.buildings['human.power_plant'] ?? 0,
+    powerFueled = powerPlants > 0 && camp.resources.wood > 0;
   const resourceStatus = (id: CampResource) => {
     if (id === 'preserved') {
       if (campStock(camp, 'preserved') >= caps.preserved) return 'Full';
@@ -153,7 +159,9 @@ export function SettlementView({
   const resourceLabel = (id: CampResource) =>
     id === 'mechanicalPower'
       ? 'Mechanical Power'
-      : id[0]!.toUpperCase() + id.slice(1);
+      : id === 'electricalPower'
+        ? 'Electrical Power'
+        : id[0]!.toUpperCase() + id.slice(1);
   const pendingEvent = campEvents.find(
     (e) => e.id === camp.worldEvents?.pending?.id,
   );
@@ -212,6 +220,12 @@ export function SettlementView({
     campStock(camp, 'mechanicalPower') > 0
   )
     visibleResources.push('mechanicalPower');
+  if (
+    camp.discoveries['human.power_plant'] ||
+    (camp.buildings['human.power_plant'] ?? 0) > 0 ||
+    campStock(camp, 'electricalPower') > 0
+  )
+    visibleResources.push('electricalPower');
   const built = campBuildings.filter(
     (b) =>
       b.maxCount !== undefined && (camp.buildings[b.id] ?? 0) >= b.maxCount,
@@ -1003,6 +1017,22 @@ export function SettlementView({
                 : steamFueled
                   ? 'Burning Wood: powers Woodcutting and automates it. Stalls when fuel runs out.'
                   : 'Stalled — Wood fuel is out. The engines stop until there is Wood to burn.'}
+            </p>
+          </section>
+        )}
+        {(powerPlants > 0 || camp.discoveries['human.power_plant']) && (
+          <section aria-label="Electricity" className="camp-electricity">
+            <h3>Electricity</h3>
+            <p>
+              {powerPlants} plant
+              {powerPlants === 1 ? '' : 's'} · {supply.electricalPower} Ek/s
+            </p>
+            <p className="hint">
+              {powerPlants === 0
+                ? 'Build a Power Plant to turn Wood into Electrical Power.'
+                : powerFueled
+                  ? 'Burning Wood: multiplies quarrying. Stalls when fuel runs out.'
+                  : 'Stalled — Wood fuel is out. The plants stop until there is Wood to burn.'}
             </p>
           </section>
         )}

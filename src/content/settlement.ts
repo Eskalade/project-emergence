@@ -49,7 +49,8 @@ export type CampResource =
   | 'charcoal'
   | 'lime'
   | 'concrete'
-  | 'mechanicalPower';
+  | 'mechanicalPower'
+  | 'electricalPower';
 export type CampJob =
   | 'foraging'
   | 'woodcutting'
@@ -93,7 +94,8 @@ export type CampBuildingId =
   | 'human.cement_kiln'
   | 'human.concrete_mixer'
   | 'human.rebar_yard'
-  | 'human.steam_engine';
+  | 'human.steam_engine'
+  | 'human.power_plant';
 export type DiscoveryId =
   | 'human.stoneworking'
   | 'human.cultivation'
@@ -157,6 +159,7 @@ export type DiscoveryId =
   | 'human.carbon_control'
   | 'human.crucible_steel'
   | 'human.steam_engine'
+  | 'human.power_plant'
   | 'human.lime_burning'
   | 'human.hydraulic_lime'
   | 'human.portland_cement'
@@ -434,6 +437,17 @@ export const campBuildings: CampBuilding[] = [
     discovery: 'human.steam_engine',
     effect:
       'Burns Wood to make Mechanical Power and automate Woodcutting; stalls when fuel runs out',
+  },
+  {
+    id: 'human.power_plant',
+    name: 'Power Plant',
+    wood: 60,
+    stone: 80,
+    bricks: 10,
+    costGrowth: 1.15,
+    discovery: 'human.power_plant',
+    effect:
+      'Burns Wood to generate Electrical Power that multiplies quarrying; stalls without fuel',
   },
 ];
 export interface CampDiscovery {
@@ -1038,6 +1052,23 @@ export const discoveries: CampDiscovery[] = [
     science:
       "Watt's rotative engine turned heat into factory power independent of rivers. " +
       'The engine models on-demand machine power, not a measured output.',
+  },
+  {
+    id: 'human.power_plant',
+    name: 'Power Plant',
+    knowledge: 70,
+    effect:
+      'Unlock the Power Plant: burn Wood to generate Electrical Power that multiplies quarrying',
+    requires: [
+      'human.crucible_steel',
+      'human.portland_cement',
+      'human.copper_smelting',
+    ],
+    village: true,
+    branch: 'Industrial',
+    science:
+      'A fuel-fired generator turned heat into a storable current that could drive machinery anywhere. ' +
+      'The plant models power as a decision: run the fuel out and the multiplier collapses, so skill lives in fuel logistics, never removed.',
   },
   {
     id: 'human.lime_burning',
