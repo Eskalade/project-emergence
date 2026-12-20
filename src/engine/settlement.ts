@@ -59,11 +59,14 @@ interface PowerConfig {
 }
 
 /** Generation/stall/multiplier state for one powered source, this step. */
-function powerState(camp: HumanCamp, cfg: PowerConfig) {
-  const buildings = cfg.buildings.reduce(
+function machineCount(camp: HumanCamp, cfg: PowerConfig) {
+  return cfg.buildings.reduce(
     (total, id) => total + (camp.buildings[id] ?? 0),
     0,
   );
+}
+function powerState(camp: HumanCamp, cfg: PowerConfig) {
+  const buildings = machineCount(camp, cfg);
   // No source built, or its input is exhausted: idle. Power 0, multiplier 1,
   // nothing automated, no input drain — the line reverts to manual.
   if (buildings === 0 || (cfg.input && (camp.resources[cfg.input] ?? 0) <= 0))
@@ -74,7 +77,28 @@ function powerState(camp: HumanCamp, cfg: PowerConfig) {
       automated: 0,
       drain: 0,
     };
-  const running = buildings;
+  // Share opening stock proportionally. Fuel generated this step is available next step.
+  const demand = cfg.input
+    ? [
+        STEAM_POWER_CONFIG,
+        ELECTRICITY_POWER_CONFIG,
+        COMPUTING_POWER_CONFIG,
+      ].reduce(
+        (sum, source) =>
+          source.input === cfg.input
+            ? sum + machineCount(camp, source) * source.inputPerUnit
+            : sum,
+        0,
+      )
+    : 0;
+  const fraction =
+    cfg.input && demand > 0
+      ? Math.min(
+          1,
+          (camp.resources[cfg.input] ?? 0) / ((demand * CAMP.stepMs) / 1000),
+        )
+      : 1;
+  const running = buildings * fraction;
   const power = running * cfg.powerPerUnit;
   const multiplier = 1 + Math.min(power, cfg.rateCap) * cfg.multiplier;
   const out = {
@@ -873,7 +897,7 @@ export function charKilnCrew(camp: HumanCamp) {
   return camp.charcoal && camp.charcoal.workLeft > 0
     ? Math.min(
         camp.buildings['human.char_kiln'] ?? 0,
-        staffed(camp, 'studying'),
+        staffed(camp, 'studying') - kilnCrew(camp),
       )
     : 0;
 }
@@ -881,7 +905,7 @@ export function limeCrew(camp: HumanCamp) {
   return camp.lime && camp.lime.workLeft > 0
     ? Math.min(
         camp.buildings['human.lime_kiln'] ?? 0,
-        staffed(camp, 'studying'),
+        staffed(camp, 'studying') - kilnCrew(camp) - charKilnCrew(camp),
       )
     : 0;
 }
@@ -1071,7 +1095,9 @@ export function limePreview(camp: HumanCamp, batches: number) {
   const output = batches * LIME_OUTPUT,
     stone = batches * LIME_STONE,
     work = batches * LIME_WORK,
-    crew = Math.min(limeKilnCount(camp), studyWorkers(camp)),
+    crew = camp.lime
+      ? limeCrew(camp)
+      : Math.min(limeKilnCount(camp), studyWorkers(camp)),
     headroom = campCapacity(camp).lime - campStock(camp, 'lime');
   return {
     stone,
@@ -1155,8 +1181,24 @@ const preservingTier = (camp: HumanCamp): 0 | 1 | 2 | 3 =>
       : (camp.buildings['human.drying_rack'] ?? 0) > 0
         ? 1
         : 0;
-const preservingCrew = (camp: HumanCamp) =>
-  Math.min(freeWorkers(camp), preservingSlots(camp));
+// Paid jobs keep their work on withdrawal. Allocate in stable order on every
+// tick (including old saves). New jobs can only start on unused hands.
+function spareCrew(camp: HumanCamp, job: 'preserving' | 'fibre' | 'woodland') {
+  const slots = {
+    preserving: preservingSlots(camp),
+    fibre: fibreShedCount(camp),
+    woodland: woodCampCount(camp),
+  };
+  let left = Math.max(0, freeWorkers(camp));
+  for (const id of ['preserving', 'fibre', 'woodland'] as const) {
+    if ((camp[id]?.workLeft ?? 0) <= 0) continue;
+    const tending = Math.min(left, slots[id]);
+    if (job === id) return tending;
+    left -= tending;
+  }
+  return camp[job] ? 0 : Math.min(left, slots[job]);
+}
+const preservingCrew = (camp: HumanCamp) => spareCrew(camp, 'preserving');
 export function preservingPreview(camp: HumanCamp, batches: number) {
   const tier = preservingTier(camp);
   if (tier === 0)
@@ -1247,8 +1289,7 @@ const FIBRE_BATCHES = [1, 5, 25];
 const FIBRE_CAPACITY_PER_SHED = 60;
 const fibreShedCount = (camp: HumanCamp) =>
   camp.buildings['human.fibre_shed'] ?? 0;
-const fibreCrew = (camp: HumanCamp) =>
-  Math.min(freeWorkers(camp), fibreShedCount(camp));
+const fibreCrew = (camp: HumanCamp) => spareCrew(camp, 'fibre');
 export function fibrePreview(camp: HumanCamp, batches: number) {
   const sheds = fibreShedCount(camp);
   if (sheds === 0)
@@ -1357,8 +1398,7 @@ const COPPICE_BATCHES = [1, 5, 25];
 const COPPICE_REGROW_PER_BATCH = 24;
 const woodCampCount = (camp: HumanCamp) =>
   camp.buildings['human.wood_camp'] ?? 0;
-const coppiceCrew = (camp: HumanCamp) =>
-  Math.min(freeWorkers(camp), woodCampCount(camp));
+const coppiceCrew = (camp: HumanCamp) => spareCrew(camp, 'woodland');
 // Regrowth is active only while a stand is recovering from a recent harvest;
 // campProductivity.woodcutting applies the halving when this is true.
 export function regrowing(camp: HumanCamp) {
@@ -1454,4 +1494,44 @@ function advanceWoodland(previous: HumanCamp, next: HumanCamp): HumanCamp {
   const recovered = { ...next };
   delete recovered.woodland;
   return recovered;
+}
+
+// Cement is made and used within this manual transaction, never banked.
+export function concretePreview(camp: HumanCamp) {
+  const recipe = { lime: 4, stone: 8, wood: 2, output: 16 };
+  const reason = !has(camp, 'human.portland_cement')
+    ? 'Discover Portland Cement.'
+    : !(camp.buildings['human.cement_kiln'] ?? 0)
+      ? 'Build a Cement Kiln.'
+      : !(camp.buildings['human.concrete_mixer'] ?? 0)
+        ? 'Build a Concrete Mixer.'
+        : campStock(camp, 'lime') < recipe.lime
+          ? 'Prepare Lime in a Lime Kiln.'
+          : camp.resources.stone < recipe.stone
+            ? 'Gather Stone.'
+            : camp.resources.wood < recipe.wood
+              ? 'Gather Wood.'
+              : campCapacity(camp).concrete - campStock(camp, 'concrete') <
+                  recipe.output
+                ? 'Make room for Concrete.'
+                : '';
+  return { ...recipe, reason };
+}
+export function mixConcrete(camp: HumanCamp): HumanCamp {
+  const recipe = concretePreview(camp);
+  if (recipe.reason) return camp;
+  return activity(
+    {
+      ...camp,
+      resources: {
+        ...camp.resources,
+        lime: campStock(camp, 'lime') - recipe.lime,
+        stone: camp.resources.stone - recipe.stone,
+        wood: camp.resources.wood - recipe.wood,
+        concrete: campStock(camp, 'concrete') + recipe.output,
+      },
+    },
+    `Mixed ${recipe.output} Concrete.`,
+    'construction',
+  );
 }

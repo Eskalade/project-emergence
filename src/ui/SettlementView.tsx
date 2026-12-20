@@ -41,6 +41,8 @@ import {
   charcoalPreview,
   startCharcoal,
   limePreview,
+  concretePreview,
+  mixConcrete,
   startLime,
   coppicePreview,
   startCoppice,
@@ -85,6 +87,7 @@ export function SettlementView({
     campStock(camp, 'charcoal') > 0 ||
     !!camp.charcoal;
   const [limeBatches, setLimeBatches] = useState<1 | 5 | 25>(1);
+  const concrete = concretePreview(camp);
   const lime = limePreview(camp, limeBatches);
   const [selected, setSelected] = useState<Selection | null>(null),
     [pinned, setPinned] = useState(false),
@@ -535,7 +538,7 @@ export function SettlementView({
                                 : 'Paused'
                             : 'Made in Kilns'
                           : id === 'concrete'
-                            ? 'In concrete storage'
+                            ? 'Mixed in batches'
                             : rate(rates[id]))}
                   </small>
                 </summary>
@@ -571,7 +574,7 @@ export function SettlementView({
                             : id === 'lime'
                               ? 'Lime Kilns burn Stone into Lime for plaster and lime-concrete.'
                               : id === 'concrete'
-                                ? 'Concrete stores grow with the Cement Kiln and Mixer.'
+                                ? 'Mix Lime, Stone and Wood at a Cement Kiln and Concrete Mixer.'
                                 : `Production +${n(supply[id])}/s · ${Math.round(
                                     supply.fulfillment * 100,
                                   )}% fed`}
@@ -799,7 +802,9 @@ export function SettlementView({
                   {camp.woodland.woodGained} Wood gained ·{' '}
                   {regrowing(camp)
                     ? 'Regrowing · Woodcutters halved'
-                    : 'Harvesting on spare hands'}
+                    : coppice.crew > 0 && supply.fulfillment > 0
+                      ? 'Harvesting on spare hands'
+                      : 'Paused · needs food and spare hands'}
                 </p>
                 <p className="hint">
                   {regrowing(camp)
@@ -1019,12 +1024,30 @@ export function SettlementView({
             )}
           </section>
         )}
+        {camp.discoveries['human.portland_cement'] && (
+          <section aria-label="Concrete mixing">
+            <h3>Concrete mixing</h3>
+            <div className="firing-actions">
+              <button
+                disabled={!!concrete.reason}
+                onClick={() => update(mixConcrete)}
+              >
+                Mix {concrete.output} Concrete
+              </button>
+              <span>
+                {concrete.lime} Lime · {concrete.stone} Stone · {concrete.wood}{' '}
+                Wood
+              </span>
+            </div>
+            {concrete.reason && <p className="hint">{concrete.reason}</p>}
+          </section>
+        )}
         {(steamEngines > 0 || camp.discoveries['human.steam_engine']) && (
           <section aria-label="Steam power" className="camp-steam">
             <h3>Steam power</h3>
             <p>
               {steamEngines} engine
-              {steamEngines === 1 ? '' : 's'} · {supply.mechanicalPower} Mk/s
+              {steamEngines === 1 ? '' : 's'} · {n(supply.mechanicalPower)} Mk/s
             </p>
             <p className="hint">
               {steamEngines === 0
@@ -1040,7 +1063,7 @@ export function SettlementView({
             <h3>Electricity</h3>
             <p>
               {powerPlants} plant
-              {powerPlants === 1 ? '' : 's'} · {supply.electricalPower} Ek/s
+              {powerPlants === 1 ? '' : 's'} · {n(supply.electricalPower)} Ek/s
             </p>
             <p className="hint">
               {powerPlants === 0
@@ -1056,7 +1079,7 @@ export function SettlementView({
             <h3>Computing</h3>
             <p>
               {fabs} fab
-              {fabs === 1 ? '' : 's'} · {supply.computingPower} Gf/s
+              {fabs === 1 ? '' : 's'} · {n(supply.computingPower)} Gf/s
             </p>
             <p className="hint">
               {fabs === 0

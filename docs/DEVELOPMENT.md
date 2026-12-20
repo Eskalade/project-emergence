@@ -1,5 +1,9 @@
 # Development guide
 
+R1 uses a manual instant transaction after Portland Cement with a Cement Kiln and Mixer. 4 Lime, 8 Stone and 2 Wood make 16 Concrete. Cement is implicit. No new save fields. Spare workers serve preservation, fibre then woodland. Study workers serve brick, charcoal then lime. Paid jobs pause under contention and resume automatically. Fuel is divided proportionally across shared consumers from opening step stock. See industryAccounting.test.ts and the zero-Concrete journey in computing.spec.ts.
+
+## Earlier context
+
 D51 material production: optional schema2 resources.bricks/produced.bricks/firing are validated in campaign.ts. campStock reads absent legacy stock as zero. startFiring pays once and captures work/output; advanceFiring follows regular production per250ms active step, preserving ready output when storage fills. Tenders are subtracted from Study output and Apprenticeship; extra Kilns require assigned labour. Keep discrete batch payouts out of continuous rates. See [contract](KILN_CONSTRUCTION.md).
 
 D51: FloatingInspector portals one panel outside page flow, positions against StructureButton’s actual action element, and updates on scroll/resize/content changes. Passive previews do not intercept pointer events; pinned details expose explicit actions. Use anchor-aware callbacks in all three economy views. See [contract](NEARBY_COSTS.md).

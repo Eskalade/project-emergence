@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+R1 connects Lime to Concrete and makes fuel and jobs compete for real inputs. See the [civilisation review and UI brief](CIVILISATION_REVIEW.md) for the current direction. R2–R10 are proposals.
+
+## Earlier context
+
 D51 continuation adds [kiln firing and brick construction](KILN_CONSTRUCTION.md): explicit fuel payments, saved active-only batches, a research/labour choice, experience-revealed Masonry, six connected technologies and four repeatable buildings. These coefficients are provisional; human learning and later eras remain subsequent work.
 
 D51 replaces distant cost panels with [anchored hover/focus previews and pinned/touch details](NEARBY_COSTS.md); costs/effects stay beside the chosen control. D50’s expanding human content direction continues.

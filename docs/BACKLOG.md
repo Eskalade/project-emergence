@@ -1,5 +1,9 @@
 # Backlog
 
+Current order in the [civilisation roadmap](CIVILISATION_REVIEW.md): R1 economy repairs, then R2 scalable navigation, then R3 manufacturing and R4 trade. Add legal fresh-to-Fab coverage across packages. Review six older open PRs for overlap before considering integration.
+
+## Earlier context
+
 D51 continuation: [Kiln construction](KILN_CONSTRUCTION.md) is the current material-process slice after nearby costs (PR19). Complete paid firing, actual work experience, scalable brick-funded housing/storage/Libraries and save/timing evidence. Next: playtest the research-versus-firing choice, then scope a preservation or fibre branch; define an ecological delayed-choice task before human learning.
 
 D51: complete [nearby cost inspection](NEARBY_COSTS.md), then continue a sourced material-production slice from D50’s roadmap. Keep compact previews, explicit payments and preserved saves.

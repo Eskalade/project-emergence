@@ -1,5 +1,11 @@
 # Current status
 
+Current work on codex/r1-economy from c1964b5 (#48). [Review, UI brief and roadmap](CIVILISATION_REVIEW.md). Main includes 80 discoveries and 30 building definitions through Computing. R1 adds paid Concrete mixing and fixes duplicate worker use and partial fuel. Historical D51 notes below predate the later branches. No schema changes, offline progression, human learner or deployment. Next: R2 navigation and resource grouping plus longer fresh-save testing.
+
+R1 local verification: npm run check passed including 276/276 units and build. Chromium 66/66 passed in 38.8s. Checked the recipe visually at 320px. New industrial checkpoint makes Lime and Concrete, reloads and buys the Fab. A complete fresh campaign remains unmeasured. Two red accounting regressions reproduced before fixing. Corrected a test typing error, formatting and two missing-fixture failures in the isolated browser copy by including docs/evidence. Local roadmap links and git diff checks passed. See PR history for exact-head CI and integration under D21. No release approval.
+
+## Earlier context
+
 Updated: 17 December 2026.
 
 ## Current instruction and entry point

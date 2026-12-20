@@ -409,8 +409,7 @@ export const campBuildings: CampBuilding[] = [
     bricks: 8,
     costGrowth: 1.15,
     discovery: 'human.portland_cement',
-    effect:
-      '+1 cement place · a hotter kiln for clinker; reinforces concrete stores',
+    effect: 'Enables Concrete mixing with a Mixer · +30 Concrete storage',
   },
   {
     id: 'human.concrete_mixer',
@@ -419,8 +418,7 @@ export const campBuildings: CampBuilding[] = [
     stone: 32,
     costGrowth: 1.15,
     discovery: 'human.portland_cement',
-    effect:
-      'Wet-mixes cement and stone into concrete; each mixer enlarges concrete stores',
+    effect: 'Mix Lime, Stone and Wood into Concrete · +30 Concrete storage',
   },
   {
     id: 'human.rebar_yard',
@@ -464,7 +462,7 @@ export const campBuildings: CampBuilding[] = [
     costGrowth: 1.15,
     discovery: 'human.transistor',
     effect:
-      'Runs on Electrical Power and silicon to produce Computing Power that accelerates research; stalls if the power grid fails',
+      'Consumes Electrical Power after Silicon Purification to produce Computing Power that accelerates research; stalls if the power grid fails',
   },
 ];
 export interface CampDiscovery {
