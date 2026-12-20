@@ -1,0 +1,165 @@
+import { test, expect } from '@playwright/test';
+import { mkdirSync, readFileSync } from 'node:fs';
+import {
+  createHumanCamp,
+  newCampaign,
+  type HumanCamp,
+} from '../../src/engine/campaign';
+import { discoveries } from '../../src/content/settlement';
+import { createCampaignSave } from '../../src/engine/save';
+import { initialEconomyState } from '../../src/engine/economy';
+import { openView } from './settlementTabs';
+const key = 'emergence/economy/v1';
+test('manufacture from raw stocks, resume a paid order, learn from parts and choose tools', async ({
+  page,
+}) => {
+  const human = createHumanCamp();
+  human.resources = {
+    ...human.resources,
+    population: 10,
+    food: 100,
+    wood: 300,
+    stone: 300,
+    knowledge: 300,
+  };
+  human.buildings = {
+    'human.shelter': 3,
+    'human.meeting_hall': 1,
+    'human.hearth': 2,
+    'human.stone_camp': 1,
+    'human.workshop': 1,
+    'human.farm': 1,
+    'human.steam_engine': 1,
+  };
+  human.workers = {
+    foraging: 2,
+    farming: 2,
+    woodcutting: 1,
+    stoneworking: 1,
+    studying: 1,
+    observing: 1,
+  };
+  human.housing = 18;
+  human.settlementProgress = {
+    populationPeak: 10,
+    villageEstablished: true,
+    revealedDiscoveries: {},
+  };
+  human.discoveries = Object.fromEntries(
+    discoveries
+      .filter((d) => d.branch !== 'Manufacturing')
+      .map((d) => [d.id, true]),
+  );
+  const save = createCampaignSave(initialEconomyState, {
+    ...newCampaign(),
+    activeChapter: 'human',
+    originsComplete: true,
+    human,
+  });
+  await page.clock.install();
+  await page.clock.pauseAt(new Date());
+  await page.addInitScript(
+    ({ key, save }) => {
+      if (!localStorage.getItem(key))
+        localStorage.setItem(key, JSON.stringify(save));
+    },
+    { key, save },
+  );
+  await page.goto('/');
+  const camp = async (): Promise<HumanCamp> =>
+    page.evaluate((k) => {
+      dispatchEvent(new Event('pagehide'));
+      return JSON.parse(localStorage.getItem(k)!).campaign.human;
+    }, key);
+  const click = async (name: string | RegExp) =>
+    page.getByRole('button', { name, exact: true }).click({ timeout: 3500 });
+  const learn = async (name: string) => {
+    await openView(page, 'Research');
+    await click('Discover ' + name);
+  };
+  const build = async (name: string) => {
+    await openView(page, 'City');
+    await click('Build ' + name);
+  };
+  await learn('Ore Dressing');
+  await build('Metal Works');
+  await build('Char Kiln');
+  await openView(page, 'Industry');
+  await click('Prepare 4 Charcoal');
+  await page.clock.runFor(31000);
+  const panel = page.getByRole('region', { name: 'Manufacturing' });
+  await expect(panel).toContainText('10 Stone');
+  await click(/^Make 8 Iron/);
+  await page.clock.runFor(3000);
+  const paid = await camp();
+  expect(paid.resources.charcoal).toBe(3);
+  expect(paid.manufacturing?.workLeft).toBe(9);
+  const download = page.waitForEvent('download');
+  await click('Export save');
+  const exported = JSON.parse(
+    readFileSync((await (await download).path())!, 'utf8'),
+  );
+  expect(exported.campaign.human).toEqual(paid);
+  await page.reload();
+  expect(await camp()).toEqual(paid);
+  await openView(page, 'Industry');
+  await expect(panel).toContainText('Paid 10 Stone');
+  await page.clock.runFor(9000);
+  expect((await camp()).resources.iron).toBe(8);
+  await click(/^Make 8 Iron/);
+  await learn('Frame Saws');
+  await learn('Steel Refining');
+  await build('Sawmill');
+  await build('Steelworks');
+  await page.clock.runFor(12000);
+  await openView(page, 'Industry');
+  await click('Steel');
+  await click(/^Make 6 Steel/);
+  await page.clock.runFor(18000);
+  await click('Lumber');
+  await click(/^Use 4 Mechanical Power/);
+  await page.clock.runFor(4000);
+  await learn('Machine Tools');
+  await expect(
+    page.getByRole('button', { name: /^Discover Precision Gauges/ }),
+  ).toHaveCount(0);
+  await build('Machine Shop');
+  await openView(page, 'Industry');
+  await click('Machine Parts');
+  mkdirSync('output/r3', { recursive: true });
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await panel.screenshot({ path: 'output/r3/shop-' + width + '.png' });
+  }
+  await click(/^Use 8 Mechanical Power/);
+  await page.clock.runFor(8000);
+  expect((await camp()).produced.parts).toBe(4);
+  await click(/^Research Precision Gauges/);
+  await page.clock.runFor(50);
+  await expect(
+    page.getByRole('button', {
+      name: 'Discover Precision Gauges',
+      exact: true,
+    }),
+  ).toBeFocused();
+  await click('Discover Precision Gauges');
+  await openView(page, 'Industry');
+  await click('Lumber');
+  await click(/^Make 8 Lumber/);
+  await page.clock.runFor(12000);
+  await click(/^Find Tool Factory/);
+  await page.clock.runFor(50);
+  await expect(
+    page.getByRole('button', { name: 'Build Tool Factory', exact: true }),
+  ).toBeFocused();
+  await click('Build Tool Factory');
+  expect((await camp()).resources.parts).toBe(0);
+  expect((await camp()).buildings['human.tool_factory']).toBe(1);
+  await page.reload();
+  expect((await camp()).produced.parts).toBe(4);
+});

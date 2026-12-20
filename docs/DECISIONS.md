@@ -213,3 +213,7 @@ The owner requested documentation of all findings, recommendations and UI work, 
 ## R2 — Settlement UI overhaul
 
 Owner requested R2 following the [review](CIVILISATION_REVIEW.md) with compact, usable late play. [Implementation choices](R2_SETTLEMENT_UI.md) include panel thresholds and milestone labels. Preserve direct player control, existing saves and active-only time. No later-era implementation or deployment is inferred. D21 applies.
+
+## R3 — Manufacturing and industry
+
+The owner requested implementation of the [manufacturing plan](CIVILISATION_REVIEW.md), meaningful material uses, playability and current handoff files. [R3](R3_MANUFACTURING.md) records implementation choices, including the ore abstraction, shared setup and paid jobs. No change to deployment, no trade authorisation or new dependencies. D21 applies.

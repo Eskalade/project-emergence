@@ -1,0 +1,173 @@
+import { it, expect } from 'vitest';
+import { initialEconomyState } from './economy';
+import {
+  newCampaign,
+  enterHuman,
+  validHumanCamp,
+  type HumanCamp,
+} from './campaign';
+import { advanceChapter, campaignPurchase } from './origins';
+import { structures } from '../content/structures';
+import {
+  discoveries,
+  type CampBuildingId,
+  type DiscoveryId,
+  type CampJob,
+} from '../content/settlement';
+import {
+  advanceCamp,
+  assignWorker,
+  buildCamp,
+  discoverCamp,
+  startFiring,
+  startCharcoal,
+  startLime,
+  mixConcrete,
+  startManufacturing,
+  freeWorkers,
+  campSupply,
+} from './settlement';
+import type { Product } from '../content/manufacturing';
+
+it('reaches both manufacturing payoffs and powered Computing from the first cell without seeded resources', () => {
+  const campaign = newCampaign();
+  let state = structuredClone(initialEconomyState);
+  for (const [id, ms] of [
+    ['membrane', 0],
+    ['ribosome', 6500],
+    ['colony', 65000],
+  ] as const) {
+    state = advanceChapter(state, campaign, ms);
+    const purchase = campaignPurchase(
+      state,
+      campaign,
+      structures.find((s) => s.id === id)!,
+    );
+    expect(purchase.success).toBe(true);
+    state = purchase.newState;
+  }
+  let c = enterHuman(campaign, state).human!;
+  const act = (name: string, attempt: (c: HumanCamp) => HumanCamp) => {
+    for (let i = 0; i < 240; i++) {
+      const next = attempt(c);
+      if (next !== c) {
+        c = next;
+        expect(validHumanCamp(c)).toBe(true);
+        return;
+      }
+      c = advanceCamp(c, 1000);
+    }
+    throw Error(
+      'Stalled at ' +
+        name +
+        JSON.stringify([
+          c.resources,
+          c.workers,
+          c.buildings,
+          c.simulationSeconds,
+          c.manufacturing,
+        ]),
+    );
+  };
+  const build = (id: CampBuildingId) => act(id, (c) => buildCamp(c, id).camp);
+  const staff = (job: CampJob, delta = 1) =>
+    act(job, (c) => assignWorker(c, job, delta));
+  const learn = (id: DiscoveryId) => {
+    if (c.discoveries[id]) return;
+    for (const req of discoveries.find((d) => d.id === id)!.requires ?? [])
+      learn(req);
+    act(id, (c) => discoverCamp(c, id).camp);
+  };
+  const make = (product: Product, powered = false) => {
+    act(product, (c) => startManufacturing(c, product, 1, powered));
+    for (let i = 0; c.manufacturing && i < 30; i++) c = advanceCamp(c, 1000);
+    expect(c.manufacturing).toBeUndefined();
+  };
+  staff('woodcutting', 3);
+  build('human.shelter');
+  build('human.wood_camp');
+  build('human.hearth');
+  staff('woodcutting', -1);
+  staff('observing');
+  learn('human.stoneworking');
+  build('human.stone_camp');
+  staff('stoneworking', 2);
+  learn('human.toolmaking');
+  build('human.workshop');
+  staff('woodcutting', -1);
+  staff('studying');
+  learn('human.cultivation');
+  build('human.farm');
+  staff('foraging', -1);
+  staff('farming');
+  learn('human.cooperation');
+  build('human.meeting_hall');
+  expect(c.settlementProgress?.villageEstablished).toBe(true);
+  const village = c.simulationSeconds;
+  learn('human.seed_selection');
+  learn('human.apprenticeship');
+  build('human.shelter');
+  build('human.hearth');
+  staff('observing');
+  learn('human.timber_joinery');
+  learn('human.brick_firing');
+  build('human.kiln');
+  act('first firing', (c) => startFiring(c, 1));
+  learn('human.written_records');
+  learn('human.insulated_kilns');
+  staff('farming');
+  build('human.workshop');
+  staff('studying');
+  learn('human.ore_dressing');
+  build('human.metal_works');
+  build('human.char_kiln');
+  act('charcoal', (c) => startCharcoal(c, 5));
+  learn('human.sawmilling');
+  learn('human.steelmaking');
+  expect(freeWorkers(c)).toBeGreaterThan(0);
+  make('iron');
+  build('human.sawmill');
+  build('human.steelworks');
+  make('lumber');
+  build('human.row_houses');
+  make('iron');
+  make('steel');
+  learn('human.machine_tools');
+  make('lumber');
+  build('human.machine_shop');
+  make('parts');
+  const firstParts = c.simulationSeconds;
+  learn('human.precision_gauges');
+  const gauges = c.simulationSeconds;
+  learn('human.steam_engine');
+  build('human.steam_engine');
+  make('lumber', true);
+  build('human.tool_factory');
+  make('iron');
+  make('steel');
+  make('lumber', true);
+  make('parts', true);
+  build('human.instrument_works');
+  staff('studying');
+  const works = c.simulationSeconds;
+  build('human.kiln');
+  act('bricks', (c) => startFiring(c, 5));
+  learn('human.lime_burning');
+  learn('human.power_plant');
+  build('human.lime_kiln');
+  build('human.cement_kiln');
+  build('human.concrete_mixer');
+  act('lime', (c) => startLime(c, 5));
+  act('bricks', (c) => startFiring(c, 5));
+  build('human.power_plant');
+  learn('human.transistor');
+  act('concrete', mixConcrete);
+  act('concrete', mixConcrete);
+  act('bricks', (c) => startFiring(c, 5));
+  build('human.semiconductor_fab');
+  c = advanceCamp(c, 2000);
+  expect(campSupply(c).computingPower).toBeGreaterThan(0);
+  expect(c.produced.parts).toBe(8);
+  expect(c.simulationSeconds + 71.5).toBeLessThan(3600);
+  console.log({ village, firstParts, gauges, works, fab: c.simulationSeconds });
+});

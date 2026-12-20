@@ -1,0 +1,206 @@
+import { useState, type ReactNode } from 'react';
+import type { HumanCamp } from '../engine/campaign';
+import {
+  products,
+  recipes,
+  orderTerms,
+  type Product,
+  type ManufacturingOrder,
+} from '../content/manufacturing';
+import type { CampBuildingId, CampResource } from '../content/settlement';
+import {
+  campStock,
+  manufacturingCrew,
+  manufacturingPreview,
+  startManufacturing,
+} from '../engine/settlement';
+
+export const materialName = (id: string) =>
+  id === 'mechanicalPower'
+    ? 'Mechanical Power'
+    : id === 'parts'
+      ? 'Machine Parts'
+      : id.charAt(0).toUpperCase() + id.slice(1);
+export const isProduct = (key: CampResource): key is Product =>
+  products.some((id) => id === key);
+
+export function ManufacturingPanel({
+  camp,
+  update,
+  setup,
+  fulfillment,
+  onResearch,
+}: {
+  camp: HumanCamp;
+  update: (change: (camp: HumanCamp) => HumanCamp) => void;
+  setup: (id: CampBuildingId) => ReactNode;
+  fulfillment: number;
+  onResearch: () => void;
+}) {
+  const [chosen, setChosen] = useState<Product>('iron');
+  const [batches, setBatches] = useState<ManufacturingOrder['batches']>(1);
+  const available = products.filter(
+    (id) => camp.discoveries[recipes[id].discovery],
+  );
+  const job = camp.manufacturing;
+  const product =
+    job?.product ?? (available.includes(chosen) ? chosen : available[0]);
+  if (!product) return null;
+  const recipe = recipes[product];
+  const plain = manufacturingPreview(camp, product, batches, false);
+  const powered = manufacturingPreview(camp, product, batches, true);
+  const paid = job && orderTerms(product, job.batches, job.powered);
+  const hands = manufacturingCrew(camp);
+  const eta = (work: number, crew: number) =>
+    crew && fulfillment
+      ? ' · ' + Math.ceil(work / (crew * fulfillment)) + 's'
+      : '';
+  const showPower =
+    recipe.power > 0 &&
+    (camp.discoveries['human.steam_engine'] ||
+      campStock(camp, 'mechanicalPower') > 0);
+  return (
+    <section aria-label="Manufacturing" className="manufacturing">
+      <h3 tabIndex={-1} id="job-Manufacturing">
+        Manufacturing
+      </h3>
+      {job && paid ? (
+        <>
+          <p>
+            <strong>
+              {paid.output} {recipe.name}
+            </strong>{' '}
+            ·{' '}
+            {job.workLeft === 0
+              ? 'Ready · make room in storage'
+              : !hands
+                ? 'Paused · free a worker'
+                : !fulfillment
+                  ? 'Paused · restore food'
+                  : hands + ' tending' + eta(job.workLeft, hands)}
+          </p>
+          <p className="hint">
+            Paid{' '}
+            {paid.cost
+              .map(([key, n]) => n + ' ' + materialName(key))
+              .join(' · ')}
+          </p>
+        </>
+      ) : (
+        <>
+          <div className="firing-actions">
+            {available.map((id) => (
+              <button
+                key={id}
+                aria-pressed={id === product}
+                onClick={() => setChosen(id)}
+              >
+                {recipes[id].name}
+              </button>
+            ))}
+          </div>
+          {!camp.buildings[recipe.facility] ? (
+            setup(recipe.facility)
+          ) : (
+            <>
+              <div className="firing-actions">
+                <label>
+                  Batch{' '}
+                  <select
+                    aria-label="Manufacturing batch"
+                    value={batches}
+                    onChange={(e) =>
+                      setBatches(
+                        Number(e.target.value) as ManufacturingOrder['batches'],
+                      )
+                    }
+                  >
+                    {[1, 5, 25].map((n) => (
+                      <option key={n} value={n}>
+                        {n}×
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {plain.cost.map(([key, n]) => (
+                  <span
+                    key={key}
+                    className={
+                      campStock(camp, key) < n ? 'cannot' : 'cost-ready'
+                    }
+                  >
+                    {n} {materialName(key)}{' '}
+                    <small>({Math.floor(campStock(camp, key))} held)</small>
+                  </span>
+                ))}
+                <strong>
+                  → {plain.output} {recipe.name}
+                </strong>
+              </div>
+              <div className="firing-actions">
+                <button
+                  disabled={!!plain.reason}
+                  onClick={() =>
+                    update((c) =>
+                      startManufacturing(c, product, batches, false),
+                    )
+                  }
+                >
+                  Make {plain.output} {recipe.name}
+                  {eta(plain.work, plain.crew)}
+                </button>
+                {showPower && (
+                  <button
+                    disabled={!!powered.reason}
+                    onClick={() =>
+                      update((c) =>
+                        startManufacturing(c, product, batches, true),
+                      )
+                    }
+                  >
+                    Use {powered.power} Mechanical Power
+                    {eta(powered.work, powered.crew)}
+                  </button>
+                )}
+              </div>
+              <p className="hint">
+                {plain.reason ||
+                  plain.crew +
+                    ' spare ' +
+                    (plain.crew === 1 ? 'worker' : 'workers')}
+                {showPower && !plain.reason && powered.reason
+                  ? ' · ' + powered.reason
+                  : ''}
+              </p>
+            </>
+          )}
+        </>
+      )}
+      {!job && batches > 1 && !!camp.buildings[recipe.facility] && (
+        <p className="hint">
+          Shared setup ·{' '}
+          {Math.round(100 * (1 - plain.work / (recipe.work * batches)))}% less
+          work{showPower ? ' and power' : ''}
+        </p>
+      )}
+      {product === 'parts' && !camp.discoveries['human.precision_gauges'] ? (
+        (camp.produced.parts ?? 0) >= 4 ? (
+          <button className="facility-link" onClick={onResearch}>
+            Research Precision Gauges →
+          </button>
+        ) : (
+          <p className="hint">Finish a batch to reveal Precision Gauges.</p>
+        )
+      ) : (
+        <p className="hint">{recipe.use}</p>
+      )}
+      {camp.discoveries['human.precision_gauges'] &&
+        campStock(camp, 'parts') >= 4 && (
+          <div className="firing-actions">
+            {setup('human.tool_factory')}
+            {setup('human.instrument_works')}
+          </div>
+        )}
+    </section>
+  );
+}

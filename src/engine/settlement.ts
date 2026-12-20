@@ -1,3 +1,10 @@
+import {
+  recipes,
+  orderTerms,
+  products,
+  type Product,
+  type ManufacturingOrder,
+} from '../content/manufacturing';
 import { advanceCampEvents } from './campEvents';
 import {
   CAMP,
@@ -195,9 +202,11 @@ const buildingHousing = (camp: HumanCamp, id: CampBuildingId) =>
       ? brickHousePlaces(camp)
       : id === 'human.rubble_house'
         ? rubbleHousePlaces(camp)
-        : id === 'human.woven_cabin'
-          ? 6
-          : 0;
+        : id === 'human.row_houses'
+          ? 8
+          : id === 'human.woven_cabin'
+            ? 6
+            : 0;
 export const campStock = (camp: HumanCamp, id: CampResource) =>
   camp.resources[id] ?? 0;
 export function campHousing(camp: HumanCamp) {
@@ -206,6 +215,7 @@ export function campHousing(camp: HumanCamp) {
     Math.min(
       safe,
       CAMP.baseHousing +
+        8 * (camp.buildings['human.row_houses'] ?? 0) +
         shelterPlaces(camp) * (camp.buildings['human.shelter'] ?? 0) +
         brickHousePlaces(camp) * (camp.buildings['human.brick_house'] ?? 0) +
         rubbleHousePlaces(camp) * (camp.buildings['human.rubble_house'] ?? 0) +
@@ -237,7 +247,8 @@ export function workerSlots(camp: HumanCamp, job: string): number {
       return Math.min(
         safe,
         (camp.buildings['human.workshop'] ?? 0) +
-          2 * (camp.buildings['human.library'] ?? 0),
+          2 * (camp.buildings['human.library'] ?? 0) +
+          (camp.buildings['human.instrument_works'] ?? 0),
       );
     case 'stoneworking':
       return Math.min(
@@ -290,6 +301,11 @@ export function campBuildingCost(camp: HumanCamp, id: CampBuildingId) {
     bricks: price(definition.bricks ?? 0),
     fibre: price(definition.fibre ?? 0),
     concrete: price(definition.concrete ?? 0),
+    ...(Object.fromEntries(
+      products
+        .filter((id) => definition[id])
+        .map((id) => [id, price(definition[id]!)]),
+    ) as Partial<Record<Product, number>>),
   };
 }
 export function campBuildingAvailable(camp: HumanCamp, id: CampBuildingId) {
@@ -307,12 +323,10 @@ export function canBuildCamp(camp: HumanCamp, id: CampBuildingId) {
   return (
     (definition.maxCount === undefined || count < definition.maxCount) &&
     Number.isSafeInteger(count + 1) &&
-    Object.values(cost).every(Number.isSafeInteger) &&
-    camp.resources.wood >= cost.wood &&
-    camp.resources.stone >= cost.stone &&
-    campStock(camp, 'bricks') >= cost.bricks &&
-    campStock(camp, 'fibre') >= cost.fibre &&
-    campStock(camp, 'concrete') >= cost.concrete &&
+    Object.entries(cost).every(
+      ([key, n]) =>
+        Number.isSafeInteger(n) && campStock(camp, key as CampResource) >= n,
+    ) &&
     Number.isSafeInteger(campHousing(camp) + buildingHousing(camp, id))
   );
 }
@@ -328,6 +342,15 @@ function activity(
       { message, kind, time: camp.simulationSeconds },
     ].slice(-60),
   };
+}
+function payMaterials(
+  camp: HumanCamp,
+  cost: ReadonlyArray<readonly [CampResource, number]>,
+) {
+  const resources = { ...camp.resources };
+  for (const [key, n] of cost)
+    if (n > 0) resources[key] = campStock(camp, key) - n;
+  return resources;
 }
 export function buildCamp(
   camp: HumanCamp,
@@ -347,20 +370,10 @@ export function buildCamp(
       // capacity is already folded into campHousing, so store that rather than
       // adding the marginal on top of the existing floor.
       housing: Math.min(safe, campHousing(withBuilding)),
-      resources: {
-        ...camp.resources,
-        wood: camp.resources.wood - cost.wood,
-        stone: camp.resources.stone - cost.stone,
-        ...(cost.bricks > 0
-          ? { bricks: campStock(camp, 'bricks') - cost.bricks }
-          : {}),
-        ...(cost.fibre > 0
-          ? { fibre: campStock(camp, 'fibre') - cost.fibre }
-          : {}),
-        ...(cost.concrete > 0
-          ? { concrete: campStock(camp, 'concrete') - cost.concrete }
-          : {}),
-      },
+      resources: payMaterials(
+        camp,
+        Object.entries(cost) as [CampResource, number][],
+      ),
     },
     `Built ${definition.name}.`,
     'construction',
@@ -369,11 +382,13 @@ export function buildCamp(
 }
 // Potential per staffed worker; food fulfillment is applied once in campSupply.
 export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
+  const tools = 1 + 0.15 * (camp.buildings['human.tool_factory'] ?? 0);
   return {
     foraging:
       CAMP.foragingPerWorker * (has(camp, 'human.flint_flaking') ? 2 : 1),
     farming:
       CAMP.farmingPerWorker *
+      tools *
       (has(camp, 'human.seed_selection') ? 2 : 1) *
       (has(camp, 'human.irrigation') && staffed(camp, 'stoneworking') > 0
         ? 1.5
@@ -393,6 +408,7 @@ export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
       ((camp.buildings['human.wood_camp'] ?? 0) > 0
         ? CAMP.improvedWoodPerWorker
         : CAMP.woodPerWorker) *
+      tools *
       (1 + Math.max(0, (camp.buildings['human.wood_camp'] ?? 0) - 1) * 0.1) *
       (has(camp, 'human.cordage') ? 1.25 : 1) *
       // A recently coppiced stand regrows; its cut shoots yield less wood until
@@ -402,6 +418,7 @@ export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
       (has(camp, 'human.crucible_steel') ? 1.25 : 1),
     stoneworking:
       CAMP.stonePerWorker *
+      tools *
       (has(camp, 'human.hafted_tools') ? 2 : 1) *
       (has(camp, 'human.copper_smelting') ? 1.1 : 1) *
       (has(camp, 'human.bronze_working') ? 1.5 : 1) *
@@ -415,6 +432,7 @@ export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
       (has(camp, 'human.proto_writing') ? 1.25 : 1),
     studying:
       CAMP.studyingPerWorker *
+      (1 + 0.25 * (camp.buildings['human.instrument_works'] ?? 0)) *
       (has(camp, 'human.controlled_firing') ? 1.25 : 1) *
       (has(camp, 'human.written_records') ? 1.5 : 1) *
       (has(camp, 'human.alphabet') ? 1.25 : 1) *
@@ -526,6 +544,10 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
     mechanicalPower: Math.min(safe, STEAM_POWER_CONFIG.stockCap),
     electricalPower: Math.min(safe, ELECTRICITY_POWER_CONFIG.stockCap),
     computingPower: Math.min(safe, COMPUTING_POWER_CONFIG.stockCap),
+    iron: Math.min(safe, 40 * containers),
+    steel: Math.min(safe, 40 * containers),
+    lumber: Math.min(safe, 40 * containers),
+    parts: Math.min(safe, 40 * containers),
     bricks: Math.min(safe, 40 * containers),
     charcoal: Math.min(safe, 40 * containers),
     lime: Math.min(safe, 40 * containers),
@@ -592,6 +614,7 @@ function eligibleDiscovery(camp: HumanCamp, id: DiscoveryId) {
   const definition = discoveries.find((d) => d.id === id);
   if (definition?.requires)
     return (
+      (id !== 'human.precision_gauges' || (camp.produced.parts ?? 0) >= 4) &&
       (id !== 'human.masonry' || (camp.produced.bricks ?? 0) >= 4) &&
       (!definition.village ||
         camp.settlementProgress?.villageEstablished === true) &&
@@ -854,6 +877,8 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
     next = advanceWoodland(previous, next);
     next = advanceCharcoal(previous, next);
     next = advanceLime(previous, next);
+    if (previous.manufacturing)
+      next = advanceManufacturing(previous, next, previous.manufacturing);
     next = advanceCampEvents(next, campCapacity(next));
   }
   return { ...next, remainderMs: total % CAMP.stepMs };
@@ -863,6 +888,10 @@ export function campRates(camp: HumanCamp): Record<CampResource, number> {
   const next = stepCamp(camp),
     dt = CAMP.stepMs / 1000;
   return {
+    iron: 0,
+    steel: 0,
+    lumber: 0,
+    parts: 0,
     bricks: 0, // Fired batches are discrete payouts, never a continuous rate.
     charcoal: 0, // Burned batches are discrete payouts, never a continuous rate.
     lime: 0, // Burned batches are discrete payouts, never a continuous rate.
@@ -1183,14 +1212,25 @@ const preservingTier = (camp: HumanCamp): 0 | 1 | 2 | 3 =>
         : 0;
 // Paid jobs keep their work on withdrawal. Allocate in stable order on every
 // tick (including old saves). New jobs can only start on unused hands.
-function spareCrew(camp: HumanCamp, job: 'preserving' | 'fibre' | 'woodland') {
+function spareCrew(
+  camp: HumanCamp,
+  job: 'preserving' | 'fibre' | 'woodland' | 'manufacturing',
+) {
   const slots = {
     preserving: preservingSlots(camp),
     fibre: fibreShedCount(camp),
     woodland: woodCampCount(camp),
+    manufacturing: camp.manufacturing
+      ? (camp.buildings[recipes[camp.manufacturing.product].facility] ?? 0)
+      : safe,
   };
   let left = Math.max(0, freeWorkers(camp));
-  for (const id of ['preserving', 'fibre', 'woodland'] as const) {
+  for (const id of [
+    'preserving',
+    'fibre',
+    'woodland',
+    'manufacturing',
+  ] as const) {
     if ((camp[id]?.workLeft ?? 0) <= 0) continue;
     const tending = Math.min(left, slots[id]);
     if (job === id) return tending;
@@ -1533,5 +1573,105 @@ export function mixConcrete(camp: HumanCamp): HumanCamp {
     },
     `Mixed ${recipe.output} Concrete.`,
     'construction',
+  );
+}
+
+export const manufacturingCrew = (camp: HumanCamp) =>
+  spareCrew(camp, 'manufacturing');
+export function manufacturingPreview(
+  camp: HumanCamp,
+  product: Product,
+  batches: ManufacturingOrder['batches'],
+  powered: boolean,
+) {
+  const recipe = recipes[product],
+    terms = orderTerms(product, batches, powered);
+  const slots = camp.buildings[recipe.facility] ?? 0;
+  const crew = Math.min(slots, manufacturingCrew(camp));
+  const caps = campCapacity(camp);
+  const missing = terms.cost.find(([id, n]) => campStock(camp, id) < n);
+  const reason = camp.manufacturing
+    ? 'Finish the current order.'
+    : !has(camp, recipe.discovery)
+      ? 'Research the technique first.'
+      : !slots
+        ? 'Build the facility.'
+        : ![1, 5, 25].includes(batches) || (powered && !recipe.power)
+          ? 'Unavailable batch.'
+          : !crew
+            ? 'Free a worker or finish another job.'
+            : !campSupply(camp).fulfillment
+              ? 'Restore food production.'
+              : terms.output > caps[product] - campStock(camp, product) ||
+                  terms.cost.some(
+                    ([id, n]) => n > caps[id] && n > campStock(camp, id),
+                  )
+                ? 'Choose a smaller batch or expand storage.'
+                : missing
+                  ? 'More ' +
+                    (missing[0] === 'mechanicalPower'
+                      ? 'Mechanical Power'
+                      : missing[0]) +
+                    ' needed.'
+                  : '';
+  return { ...terms, crew, reason };
+}
+export function startManufacturing(
+  camp: HumanCamp,
+  product: Product,
+  batches: ManufacturingOrder['batches'],
+  powered: boolean,
+) {
+  const preview = manufacturingPreview(camp, product, batches, powered);
+  if (preview.reason) return camp;
+  return activity(
+    {
+      ...camp,
+      resources: payMaterials(camp, preview.cost),
+      manufacturing: {
+        version: 1,
+        product,
+        batches,
+        powered,
+        workLeft: preview.work,
+      },
+    },
+    `Started ${preview.output} ${recipes[product].name}.`,
+    'construction',
+  );
+}
+function advanceManufacturing(
+  previous: HumanCamp,
+  next: HumanCamp,
+  order: ManufacturingOrder,
+) {
+  const { product, batches, powered } = order;
+  const left = Math.max(
+    0,
+    order.workLeft -
+      (manufacturingCrew(previous) *
+        campSupply(previous).fulfillment *
+        CAMP.stepMs) /
+        1000,
+  );
+  const output = orderTerms(product, batches, powered).output;
+  const stock = campStock(next, product);
+  if (left > 1e-9 || stock + output > campCapacity(next)[product])
+    return {
+      ...next,
+      manufacturing: { ...order, workLeft: left < 1e-9 ? 0 : left },
+    };
+  const done = {
+    ...next,
+    resources: { ...next.resources, [product]: stock + output },
+  };
+  delete done.manufacturing;
+  if (product === 'parts')
+    done.produced = {
+      ...done.produced,
+      parts: Math.min(safe, (done.produced.parts ?? 0) + output),
+    };
+  return refreshCampProgress(
+    activity(done, `Made ${output} ${recipes[product].name}.`, 'construction'),
   );
 }

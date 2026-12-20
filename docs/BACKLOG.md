@@ -1,5 +1,9 @@
 # Backlog
 
+R3 adds [working manufacturing chains and a fresh campaign regression](R3_MANUFACTURING.md). Playtest which investment people choose first, how often a paid order blocks another and whether Charcoal feels scarce. R4 transport and exchange is proposed next. Keep later proposals separate from approval.
+
+## R2 context
+
 R2 implemented locally. Next proposed package is R3 manufacturing. Prioritise reachable downstream uses and a legal fresh-to-Fab playthrough before adding more stocks. See [R2](R2_SETTLEMENT_UI.md) and [roadmap](CIVILISATION_REVIEW.md).
 
 ## R1 context

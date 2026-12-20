@@ -1,3 +1,10 @@
+import {
+  ManufacturingPanel,
+  materialName,
+  isProduct,
+} from './ManufacturingPanel';
+import { products, recipes } from '../content/manufacturing';
+import { manufacturingCrew } from '../engine/settlement';
 import { districts, stockGroups, type View } from './settlementLayout';
 import { SettlementTabs } from './SettlementTabs';
 import { FloatingInspector } from './FloatingInspector';
@@ -77,13 +84,17 @@ export function SettlementView({
   const [compactLog, setCompactLog] = useState(false);
   const [folded, setFolded] = useState<string[]>(() =>
     matchMedia('(max-width: 700px)').matches
-      ? ['Materials', 'Energy', 'Reserves']
+      ? ['Materials', 'Energy', 'Reserves', 'Manufactured']
       : [],
   );
   useEffect(() => {
     const narrow = matchMedia('(max-width: 700px)');
     const resize = () =>
-      setFolded(narrow.matches ? ['Materials', 'Energy', 'Reserves'] : []);
+      setFolded(
+        narrow.matches
+          ? ['Materials', 'Energy', 'Reserves', 'Manufactured']
+          : [],
+      );
     narrow.addEventListener('change', resize);
     return () => narrow.removeEventListener('change', resize);
   }, []);
@@ -147,6 +158,16 @@ export function SettlementView({
   const fabs = camp.buildings['human.semiconductor_fab'] ?? 0,
     fabFueled = fabs > 0 && (camp.resources.electricalPower ?? 0) > 0;
   const resourceStatus = (id: CampResource) => {
+    if (isProduct(id)) {
+      if (campStock(camp, id) >= caps[id]) return 'Full';
+      const job = camp.manufacturing;
+      if (job?.product !== id) return 'Made in Industry';
+      return !job.workLeft
+        ? 'Ready'
+        : manufacturingCrew(camp) && supply.fulfillment
+          ? 'Making'
+          : 'Paused';
+    }
     if (id === 'preserved') {
       if (campStock(camp, 'preserved') >= caps.preserved) return 'Full';
       if (!camp.preserving) return '';
@@ -186,13 +207,15 @@ export function SettlementView({
     return undefined;
   };
   const resourceLabel = (id: CampResource) =>
-    id === 'mechanicalPower'
-      ? 'Mechanical Power'
-      : id === 'electricalPower'
-        ? 'Electrical Power'
-        : id === 'computingPower'
-          ? 'Computing Power'
-          : id[0]!.toUpperCase() + id.slice(1);
+    isProduct(id)
+      ? materialName(id)
+      : id === 'mechanicalPower'
+        ? 'Mechanical Power'
+        : id === 'electricalPower'
+          ? 'Electrical Power'
+          : id === 'computingPower'
+            ? 'Computing Power'
+            : id[0]!.toUpperCase() + id.slice(1);
   const pendingEvent = campEvents.find(
     (e) => e.id === camp.worldEvents?.pending?.id,
   );
@@ -263,6 +286,16 @@ export function SettlementView({
     campStock(camp, 'computingPower') > 0
   )
     visibleResources.push('computingPower');
+  const manufacturingVisible =
+    !!camp.manufacturing ||
+    products.some((id) => camp.discoveries[recipes[id].discovery]);
+  for (const id of products)
+    if (
+      camp.discoveries[recipes[id].discovery] ||
+      campStock(camp, id) > 0 ||
+      camp.manufacturing?.product === id
+    )
+      visibleResources.push(id);
   const built = campBuildings.filter(
     (b) =>
       b.maxCount !== undefined && (camp.buildings[b.id] ?? 0) >= b.maxCount,
@@ -517,6 +550,7 @@ export function SettlementView({
   }));
   const village = !!camp.settlementProgress?.villageEstablished;
   const jobs = [
+    ['Manufacturing', camp.manufacturing, manufacturingCrew(camp)],
     ['Bricks', camp.firing, kilnCrew(camp)],
     ['Charcoal', camp.charcoal, charKilnCrew(camp)],
     ['Lime', camp.lime, lime.crew],
@@ -526,6 +560,7 @@ export function SettlementView({
   ] as const;
   const activeJobs = jobs.filter(([, job]) => job);
   const industrial =
+    manufacturingVisible ||
     activeJobs.length > 0 ||
     steamEngines + powerPlants + fabs > 0 ||
     [
@@ -575,7 +610,10 @@ export function SettlementView({
         }
       : {};
   const readyResearch = research.filter((t) => canDiscover(camp, t.id));
-  const nextTech = readyResearch[0] ?? research[0];
+  const nextTech =
+    readyResearch.find((t) => t.id === 'human.precision_gauges') ??
+    readyResearch[0] ??
+    research[0];
   const history = (camp.history ?? []).filter(
     (event) => !compactLog || event.kind !== 'construction',
   );
@@ -694,37 +732,39 @@ export function SettlementView({
                         {campStock(camp, id) >= caps[id] ? ' · Full' : ''}
                       </p>
                       <p>
-                        {id === 'food'
-                          ? [
-                              `Food work +${n(supply.food)}/s`,
-                              `demand −${n(supply.demand)}/s`,
-                              supply.buildingUpkeep > 0
-                                ? `upkeep −${n(supply.buildingUpkeep)}/s`
-                                : null,
-                              supply.foodNet >= 0
-                                ? `net +${n(supply.foodNet)}/s`
-                                : `net −${n(-supply.foodNet)}/s`,
-                              supply.foodNet < 0
-                                ? `starvation in ~${Math.round(supply.runway)}s`
-                                : null,
-                            ]
-                              .filter(Boolean)
-                              .join(' · ')
-                          : id === 'bricks'
-                            ? 'Fuel is paid when firing starts.'
-                            : id === 'preserved'
-                              ? 'Fresh shortfalls are bridged from the reserve up to capacity.'
-                              : id === 'fibre'
-                                ? 'Fibre Sheds spin Wood into Fibre on spare hands.'
-                                : id === 'charcoal'
-                                  ? 'Char Kilns burn Wood into Charcoal as a firing ingredient.'
-                                  : id === 'lime'
-                                    ? 'Lime Kilns burn Stone into Lime for plaster and lime-concrete.'
-                                    : id === 'concrete'
-                                      ? 'Mix Lime, Stone and Wood at a Cement Kiln and Concrete Mixer.'
-                                      : `Production +${n(supply[id])}/s · ${Math.round(
-                                          supply.fulfillment * 100,
-                                        )}% fed`}
+                        {isProduct(id)
+                          ? recipes[id].use
+                          : id === 'food'
+                            ? [
+                                `Food work +${n(supply.food)}/s`,
+                                `demand −${n(supply.demand)}/s`,
+                                supply.buildingUpkeep > 0
+                                  ? `upkeep −${n(supply.buildingUpkeep)}/s`
+                                  : null,
+                                supply.foodNet >= 0
+                                  ? `net +${n(supply.foodNet)}/s`
+                                  : `net −${n(-supply.foodNet)}/s`,
+                                supply.foodNet < 0
+                                  ? `starvation in ~${Math.round(supply.runway)}s`
+                                  : null,
+                              ]
+                                .filter(Boolean)
+                                .join(' · ')
+                            : id === 'bricks'
+                              ? 'Fuel is paid when firing starts.'
+                              : id === 'preserved'
+                                ? 'Fresh shortfalls are bridged from the reserve up to capacity.'
+                                : id === 'fibre'
+                                  ? 'Fibre Sheds spin Wood into Fibre on spare hands.'
+                                  : id === 'charcoal'
+                                    ? 'Char Kilns burn Wood into Charcoal as a firing ingredient.'
+                                    : id === 'lime'
+                                      ? 'Lime Kilns burn Stone into Lime for plaster and lime-concrete.'
+                                      : id === 'concrete'
+                                        ? 'Mix Lime, Stone and Wood at a Cement Kiln and Concrete Mixer.'
+                                        : `Production +${n(supply[id])}/s · ${Math.round(
+                                            supply.fulfillment * 100,
+                                          )}% fed`}
                       </p>
                     </details>
                   </li>
@@ -780,7 +820,10 @@ export function SettlementView({
                   ([label, job, crew]) =>
                     job && (
                       <button key={label} onClick={() => openJob(label)}>
-                        {label} ·{' '}
+                        {label === 'Manufacturing' && camp.manufacturing
+                          ? materialName(camp.manufacturing.product)
+                          : label}{' '}
+                        ·{' '}
                         {label === 'Wood' && regrowing(camp)
                           ? 'Regrowing'
                           : job.workLeft === 0
@@ -1045,14 +1088,24 @@ export function SettlementView({
           {camp.settlementProgress?.villageEstablished &&
             research.length === 0 && (
               <p className="hint">
-                Current techniques explored. Keep expanding your settlement;
-                later eras are still being built.
+                {d('machine_tools') && !d('precision_gauges')
+                  ? 'Make Machine Parts in Industry to reveal Precision Gauges.'
+                  : 'No new discoveries available. Keep expanding your settlement.'}
               </p>
             )}
         </div>
         {industrial && (
           <div {...panel('Industry')}>
             <div className="industry-grid">
+              {manufacturingVisible && (
+                <ManufacturingPanel
+                  onResearch={() => jump('Research', 'human.precision_gauges')}
+                  camp={camp}
+                  update={update}
+                  setup={setup}
+                  fulfillment={supply.fulfillment}
+                />
+              )}
               {(camp.discoveries['human.brick_firing'] || camp.firing) && (
                 <section aria-label="Brick firing" className="camp-firing">
                   <h3 id="job-Bricks" tabIndex={-1}>
@@ -1721,7 +1774,7 @@ export function SettlementView({
                       }
                       key={id}
                     >
-                      {n(value)} {id}{' '}
+                      {n(value)} {id === 'parts' ? 'Machine Parts' : id}{' '}
                     </span>
                   ))}
               </p>
