@@ -231,7 +231,7 @@ for (const route of ['food-housing', 'wood-knowledge'] as const) {
     await discover('Cooperation');
     await build('Meeting Hall');
     await expect(
-      page.getByRole('heading', { name: 'Your village', exact: true }),
+      page.getByRole('heading', { name: 'Village', exact: true }),
     ).toBeVisible();
     const village = await camp(page);
     expect(village.settlementProgress?.villageEstablished).toBe(true);
@@ -258,7 +258,7 @@ for (const route of ['food-housing', 'wood-knowledge'] as const) {
     expect(exported.campaign.human).toEqual(village);
     await page.reload();
     await expect(
-      page.getByRole('heading', { name: 'Your village', exact: true }),
+      page.getByRole('heading', { name: 'Village', exact: true }),
     ).toBeVisible();
     expect(await camp(page)).toEqual(village);
     await upload(page, exported);

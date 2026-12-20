@@ -1,3 +1,4 @@
+import { settlementStage } from './settlementLayout';
 import { FloatingInspector } from './FloatingInspector';
 import { SettlementView } from './SettlementView';
 import { advanceCamp } from '../engine/settlement';
@@ -780,10 +781,14 @@ function OwnedEconomyView() {
       {saveNotice}
       <header className="economy-header">
         <div>
-          <p className="eyebrow">The beginning</p>
+          <p className="eyebrow">
+            {campaign.activeChapter === 'human'
+              ? 'Civilisation'
+              : 'The beginning'}
+          </p>
           <h2>
             {campaign.activeChapter === 'human'
-              ? 'Human camp'
+              ? settlementStage(campaign.human!)
               : shortOrigins(campaign)
                 ? 'First life'
                 : 'The colony economy'}

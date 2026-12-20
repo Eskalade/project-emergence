@@ -1,3 +1,4 @@
+import { openView } from './settlementTabs';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { format } from 'prettier';
@@ -83,7 +84,7 @@ test('a village researches the full Preservation chain and draws on the reserve 
   );
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { name: 'Your village', exact: true }),
+    page.getByRole('heading', { name: 'Settlement', exact: true }),
   ).toBeVisible();
   expect(await camp(page)).toEqual(human);
   const records: {
@@ -110,6 +111,7 @@ test('a village researches the full Preservation chain and draws on the reserve 
     const d = discoveries.find((d) => d.name === name)!;
     await until((c) => c.resources.knowledge >= d.knowledge);
     const before = await camp(page);
+    await openView(page, 'Research');
     await page
       .locator('.camp-discoveries')
       .getByRole('button', { name: `Discover ${name}`, exact: true })
@@ -125,6 +127,7 @@ test('a village researches the full Preservation chain and draws on the reserve 
   ) {
     const before = await camp(page),
       cost = campBuildingCost(before, id);
+    await openView(page, 'City');
     await page
       .getByRole('button', { name: `Build ${name}`, exact: true })
       .click();
@@ -138,6 +141,7 @@ test('a village researches the full Preservation chain and draws on the reserve 
   }
   // spend spare hands so a paid batch has no crew and cannot progress
   async function exhaustFreeHands() {
+    await openView(page, 'People');
     for (let i = 0; i < 40; i++) {
       const assigned = Object.values((await camp(page)).workers).reduce(
         (a, b) => a + b,
@@ -156,6 +160,7 @@ test('a village researches the full Preservation chain and draws on the reserve 
     }
   }
   async function releaseHands() {
+    await openView(page, 'People');
     for (let i = 0; i < 40; i++) {
       const assigned = Object.values((await camp(page)).workers).reduce(
         (a, b) => a + b,
@@ -176,6 +181,7 @@ test('a village researches the full Preservation chain and draws on the reserve 
   await discover('Fermentation');
   // a full cellar batch reserves its output up front and costs two wood per batch
   const before = await camp(page);
+  await openView(page, 'Industry');
   await page
     .getByRole('button', { name: 'Preserve 100 Food', exact: true })
     .click();
@@ -190,6 +196,7 @@ test('a village researches the full Preservation chain and draws on the reserve 
   const paused = await camp(page);
   await page.clock.runFor(30_000);
   expect((await camp(page)).preserving).toEqual(paused.preserving);
+  await openView(page, 'Industry');
   await expect(
     page.getByRole('region', { name: 'Food preservation' }),
   ).toContainText('Paused');
@@ -209,6 +216,7 @@ test('a village researches the full Preservation chain and draws on the reserve 
   const food0 = (await camp(page)).resources.food;
   const reserve0 = (await camp(page)).resources.preserved ?? 0;
   expect(reserve0).toBeGreaterThan(30);
+  await openView(page, 'People');
   for (let i = 0; i < 20; i++) {
     const c = await camp(page);
     if (c.workers.foraging === 0 && c.workers.farming === 0) break;
@@ -251,6 +259,7 @@ test('a village researches the full Preservation chain and draws on the reserve 
     document.dispatchEvent(new Event('visibilitychange'));
   });
   // a salt cellar is the largest, fuelled reserve and grows with the upgrade
+  await openView(page, 'City');
   await page
     .getByRole('button', { name: 'Inspect Cellar', exact: true })
     .click();
@@ -267,6 +276,7 @@ test('a village researches the full Preservation chain and draws on the reserve 
       ),
     ).toBe(true);
   }
+  await openView(page, 'Industry');
   await page
     .getByRole('region', { name: 'Food preservation' })
     .scrollIntoViewIfNeeded();

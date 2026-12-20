@@ -1,5 +1,9 @@
 # Development guide
 
+R2 presentation lives in SettlementView, SettlementTabs and settlementLayout. See [behaviour and checks](R2_SETTLEMENT_UI.md). New resources and buildings require grouping coverage. Keep panel IDs, focus targets and job links aligned. Use openView in village journeys. Fresh camps remain inline.
+
+## R1 context
+
 R1 uses a manual instant transaction after Portland Cement with a Cement Kiln and Mixer. 4 Lime, 8 Stone and 2 Wood make 16 Concrete. Cement is implicit. No new save fields. Spare workers serve preservation, fibre then woodland. Study workers serve brick, charcoal then lime. Paid jobs pause under contention and resume automatically. Fuel is divided proportionally across shared consumers from opening step stock. See industryAccounting.test.ts and the zero-Concrete journey in computing.spec.ts.
 
 ## Earlier context

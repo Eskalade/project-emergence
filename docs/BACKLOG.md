@@ -1,5 +1,9 @@
 # Backlog
 
+R2 implemented locally. Next proposed package is R3 manufacturing. Prioritise reachable downstream uses and a legal fresh-to-Fab playthrough before adding more stocks. See [R2](R2_SETTLEMENT_UI.md) and [roadmap](CIVILISATION_REVIEW.md).
+
+## R1 context
+
 Current order in the [civilisation roadmap](CIVILISATION_REVIEW.md): R1 economy repairs, then R2 scalable navigation, then R3 manufacturing and R4 trade. Add legal fresh-to-Fab coverage across packages. Review six older open PRs for overlap before considering integration.
 
 ## Earlier context

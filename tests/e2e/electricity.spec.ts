@@ -1,3 +1,4 @@
+import { openView } from './settlementTabs';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { format } from 'prettier';
@@ -39,7 +40,7 @@ async function start(page: Page, human: HumanCamp) {
   );
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { name: 'Your village', exact: true }),
+    page.getByRole('heading', { name: 'Settlement', exact: true }),
   ).toBeVisible();
 }
 function village(): HumanCamp {
@@ -124,14 +125,17 @@ test('the Power Plant multiplies quarrying on Electrical Power, stalls on fuel, 
   await start(page, human);
   expect(await camp(page)).toEqual(human);
   // Research the Industrial node, then build the plant from the list.
+  await openView(page, 'Research');
   await page
     .locator('.camp-discoveries')
     .getByRole('button', { name: 'Discover Power Plant', exact: true })
     .click();
+  await openView(page, 'City');
   await page
     .getByRole('button', { name: 'Build Power Plant', exact: true })
     .click();
   expect((await camp(page)).buildings['human.power_plant']).toBe(1);
+  await openView(page, 'Industry');
   await page
     .getByRole('heading', { name: 'Electricity', exact: true })
     .first()
@@ -150,6 +154,7 @@ test('the Power Plant multiplies quarrying on Electrical Power, stalls on fuel, 
     resources: { ...(await camp(page)).resources, wood: 0 },
   };
   await rehydrate(page, stalled);
+  await openView(page, 'Industry');
   expect(await resRate(page, /Electrical Power/)).toBeCloseTo(0, 1);
   expect(await resRate(page, /^Stone/)).toBeCloseTo(1.19, 2);
   await expect(page.getByText(/Stalled/)).toBeVisible();
@@ -159,6 +164,7 @@ test('the Power Plant multiplies quarrying on Electrical Power, stalls on fuel, 
     resources: { ...(await camp(page)).resources, wood: 400 },
   };
   await rehydrate(page, restored);
+  await openView(page, 'Industry');
   expect(await resRate(page, /Electrical Power/)).toBeCloseTo(1, 1);
   expect(await resRate(page, /^Stone/)).toBeCloseTo(1.31, 2);
   await expect(page.getByText(/Stalled/)).toHaveCount(0);

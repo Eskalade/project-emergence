@@ -1,3 +1,4 @@
+import { openView } from './settlementTabs';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { format } from 'prettier';
@@ -119,7 +120,7 @@ for (const [route, order] of Object.entries(routes)) {
     );
     await page.goto('/');
     await expect(
-      page.getByRole('heading', { name: 'Human camp', exact: true }),
+      page.getByRole('heading', { name: 'Village', exact: true }),
     ).toBeVisible();
     expect(await camp(page)).toEqual(human);
     await expect(page.getByText(/How we learned/)).toHaveCount(0);
@@ -161,6 +162,7 @@ for (const [route, order] of Object.entries(routes)) {
       });
       const before = await camp(page),
         cost = campBuildingCost(before, id);
+      await openView(page, 'City');
       await page
         .getByRole('button', { name: `Build ${name}`, exact: true })
         .click();
@@ -175,6 +177,7 @@ for (const [route, order] of Object.entries(routes)) {
     await build('human.hearth', 'Hearth');
     expect((await camp(page)).buildings['human.hearth']).toBe(4);
     await build('human.workshop', 'Workshop');
+    await openView(page, 'People');
     await page
       .getByRole('button', { name: 'Increase Study', exact: true })
       .click();
@@ -183,6 +186,7 @@ for (const [route, order] of Object.entries(routes)) {
       const tech = discoveries.find((d) => d.id === id)!;
       await waitFor((c) => c.resources.knowledge >= tech.knowledge);
       const before = await camp(page);
+      await openView(page, 'Research');
       await page
         .locator('.camp-discoveries')
         .getByRole('button', { name: `Discover ${tech.name}`, exact: true })
@@ -201,6 +205,7 @@ for (const [route, order] of Object.entries(routes)) {
     const completed = await camp(page);
     expect(Object.keys(completed.discoveryRecord!)).toHaveLength(15);
     expect(completed.discoveryRecord!['human.stoneworking']).toBeUndefined();
+    await openView(page, 'City');
     await page
       .getByRole('button', { name: 'Inspect Hearth', exact: true })
       .click();
@@ -223,6 +228,7 @@ for (const [route, order] of Object.entries(routes)) {
       ).toContainText(effect!);
     }
     await page.keyboard.press('Escape');
+    await openView(page, 'Research');
     await page.getByText('How we learned · 15', { exact: true }).click();
     await expect(
       page.getByRole('group', { name: 'Learning history' }),
@@ -237,9 +243,10 @@ for (const [route, order] of Object.entries(routes)) {
     expect(exported.campaign.human).toEqual(completed);
     await page.reload();
     await expect(
-      page.getByRole('heading', { name: 'Human camp', exact: true }),
+      page.getByRole('heading', { name: 'Village', exact: true }),
     ).toBeVisible();
     expect(await camp(page)).toEqual(completed);
+    await openView(page, 'Research');
     await page
       .locator('.camp-built > summary')
       .filter({ hasText: /^Discovered/ })

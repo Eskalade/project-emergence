@@ -1,3 +1,4 @@
+import { openView } from './settlementTabs';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { format } from 'prettier';
@@ -39,7 +40,7 @@ async function start(page: Page, human: HumanCamp) {
   );
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { name: 'Your village', exact: true }),
+    page.getByRole('heading', { name: 'Settlement', exact: true }),
   ).toBeVisible();
 }
 // The live net Wood rate shown on the resource dashboard; a staffed Wood Camp
@@ -101,6 +102,7 @@ test('a village learns Coppicing, takes a windfall that halves Woodcutting while
     throw new Error(`stalled ${JSON.stringify(await camp(page))}`);
   }
   async function discover(name: string) {
+    await openView(page, 'Research');
     const button = page
       .locator('.camp-discoveries')
       .getByRole('button', { name: `Discover ${name}`, exact: true });
@@ -116,6 +118,7 @@ test('a village learns Coppicing, takes a windfall that halves Woodcutting while
   const before = await woodRate(page);
   expect(before).toBeGreaterThan(0);
   // The windfall is bounded by the (large) store, so it lands in full.
+  await openView(page, 'Industry');
   await page
     .getByRole('button', { name: 'Coppice 20 Wood', exact: true })
     .click();
