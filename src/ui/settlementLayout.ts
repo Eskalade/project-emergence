@@ -1,0 +1,65 @@
+import type { HumanCamp } from '../engine/campaign';
+import type { CampResource, CampBuildingId } from '../content/settlement';
+
+export function settlementStage(camp: HumanCamp) {
+  if (!camp.settlementProgress?.villageEstablished) return 'Human camp';
+  const built = (id: CampBuildingId) => (camp.buildings[id] ?? 0) > 0;
+  if (built('human.semiconductor_fab')) return 'Modern City';
+  if (built('human.steam_engine') || built('human.power_plant'))
+    return 'Industrial City';
+  if (built('human.library') || built('human.metal_works')) return 'City';
+  if (built('human.kiln') || built('human.brick_house')) return 'Town';
+  return 'Village';
+}
+
+export const stockGroups: Record<string, CampResource[]> = {
+  Essentials: ['food', 'wood', 'stone', 'knowledge'],
+  Materials: ['bricks', 'charcoal', 'lime', 'concrete', 'fibre'],
+  Reserves: ['preserved'],
+  Energy: ['mechanicalPower', 'electricalPower', 'computingPower'],
+};
+export const districts: Record<string, CampBuildingId[]> = {
+  Housing: [
+    'human.shelter',
+    'human.brick_house',
+    'human.woven_cabin',
+    'human.rubble_house',
+    'human.rebar_yard',
+  ],
+  'Food & reserves': [
+    'human.farm',
+    'human.granary',
+    'human.drying_rack',
+    'human.smokehouse',
+    'human.cellar',
+  ],
+  'Resources & storage': [
+    'human.wood_camp',
+    'human.stone_camp',
+    'human.storeyard',
+    'human.storehouse',
+    'human.stone_store',
+  ],
+  Knowledge: [
+    'human.hearth',
+    'human.workshop',
+    'human.archive',
+    'human.library',
+    'human.meeting_hall',
+  ],
+  Industry: [
+    'human.kiln',
+    'human.char_kiln',
+    'human.lime_kiln',
+    'human.cement_kiln',
+    'human.concrete_mixer',
+    'human.fibre_shed',
+    'human.metal_works',
+  ],
+  'Power & computing': [
+    'human.steam_engine',
+    'human.power_plant',
+    'human.semiconductor_fab',
+  ],
+};
+export type View = 'City' | 'Research' | 'Industry' | 'People';

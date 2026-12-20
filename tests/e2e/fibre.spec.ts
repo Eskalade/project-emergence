@@ -1,3 +1,4 @@
+import { openView } from './settlementTabs';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { format } from 'prettier';
@@ -82,7 +83,7 @@ test('a village researches the full Fibre chain and spins Wood into Fibre on spa
   );
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { name: 'Your village', exact: true }),
+    page.getByRole('heading', { name: 'Settlement', exact: true }),
   ).toBeVisible();
   expect(await camp(page)).toEqual(human);
   const records: {
@@ -114,6 +115,7 @@ test('a village researches the full Fibre chain and spins Wood into Fibre on spa
     const d = discoveries.find((d) => d.name === name)!;
     await until((c) => c.resources.knowledge >= d.knowledge);
     const before = await camp(page);
+    await openView(page, 'Research');
     await page
       .locator('.camp-discoveries')
       .getByRole('button', { name: `Discover ${name}`, exact: true })
@@ -131,6 +133,7 @@ test('a village researches the full Fibre chain and spins Wood into Fibre on spa
     await closeInspector();
     const before = await camp(page);
     const cost = campBuildingCost(before, 'human.fibre_shed');
+    await openView(page, 'City');
     await page
       .getByRole('button', { name: 'Build Fibre Shed', exact: true })
       .click();
@@ -148,6 +151,7 @@ test('a village researches the full Fibre chain and spins Wood into Fibre on spa
     await closeInspector();
     const before = await camp(page);
     const cost = campBuildingCost(before, 'human.woven_cabin');
+    await openView(page, 'City');
     await page
       .getByRole('button', { name: 'Build Woven Cabin', exact: true })
       .click();
@@ -163,6 +167,7 @@ test('a village researches the full Fibre chain and spins Wood into Fibre on spa
   }
   // spend spare hands so a paid batch has no crew and cannot progress
   async function exhaustFreeHands() {
+    await openView(page, 'People');
     for (let i = 0; i < 40; i++) {
       const assigned = Object.values((await camp(page)).workers).reduce(
         (a, b) => a + b,
@@ -181,6 +186,7 @@ test('a village researches the full Fibre chain and spins Wood into Fibre on spa
     }
   }
   async function releaseHands() {
+    await openView(page, 'People');
     for (let i = 0; i < 40; i++) {
       const assigned = Object.values((await camp(page)).workers).reduce(
         (a, b) => a + b,
@@ -209,6 +215,7 @@ test('a village researches the full Fibre chain and spins Wood into Fibre on spa
   expect(campCapacity(await camp(page)).fibre).toBeCloseTo(60 * 1.5);
   // a full batch pays wood up front and costs no food
   const before = await camp(page);
+  await openView(page, 'Industry');
   await page
     .getByRole('button', { name: 'Prepare 10 Fibre', exact: true })
     .click();
@@ -222,6 +229,7 @@ test('a village researches the full Fibre chain and spins Wood into Fibre on spa
   const paused = await camp(page);
   await page.clock.runFor(30_000);
   expect((await camp(page)).fibre).toEqual(paused.fibre);
+  await openView(page, 'Industry');
   await expect(
     page.getByRole('region', { name: 'Fibre weaving' }),
   ).toContainText('Paused');
@@ -266,6 +274,7 @@ test('a village researches the full Fibre chain and spins Wood into Fibre on spa
       ),
     ).toBe(true);
   }
+  await openView(page, 'Industry');
   await page
     .getByRole('region', { name: 'Fibre weaving' })
     .scrollIntoViewIfNeeded();

@@ -1,3 +1,4 @@
+import { openView } from './settlementTabs';
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { createHumanCamp, newCampaign } from '../../src/engine/campaign';
@@ -49,7 +50,7 @@ async function start(page: Page) {
   );
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { name: 'Your village', exact: true }),
+    page.getByRole('heading', { name: 'Settlement', exact: true }),
   ).toBeVisible();
 }
 async function stock(page: Page) {
@@ -77,10 +78,12 @@ test('costs and current effects sit beside the hovered control without moving a 
   page,
 }) => {
   await start(page);
+  await openView(page, 'Research');
   await page
     .locator('.camp-built > summary')
     .filter({ hasText: /^Discovered/ })
     .click();
+  await openView(page, 'City');
   const button = page.getByRole('button', { name: /^Build Farm(?::|$)/ }),
     panel = page.getByRole('region', { name: 'Building details' });
   await button.scrollIntoViewIfNeeded();
@@ -139,6 +142,7 @@ test('pinned research stays inside the viewport, supports keyboard close and res
   page,
 }) => {
   await start(page);
+  await openView(page, 'Research');
   await page
     .locator('.camp-built > summary')
     .filter({ hasText: /^Discovered/ })

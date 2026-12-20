@@ -1,5 +1,11 @@
 # Current status
 
+R2 implemented on codex/r2-settlement-ui from bbe2a91 (#49). [Settlement UI and verification](R2_SETTLEMENT_UI.md). Progressive tabs, compact stocks and action groups, linked production, stages, search and log controls. No simulation, save schema, dependency or release changes. R1 is merged. Next proposed task is R3 manufacturing and fresh-to-Fab route coverage. No Pages approval.
+
+R2 verification: 278 unit tests and production build passed. Isolated Chromium ran all 68 repository journeys plus three temporary comparison probes, 71/71 in 42.6s. The first run missed the Industry navigation step after reload in the Lime test. The corrected test checks paid work after reopening Industry. Reviewed early phone and late desktop/phone screens. At 320px the first building moved from y=2398 to 575. Native zoom and full first-cell-to-Fab timing remain unmeasured. D21 exact-head CI and merge are tracked in the PR.
+
+## R1 context
+
 Current work on codex/r1-economy from c1964b5 (#48). [Review, UI brief and roadmap](CIVILISATION_REVIEW.md). Main includes 80 discoveries and 30 building definitions through Computing. R1 adds paid Concrete mixing and fixes duplicate worker use and partial fuel. Historical D51 notes below predate the later branches. No schema changes, offline progression, human learner or deployment. Next: R2 navigation and resource grouping plus longer fresh-save testing.
 
 R1 local verification: npm run check passed including 276/276 units and build. Chromium 66/66 passed in 38.8s. Checked the recipe visually at 320px. New industrial checkpoint makes Lime and Concrete, reloads and buys the Fab. A complete fresh campaign remains unmeasured. Two red accounting regressions reproduced before fixing. Corrected a test typing error, formatting and two missing-fixture failures in the isolated browser copy by including docs/evidence. Local roadmap links and git diff checks passed. See PR history for exact-head CI and integration under D21. No release approval.

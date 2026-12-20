@@ -1,3 +1,4 @@
+import { openView } from './settlementTabs';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { format } from 'prettier';
@@ -41,7 +42,7 @@ async function start(page: Page, human: HumanCamp) {
   );
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { name: 'Your village', exact: true }),
+    page.getByRole('heading', { name: 'Settlement', exact: true }),
   ).toBeVisible();
 }
 function computingVillage(): HumanCamp {
@@ -131,14 +132,17 @@ test('the Semiconductor Fab accelerates research on Electrical Power, stalls on 
   await start(page, human);
   expect(await camp(page)).toEqual(human);
   // Debug: dump discovery button accessible names if transistor not found.
+  await openView(page, 'Research');
   await page
     .locator('.camp-discoveries')
     .getByRole('button', { name: 'Discover Transistor', exact: true })
     .click();
+  await openView(page, 'City');
   await page
     .getByRole('button', { name: 'Build Semiconductor Fab', exact: true })
     .click();
   expect((await camp(page)).buildings['human.semiconductor_fab']).toBe(1);
+  await openView(page, 'Industry');
   await page
     .locator('[aria-label="Computing"]')
     .first()
@@ -154,6 +158,7 @@ test('the Semiconductor Fab accelerates research on Electrical Power, stalls on 
     resources: { ...(await camp(page)).resources, wood: 0, electricalPower: 0 },
   };
   await rehydrate(page, stalled);
+  await openView(page, 'Industry');
   expect(await resRate(page, /Computing Power/)).toBeCloseTo(0, 1);
   const stalledKnowledge = await resRate(page, /Knowledge/);
   expect(stalledKnowledge).toBeGreaterThan(0);
@@ -175,6 +180,7 @@ test('the Semiconductor Fab accelerates research on Electrical Power, stalls on 
     },
   };
   await rehydrate(page, restored);
+  await openView(page, 'Industry');
   expect(await resRate(page, /Computing Power/)).toBeCloseTo(1, 1);
   expect(await resRate(page, /Knowledge/)).toBeGreaterThan(stalledKnowledge);
   await expect(
@@ -229,10 +235,13 @@ test('industrial village makes its own Concrete before buying a Fab', async ({
   await start(page, human);
   const click = (name: string) =>
     page.getByRole('button', { name, exact: true }).click();
+  await openView(page, 'Research');
   await click('Discover Transistor');
+  await openView(page, 'City');
   await click('Build Lime Kiln');
   await click('Build Cement Kiln');
   await click('Build Concrete Mixer');
+  await openView(page, 'Industry');
   const mix = page.getByRole('button', { name: 'Mix 16 Concrete' });
   await expect(mix).toBeDisabled();
   for (let i = 0; i < 2; i++) {
@@ -248,4 +257,115 @@ test('industrial village makes its own Concrete before buying a Fab', async ({
   expect(result.buildings['human.semiconductor_fab']).toBe(1);
   expect(result.resources.concrete).toBe(0);
   expect(result.resources.lime).toBe(0);
+});
+
+test('late settlement keeps paid work running across keyboard navigation and narrow layouts', async ({
+  page,
+}) => {
+  const human = computingVillage();
+  human.buildings['human.lime_kiln'] = 1;
+  human.history = [
+    { kind: 'construction', message: 'Built Lime Kiln.', time: 1 },
+    { kind: 'milestone', message: 'Village established.', time: 2 },
+  ];
+  await start(page, human);
+  await expect(
+    page.getByRole('heading', { name: 'Industrial City' }),
+  ).toBeVisible();
+  const tab = (name: string) => page.getByRole('tab', { name, exact: true });
+  await tab('City').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(tab('Research')).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(tab('People')).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('ArrowLeft');
+  await expect(tab('Industry')).toBeFocused();
+  await page.getByRole('button', { name: /Find Fibre Shed/ }).click();
+  await page.clock.runFor(50);
+  await expect(
+    page.getByRole('button', { name: /^Build Fibre Shed/ }),
+  ).toBeFocused();
+  expect((await camp(page)).buildings['human.fibre_shed']).toBeUndefined();
+  await openView(page, 'Industry');
+  await page.getByRole('button', { name: 'Prepare 4 Lime' }).click();
+  await page.keyboard.press('Escape');
+  await openView(page, 'City');
+  await expect(page.getByRole('button', { name: /^Lime ·/ })).toBeVisible();
+  await page.getByRole('button', { name: /^Lime ·/ }).click();
+  await page.clock.runFor(10000);
+  await expect(page.locator('#job-Lime')).toBeFocused();
+  await openView(page, 'City');
+  expect((await camp(page)).lime?.workLeft).toBe(20);
+  await page.getByRole('searchbox', { name: 'Find a building' }).fill('cement');
+  await expect(
+    page.getByRole('button', { name: /^Build Cement Kiln/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: /^Build Shelter/ }),
+  ).toHaveCount(0);
+  await page.getByLabel('Hide construction').check();
+  await expect(page.locator('.event-log')).not.toContainText(
+    'Built Lime Kiln.',
+  );
+  await expect(page.locator('.event-log')).toContainText(
+    'Village established.',
+  );
+  await openView(page, 'Research');
+  await page.getByText(/^Discovered ·/).click();
+  await page
+    .getByRole('searchbox', { name: 'Find a discovery' })
+    .fill('pottery');
+  await expect(
+    page.getByRole('button', { name: 'Inspect Pottery Vessels' }),
+  ).toBeVisible();
+  await page.clock.runFor(20000);
+  expect((await camp(page)).resources.lime).toBe(4);
+  expect((await camp(page)).workers).toEqual(human.workers);
+  await openView(page, 'Industry');
+  await expect(
+    page.getByRole('button', { name: 'Prepare 4 Lime' }),
+  ).toBeVisible();
+  await page.getByLabel('Lime batch', { exact: true }).selectOption('5');
+  await openView(page, 'People');
+  await openView(page, 'Industry');
+  await expect(page.getByLabel('Lime batch', { exact: true })).toHaveValue('5');
+  mkdirSync('output/r2', { recursive: true });
+  for (const width of [1440, 720, 390, 320]) {
+    await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
+    for (const view of ['City', 'Research', 'People', 'Industry'] as const) {
+      await openView(page, view);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      if (width === 1440 || width === 320) {
+        await page.evaluate(() => scrollTo(0, 0));
+        await page.screenshot({ path: 'output/r2/' + view + width + '.png' });
+      }
+    }
+  }
+});
+
+test('phone shortage leads directly to staff without scrolling past the resource list', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  const human = computingVillage();
+  human.resources.wood = 0;
+  await start(page, human);
+  await expect(
+    page.getByRole('button', { name: 'Materials', exact: true }),
+  ).toHaveAttribute('aria-expanded', 'false');
+  await expect(
+    page.getByRole('button', { name: /^Build Shelter/ }),
+  ).toBeInViewport();
+  await page.getByRole('button', { name: 'Out of Wood' }).click();
+  await expect(page.getByRole('tab', { name: 'People' })).toBeFocused();
+  await page.getByRole('button', { name: 'Increase Woodcutters' }).click();
+  await page.clock.runFor(1000);
+  expect((await camp(page)).resources.wood).toBeGreaterThan(0);
+  await expect(page.getByRole('button', { name: 'Out of Wood' })).toHaveCount(
+    0,
+  );
 });

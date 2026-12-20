@@ -1,3 +1,4 @@
+import { openView } from './settlementTabs';
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import {
@@ -26,6 +27,7 @@ async function snapshot(page: Page) {
 const camp = async (page: Page): Promise<HumanCamp> =>
   (await snapshot(page)).campaign.human;
 async function discover(page: Page, name: string) {
+  await openView(page, 'Research');
   const button = page.getByRole('button', {
     name: new RegExp(`^Discover ${name}(?::|$)`),
   });
@@ -41,6 +43,7 @@ async function discover(page: Page, name: string) {
 }
 async function build(page: Page, name: string, id: string) {
   const before = await camp(page);
+  await openView(page, 'City');
   await page
     .getByRole('button', { name: `Build ${name}`, exact: true })
     .click();
@@ -110,11 +113,12 @@ test('the cement ladder is reachable only through the kilns, and it scales concr
   );
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { name: 'Your village', exact: true }),
+    page.getByRole('heading', { name: 'Settlement', exact: true }),
   ).toBeVisible();
 
   // The kiln, not a Knowledge climb: with tons of knowledge and Masonry in
   // place, Portland Cement stays locked until the Insulated Kilns are researched.
+  await openView(page, 'Research');
   await expect(
     page.getByRole('button', { name: 'Discover Portland Cement', exact: true }),
   ).toHaveCount(0);

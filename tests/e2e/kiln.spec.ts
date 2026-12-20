@@ -1,3 +1,4 @@
+import { openView } from './settlementTabs';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { format } from 'prettier';
@@ -84,7 +85,7 @@ test('a village pays for firing, pauses saved jobs, builds with bricks and resea
   );
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { name: 'Your village', exact: true }),
+    page.getByRole('heading', { name: 'Settlement', exact: true }),
   ).toBeVisible();
   expect(await camp(page)).toEqual(human);
   const biology = (await snapshot(page)).economy;
@@ -114,6 +115,7 @@ test('a village pays for firing, pauses saved jobs, builds with bricks and resea
     const d = discoveries.find((d) => d.name === name)!;
     await until((c) => c.resources.knowledge >= d.knowledge);
     const before = await camp(page);
+    await openView(page, 'Research');
     await page
       .locator('.camp-discoveries')
       .getByRole('button', { name: `Discover ${name}`, exact: true })
@@ -130,6 +132,7 @@ test('a village pays for firing, pauses saved jobs, builds with bricks and resea
   ) {
     const before = await camp(page),
       cost = campBuildingCost(before, id);
+    await openView(page, 'City');
     await page
       .getByRole('button', { name: `Build ${name}`, exact: true })
       .click();
@@ -144,6 +147,7 @@ test('a village pays for firing, pauses saved jobs, builds with bricks and resea
   await discover('Moulded Bricks');
   await build('human.kiln', 'Kiln');
   await build('human.kiln', 'Kiln');
+  await openView(page, 'Industry');
   await page.getByLabel('Firing batch', { exact: true }).selectOption('5');
   const before = await camp(page);
   await page
@@ -159,6 +163,7 @@ test('a village pays for firing, pauses saved jobs, builds with bricks and resea
   expect(working.firing!.workLeft).toBe(110);
   expect(working.resources.bricks).toBeUndefined();
   await page.reload();
+  await openView(page, 'Industry');
   await expect(
     page.getByRole('region', { name: 'Brick firing' }),
   ).toContainText('Fuel paid');
@@ -179,6 +184,7 @@ test('a village pays for firing, pauses saved jobs, builds with bricks and resea
     });
     document.dispatchEvent(new Event('visibilitychange'));
   });
+  await openView(page, 'People');
   for (let i = 0; i < 3; i++)
     await page
       .getByRole('button', { name: 'Decrease Study', exact: true })
@@ -186,9 +192,11 @@ test('a village pays for firing, pauses saved jobs, builds with bricks and resea
   const paused = await camp(page);
   await page.clock.runFor(10000);
   expect((await camp(page)).firing).toEqual(paused.firing);
+  await openView(page, 'Industry');
   await expect(
     page.getByRole('region', { name: 'Brick firing' }),
   ).toContainText('Paused');
+  await openView(page, 'People');
   for (let i = 0; i < 3; i++)
     await page
       .getByRole('button', { name: 'Increase Study', exact: true })
@@ -206,11 +214,13 @@ test('a village pays for firing, pauses saved jobs, builds with bricks and resea
   const slots = workerSlots(await camp(page), 'studying');
   await build('human.library', 'Library');
   expect(workerSlots(await camp(page), 'studying')).toBe(slots + 2);
+  await openView(page, 'People');
   for (let i = 0; i < 2; i++)
     await page
       .getByRole('button', { name: 'Increase Study', exact: true })
       .click();
   await discover('Storehouse Design');
+  await openView(page, 'Industry');
   await page.getByLabel('Firing batch', { exact: true }).selectOption('5');
   await page
     .getByRole('button', { name: 'Fire 20 Bricks', exact: true })
@@ -224,6 +234,7 @@ test('a village pays for firing, pauses saved jobs, builds with bricks and resea
   await discover('Insulated Kilns');
   await discover('Bonded Brickwork');
   expect(campHousing(await camp(page))).toBe(housing + 8);
+  await openView(page, 'Industry');
   await page.getByLabel('Firing batch', { exact: true }).selectOption('1');
   const insulated = await camp(page);
   await page
@@ -233,6 +244,7 @@ test('a village pays for firing, pauses saved jobs, builds with bricks and resea
   expect(active.resources.wood).toBe(insulated.resources.wood - 4);
   expect(active.firing!.workLeft).toBe(24);
   mkdirSync('output/kiln-construction', { recursive: true });
+  await openView(page, 'City');
   await page
     .getByRole('button', { name: 'Inspect Brick House', exact: true })
     .click();
@@ -251,6 +263,7 @@ test('a village pays for firing, pauses saved jobs, builds with bricks and resea
       ),
     ).toBe(true);
   }
+  await openView(page, 'Industry');
   await page
     .getByRole('region', { name: 'Brick firing' })
     .scrollIntoViewIfNeeded();
@@ -265,6 +278,7 @@ test('a village pays for firing, pauses saved jobs, builds with bricks and resea
   );
   expect(exported.campaign.human).toEqual(final);
   await page.reload();
+  await openView(page, 'Industry');
   await expect(
     page.getByRole('region', { name: 'Brick firing' }),
   ).toContainText('Fuel paid');

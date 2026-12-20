@@ -1,3 +1,4 @@
+import { openView } from './settlementTabs';
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import {
@@ -79,7 +80,7 @@ async function start(page: Page) {
   );
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { name: 'Your village', exact: true }),
+    page.getByRole('heading', { name: 'Settlement', exact: true }),
   ).toBeVisible();
   expect(await camp(page)).toEqual(human);
 }
@@ -92,6 +93,7 @@ async function snapshot(page: Page) {
 const camp = async (page: Page): Promise<HumanCamp> =>
   (await snapshot(page)).campaign.human;
 async function discover(page: Page, name: string) {
+  await openView(page, 'Research');
   await page
     .locator('.camp-discoveries')
     .getByRole('button', { name: `Discover ${name}`, exact: true })
@@ -99,6 +101,7 @@ async function discover(page: Page, name: string) {
 }
 async function build(page: Page, name: string) {
   const before = await camp(page);
+  await openView(page, 'City');
   await page
     .getByRole('button', { name: `Build ${name}`, exact: true })
     .click();

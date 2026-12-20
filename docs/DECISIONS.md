@@ -209,3 +209,7 @@ D51 continuation — Implementation-selected slice under the owner’s D50/D51 c
 ## R1 — Civilisation review and first repairs
 
 The owner requested documentation of all findings, recommendations and UI work, then a start on implementation. [Roadmap](CIVILISATION_REVIEW.md). Begin with Concrete reachability, labour conservation and partial fuel. The instant recipe, prices and crew priorities are provisional implementation choices. No deployment, dependency or automatic approval of every proposed later feature. D21 applies.
+
+## R2 — Settlement UI overhaul
+
+Owner requested R2 following the [review](CIVILISATION_REVIEW.md) with compact, usable late play. [Implementation choices](R2_SETTLEMENT_UI.md) include panel thresholds and milestone labels. Preserve direct player control, existing saves and active-only time. No later-era implementation or deployment is inferred. D21 applies.

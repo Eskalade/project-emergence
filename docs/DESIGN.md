@@ -1,6 +1,10 @@
 # Project Emergence — game design
 
-R1 connects Lime to Concrete and makes fuel and jobs compete for real inputs. See the [civilisation review and UI brief](CIVILISATION_REVIEW.md) for the current direction. R2–R10 are proposals.
+R2 implements the [compact settlement workspace](R2_SETTLEMENT_UI.md). Durable milestones change the stage and reveal navigation. Keep early controls inline, keep ongoing work and shortages discoverable, and add every future structure and resource to a group.
+
+## R1 context
+
+R1 connects Lime to Concrete and makes fuel and jobs compete for real inputs. See the [civilisation review and UI brief](CIVILISATION_REVIEW.md) for the current direction. R3–R10 remain proposals.
 
 ## Earlier context
 

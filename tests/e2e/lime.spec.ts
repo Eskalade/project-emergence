@@ -1,3 +1,4 @@
+import { openView } from './settlementTabs';
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import {
@@ -19,6 +20,7 @@ async function snapshot(page: Page) {
 const camp = async (page: Page): Promise<HumanCamp> =>
   (await snapshot(page)).campaign.human;
 async function discover(page: Page, name: string) {
+  await openView(page, 'Research');
   await page
     .locator('.camp-discoveries')
     .getByRole('button', { name: `Discover ${name}`, exact: true })
@@ -26,6 +28,7 @@ async function discover(page: Page, name: string) {
 }
 async function build(page: Page, name: string, id: string) {
   const before = await camp(page);
+  await openView(page, 'City');
   await page
     .getByRole('button', { name: `Build ${name}`, exact: true })
     .click();
@@ -113,7 +116,7 @@ test('the lime and plaster ladder — a lime kiln burns stone, plaster boosts st
   );
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { name: 'Your village', exact: true }),
+    page.getByRole('heading', { name: 'Settlement', exact: true }),
   ).toBeVisible();
   expect(await camp(page)).toEqual(human);
   // Discover Lime Burning → the Lime burning section and its Kiln appear.
@@ -121,12 +124,14 @@ test('the lime and plaster ladder — a lime kiln burns stone, plaster boosts st
   const burning = await camp(page);
   expect(burning.discoveries['human.lime_burning']).toBe(true);
   expect(burning.resources.knowledge).toBe(300 - 14);
+  await openView(page, 'Industry');
   await expect(
     page.getByRole('region', { name: 'Lime burning' }),
   ).toBeVisible();
   // Build a Lime Kiln from local stone and wood.
   await build(page, 'Lime Kiln', 'human.lime_kiln');
   // Start a batch of 20 Lime; the Kiln charges the Stone and the crew begins.
+  await openView(page, 'Industry');
   await page.getByLabel('Lime batch', { exact: true }).selectOption('5');
   const before = await camp(page);
   await page
@@ -141,6 +146,7 @@ test('the lime and plaster ladder — a lime kiln burns stone, plaster boosts st
   ).toContainText('Study tending');
   // The running batch survives a reload, then advances to a banked batch.
   await page.reload();
+  await openView(page, 'Industry');
   await expect(
     page.getByRole('region', { name: 'Lime burning' }),
   ).toContainText('Study tending');

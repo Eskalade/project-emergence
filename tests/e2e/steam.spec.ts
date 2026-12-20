@@ -1,3 +1,4 @@
+import { openView } from './settlementTabs';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { format } from 'prettier';
@@ -38,7 +39,7 @@ async function start(page: Page, human: HumanCamp) {
   );
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { name: 'Your village', exact: true }),
+    page.getByRole('heading', { name: 'Settlement', exact: true }),
   ).toBeVisible();
 }
 function village(): HumanCamp {
@@ -122,14 +123,17 @@ test('the Steam Engine powers and automates Woodcutting, stalls on fuel, and res
   await start(page, human);
   expect(await camp(page)).toEqual(human);
   // Research the Industrial node, then build the engine from the list.
+  await openView(page, 'Research');
   await page
     .locator('.camp-discoveries')
     .getByRole('button', { name: 'Discover Steam Engine', exact: true })
     .click();
+  await openView(page, 'City');
   await page
     .getByRole('button', { name: 'Build Steam Engine', exact: true })
     .click();
   expect((await camp(page)).buildings['human.steam_engine']).toBe(1);
+  await openView(page, 'Industry');
   await page
     .getByText(/Mechanical Power/)
     .first()
@@ -148,6 +152,7 @@ test('the Steam Engine powers and automates Woodcutting, stalls on fuel, and res
     resources: { ...(await camp(page)).resources, wood: 0 },
   };
   await rehydrate(page, stalled);
+  await openView(page, 'Industry');
   // Checked on first paint: with Wood at zero the engine stalls and the manual
   // Woodcutters have not yet regenerated stock above zero (which is what would
   // otherwise immediately re-fuel and resume the engine).
@@ -161,6 +166,7 @@ test('the Steam Engine powers and automates Woodcutting, stalls on fuel, and res
     resources: { ...(await camp(page)).resources, wood: 200 },
   };
   await rehydrate(page, restored);
+  await openView(page, 'Industry');
   // Checked on first paint too: refuelling resumes the engine (power and the
   // multiplier return) and the stall clears. Asserting immediately keeps the
   // snapshot deterministic for the export/reload round-trip below.
