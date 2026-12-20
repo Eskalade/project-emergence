@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+R3 adds [manufacturing](R3_MANUFACTURING.md). Use spare labour for materials, bank Mechanical Power for optional faster production and share setup on large orders. Machine Parts produced in the settlement reveal Precision Gauges. Existing Computing remains reachable independently.
+
+## R2 context
+
 R2 implements the [compact settlement workspace](R2_SETTLEMENT_UI.md). Durable milestones change the stage and reveal navigation. Keep early controls inline, keep ongoing work and shortages discoverable, and add every future structure and resource to a group.
 
 ## R1 context

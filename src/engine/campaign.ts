@@ -1,8 +1,16 @@
+import {
+  products,
+  recipes,
+  orderTerms,
+  type Product,
+  type ManufacturingOrder,
+} from '../content/manufacturing';
 import { validCampEvents, type CampEventState } from './campEvents';
 import type { EconomyState, ActivityEntry } from './economy';
 
 export type Chapter = 'origins' | 'human';
 export interface HumanCamp {
+  manufacturing?: ManufacturingOrder;
   firing?: {
     version: 1;
     batches: 1 | 5 | 25;
@@ -61,17 +69,18 @@ export interface HumanCamp {
   resources: Record<
     'food' | 'wood' | 'stone' | 'knowledge' | 'population',
     number
-  > & {
-    bricks?: number;
-    preserved?: number;
-    fibre?: number;
-    charcoal?: number;
-    lime?: number;
-    concrete?: number;
-    mechanicalPower?: number;
-    electricalPower?: number;
-    computingPower?: number;
-  };
+  > &
+    Partial<Record<Product, number>> & {
+      bricks?: number;
+      preserved?: number;
+      fibre?: number;
+      charcoal?: number;
+      lime?: number;
+      concrete?: number;
+      mechanicalPower?: number;
+      electricalPower?: number;
+      computingPower?: number;
+    };
   workers: Record<
     | 'foraging'
     | 'woodcutting'
@@ -92,6 +101,7 @@ export interface HumanCamp {
     food: number;
     stone: number;
     bricks?: number;
+    parts?: number;
   };
   tutorial: {
     version: 1;
@@ -305,6 +315,35 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
     !finite(resources.computingPower)
   )
     return false;
+  if (value.produced.parts !== undefined && !integer(value.produced.parts))
+    return false;
+  if (
+    products.some((id) => resources[id] !== undefined && !finite(resources[id]))
+  )
+    return false;
+  if (value.manufacturing !== undefined) {
+    const j = value.manufacturing;
+    if (
+      !record(j) ||
+      j.version !== 1 ||
+      !products.includes(j.product as Product) ||
+      ![1, 5, 25].includes(j.batches as number) ||
+      typeof j.powered !== 'boolean' ||
+      !finite(j.workLeft)
+    )
+      return false;
+    const product = j.product as Product;
+    if (
+      (j.powered && !recipes[product].power) ||
+      j.workLeft >
+        orderTerms(
+          product,
+          j.batches as ManufacturingOrder['batches'],
+          j.powered,
+        ).work
+    )
+      return false;
+  }
   if (value.firing !== undefined) {
     const job = value.firing;
     if (

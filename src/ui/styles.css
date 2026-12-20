@@ -2066,3 +2066,23 @@ details li + li {
 .settlement-layout .structure-action:focus-visible {
   background: var(--surface-2-hover);
 }
+.industry-grid .manufacturing {
+  grid-column: 1/-1;
+  border-color: var(--accent-border);
+}
+.manufacturing .firing-actions {
+  margin: 8px 0;
+}
+.manufacturing button[aria-pressed='true'] {
+  background: var(--primary);
+  border-color: var(--primary-border);
+  color: var(--on-strong);
+}
+.manufacturing button {
+  min-height: 36px;
+}
+@media (max-width: 700px) {
+  .settlement-layout .stock-group:has(#stocks-Manufactured) {
+    grid-column: 1/-1;
+  }
+}

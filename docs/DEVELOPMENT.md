@@ -1,5 +1,9 @@
 # Development guide
 
+R3 [order contract](R3_MANUFACTURING.md). Preserve version 1 order terms. Tests cover legacy saves, held output, partial work, crew sharing, energy payments and a legal first-cell-to-Computing route. New materials must stay in sync with the typed cost, capacity, UI and validation paths.
+
+## R2 context
+
 R2 presentation lives in SettlementView, SettlementTabs and settlementLayout. See [behaviour and checks](R2_SETTLEMENT_UI.md). New resources and buildings require grouping coverage. Keep panel IDs, focus targets and job links aligned. Use openView in village journeys. Fresh camps remain inline.
 
 ## R1 context

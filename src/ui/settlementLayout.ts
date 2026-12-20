@@ -15,12 +15,14 @@ export function settlementStage(camp: HumanCamp) {
 export const stockGroups: Record<string, CampResource[]> = {
   Essentials: ['food', 'wood', 'stone', 'knowledge'],
   Materials: ['bricks', 'charcoal', 'lime', 'concrete', 'fibre'],
+  Manufactured: ['iron', 'lumber', 'steel', 'parts'],
   Reserves: ['preserved'],
   Energy: ['mechanicalPower', 'electricalPower', 'computingPower'],
 };
 export const districts: Record<string, CampBuildingId[]> = {
   Housing: [
     'human.shelter',
+    'human.row_houses',
     'human.brick_house',
     'human.woven_cabin',
     'human.rubble_house',
@@ -45,6 +47,7 @@ export const districts: Record<string, CampBuildingId[]> = {
     'human.workshop',
     'human.archive',
     'human.library',
+    'human.instrument_works',
     'human.meeting_hall',
   ],
   Industry: [
@@ -55,6 +58,10 @@ export const districts: Record<string, CampBuildingId[]> = {
     'human.concrete_mixer',
     'human.fibre_shed',
     'human.metal_works',
+    'human.sawmill',
+    'human.machine_shop',
+    'human.steelworks',
+    'human.tool_factory',
   ],
   'Power & computing': [
     'human.steam_engine',

@@ -1,5 +1,11 @@
 # Current status
 
+R3 implemented on codex/r3-manufacturing from dcfe1ea (#50). [Manufacturing contract and route evidence](R3_MANUFACTURING.md). Four stocks, five discoveries, six repeatable buildings. Existing saves use additive schema 2 fields. A legal first-cell-to-powered-Fab simulation reached both production and research investments in one campaign. No offline earnings, human policy change or release. R2 is merged. Next proposed task is R4 trade and transport, starting with a surplus export decision and a protected domestic reserve.
+
+R3 checks: format, lint, strict TypeScript, 286/286 units and production build passed. Isolated Chromium 69/69 in 43.0s. Recipe captures at 1440/390/320px. Initial development surfaced a resource-label type mismatch and an older route count of 52 rather than 56 independent discoveries. Fixed the display and updated the count for the four additional research-only unlocks. A 25-batch prototype exceeded the 100 power cap. Revised shared setup costs 64, tested up to the final tick. Enjoyment, long-session order contention and physical mobile use remain unverified. See PR for D21 CI and integration.
+
+## R2 context
+
 R2 implemented on codex/r2-settlement-ui from bbe2a91 (#49). [Settlement UI and verification](R2_SETTLEMENT_UI.md). Progressive tabs, compact stocks and action groups, linked production, stages, search and log controls. No simulation, save schema, dependency or release changes. R1 is merged. Next proposed task is R3 manufacturing and fresh-to-Fab route coverage. No Pages approval.
 
 R2 verification: 278 unit tests and production build passed. Isolated Chromium ran all 68 repository journeys plus three temporary comparison probes, 71/71 in 42.6s. The first run missed the Industry navigation step after reload in the Lime test. The corrected test checks paid work after reopening Industry. Reviewed early phone and late desktop/phone screens. At 320px the first building moved from y=2398 to 575. Native zoom and full first-cell-to-Fab timing remain unmeasured. D21 exact-head CI and merge are tracked in the PR.

@@ -1,3 +1,4 @@
+import type { Product } from './manufacturing';
 export const CAMP = {
   stepMs: 250,
   foodPerPerson: 0.1,
@@ -28,6 +29,7 @@ export const CAMP = {
 export const foodBuildingUpkeep = 0.02;
 export const FOOD_UPKEEP_EXEMPT: ReadonlySet<CampBuildingId> = new Set([
   'human.shelter',
+  'human.row_houses',
   'human.brick_house',
   'human.rubble_house',
   'human.woven_cabin',
@@ -39,6 +41,7 @@ export const FOOD_UPKEEP_EXEMPT: ReadonlySet<CampBuildingId> = new Set([
   'human.meeting_hall',
 ]);
 export type CampResource =
+  | Product
   | 'food'
   | 'wood'
   | 'stone'
@@ -68,6 +71,12 @@ export const campJobs: { id: CampJob; name: string }[] = [
   { id: 'studying', name: 'Study' },
 ];
 export type CampBuildingId =
+  | 'human.sawmill'
+  | 'human.steelworks'
+  | 'human.machine_shop'
+  | 'human.row_houses'
+  | 'human.tool_factory'
+  | 'human.instrument_works'
   | 'human.shelter'
   | 'human.wood_camp'
   | 'human.hearth'
@@ -99,6 +108,11 @@ export type CampBuildingId =
   | 'human.power_plant'
   | 'human.semiconductor_fab';
 export type DiscoveryId =
+  | 'human.ore_dressing'
+  | 'human.sawmilling'
+  | 'human.steelmaking'
+  | 'human.machine_tools'
+  | 'human.precision_gauges'
   | 'human.stoneworking'
   | 'human.cultivation'
   | 'human.toolmaking'
@@ -187,7 +201,7 @@ export type DiscoveryId =
   // density is wanted"; low priority). Content-authoring only.
   | 'human.curing'
   | 'human.tailoring';
-export interface CampBuilding {
+export interface CampBuilding extends Partial<Record<Product, number>> {
   id: CampBuildingId;
   name: string;
   wood: number;
@@ -370,8 +384,7 @@ export const campBuildings: CampBuilding[] = [
     stone: 20,
     costGrowth: 1.15,
     discovery: 'human.copper_smelting',
-    effect:
-      '+1 Stoneworker slot · smelt ore into metal · required to advance the Metals ladder',
+    effect: '+1 Stoneworker slot · +1 smelting slot after Ore Dressing',
   },
   {
     id: 'human.stone_store',
@@ -463,6 +476,62 @@ export const campBuildings: CampBuilding[] = [
     discovery: 'human.transistor',
     effect:
       'Consumes Electrical Power after Silicon Purification to produce Computing Power that accelerates research; stalls if the power grid fails',
+  },
+
+  {
+    id: 'human.sawmill',
+    name: 'Sawmill',
+    discovery: 'human.sawmilling',
+    wood: 20,
+    iron: 2,
+    effect:
+      '+1 milling slot · saw Wood into Lumber by hand or with Mechanical Power',
+  },
+  {
+    id: 'human.row_houses',
+    name: 'Row Houses',
+    discovery: 'human.sawmilling',
+    wood: 0,
+    lumber: 8,
+    stone: 10,
+    effect: '+8 housing · uses Lumber instead of raw Wood',
+  },
+  {
+    id: 'human.steelworks',
+    name: 'Steelworks',
+    discovery: 'human.steelmaking',
+    wood: 12,
+    stone: 20,
+    iron: 4,
+    effect: '+1 steelmaking slot · refine Iron with Charcoal',
+  },
+  {
+    id: 'human.machine_shop',
+    name: 'Machine Shop',
+    discovery: 'human.machine_tools',
+    wood: 0,
+    lumber: 4,
+    steel: 2,
+    effect:
+      '+1 machining slot · cut Machine Parts by hand or with Mechanical Power',
+  },
+  {
+    id: 'human.tool_factory',
+    name: 'Tool Factory',
+    discovery: 'human.precision_gauges',
+    wood: 0,
+    lumber: 6,
+    parts: 4,
+    effect: '+15% per factory to Farmers, Woodcutters and Stoneworkers',
+  },
+  {
+    id: 'human.instrument_works',
+    name: 'Instrument Works',
+    discovery: 'human.precision_gauges',
+    wood: 0,
+    steel: 2,
+    parts: 4,
+    effect: '+1 Study slot · +25% research per Study worker per works',
   },
 ];
 export interface CampDiscovery {
@@ -1360,5 +1429,63 @@ export const discoveries: CampDiscovery[] = [
     branch: 'Fibre',
     science:
       'Cutting cloth to a body shape and sewing the pieces fits more garment from less weave and keeps it in shape through use, so each unit of fibre lasts and trades further than flat undressed cloth. The gain models that material efficiency over the woven total; seam patterns and fastenings differ by culture.',
+  },
+
+  {
+    id: 'human.ore_dressing',
+    name: 'Ore Dressing',
+    knowledge: 24,
+    requires: ['human.iron_smelting', 'human.charcoal'],
+    village: true,
+    branch: 'Manufacturing',
+    effect: 'Smelt Iron at Metal Works with Stone and Charcoal',
+    science:
+      'Sorting ore concentrates the useful mineral before smelting. Stone represents ore-bearing rock here. Ordinary stone does not turn into iron.',
+  },
+  {
+    id: 'human.sawmilling',
+    name: 'Frame Saws',
+    knowledge: 30,
+    requires: ['human.ore_dressing', 'human.iron_tools'],
+    village: true,
+    branch: 'Manufacturing',
+    effect:
+      'Unlock Sawmills and Row Houses · spend stored Mechanical Power to saw faster',
+    science:
+      'A frame holds the blade under tension. A powered mechanism can drive the same repeated cutting motion. The iron prerequisite represents this settlement’s tools.',
+  },
+  {
+    id: 'human.steelmaking',
+    name: 'Steel Refining',
+    knowledge: 36,
+    requires: ['human.ore_dressing', 'human.crucible_steel'],
+    village: true,
+    branch: 'Manufacturing',
+    effect: 'Build Steelworks to refine Iron with Charcoal',
+    science:
+      'Steelmaking controls carbon and other impurities. Charcoal stands in for both fuel and a carbon source. The batch ratio is a game abstraction.',
+  },
+  {
+    id: 'human.machine_tools',
+    name: 'Machine Tools',
+    knowledge: 44,
+    requires: ['human.steelmaking', 'human.sawmilling'],
+    village: true,
+    branch: 'Manufacturing',
+    effect:
+      'Build Machine Shops · finish Machine Parts to reveal Precision Gauges',
+    science:
+      'Guided cutting tools help reproduce a shape. A powered drive speeds the operation, while precision also depends on setup and measurement.',
+  },
+  {
+    id: 'human.precision_gauges',
+    name: 'Precision Gauges',
+    knowledge: 48,
+    requires: ['human.machine_tools'],
+    village: true,
+    branch: 'Manufacturing',
+    effect: 'Spend Machine Parts on Tool Factories or Instrument Works',
+    science:
+      'A gauge checks a dimension against an agreed limit so separately made components can fit. The first batch represents practical experience, not a universal invention date.',
   },
 ];
