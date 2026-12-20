@@ -219,3 +219,33 @@ test('the Semiconductor Fab accelerates research on Electrical Power, stalls on 
   );
   expect(errors).toEqual([]);
 });
+
+test('industrial village makes its own Concrete before buying a Fab', async ({
+  page,
+}) => {
+  const human = computingVillage();
+  delete human.resources.concrete;
+  human.resources.stone = 400;
+  await start(page, human);
+  const click = (name: string) =>
+    page.getByRole('button', { name, exact: true }).click();
+  await click('Discover Transistor');
+  await click('Build Lime Kiln');
+  await click('Build Cement Kiln');
+  await click('Build Concrete Mixer');
+  const mix = page.getByRole('button', { name: 'Mix 16 Concrete' });
+  await expect(mix).toBeDisabled();
+  for (let i = 0; i < 2; i++) {
+    await click('Prepare 4 Lime');
+    await page.clock.runFor(31000);
+    await mix.click();
+    expect((await camp(page)).resources.concrete).toBe(16 * (i + 1));
+  }
+  await page.reload();
+  expect((await camp(page)).resources.concrete).toBe(32);
+  await click('Build Semiconductor Fab');
+  const result = await camp(page);
+  expect(result.buildings['human.semiconductor_fab']).toBe(1);
+  expect(result.resources.concrete).toBe(0);
+  expect(result.resources.lime).toBe(0);
+});
