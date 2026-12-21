@@ -186,4 +186,24 @@ test('manufacture from raw stocks, resume a paid order, learn from parts and cho
   await click(/^Caravan ·/);
   await page.clock.runFor(31000);
   expect((await camp()).resources.iron).toBe((before.iron ?? 0) + 4);
+
+  const partner = page.getByLabel('Trading partner');
+  await partner.selectOption('forge');
+  await expect(route).toContainText('Build a Freight Cart');
+  await partner.selectOption('forest');
+  await click(/^24 Stone → 4 Charcoal/);
+  await learn('Cartwrights');
+  await learn('Road Building');
+  await build('Freight Cart');
+  await build('Stone Road');
+  await openView(page, 'Industry');
+  await expect(route).toContainText('Kiln Woods');
+  await page.clock.runFor(25000);
+  await partner.selectOption('forge');
+  await expect(route).toContainText('39s trip · 3 loads capacity');
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
 });

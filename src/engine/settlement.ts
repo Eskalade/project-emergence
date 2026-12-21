@@ -1,4 +1,10 @@
 import {
+  routes,
+  destination,
+  type Partner,
+  type Caravan,
+} from '../content/trade';
+import {
   recipes,
   orderTerms,
   products,
@@ -1677,60 +1683,99 @@ function advanceManufacturing(
   );
 }
 
-export function tradePreview(camp: HumanCamp, loads = 1) {
+export function tradePreview(
+  camp: HumanCamp,
+  loads = 1,
+  partner: Partner = 'ridge',
+) {
+  const route = routes[partner];
   const posts = camp.buildings['human.trading_post'] ?? 0;
-  const reserve = Math.ceil(campSupply(camp).demand * 30);
-  const space = campCapacity(camp).iron - campStock(camp, 'iron');
+  const carts = camp.buildings['human.freight_cart'] ?? 0;
+  const capacity = posts ? posts + 2 * carts : 0;
+  const speed = 1 + 0.25 * (camp.buildings['human.stone_road'] ?? 0);
+  const seconds = Math.ceil(route.seconds / speed);
+  const reserve =
+    route.input === 'food' ? Math.ceil(campSupply(camp).demand * 30) : 0;
+  const space =
+    campCapacity(camp)[route.output] - campStock(camp, route.output);
+  const stock = campStock(camp, route.input);
   const max = Math.max(
     0,
     Math.min(
-      posts,
-      Math.floor((camp.resources.food - reserve) / 40),
-      Math.floor(space / 4),
+      capacity,
+      Math.floor((stock - reserve) / route.price),
+      Math.floor(space / route.yield),
     ),
   );
-  const cost = 40 * loads,
-    iron = 4 * loads,
-    after = camp.resources.food - cost;
+  const cost = route.price * loads,
+    cargo = route.yield * loads,
+    after = stock - cost;
   const reason = camp.caravan
     ? 'Caravan away'
     : !has(camp, 'human.pack_trains')
       ? 'Research Pack Trains'
-      : !Number.isSafeInteger(cost) ||
-          loads < 1 ||
-          !Number.isInteger(loads) ||
-          loads > posts
+      : !posts
         ? 'Build a Trading Post'
-        : after < reserve
-          ? 'Protecting food reserve'
-          : iron > space
-            ? 'Make room for Iron'
-            : '';
-  return { cost, iron, after, reason, reserve, max, posts };
+        : partner === 'forge' && !carts
+          ? 'Build a Freight Cart'
+          : partner === 'forge' && !has(camp, 'human.steelmaking')
+            ? 'Research Steel Refining'
+            : !Number.isSafeInteger(loads) ||
+                loads < 1 ||
+                loads > capacity ||
+                loads > Number.MAX_SAFE_INTEGER / 40
+              ? 'Invalid load'
+              : after < reserve
+                ? reserve
+                  ? 'Protecting food reserve'
+                  : 'Insufficient ' + route.input
+                : cargo > space
+                  ? 'Make room for ' + route.output
+                  : '';
+  return {
+    cost,
+    cargo,
+    after,
+    reason,
+    reserve,
+    max,
+    posts,
+    capacity,
+    seconds,
+    route,
+  };
 }
-export function sendCaravan(camp: HumanCamp, loads: number): HumanCamp {
-  const p = tradePreview(camp, loads);
+export function sendCaravan(
+  camp: HumanCamp,
+  loads: number,
+  partner: Partner = 'ridge',
+): HumanCamp {
+  const p = tradePreview(camp, loads, partner);
   if (p.reason) return camp;
+  const { input, output, name } = p.route;
   return activity(
     {
       ...camp,
-      resources: { ...camp.resources, food: p.after },
-      caravan: { version: 1, loads, remainingMs: 30000 },
+      resources: payMaterials(camp, [[input, p.cost]]),
+      caravan: { version: 2, partner, loads, remainingMs: p.seconds * 1000 },
     },
-    `Sent ${p.cost} Food for ${p.iron} Iron.`,
+    `Sent ${p.cost} ${input} to ${name} for ${p.cargo} ${output}.`,
     'construction',
   );
 }
-function advanceCaravan(
-  next: HumanCamp,
-  job: NonNullable<HumanCamp['caravan']>,
-): HumanCamp {
+function advanceCaravan(next: HumanCamp, job: Caravan): HumanCamp {
   const remainingMs = Math.max(0, job.remainingMs - CAMP.stepMs);
-  const cargo = job.loads * 4,
-    iron = campStock(next, 'iron') + cargo;
-  if (remainingMs || iron > campCapacity(next).iron)
+  const route = routes[destination(job)],
+    key = route.output;
+  const cargo = job.loads * route.yield,
+    total = campStock(next, key) + cargo;
+  if (remainingMs || total > campCapacity(next)[key])
     return { ...next, caravan: { ...job, remainingMs } };
-  const done = { ...next, resources: { ...next.resources, iron } };
+  const done = { ...next, resources: { ...next.resources, [key]: total } };
   delete done.caravan;
-  return activity(done, `Caravan delivered ${cargo} Iron.`, 'construction');
+  return activity(
+    done,
+    `${route.name} delivered ${cargo} ${key}.`,
+    'construction',
+  );
 }
