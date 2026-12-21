@@ -200,7 +200,7 @@ test('manufacture from raw stocks, resume a paid order, learn from parts and cho
   await expect(route).toContainText('Kiln Woods');
   await page.clock.runFor(25000);
   await partner.selectOption('forge');
-  await expect(route).toContainText('39s trip · 3 loads capacity');
+  await expect(route).toContainText('39s / trip · 3 loads');
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -233,4 +233,23 @@ test('manufacture from raw stocks, resume a paid order, learn from parts and cho
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+
+  mkdirSync('output/trade', { recursive: true });
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await boat.evaluate((el) =>
+      el.scrollIntoView({ block: 'center', behavior: 'instant' }),
+    );
+    await boat.screenshot({ path: 'output/trade/boat-' + width + '.png' });
+  }
+  await boat
+    .getByRole('button', { name: /Prepay 3 trips/ })
+    .click({ timeout: 3000 });
+  await expect(boat).toContainText('Trip 1 of 3');
+  await page.clock.runFor(37000);
+  await page.reload();
+  await click(/^Barge ·/);
+  await expect(boat).toContainText('Trip 2 of 3');
+  await page.clock.runFor(72000);
+  await expect(boat).toContainText('Preferred');
 });

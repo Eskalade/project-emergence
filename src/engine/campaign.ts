@@ -338,13 +338,25 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
       !record(j) ||
       !(
         (lane === 'caravan' && j.version === 1) ||
-        (j.version === 2 &&
+        ((j.version === 2 || j.version === 3) &&
           typeof j.partner === 'string' &&
           Object.hasOwn(routes, j.partner))
       ) ||
+      (j.version === 3 &&
+        (!integer(j.tripsLeft) ||
+          j.tripsLeft < 1 ||
+          j.tripsLeft > 3 ||
+          !integer(j.tripMs) ||
+          j.tripMs < 1000 ||
+          j.tripMs % 1000 !== 0 ||
+          j.tripMs >
+            routes[j.partner as Partner].seconds *
+              (lane === 'barge' ? 1500 : 1000) ||
+          !integer(j.remainingMs) ||
+          j.remainingMs > j.tripMs)) ||
       !integer(j.loads) ||
       j.loads < (lane === 'barge' ? 2 : 1) ||
-      j.loads > Number.MAX_SAFE_INTEGER / 40 ||
+      j.loads > Number.MAX_SAFE_INTEGER / (j.version === 3 ? 120 : 40) ||
       !integer(j.remainingMs) ||
       j.remainingMs >
         (j.version === 1

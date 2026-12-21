@@ -1696,6 +1696,7 @@ export function tradePreview(
   loads = 1,
   partner: Partner = 'ridge',
   lane: Lane = 'caravan',
+  trips: 1 | 3 = 1,
 ) {
   const route = routes[partner];
   const posts = camp.buildings['human.trading_post'] ?? 0;
@@ -1723,14 +1724,16 @@ export function tradePreview(
     0,
     Math.min(
       capacity,
-      Math.floor((stock - reserve) / price),
-      Math.floor(space / route.yield),
+      Math.floor((stock - reserve) / (price * trips)),
+      Math.floor(space / (route.yield * trips)),
     ),
   );
-  const cost = price * loads,
-    cargo = route.yield * loads,
+  const cost = price * loads * trips,
+    cargo = route.yield * loads * trips,
     after = stock - cost;
   function blocked() {
+    if (trips !== 1 && (trips !== 3 || !tier))
+      return 'Trusted partner required';
     if (camp[lane]) return river ? 'Barge away' : 'Caravan away';
     if (other && destination(other) === partner)
       return 'Partner busy · choose another';
@@ -1751,7 +1754,7 @@ export function tradePreview(
       !Number.isSafeInteger(loads) ||
       loads < 1 ||
       loads > capacity ||
-      loads > Number.MAX_SAFE_INTEGER / 40
+      loads > Number.MAX_SAFE_INTEGER / (40 * trips)
     )
       return 'Invalid load';
     if (after < 0) return 'Insufficient ' + route.input;
@@ -1782,15 +1785,26 @@ export function sendCaravan(
   loads: number,
   partner: Partner = 'ridge',
   lane: Lane = 'caravan',
+  trips: 1 | 3 = 1,
 ): HumanCamp {
-  const p = tradePreview(camp, loads, partner, lane);
+  const p = tradePreview(camp, loads, partner, lane, trips);
   if (p.reason) return camp;
   const { input, output, name } = p.route;
   return activity(
     {
       ...camp,
       resources: payMaterials(camp, [[input, p.cost]]),
-      [lane]: { version: 2, partner, loads, remainingMs: p.seconds * 1000 },
+      [lane]:
+        trips === 3
+          ? {
+              version: 3,
+              partner,
+              loads,
+              remainingMs: p.seconds * 1000,
+              tripMs: p.seconds * 1000,
+              tripsLeft: 3,
+            }
+          : { version: 2, partner, loads, remainingMs: p.seconds * 1000 },
     },
     `Sent ${p.cost} ${input} to ${name} for ${p.cargo} ${output}.`,
     'construction',
@@ -1805,7 +1819,13 @@ function advanceTrade(next: HumanCamp, job: Caravan, lane: Lane): HumanCamp {
   if (remainingMs || total > campCapacity(next)[key])
     return { ...next, [lane]: { ...job, remainingMs } };
   const done = { ...next, resources: { ...next.resources, [key]: total } };
-  delete done[lane];
+  if (job.version === 3 && job.tripsLeft > 1)
+    done[lane] = {
+      ...job,
+      tripsLeft: job.tripsLeft - 1,
+      remainingMs: job.tripMs,
+    };
+  else delete done[lane];
   const partner = destination(job),
     before = done.deliveries?.[partner] ?? 0;
   const count = Math.min(safe, before + job.loads);
