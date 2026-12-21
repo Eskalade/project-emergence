@@ -1,3 +1,4 @@
+import { routes, type Partner, type Caravan } from '../content/trade';
 import {
   products,
   recipes,
@@ -10,7 +11,7 @@ import type { EconomyState, ActivityEntry } from './economy';
 
 export type Chapter = 'origins' | 'human';
 export interface HumanCamp {
-  caravan?: { version: 1; loads: number; remainingMs: number };
+  caravan?: Caravan;
   manufacturing?: ManufacturingOrder;
   firing?: {
     version: 1;
@@ -326,12 +327,18 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
     const j = value.caravan;
     if (
       !record(j) ||
-      j.version !== 1 ||
+      !(
+        j.version === 1 ||
+        (j.version === 2 &&
+          typeof j.partner === 'string' &&
+          Object.hasOwn(routes, j.partner))
+      ) ||
       !integer(j.loads) ||
       !j.loads ||
       j.loads > Number.MAX_SAFE_INTEGER / 40 ||
       !integer(j.remainingMs) ||
-      j.remainingMs > 30000
+      j.remainingMs >
+        (j.version === 1 ? 30000 : routes[j.partner as Partner].seconds * 1000)
     )
       return false;
   }

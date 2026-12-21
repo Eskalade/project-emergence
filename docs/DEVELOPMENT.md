@@ -1,6 +1,6 @@
 # Development guide
 
-[R4 trade](R4_TRADE.md) stores paid loads and active time. Protect version 1 terms, domestic demand and exactly-once delivery alongside local orders.
+[R4 freight](R4_TRADE.md) adds version 2 caravans. Keep version 1 mapped to Iron Ridge and use the saved timer. Partner terms live in src/content/trade.ts.
 
 ## R3 context
 

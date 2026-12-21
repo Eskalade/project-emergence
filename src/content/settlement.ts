@@ -71,6 +71,8 @@ export const campJobs: { id: CampJob; name: string }[] = [
   { id: 'studying', name: 'Study' },
 ];
 export type CampBuildingId =
+  | 'human.freight_cart'
+  | 'human.stone_road'
   | 'human.trading_post'
   | 'human.sawmill'
   | 'human.steelworks'
@@ -110,6 +112,8 @@ export type CampBuildingId =
   | 'human.semiconductor_fab';
 export type DiscoveryId =
   | 'human.ore_dressing'
+  | 'human.cartwrights'
+  | 'human.roadbuilding'
   | 'human.pack_trains'
   | 'human.sawmilling'
   | 'human.steelmaking'
@@ -490,12 +494,30 @@ export const campBuildings: CampBuilding[] = [
       '+1 milling slot · saw Wood into Lumber by hand or with Mechanical Power',
   },
   {
+    id: 'human.freight_cart',
+    name: 'Freight Cart',
+    wood: 0,
+    lumber: 6,
+    iron: 2,
+    discovery: 'human.cartwrights',
+    effect:
+      '+2 loads per trip · first cart opens Forge Valley after Steel Refining',
+  },
+  {
+    id: 'human.stone_road',
+    name: 'Stone Road',
+    wood: 4,
+    stone: 36,
+    discovery: 'human.roadbuilding',
+    effect: '+25% caravan speed per road · applies to new departures',
+  },
+  {
     id: 'human.trading_post',
     name: 'Trading Post',
     wood: 12,
     lumber: 4,
     discovery: 'human.pack_trains',
-    effect: '+1 caravan load · exchange 40 Food for 4 Iron per load',
+    effect: '+1 caravan load · trade Food for Iron or Stone for Charcoal',
   },
   {
     id: 'human.row_houses',
@@ -1467,13 +1489,36 @@ export const discoveries: CampDiscovery[] = [
   {
     id: 'human.pack_trains',
     name: 'Pack Trains',
-    knowledge: 32,
+    knowledge: 14,
     requires: ['human.sawmilling'],
     village: true,
     branch: 'Trade',
-    effect: 'Unlock Trading Posts · send surplus Food for Iron',
+    effect: 'Unlock Trading Posts · trade for Iron or Charcoal',
     science:
       'Dividing cargo among pack animals lets a caravan carry more in one trip. The fixed journey time and exchange rate are game rules.',
+  },
+  {
+    id: 'human.cartwrights',
+    name: 'Cartwrights',
+    knowledge: 10,
+    requires: ['human.pack_trains'],
+    village: true,
+    branch: 'Trade',
+    effect:
+      'Build Freight Carts · carry two extra loads and reach Forge Valley with Steel Refining',
+    science:
+      'Wheels support the weight of a load while a team pulls it along. Carts need a passable surface.',
+  },
+  {
+    id: 'human.roadbuilding',
+    name: 'Road Building',
+    knowledge: 12,
+    requires: ['human.cartwrights'],
+    village: true,
+    branch: 'Trade',
+    effect: 'Build Stone Roads · speed up every trade route',
+    science:
+      'A firm surface keeps wheels from sinking into soft ground. Each road here improves part of a shared network.',
   },
   {
     id: 'human.steelmaking',

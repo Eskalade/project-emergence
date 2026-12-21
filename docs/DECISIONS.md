@@ -221,3 +221,7 @@ The owner requested implementation of the [manufacturing plan](CIVILISATION_REVI
 ## R4 — First caravan
 
 Interpreted the request to continue after R3 as the next bounded [trade slice](R4_TRADE.md). The reserve, price and route are implementation choices open to playtesting. Wider logistics, other roadmap phases and deployment remain separate.
+
+## R4 — Partners and roads
+
+Owner explicitly approved merging #52 and subsequent work, and requested trading partners, carts and roads. Continue D21 exact-head checks. Merge permission does not include deployment. Partner prices and the revised research split in [R4](R4_TRADE.md) are balance choices.

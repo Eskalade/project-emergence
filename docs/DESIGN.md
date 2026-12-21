@@ -1,6 +1,6 @@
 # Project Emergence — game design
 
-[R4 caravans](R4_TRADE.md) exchange food above a protected reserve for Iron. Each Trading Post increases voluntary shipment capacity.
+[R4 partners and roads](R4_TRADE.md) give Stone and Lumber competing domestic and export uses. Carts increase loads and roads shorten future trips.
 
 ## R3 context
 

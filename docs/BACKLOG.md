@@ -1,6 +1,6 @@
 # Backlog
 
-[R4 first route](R4_TRADE.md) implemented. Compare surplus exports with local smelting in player sessions before adding partners or freight upgrades.
+Playtest [R4 partners and roads](R4_TRADE.md) for route dominance and dispatch fatigue. Consider waterways or markets after player feedback.
 
 ## R3 context
 

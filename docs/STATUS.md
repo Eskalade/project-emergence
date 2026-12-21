@@ -1,5 +1,11 @@
 # Current status
 
+[R4 partners and roads](R4_TRADE.md) on codex/r4-roads from 82bad2f (#52 merged). Three destinations, Freight Carts and Stone Roads. Version 1 caravans keep their original delivery. New shipments save the partner and timer. No deployment approval. See branch PR for D21 verification.
+
+Local npm run check passed with 290/290 units and production build. Isolated Chromium passed 69/69 in 45.2s including partner switching, construction and the freight preview at 320px. Initial research costs took 1538s and then 1505s on the connected-tech route. Dividing the branch into 14/10/12 Knowledge kept all 59 tested purchases under the existing 1500s target. Next compare real player route choices, road investment and dispatch frequency. Enjoyment and sustained balance remain unverified.
+
+## First caravan context
+
 [R4 first caravan](R4_TRADE.md) on codex/r4-trade from bfbf7c7 (R3 merged in #51). Pack Trains and repeatable Trading Posts unlock voluntary Food exports for Iron. The preview protects 30 seconds of domestic demand at departure. Active-only shipments survive reload and wait for storage. No deployment approved.
 
 Local npm run check passed including 288/288 units and build. Isolated Chromium passed 69/69 in 43.4s including dispatch and reload at 320px. Initial strict type check caught an explicitly undefined optional field in a test fixture, corrected by omitting it. See branch PR for exact head CI and D21 merge. Next compare two posts against local smelting with actual players. Enjoyment, exchange rate and demand for more destinations remain unverified.
