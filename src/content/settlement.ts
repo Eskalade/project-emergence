@@ -73,6 +73,8 @@ export const campJobs: { id: CampJob; name: string }[] = [
 export type CampBuildingId =
   | 'human.freight_cart'
   | 'human.stone_road'
+  | 'human.market'
+  | 'human.river_dock'
   | 'human.trading_post'
   | 'human.sawmill'
   | 'human.steelworks'
@@ -114,6 +116,8 @@ export type DiscoveryId =
   | 'human.ore_dressing'
   | 'human.cartwrights'
   | 'human.roadbuilding'
+  | 'human.market_days'
+  | 'human.river_navigation'
   | 'human.pack_trains'
   | 'human.sawmilling'
   | 'human.steelmaking'
@@ -510,6 +514,24 @@ export const campBuildings: CampBuilding[] = [
     stone: 36,
     discovery: 'human.roadbuilding',
     effect: '+25% caravan speed per road · applies to new departures',
+  },
+  {
+    id: 'human.market',
+    name: 'Market',
+    wood: 18,
+    stone: 12,
+    discovery: 'human.market_days',
+    effect:
+      'Better terms at 3 and 8 delivered loads per partner · +1 load per Market on trusted routes',
+  },
+  {
+    id: 'human.river_dock',
+    name: 'River Dock',
+    wood: 12,
+    lumber: 8,
+    iron: 2,
+    discovery: 'human.river_navigation',
+    effect: '+4 barge loads · ship alongside a caravan to a different partner',
   },
   {
     id: 'human.trading_post',
@@ -1496,6 +1518,29 @@ export const discoveries: CampDiscovery[] = [
     effect: 'Unlock Trading Posts · trade for Iron or Charcoal',
     science:
       'Dividing cargo among pack animals lets a caravan carry more in one trip. The fixed journey time and exchange rate are game rules.',
+  },
+  {
+    id: 'human.market_days',
+    name: 'Market Days',
+    knowledge: 16,
+    requires: ['human.pack_trains'],
+    village: true,
+    branch: 'Trade',
+    effect:
+      'Build Markets for merchant discounts · deliver to two partners to reveal River Navigation',
+    science:
+      'Recurring markets bring buyers and sellers together. The game represents repeat dealing with better terms for both small and bulk orders.',
+  },
+  {
+    id: 'human.river_navigation',
+    name: 'River Navigation',
+    knowledge: 22,
+    requires: ['human.market_days'],
+    village: true,
+    branch: 'Trade',
+    effect: 'Build River Docks for parallel bulk shipments · requires a Market',
+    science:
+      'Buoyancy supports heavy cargo. Loading and unloading take time, represented here by longer trips along a shared river.',
   },
   {
     id: 'human.cartwrights',

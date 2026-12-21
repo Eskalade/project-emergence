@@ -1,6 +1,6 @@
 # Backlog
 
-Playtest [R4 partners and roads](R4_TRADE.md) for route dominance and dispatch fatigue. Consider waterways or markets after player feedback.
+Playtest [R4 market and river trade](R4_TRADE.md). Check whether players choose between bulk shipments and urgent road freight, whether Trusted feels attainable and whether Stone remains a meaningful cost.
 
 ## R3 context
 

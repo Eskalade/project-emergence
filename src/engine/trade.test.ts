@@ -103,3 +103,86 @@ it('requires both cart and steel knowledge and preserves a freight order on relo
   expect(loaded).toEqual(human);
   expect(advanceCamp(loaded, 39000).resources.steel).toBe(18);
 });
+
+function port() {
+  const c = town();
+  c.discoveries['human.market_days'] = true;
+  c.discoveries['human.river_navigation'] = true;
+  c.buildings['human.market'] = 1;
+  c.buildings['human.river_dock'] = 1;
+  c.resources.stone = 96;
+  return c;
+}
+it('keeps land and river independent through reload and rewards only unloaded cargo', () => {
+  const c = port();
+  const boat = sendCaravan(c, 4, 'forest', 'barge');
+  expect(boat.resources.stone).toBe(0);
+  expect(boat.deliveries).toBeUndefined();
+  expect(tradePreview(boat, 1, 'forest').reason).toContain('busy');
+  const human = advanceCamp(sendCaravan(boat, 1), 125);
+  const save = createCampaignSave(initialEconomyState, {
+    ...newCampaign(),
+    activeChapter: 'human',
+    originsComplete: true,
+    human,
+  });
+  const loaded = loadSave(saveToString(save)).campaign.human!;
+  expect(loaded).toEqual(human);
+  loaded.resources.charcoal = campCapacity(loaded).charcoal;
+  const waiting = advanceCamp(loaded, 40000);
+  expect(waiting.deliveries).toEqual({ ridge: 1 });
+  expect(waiting.barge?.remainingMs).toBe(0);
+  waiting.resources.charcoal = 0;
+  const done = advanceCamp(waiting, 1000);
+  expect(done.resources.charcoal).toBe(16);
+  expect(done.deliveries).toEqual({ ridge: 1, forest: 4 });
+  expect(done.barge).toBeUndefined();
+  expect(tradePreview(done, 2, 'forest', 'barge')).toMatchObject({
+    price: 22,
+    capacity: 5,
+  });
+  expect(tradePreview(done, 1, 'ridge').price).toBe(40);
+});
+it('offers bounded partner-specific discounts and keeps the domestic reserve on both lanes', () => {
+  const c = port();
+  for (const [count, prices] of [
+    [2, [40, 24, 12]],
+    [3, [37, 22, 11]],
+    [8, [34, 20, 10]],
+    [1000, [34, 20, 10]],
+  ] as const) {
+    c.deliveries = { ridge: count, forest: count, forge: count };
+    expect(
+      (['ridge', 'forest', 'forge'] as const).map(
+        (id) => tradePreview(c, 1, id).price,
+      ),
+    ).toEqual(prices);
+  }
+  const p = tradePreview(c, 2, 'ridge', 'barge');
+  c.resources.food = p.cost + p.reserve - 1;
+  expect(sendCaravan(c, 2, 'ridge', 'barge')).toBe(c);
+  c.resources.food++;
+  expect(sendCaravan(c, 2, 'ridge', 'barge').resources.food).toBe(p.reserve);
+  delete c.buildings['human.market'];
+  expect(tradePreview(c).price).toBe(40);
+  expect(sendCaravan(c, 2, 'forest', 'barge')).toBe(c);
+});
+it('rejects invalid freight, reputation and underfilled boats', () => {
+  const c = port();
+  for (const loads of [1, 5, 2.5])
+    expect(sendCaravan(c, loads, 'forest', 'barge')).toBe(c);
+  const run = sendCaravan(c, 2, 'forest', 'barge');
+  for (const patch of [
+    { version: 1 },
+    { loads: 1 },
+    { remainingMs: 36001 },
+    { partner: 'unknown' },
+  ])
+    expect(validHumanCamp({ ...run, barge: { ...run.barge, ...patch } })).toBe(
+      false,
+    );
+  for (const deliveries of [{ ridge: -1 }, { forest: 1.5 }, { fake: 10 }])
+    expect(validHumanCamp({ ...c, deliveries })).toBe(false);
+  delete c.buildings['human.river_dock'];
+  expect(sendCaravan(c, 2, 'forest', 'barge')).toBe(c);
+});

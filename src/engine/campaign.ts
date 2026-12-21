@@ -12,6 +12,8 @@ import type { EconomyState, ActivityEntry } from './economy';
 export type Chapter = 'origins' | 'human';
 export interface HumanCamp {
   caravan?: Caravan;
+  barge?: Caravan;
+  deliveries?: Partial<Record<Partner, number>>;
   manufacturing?: ManufacturingOrder;
   firing?: {
     version: 1;
@@ -323,22 +325,32 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
     products.some((id) => resources[id] !== undefined && !finite(resources[id]))
   )
     return false;
-  if (value.caravan !== undefined) {
-    const j = value.caravan;
+  if (
+    value.deliveries !== undefined &&
+    (!numberMap(value.deliveries) ||
+      Object.keys(value.deliveries).some((key) => !Object.hasOwn(routes, key)))
+  )
+    return false;
+  for (const lane of ['caravan', 'barge'] as const) {
+    const j = value[lane];
+    if (j === undefined) continue;
     if (
       !record(j) ||
       !(
-        j.version === 1 ||
+        (lane === 'caravan' && j.version === 1) ||
         (j.version === 2 &&
           typeof j.partner === 'string' &&
           Object.hasOwn(routes, j.partner))
       ) ||
       !integer(j.loads) ||
-      !j.loads ||
+      j.loads < (lane === 'barge' ? 2 : 1) ||
       j.loads > Number.MAX_SAFE_INTEGER / 40 ||
       !integer(j.remainingMs) ||
       j.remainingMs >
-        (j.version === 1 ? 30000 : routes[j.partner as Partner].seconds * 1000)
+        (j.version === 1
+          ? 30000
+          : routes[j.partner as Partner].seconds *
+            (lane === 'barge' ? 1500 : 1000))
     )
       return false;
   }

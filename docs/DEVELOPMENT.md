@@ -1,6 +1,6 @@
 # Development guide
 
-[R4 freight](R4_TRADE.md) adds version 2 caravans. Keep version 1 mapped to Iron Ridge and use the saved timer. Partner terms live in src/content/trade.ts.
+[R4 trade](R4_TRADE.md) stores delivered loads by partner and two independent active-time shipments. Keep original caravan terms and award relationship credit only when the cargo fits and unloads.
 
 ## R3 context
 

@@ -1,5 +1,11 @@
 # Current status
 
+[R4 markets and river shipping](R4_TRADE.md) on codex/r4-shipping from d721f4b (#53 merged). First delivery reveals Market Days. Two distinct partners and Market Days reveal River Navigation. Repeatable Markets activate merchant standing and River Docks carry parallel freight. Existing shipments retain paid terms. Earlier completed trips cannot be reconstructed. No deployment approval.
+
+Local npm run check passed including 293/293 units and production build. Isolated Chromium passed 69/69 in 46.1s with parallel shipment reload, merchant discount and 320px layout. No local failures. See branch PR for D21 exact-head CI and integration. Next playtest sustained dispatch frequency, demand for Stone versus Wood and whether partner bonuses meaningfully change route choices. Automated checks do not establish player enjoyment.
+
+## R4 roads context
+
 [R4 partners and roads](R4_TRADE.md) on codex/r4-roads from 82bad2f (#52 merged). Three destinations, Freight Carts and Stone Roads. Version 1 caravans keep their original delivery. New shipments save the partner and timer. No deployment approval. See branch PR for D21 verification.
 
 Local npm run check passed with 290/290 units and production build. Isolated Chromium passed 69/69 in 45.2s including partner switching, construction and the freight preview at 320px. Initial research costs took 1538s and then 1505s on the connected-tech route. Dividing the branch into 14/10/12 Knowledge kept all 59 tested purchases under the existing 1500s target. Next compare real player route choices, road investment and dispatch frequency. Enjoyment and sustained balance remain unverified.

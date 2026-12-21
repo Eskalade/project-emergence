@@ -59,6 +59,8 @@ export const districts: Record<string, CampBuildingId[]> = {
     'human.fibre_shed',
     'human.metal_works',
     'human.trading_post',
+    'human.market',
+    'human.river_dock',
     'human.freight_cart',
     'human.stone_road',
     'human.sawmill',
