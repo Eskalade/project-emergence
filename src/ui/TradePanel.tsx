@@ -17,47 +17,80 @@ export function TradePanel({
   ComponentProps<typeof ManufacturingPanel>,
   'camp' | 'update' | 'setup'
 > & { river?: boolean }) {
-  const [choice, setChoice] = useState<Partner>(river ? 'forest' : 'ridge');
   const lane = river ? 'barge' : 'caravan',
     label = river ? 'Barge' : 'Caravan',
     minimum = river ? 2 : 1;
   const job = camp[lane];
+  const [choice, setChoice] = useState<Partner>(() =>
+    job ? destination(job) : river ? 'forest' : 'ridge',
+  );
   const partner = job ? destination(job) : choice;
   const p = tradePreview(camp, minimum, partner, lane);
   const { route } = p;
-  const offer = (loads: number) => {
+  const batch = tradePreview(camp, minimum, partner, lane, 3);
+  const offer = (loads: number, trips: 1 | 3 = 1) => {
     const { cost, cargo, after, reason } = tradePreview(
       camp,
       loads,
       partner,
       lane,
+      trips,
     );
     return (
       <button
+        className={trips === 3 ? 'trade-bulk' : ''}
         disabled={!!reason}
-        onClick={() => update((c) => sendCaravan(c, loads, partner, lane))}
+        onClick={() =>
+          update((c) => sendCaravan(c, loads, partner, lane, trips))
+        }
       >
-        {cost} {materialName(route.input)} → {cargo}{' '}
-        {materialName(route.output)} ·{' '}
-        {after >= 0
-          ? Math.floor(after) + ' left'
-          : 'short ' + Math.ceil(-after)}
+        {trips === 3 && <strong>Prepay 3 trips · {p.seconds * 3}s</strong>}
+        <span>
+          {cost} {materialName(route.input)} → {cargo}{' '}
+          {materialName(route.output)}
+        </span>
+        <small>
+          {after >= 0
+            ? Math.floor(after) + ' left'
+            : 'short ' + Math.ceil(-after)}
+        </small>
       </button>
     );
   };
   return (
-    <section aria-label={label} className="camp-firing">
+    <section aria-label={label} className="trade-card">
       <h3 tabIndex={-1} id={river ? 'job-Barge' : 'job-Trade'}>
-        {label}
+        {label}{' '}
+        <small>
+          {job
+            ? route.name
+            : p.posts
+              ? p.seconds +
+                's / trip · ' +
+                p.capacity +
+                (p.capacity === 1 ? ' load' : ' loads')
+              : ''}
+        </small>
       </h3>
       {job ? (
-        <p>
-          {route.name} · {job.loads * route.yield} {materialName(route.output)}{' '}
-          ·{' '}
-          {job.remainingMs
-            ? Math.ceil(job.remainingMs / 1000) + 's to arrival'
-            : 'Waiting for storage'}
-        </p>
+        <>
+          <p>
+            {job.loads * route.yield} {materialName(route.output)} ·{' '}
+            {job.remainingMs
+              ? Math.ceil(job.remainingMs / 1000) + 's to arrival'
+              : 'Waiting for storage'}
+          </p>
+          {job.version === 3 && (
+            <>
+              <progress
+                aria-label="Prepaid trips delivered"
+                value={3 - job.tripsLeft}
+                max={3}
+              />
+              <small>Prepaid · Trip {4 - job.tripsLeft} of 3</small>
+            </>
+          )}
+        </>
       ) : !p.posts ? (
         setup('human.trading_post')
       ) : river && !p.markets ? (
@@ -77,24 +110,25 @@ export function TradePanel({
                   {r.name} · {materialName(r.output)}
                 </option>
               ))}
-            </select>{' '}
-            {p.seconds}s trip · {p.capacity}{' '}
-            {p.capacity === 1 ? 'load' : 'loads'} capacity
+            </select>
           </p>
           {p.markets ? (
-            <p className="hint">
-              {['New', 'Trusted', 'Preferred'][p.tier]} · {p.delivered} loads
-              {p.tier < 2
-                ? ' · ' + ((p.tier ? 8 : 3) - p.delivered) + ' to better terms'
-                : ''}
-              {p.tier > 0
-                ? ' · save ' +
-                  (route.price - p.price) +
-                  ' ' +
-                  materialName(route.input) +
-                  '/load'
-                : ''}
-            </p>
+            <div className="trade-standing">
+              <strong>{['New', 'Trusted', 'Preferred'][p.tier]}</strong>
+              <progress
+                aria-label="Merchant standing"
+                value={Math.min(8, p.delivered)}
+                max={p.tier ? 8 : 3}
+              />
+              <span>
+                {p.tier < 2
+                  ? (p.tier ? 8 : 3) -
+                    p.delivered +
+                    ' to ' +
+                    (p.tier ? 'Preferred' : 'Trusted')
+                  : p.delivered + ' loads'}
+              </span>
+            </div>
           ) : camp.discoveries['human.market_days'] ? (
             setup('human.market')
           ) : (
@@ -118,10 +152,20 @@ export function TradePanel({
               Keep {p.reserve} Food at dispatch · 30s upkeep
             </p>
           )}
-          <div className="firing-actions">
+          <div className="trade-offers">
             {offer(minimum)}
             {p.max > minimum && offer(p.max)}
+            {p.tier > 0 &&
+              !batch.reason &&
+              batch.max * 3 > p.max &&
+              offer(batch.max, 3)}
           </div>
+          {p.tier > 0 && (
+            <small>
+              Saving {route.price - p.price} {materialName(route.input)} per
+              load
+            </small>
+          )}
           {p.reason && <p className="hint">{p.reason}</p>}
         </>
       )}

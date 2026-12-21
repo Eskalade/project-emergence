@@ -1,6 +1,6 @@
 # Project Emergence — game design
 
-[R4 markets and shipping](R4_TRADE.md) reward repeat deliveries with better merchant terms. Serving two partners opens bulk river freight alongside road caravans.
+[Trusted merchants](R4_TRADE.md) accept three trips for a single upfront payment. Players choose between quick single orders and committing resources and a route for longer.
 
 ## R3 context
 

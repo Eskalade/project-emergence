@@ -44,6 +44,20 @@ Balance example: a first dock can send 96 Stone for 16 Charcoal in 36 seconds wh
 
 The preview and purchase share a calculation. Keep 30 seconds of current population and building demand rounded up in fresh Food at dispatch, ignoring future harvests. Preserved food stays untouched. Later growth or staffing changes can still cause shortages. Only Iron Ridge consumes Food. The caravan requires cargo space at departure. If local production fills storage before arrival the whole cargo waits for room. Spend the imported resource or add storage. Delivery never counts as local manufacturing practice.
 
-Schema 2 accepts absent caravan, barge and deliveries fields. Barges use version 2 terms only. Credit the partner once at unload, including after waiting for space. Version 1 always resolves to Iron Ridge. Version 2 stores the partner ID alongside paid loads and remaining active milliseconds. Preserve the fixed terms when changing prices. The trade tests cover reserve boundaries, invalid loads, held output and partial ticks. The manufacturing browser journey continues through trade and reload at 320px.
+Schema 2 accepts absent caravan, barge and deliveries fields. Single barge trips use version 2. Both lanes use version 3 for prepaid orders. Credit the partner once at unload, including after waiting for space. Version 1 always resolves to Iron Ridge. Version 2 stores the partner ID alongside paid loads and remaining active milliseconds. Preserve the fixed terms when changing prices. The trade tests cover reserve boundaries, invalid loads, held output and partial ticks. The manufacturing browser journey continues through trade and reload at 320px.
 
-Next compare player preferences across the three routes. Check whether bulk freight leads to too much repeated dispatching. Rail, seagoing routes, route risk and automation remain proposals.
+## Prepaid freight and pacing
+
+Trusted and Preferred merchants accept a finite three-trip order on either lane. The extra button appears when the largest affordable three-trip shipment moves more than a single dispatch. It shows total price, total cargo, remaining export stock and scheduled duration. The whole payment, reserve and total storage check happen on confirmation. Each arrival unloads its share and earns credit separately. If storage fills, the following leg waits until unloading succeeds. No renewals, refunds or additional debits. A later discount affects the next order. Version 3 stores per-trip loads, remaining legs, original trip duration and current time left. Versions 1 and 2 still finish as singles.
+
+### Thirty-minute trade playtest
+
+The scripted [session test](../src/engine/tradeSession.test.ts) compares identical late-game fixtures, each with every discovery enabled, twelve residents, two road segments, a cart, a dock, a market and ample storage. Caravans import Iron and barges import Charcoal. A test driver attempts paid five-batch Steel orders every idle second to isolate dispatch frequency. Only the trade check interval varies. Each check chooses maximum loads and uses prepayment when available in the second run.
+
+| Trade check interval | Single dispatches | With prepayment | Single Steel output | With prepayment |
+| -------------------- | ----------------: | --------------: | ------------------: | --------------: |
+| 1 second             |               140 |              49 |                1950 |            1950 |
+| 60 seconds           |                60 |              46 |                 690 |            1890 |
+| 120 seconds          |                30 |              30 |                 330 |            1020 |
+
+No sampled Food shortages. At one-second checks both runs delivered 359 Ridge loads and 249 Woods loads. Distinct seconds requiring dispatch fell from 130 to 48. Base prices, rewards and travel speed remain unchanged. This is a high-supply stress test. Checking trade once per minute still assumes frequent manufacturing input. Next observe a player with tight storage and competing construction goals, especially whether they want smaller prepaid quantities or clearer limits when a contract is unavailable.

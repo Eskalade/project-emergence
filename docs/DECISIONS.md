@@ -229,3 +229,7 @@ Owner explicitly approved merging #52 and subsequent work, and requested trading
 ## R4 — Markets and river shipping
 
 Owner requested markets, merchant relationships, waterways, shipping, balance checks, current context and merge. [R4](R4_TRADE.md) records the implementation choices including delivered-load standing, a shared river and simultaneous shipments to distinct partners. Prices and thresholds are provisional. No deployment requested.
+
+## R4 — Sustained trade playtest
+
+Owner requested longer playtesting, balance and UI refinements, context updates and merge. The [three-trip option](R4_TRADE.md) is a pacing adjustment based on scripted comparisons. All spending remains manual. No standing orders or deployment.

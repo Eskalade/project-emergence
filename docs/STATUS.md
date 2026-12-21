@@ -1,5 +1,11 @@
 # Current status
 
+[R4 trade pacing](R4_TRADE.md) on codex/r4-trade-playtest from 18a184b (#54 merged). Six simulated 30-minute sessions. Trusted three-trip prepayment reduced dispatches from 140 to 49 with identical active throughput. Prices unchanged. Updated trade cards and saved order validation. No deployment approval.
+
+Local npm run check passed including 297/297 units and build. Chromium 69/69 in 46.3s. Initial browser test expected the old ETA wording. Updated the assertion for the same 39s and three loads, centered the desktop capture below sticky navigation, then verified [desktop](../output/trade/boat-1440.png) and [phone](../output/trade/boat-320.png) layouts. See branch PR for exact-head CI and D21 merge. Next test tight storage and real player attention across manufacturing and trade together. Scripted results isolate dispatch frequency and cannot measure enjoyment.
+
+## R4 shipping context
+
 [R4 markets and river shipping](R4_TRADE.md) on codex/r4-shipping from d721f4b (#53 merged). First delivery reveals Market Days. Two distinct partners and Market Days reveal River Navigation. Repeatable Markets activate merchant standing and River Docks carry parallel freight. Existing shipments retain paid terms. Earlier completed trips cannot be reconstructed. No deployment approval.
 
 Local npm run check passed including 293/293 units and production build. Isolated Chromium passed 69/69 in 46.1s with parallel shipment reload, merchant discount and 320px layout. No local failures. See branch PR for D21 exact-head CI and integration. Next playtest sustained dispatch frequency, demand for Stone versus Wood and whether partner bonuses meaningfully change route choices. Automated checks do not establish player enjoyment.

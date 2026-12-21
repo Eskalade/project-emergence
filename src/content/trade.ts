@@ -27,7 +27,9 @@ export const routes = {
 } as const;
 export type Partner = keyof typeof routes;
 export type Caravan = { loads: number; remainingMs: number } & (
-  { version: 1 } | { version: 2; partner: Partner }
+  | { version: 1 }
+  | { version: 2; partner: Partner }
+  | { version: 3; partner: Partner; tripsLeft: number; tripMs: number }
 );
 export function destination(job: Caravan): Partner {
   return job.version === 1 ? 'ridge' : job.partner;

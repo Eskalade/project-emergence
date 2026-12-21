@@ -1,6 +1,6 @@
 # Backlog
 
-Playtest [R4 market and river trade](R4_TRADE.md). Check whether players choose between bulk shipments and urgent road freight, whether Trusted feels attainable and whether Stone remains a meaningful cost.
+Observe [prepaid freight](R4_TRADE.md) with tight storage and competing building purchases. Check demand for smaller contract sizes and whether manufacturing becomes the next repetitive step.
 
 ## R3 context
 

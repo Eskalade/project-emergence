@@ -1,6 +1,6 @@
 # Development guide
 
-[R4 trade](R4_TRADE.md) stores delivered loads by partner and two independent active-time shipments. Keep original caravan terms and award relationship credit only when the cargo fits and unloads.
+[Trade pacing](R4_TRADE.md) uses a six-run active-time regression in tradeSession.test.ts. Version 3 orders persist prepaid legs. Keep legacy singles, one payment and separate delivery credit.
 
 ## R3 context
 

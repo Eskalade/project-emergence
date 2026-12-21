@@ -186,3 +186,45 @@ it('rejects invalid freight, reputation and underfilled boats', () => {
   delete c.buildings['human.river_dock'];
   expect(sendCaravan(c, 2, 'forest', 'barge')).toBe(c);
 });
+
+it('prepays once, waits for room between trips and never renews the contract', () => {
+  const c = port();
+  expect(sendCaravan(c, 1, 'ridge', 'caravan', 3)).toBe(c);
+  c.deliveries = { ridge: 7 };
+  const reserve = tradePreview(c).reserve;
+  c.resources.food = 110 + reserve;
+  expect(sendCaravan(c, 1, 'ridge', 'caravan', 3)).toBe(c);
+  c.resources.food++;
+  const paid = sendCaravan(c, 1, 'ridge', 'caravan', 3);
+  expect(paid.resources.food).toBe(reserve);
+  expect(paid.caravan).toMatchObject({
+    version: 3,
+    tripsLeft: 3,
+    tripMs: 30000,
+  });
+  const first = advanceCamp(paid, 30000);
+  expect(first.deliveries?.ridge).toBe(8);
+  first.resources.iron = campCapacity(first).iron;
+  first.buildings['human.stone_road'] = 3;
+  const held = advanceCamp(first, 61000);
+  expect(held.caravan).toMatchObject({ remainingMs: 0, tripsLeft: 2 });
+  expect(held.deliveries?.ridge).toBe(8);
+  held.resources.iron = 0;
+  const last = advanceCamp(held, 250);
+  expect(last.caravan).toMatchObject({ remainingMs: 30000, tripsLeft: 1 });
+  const done = advanceCamp(last, 90000);
+  expect(done.caravan).toBeUndefined();
+  expect(done.deliveries?.ridge).toBe(10);
+  expect(done.resources.iron).toBe(8);
+  for (const patch of [
+    { tripsLeft: 4 },
+    { tripsLeft: 0 },
+    { tripMs: 0 },
+    { tripMs: 31000 },
+    { remainingMs: 30001 },
+  ]) {
+    expect(
+      validHumanCamp({ ...paid, caravan: { ...paid.caravan, ...patch } }),
+    ).toBe(false);
+  }
+});
