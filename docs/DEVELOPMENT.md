@@ -1,5 +1,9 @@
 # Development guide
 
+[Workshop orders](WORKSHOP_ORDERS.md) persist unpaid plans separately from paid manufacturing. Keep one start per active tick and the minute-check pacing comparison.
+
+## Trade pacing context
+
 [Trade pacing](R4_TRADE.md) uses a six-run active-time regression in tradeSession.test.ts. Version 3 orders persist prepaid legs. Keep legacy singles, one payment and separate delivery credit.
 
 ## R3 context

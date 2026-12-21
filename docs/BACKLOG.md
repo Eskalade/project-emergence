@@ -1,5 +1,9 @@
 # Backlog
 
+Playtest [workshop orders](WORKSHOP_ORDERS.md) with tight storage and construction competing for inputs. Check understanding of blocked queues and per-rule reserves.
+
+## Trade pacing context
+
 Observe [prepaid freight](R4_TRADE.md) with tight storage and competing building purchases. Check demand for smaller contract sizes and whether manufacturing becomes the next repetitive step.
 
 ## R3 context

@@ -233,3 +233,7 @@ Owner requested markets, merchant relationships, waterways, shipping, balance ch
 ## R4 — Sustained trade playtest
 
 Owner requested longer playtesting, balance and UI refinements, context updates and merge. The [three-trip option](R4_TRADE.md) is a pacing adjustment based on scripted comparisons. All spending remains manual. No standing orders or deployment.
+
+## Workshop orders and automation
+
+Owner authorised production queues, conditional manufacturing policies, an automation upgrade, playtesting and merge. [Workshop orders](WORKSHOP_ORDERS.md) records the chosen unlock and safeguards. Only player-configured manufacturing rules can initiate recurring purchases. No automatic building, staffing, research or trade renewals. No deployment requested.

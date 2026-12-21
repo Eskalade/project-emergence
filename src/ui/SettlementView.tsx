@@ -823,6 +823,11 @@ export function SettlementView({
             />
             {industrial && (
               <div className="work-strip">
+                {!!camp.workshop?.queue.length && !camp.manufacturing && (
+                  <button onClick={() => openJob('Manufacturing')}>
+                    Queue · {camp.workshop.paused ? 'Paused' : 'Waiting'}
+                  </button>
+                )}
                 {camp.barge && (
                   <button onClick={() => openJob('Barge')}>
                     Barge ·{' '}

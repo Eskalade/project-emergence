@@ -6,9 +6,15 @@ import {
   tradePreview,
   sendCaravan,
   startManufacturing,
+  queueOrder,
+  setStockRule,
 } from './settlement';
 
-function session(interval: number, bulk: boolean) {
+function session(
+  interval: number,
+  bulk: boolean,
+  mode: 'active' | 'manual' | 'queue' | 'auto' = 'active',
+) {
   let c = createHumanCamp();
   c.discoveries = Object.fromEntries(discoveries.map((d) => [d.id, true]));
   c.buildings = {
@@ -29,6 +35,11 @@ function session(interval: number, bulk: boolean) {
   c.workers = { ...c.workers, foraging: 0, farming: 2, stoneworking: 4 };
   c.resources.food = 500;
   c.resources.stone = 400;
+  let orders = 0;
+  if (mode === 'auto') {
+    c = setStockRule(c, { product: 'steel', target: 2000, reserve: true });
+    orders++;
+  }
   let sends = 0,
     shortages = 0,
     attention = 0;
@@ -60,11 +71,35 @@ function session(interval: number, bulk: boolean) {
       }
     }
     if (sent) attention++;
-    if (!c.manufacturing) c = startManufacturing(c, 'steel', 5, false);
+    if (mode === 'queue' && t % interval === 0) {
+      if ((c.workshop?.queue.length ?? 0) < 4) {
+        const next = queueOrder(
+          c,
+          {
+            product: 'steel',
+            batches: 5,
+            powered: false,
+          },
+          true,
+        );
+        orders++;
+        c = next;
+      }
+    }
+    if (
+      !c.manufacturing &&
+      (mode === 'active' || (mode === 'manual' && t % interval === 0))
+    ) {
+      const next = startManufacturing(c, 'steel', 5, false);
+      if (c !== next) orders++;
+      c = next;
+    }
     c = advanceCamp(c, 1000);
     if (c.resources.food === 0) shortages++;
   }
   return {
+    mode,
+    orders,
     bulk,
     interval,
     sends,
@@ -98,3 +133,17 @@ it.each([60, 120])(
     expect(group.shortages).toBe(0);
   },
 );
+it('maintains active throughput at minute checks with queues or an opt-in stock rule', () => {
+  const active = session(60, true),
+    manual = session(60, true, 'manual'),
+    queued = session(60, true, 'queue'),
+    auto = session(60, true, 'auto');
+  expect(queued.orders).toBeLessThan(active.orders / 2);
+  expect(queued.steel).toBeGreaterThan(manual.steel!);
+  expect(queued.steel).toBe(active.steel);
+  expect(auto.orders).toBe(1);
+  expect(auto.steel!).toBeGreaterThanOrEqual(active.steel! * 0.95);
+  expect(auto.steel!).toBeLessThanOrEqual(active.steel! * 1.05);
+  expect(auto.loads).toEqual(active.loads);
+  expect(auto.shortages).toBe(0);
+});

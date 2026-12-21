@@ -1,6 +1,8 @@
 import { routes, type Partner, type Caravan } from '../content/trade';
 import {
   products,
+  queueLimit,
+  type Workshop,
   recipes,
   orderTerms,
   type Product,
@@ -15,6 +17,7 @@ export interface HumanCamp {
   barge?: Caravan;
   deliveries?: Partial<Record<Partner, number>>;
   manufacturing?: ManufacturingOrder;
+  workshop?: Workshop;
   firing?: {
     version: 1;
     batches: 1 | 5 | 25;
@@ -365,6 +368,42 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
             (lane === 'barge' ? 1500 : 1000))
     )
       return false;
+  }
+  if (value.workshop !== undefined) {
+    const w = value.workshop;
+    if (
+      !record(w) ||
+      w.version !== 1 ||
+      typeof w.paused !== 'boolean' ||
+      !Array.isArray(w.queue) ||
+      w.queue.length > queueLimit ||
+      !Array.isArray(w.rules) ||
+      w.rules.length > products.length
+    )
+      return false;
+    for (const j of w.queue) {
+      if (
+        !record(j) ||
+        !products.includes(j.product as Product) ||
+        ![1, 5, 25].includes(j.batches as number) ||
+        typeof j.powered !== 'boolean' ||
+        (j.powered && !recipes[j.product as Product].power)
+      )
+        return false;
+    }
+    const seen = new Set();
+    for (const r of w.rules) {
+      if (
+        !record(r) ||
+        !products.includes(r.product as Product) ||
+        seen.has(r.product) ||
+        !integer(r.target) ||
+        !r.target ||
+        typeof r.reserve !== 'boolean'
+      )
+        return false;
+      seen.add(r.product);
+    }
   }
   if (value.manufacturing !== undefined) {
     const j = value.manufacturing;

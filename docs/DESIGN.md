@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[Workshop orders](WORKSHOP_ORDERS.md) give manual jobs priority over optional, researched stock rules. Finite queues and automatic replenishment both spend inputs at start.
+
+## Trade pacing context
+
 [Trusted merchants](R4_TRADE.md) accept three trips for a single upfront payment. Players choose between quick single orders and committing resources and a route for longer.
 
 ## R3 context

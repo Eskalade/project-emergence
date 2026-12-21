@@ -6,6 +6,10 @@ import {
 } from '../content/trade';
 import {
   recipes,
+  queueLimit,
+  type Workshop,
+  type PlannedOrder,
+  type StockRule,
   orderTerms,
   products,
   type Product,
@@ -891,6 +895,7 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
       next = advanceTrade(next, previous.caravan, 'caravan');
     if (previous.barge) next = advanceTrade(next, previous.barge, 'barge');
     next = advanceCampEvents(next, campCapacity(next));
+    if (next.workshop && !next.manufacturing) next = runWorkshop(next);
   }
   return { ...next, remainderMs: total % CAMP.stepMs };
 }
@@ -1842,4 +1847,116 @@ function advanceTrade(next: HumanCamp, job: Caravan, lane: Lane): HumanCamp {
       'construction',
     ),
   );
+}
+
+function workshop(c: HumanCamp): Workshop {
+  return c.workshop ?? { version: 1, paused: false, queue: [], rules: [] };
+}
+export function queueOrder(
+  c: HumanCamp,
+  j: PlannedOrder,
+  fill = false,
+): HumanCamp {
+  const w = workshop(c),
+    r = recipes[j.product];
+  if (
+    w.queue.length >= queueLimit ||
+    !has(c, r.discovery) ||
+    !c.buildings[r.facility] ||
+    ![1, 5, 25].includes(j.batches) ||
+    (j.powered && !r.power)
+  )
+    return c;
+  const copies = fill ? queueLimit - w.queue.length : 1;
+  return {
+    ...c,
+    workshop: {
+      ...w,
+      queue: [...w.queue, ...Array.from({ length: copies }, () => ({ ...j }))],
+    },
+  };
+}
+export function editOrder(
+  c: HumanCamp,
+  index: number,
+  action: 'remove' | 'first',
+): HumanCamp {
+  const w = workshop(c),
+    queue = w.queue.slice();
+  if (!queue[index]) return c;
+  const [item] = queue.splice(index, 1);
+  if (item && action === 'first') queue.unshift(item);
+  return { ...c, workshop: { ...w, queue } };
+}
+export function setStockRule(c: HumanCamp, rule: StockRule): HumanCamp {
+  const w = workshop(c),
+    r = recipes[rule.product];
+  if (
+    !has(c, 'human.production_planning') ||
+    !Number.isSafeInteger(rule.target) ||
+    rule.target < 0
+  )
+    return c;
+  const rules = w.rules.filter((x) => x.product !== rule.product);
+  if (rule.target) {
+    if (
+      !has(c, r.discovery) ||
+      !c.buildings[r.facility] ||
+      rule.target > campCapacity(c)[rule.product]
+    )
+      return c;
+    rules.push(rule);
+  }
+  return { ...c, workshop: { ...w, rules } };
+}
+export function toggleWorkshop(c: HumanCamp): HumanCamp {
+  const w = workshop(c);
+  return { ...c, workshop: { ...w, paused: !w.paused } };
+}
+// Targets are reorder points. Use shared setup for large deficits, then
+// single batches. A reserve protects one standard recipe, even on bulk runs.
+export function stockPlan(c: HumanCamp, rule: StockRule) {
+  const { product, target, reserve } = rule,
+    r = recipes[product];
+  const deficit = target - campStock(c, product);
+  if (deficit <= 0) return { reason: 'Stocked', batches: 1 as const };
+  const base = orderTerms(product, 1, false);
+  for (const batches of [5, 1] as const) {
+    if (batches === 5 && deficit < 5 * r.yield) continue;
+    const p = manufacturingPreview(c, product, batches, false);
+    const reason =
+      p.reason ||
+      (reserve &&
+      base.cost.some(([key, n]) => campStock(c, key) < n * (batches + 1))
+        ? 'Keeping inputs'
+        : '');
+    if (!reason || batches === 1) return { reason, batches };
+  }
+  throw new Error('No standard batch');
+}
+function runWorkshop(c: HumanCamp): HumanCamp {
+  const w = workshop(c);
+  if (w.paused) return c;
+  const first = w.queue[0];
+  if (first) {
+    const next = startManufacturing(
+      c,
+      first.product,
+      first.batches,
+      first.powered,
+    );
+    return next === c ? c : editOrder(next, 0, 'remove');
+  }
+  if (!has(c, 'human.production_planning')) return c;
+  for (const rule of w.rules) {
+    const plan = stockPlan(c, rule);
+    if (plan.reason) continue;
+    const next = startManufacturing(c, rule.product, plan.batches, false);
+    if (next !== c)
+      return {
+        ...next,
+        workshop: { ...w, rules: [...w.rules.filter((r) => r !== rule), rule] },
+      };
+  }
+  return c;
 }
