@@ -10,6 +10,7 @@ import type { EconomyState, ActivityEntry } from './economy';
 
 export type Chapter = 'origins' | 'human';
 export interface HumanCamp {
+  caravan?: { version: 1; loads: number; remainingMs: number };
   manufacturing?: ManufacturingOrder;
   firing?: {
     version: 1;
@@ -321,6 +322,19 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
     products.some((id) => resources[id] !== undefined && !finite(resources[id]))
   )
     return false;
+  if (value.caravan !== undefined) {
+    const j = value.caravan;
+    if (
+      !record(j) ||
+      j.version !== 1 ||
+      !integer(j.loads) ||
+      !j.loads ||
+      j.loads > Number.MAX_SAFE_INTEGER / 40 ||
+      !integer(j.remainingMs) ||
+      j.remainingMs > 30000
+    )
+      return false;
+  }
   if (value.manufacturing !== undefined) {
     const j = value.manufacturing;
     if (

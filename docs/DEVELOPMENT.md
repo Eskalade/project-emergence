@@ -1,5 +1,9 @@
 # Development guide
 
+[R4 trade](R4_TRADE.md) stores paid loads and active time. Protect version 1 terms, domestic demand and exactly-once delivery alongside local orders.
+
+## R3 context
+
 R3 [order contract](R3_MANUFACTURING.md). Preserve version 1 order terms. Tests cover legacy saves, held output, partial work, crew sharing, energy payments and a legal first-cell-to-Computing route. New materials must stay in sync with the typed cost, capacity, UI and validation paths.
 
 ## R2 context

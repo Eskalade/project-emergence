@@ -1,3 +1,4 @@
+import { TradePanel } from './TradePanel';
 import {
   ManufacturingPanel,
   materialName,
@@ -560,6 +561,8 @@ export function SettlementView({
   ] as const;
   const activeJobs = jobs.filter(([, job]) => job);
   const industrial =
+    camp.caravan ||
+    camp.discoveries['human.pack_trains'] ||
     manufacturingVisible ||
     activeJobs.length > 0 ||
     steamEngines + powerPlants + fabs > 0 ||
@@ -811,11 +814,19 @@ export function SettlementView({
                   .length,
                 Research: readyResearch.length,
                 People: free,
-                Industry: activeJobs.length,
+                Industry: activeJobs.length + Number(!!camp.caravan),
               }}
             />
             {industrial && (
               <div className="work-strip">
+                {camp.caravan && (
+                  <button onClick={() => openJob('Trade')}>
+                    Caravan ·{' '}
+                    {camp.caravan.remainingMs
+                      ? Math.ceil(camp.caravan.remainingMs / 1000) + 's'
+                      : 'Unload'}
+                  </button>
+                )}
                 {activeJobs.map(
                   ([label, job, crew]) =>
                     job && (
@@ -1105,6 +1116,9 @@ export function SettlementView({
                   setup={setup}
                   fulfillment={supply.fulfillment}
                 />
+              )}
+              {(camp.caravan || camp.discoveries['human.pack_trains']) && (
+                <TradePanel camp={camp} update={update} setup={setup} />
               )}
               {(camp.discoveries['human.brick_firing'] || camp.firing) && (
                 <section aria-label="Brick firing" className="camp-firing">

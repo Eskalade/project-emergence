@@ -1,5 +1,11 @@
 # Current status
 
+[R4 first caravan](R4_TRADE.md) on codex/r4-trade from bfbf7c7 (R3 merged in #51). Pack Trains and repeatable Trading Posts unlock voluntary Food exports for Iron. The preview protects 30 seconds of domestic demand at departure. Active-only shipments survive reload and wait for storage. No deployment approved.
+
+Local npm run check passed including 288/288 units and build. Isolated Chromium passed 69/69 in 43.4s including dispatch and reload at 320px. Initial strict type check caught an explicitly undefined optional field in a test fixture, corrected by omitting it. See branch PR for exact head CI and D21 merge. Next compare two posts against local smelting with actual players. Enjoyment, exchange rate and demand for more destinations remain unverified.
+
+## R3 context
+
 R3 implemented on codex/r3-manufacturing from dcfe1ea (#50). [Manufacturing contract and route evidence](R3_MANUFACTURING.md). Four stocks, five discoveries, six repeatable buildings. Existing saves use additive schema 2 fields. A legal first-cell-to-powered-Fab simulation reached both production and research investments in one campaign. No offline earnings, human policy change or release. R2 is merged. Next proposed task is R4 trade and transport, starting with a surplus export decision and a protected domestic reserve.
 
 R3 checks: format, lint, strict TypeScript, 286/286 units and production build passed. Isolated Chromium 69/69 in 43.0s. Recipe captures at 1440/390/320px. Initial development surfaced a resource-label type mismatch and an older route count of 52 rather than 56 independent discoveries. Fixed the display and updated the count for the four additional research-only unlocks. A 25-batch prototype exceeded the 100 power cap. Revised shared setup costs 64, tested up to the final tick. Enjoyment, long-session order contention and physical mobile use remain unverified. See PR for D21 CI and integration.

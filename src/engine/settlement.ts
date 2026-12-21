@@ -879,6 +879,7 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
     next = advanceLime(previous, next);
     if (previous.manufacturing)
       next = advanceManufacturing(previous, next, previous.manufacturing);
+    if (previous.caravan) next = advanceCaravan(next, previous.caravan);
     next = advanceCampEvents(next, campCapacity(next));
   }
   return { ...next, remainderMs: total % CAMP.stepMs };
@@ -1674,4 +1675,62 @@ function advanceManufacturing(
   return refreshCampProgress(
     activity(done, `Made ${output} ${recipes[product].name}.`, 'construction'),
   );
+}
+
+export function tradePreview(camp: HumanCamp, loads = 1) {
+  const posts = camp.buildings['human.trading_post'] ?? 0;
+  const reserve = Math.ceil(campSupply(camp).demand * 30);
+  const space = campCapacity(camp).iron - campStock(camp, 'iron');
+  const max = Math.max(
+    0,
+    Math.min(
+      posts,
+      Math.floor((camp.resources.food - reserve) / 40),
+      Math.floor(space / 4),
+    ),
+  );
+  const cost = 40 * loads,
+    iron = 4 * loads,
+    after = camp.resources.food - cost;
+  const reason = camp.caravan
+    ? 'Caravan away'
+    : !has(camp, 'human.pack_trains')
+      ? 'Research Pack Trains'
+      : !Number.isSafeInteger(cost) ||
+          loads < 1 ||
+          !Number.isInteger(loads) ||
+          loads > posts
+        ? 'Build a Trading Post'
+        : after < reserve
+          ? 'Protecting food reserve'
+          : iron > space
+            ? 'Make room for Iron'
+            : '';
+  return { cost, iron, after, reason, reserve, max, posts };
+}
+export function sendCaravan(camp: HumanCamp, loads: number): HumanCamp {
+  const p = tradePreview(camp, loads);
+  if (p.reason) return camp;
+  return activity(
+    {
+      ...camp,
+      resources: { ...camp.resources, food: p.after },
+      caravan: { version: 1, loads, remainingMs: 30000 },
+    },
+    `Sent ${p.cost} Food for ${p.iron} Iron.`,
+    'construction',
+  );
+}
+function advanceCaravan(
+  next: HumanCamp,
+  job: NonNullable<HumanCamp['caravan']>,
+): HumanCamp {
+  const remainingMs = Math.max(0, job.remainingMs - CAMP.stepMs);
+  const cargo = job.loads * 4,
+    iron = campStock(next, 'iron') + cargo;
+  if (remainingMs || iron > campCapacity(next).iron)
+    return { ...next, caravan: { ...job, remainingMs } };
+  const done = { ...next, resources: { ...next.resources, iron } };
+  delete done.caravan;
+  return activity(done, `Caravan delivered ${cargo} Iron.`, 'construction');
 }
