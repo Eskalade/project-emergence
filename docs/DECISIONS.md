@@ -237,3 +237,7 @@ Owner requested longer playtesting, balance and UI refinements, context updates 
 ## Workshop orders and automation
 
 Owner authorised production queues, conditional manufacturing policies, an automation upgrade, playtesting and merge. [Workshop orders](WORKSHOP_ORDERS.md) records the chosen unlock and safeguards. Only player-configured manufacturing rules can initiate recurring purchases. No automatic building, staffing, research or trade renewals. No deployment requested.
+
+## R5 — Education
+
+Owner requested the [R5 roadmap](CIVILISATION_REVIEW.md), additional manufacturing and automation, playtesting, updated handoff and merge. [R5 education](R5_EDUCATION.md) records implementation choices and provisional balance. Common Knowledge and explicit workshop targets remain. R6 and deployment are separate.

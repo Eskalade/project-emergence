@@ -1,5 +1,9 @@
 # Development guide
 
+[R5](R5_EDUCATION.md) adds institution gates and three optional stocks. Test both workshop paths, real Study availability, powered lab accounting, the fresh campaign and browser reloads.
+
+## Workshop context
+
 [Workshop orders](WORKSHOP_ORDERS.md) persist unpaid plans separately from paid manufacturing. Keep one start per active tick and the minute-check pacing comparison.
 
 ## Trade pacing context

@@ -307,6 +307,8 @@ describe('an expanding, remembering village', () => {
       progress = false;
       for (const d of candidates) {
         if (camp.discoveries[d.id]) continue;
+        // Do not bank Knowledge for hidden research requiring an unbuilt institution.
+        if (d.institution && !camp.buildings[d.institution]) continue;
         while (
           !canDiscover(camp, d.id) &&
           camp.resources.knowledge < d.knowledge

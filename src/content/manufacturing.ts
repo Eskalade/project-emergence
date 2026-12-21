@@ -1,6 +1,14 @@
 import type { CampBuildingId, CampResource, DiscoveryId } from './settlement';
 
-export const products = ['iron', 'lumber', 'steel', 'parts'] as const;
+export const products = [
+  'iron',
+  'lumber',
+  'steel',
+  'parts',
+  'paper',
+  'books',
+  'instruments',
+] as const;
 export type Product = (typeof products)[number];
 export interface ManufacturingOrder {
   version: 1;
@@ -21,6 +29,36 @@ interface Recipe {
 }
 // Version 1 orders refer to these fixed terms. Preserve them if later balancing changes prices.
 export const recipes: Record<Product, Recipe> = {
+  paper: {
+    name: 'Paper',
+    facility: 'human.paper_mill',
+    discovery: 'human.papermaking',
+    inputs: { wood: 10 },
+    yield: 12,
+    work: 12,
+    power: 4,
+    use: 'Build Schools and Presses, print Books or supply Clinics and Societies.',
+  },
+  books: {
+    name: 'Books',
+    facility: 'human.printing_press',
+    discovery: 'human.printing',
+    inputs: { paper: 6, wood: 2 },
+    yield: 4,
+    work: 18,
+    power: 6,
+    use: 'Build Universities, Clinics, Scientific Societies and Laboratories.',
+  },
+  instruments: {
+    name: 'Instruments',
+    facility: 'human.instrument_works',
+    discovery: 'human.engineering',
+    inputs: { parts: 2, steel: 1 },
+    yield: 4,
+    work: 24,
+    power: 8,
+    use: 'Equip Laboratories or Calibration Benches.',
+  },
   iron: {
     name: 'Iron',
     facility: 'human.metal_works',

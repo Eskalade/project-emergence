@@ -2155,12 +2155,14 @@ details li + li {
   border-radius: 6px;
   background: var(--field);
 }
+.rule-group > div,
 .workshop-list > div {
   display: flex;
   gap: 6px;
   align-items: center;
   flex-wrap: wrap;
 }
+.rule-group > div,
 .workshop-list > div + div {
   border-top: 1px solid var(--border-soft);
   padding-top: 4px;
@@ -2218,4 +2220,35 @@ details li + li {
   .workshop-list button {
     padding: 3px 6px;
   }
+}
+
+.campus {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 12px;
+  background: var(--panel);
+  border-left: 3px solid var(--accent-border);
+  padding: 6px 10px;
+  font-size: 13px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.campus button {
+  min-height: 36px;
+}
+
+.rule-group summary,
+.campus summary {
+  cursor: pointer;
+  color: var(--accent);
+  padding: 5px 0;
+}
+.campus details {
+  width: 100%;
+}
+.campus p {
+  margin: 4px 0;
+  color: var(--fg);
 }

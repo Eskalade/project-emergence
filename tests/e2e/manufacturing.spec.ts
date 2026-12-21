@@ -47,7 +47,12 @@ test('manufacture from raw stocks, resume a paid order, learn from parts and cho
   };
   human.discoveries = Object.fromEntries(
     discoveries
-      .filter((d) => d.branch !== 'Manufacturing' && d.branch !== 'Trade')
+      .filter(
+        (d) =>
+          d.branch !== 'Manufacturing' &&
+          d.branch !== 'Trade' &&
+          d.branch !== 'Education',
+      )
       .map((d) => [d.id, true]),
   );
   const save = createCampaignSave(initialEconomyState, {
