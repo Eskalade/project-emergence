@@ -252,4 +252,43 @@ test('manufacture from raw stocks, resume a paid order, learn from parts and cho
   await expect(boat).toContainText('Trip 2 of 3');
   await page.clock.runFor(72000);
   await expect(boat).toContainText('Preferred');
+
+  await learn('Production Planning');
+  await openView(page, 'Industry');
+  await click('Lumber');
+  await click(/^Make 8 Lumber/);
+  await click('Queue 8 Lumber');
+  await click('Steel');
+  await click('Queue 6 Steel');
+  await click('Move order 2 to front');
+  await click('Remove order 1');
+  await click('Pause starts');
+  await page.clock.runFor(13000);
+  expect((await camp()).workshop?.queue).toHaveLength(1);
+  await click('Resume starts');
+  await click('Lumber');
+  await panel.getByText('Auto · Lumber', { exact: true }).click();
+  await panel.getByRole('spinbutton').fill('32');
+  await click('Enable auto');
+  mkdirSync('output/workshop', { recursive: true });
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await panel.evaluate((el) =>
+      el.scrollIntoView({ block: 'center', behavior: 'instant' }),
+    );
+    await panel.screenshot({
+      path: 'output/workshop/orders-' + width + '.png',
+    });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+  await page.reload();
+  await openView(page, 'Industry');
+  await page.clock.runFor(65000);
+  expect((await camp()).resources.lumber).toBeGreaterThanOrEqual(32);
+  await click('Stop automatic Lumber');
+  expect((await camp()).workshop?.rules).toEqual([]);
 });

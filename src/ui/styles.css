@@ -2146,3 +2146,76 @@ details li + li {
   color: var(--accent);
   font-size: 12px;
 }
+
+.workshop-list,
+.stock-controls {
+  margin: 8px 0;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--field);
+}
+.workshop-list > div {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.workshop-list > div + div {
+  border-top: 1px solid var(--border-soft);
+  padding-top: 4px;
+  margin-top: 4px;
+}
+.workshop-list span,
+.workshop-list strong {
+  flex: 1;
+  min-width: 90px;
+}
+.workshop-list button {
+  font-size: 12px;
+  padding: 4px 8px;
+}
+.stock-controls summary,
+.workshop-list small {
+  color: var(--accent);
+}
+.stock-controls summary {
+  cursor: pointer;
+}
+.stock-controls input[type='number'] {
+  width: 7ch;
+  background: var(--panel);
+  color: var(--fg);
+  border: 1px solid var(--input-border);
+  padding: 6px;
+  border-radius: 4px;
+}
+.manufacturing .fill-queue {
+  font-size: 12px;
+  color: var(--accent);
+}
+@media (max-width: 600px) {
+  .manufacturing .order-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .manufacturing .order-actions button {
+    padding: 5px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .manufacturing .firing-actions {
+    gap: 5px;
+  }
+  .manufacturing .firing-actions button {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+  .workshop-list {
+    padding: 5px;
+  }
+  .workshop-list button {
+    padding: 3px 6px;
+  }
+}

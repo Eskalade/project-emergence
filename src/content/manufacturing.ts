@@ -84,3 +84,16 @@ export function orderTerms(
     work: (recipe.work * runs) / (powered ? 3 : 1),
   };
 }
+
+export const queueLimit = 4;
+export type PlannedOrder = Pick<
+  ManufacturingOrder,
+  'product' | 'powered' | 'batches'
+>;
+export type StockRule = { product: Product; target: number; reserve: boolean };
+export type Workshop = {
+  version: 1;
+  queue: PlannedOrder[];
+  rules: StockRule[];
+  paused: boolean;
+};

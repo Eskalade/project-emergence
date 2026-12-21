@@ -122,6 +122,7 @@ export type DiscoveryId =
   | 'human.sawmilling'
   | 'human.steelmaking'
   | 'human.machine_tools'
+  | 'human.production_planning'
   | 'human.precision_gauges'
   | 'human.stoneworking'
   | 'human.cultivation'
@@ -1598,5 +1599,17 @@ export const discoveries: CampDiscovery[] = [
     effect: 'Spend Machine Parts on Tool Factories or Instrument Works',
     science:
       'A gauge checks a dimension against an agreed limit so separately made components can fit. The first batch represents practical experience, not a universal invention date.',
+  },
+  {
+    id: 'human.production_planning',
+    name: 'Production Planning',
+    knowledge: 42,
+    requires: ['human.precision_gauges'],
+    village: true,
+    branch: 'Manufacturing',
+    effect:
+      'Set automatic stock targets in Manufacturing · protect inputs for building',
+    science:
+      'A reorder point tells a workshop when to replenish stock. Here the workshop checks inventory whenever it is idle and uses spare labour.',
   },
 ];

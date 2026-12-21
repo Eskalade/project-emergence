@@ -1,5 +1,11 @@
 # Current status
 
+[Workshop orders](WORKSHOP_ORDERS.md) on codex/workshop-orders from 1cfc745 (#55 merged). Four unpaid slots, fill/reorder/remove, pause new starts and researchable Production Planning after Precision Gauges. Automatic replenishment is explicitly enabled by material. Old saves default to manual. No deployment approved.
+
+Local npm run check passed including 302/302 unit tests and production build. Isolated Chromium 69/69 in 46.8s. Reviewed 320px and 1440px captures. Fixed a JSX delimiter and strict queue indexing during development. An accounting assertion initially omitted 0.0625 Wood harvested on the payment tick. It now compares with an equally advanced control. Minute-check queues matched 1,890 active Steel with 29 order actions. One automatic rule reached 1,896. See branch PR for D21 exact-head integration. Next test constrained storage and comprehension of reserves and blocked queues with players. Enjoyment remains unverified.
+
+## R4 trade pacing context
+
 [R4 trade pacing](R4_TRADE.md) on codex/r4-trade-playtest from 18a184b (#54 merged). Six simulated 30-minute sessions. Trusted three-trip prepayment reduced dispatches from 140 to 49 with identical active throughput. Prices unchanged. Updated trade cards and saved order validation. No deployment approval.
 
 Local npm run check passed including 297/297 units and build. Chromium 69/69 in 46.3s. Initial browser test expected the old ETA wording. Updated the assertion for the same 39s and three loads, centered the desktop capture below sticky navigation, then verified [desktop](../output/trade/boat-1440.png) and [phone](../output/trade/boat-320.png) layouts. See branch PR for exact-head CI and D21 merge. Next test tight storage and real player attention across manufacturing and trade together. Scripted results isolate dispatch frequency and cannot measure enjoyment.

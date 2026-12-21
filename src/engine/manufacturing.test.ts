@@ -4,6 +4,10 @@ import { initialEconomyState } from './economy';
 import { loadSave, saveToString, createCampaignSave } from './save';
 import {
   advanceCamp,
+  queueOrder,
+  editOrder,
+  setStockRule,
+  toggleWorkshop,
   assignWorker,
   startManufacturing,
   manufacturingCrew,
@@ -182,4 +186,88 @@ it('shares setup on a full run without discounting ingredients or exceeding the 
   expect(validHumanCamp(order)).toBe(true);
   expect(advanceCamp(order, 63999).resources.parts).toBeUndefined();
   expect(advanceCamp(order, 64000).resources.parts).toBe(100);
+});
+
+it('holds unpaid orders, respects the head and can move a prerequisite first', () => {
+  const c = village();
+  c.resources.lumber = 0;
+  const a = queueOrder(c, { product: 'parts', powered: true, batches: 1 });
+  const b = queueOrder(a, { product: 'lumber', powered: false, batches: 1 });
+  expect(advanceCamp(b, 1000).manufacturing).toBeUndefined();
+  expect(b.resources).toEqual(c.resources);
+  const paid = advanceCamp(editOrder(b, 1, 'first'), 250);
+  expect(paid.resources.wood).toBe(advanceCamp(c, 250).resources.wood - 12);
+  expect(paid.workshop?.queue).toHaveLength(1);
+  const save = createCampaignSave(initialEconomyState, {
+    ...newCampaign(),
+    activeChapter: 'human',
+    originsComplete: true,
+    human: paid,
+  });
+  const resumed = loadSave(saveToString(save)).campaign.human!;
+  expect(resumed).toEqual(paid);
+  const next = advanceCamp(resumed, 12000);
+  expect(next.manufacturing).toMatchObject({ product: 'parts', workLeft: 8 });
+  expect(next.resources.mechanicalPower).toBe(0);
+  expect(next.resources.lumber).toBe(4);
+  expect(advanceCamp(next, 8000).resources.parts).toBe(4);
+});
+it('caps fill requests, never charges removed work, and pauses new starts only', () => {
+  const c = village();
+  const item = { product: 'iron', batches: 1, powered: false } as const;
+  const full = queueOrder(c, item, true);
+  expect(full.workshop?.queue).toHaveLength(4);
+  expect(queueOrder(full, item)).toBe(full);
+  const run = advanceCamp(editOrder(full, 1, 'remove'), 250);
+  const done = advanceCamp(toggleWorkshop(run), 18000);
+  expect(done.resources.iron).toBe(8);
+  expect(done.resources.charcoal).toBe(3);
+  expect(done.workshop?.queue).toHaveLength(2);
+  expect(advanceCamp(toggleWorkshop(done), 250).resources.charcoal).toBe(2);
+});
+it('requires planning, rotates rules, protects inputs and sleeps until stock is consumed', () => {
+  let c = village();
+  const rule = { product: 'iron', reserve: true, target: 32 } as const;
+  expect(setStockRule(c, rule)).toBe(c);
+  c.discoveries['human.production_planning'] = true;
+  c = setStockRule(c, rule);
+  c = setStockRule(c, { product: 'lumber', target: 12, reserve: true });
+  const first = advanceCamp(c, 12250);
+  expect(first.manufacturing?.product).toBe('lumber');
+  const done = advanceCamp(first, 90000);
+  expect(done.resources).toMatchObject({
+    charcoal: 1,
+    iron: 24,
+    lumber: 12,
+    mechanicalPower: 8,
+  });
+  expect(done.manufacturing).toBeUndefined();
+  done.resources.lumber = 8;
+  expect(advanceCamp(done, 250).manufacturing?.product).toBe('lumber');
+  const off = setStockRule(done, {
+    product: 'lumber',
+    target: 0,
+    reserve: false,
+  });
+  expect(advanceCamp(off, 250).manufacturing).toBeUndefined();
+});
+it('rejects corrupt or oversized queues and conflicting targets', () => {
+  const c = village();
+  const rule = { product: 'iron', reserve: true, target: 8 };
+  const job = { product: 'iron', powered: false, batches: 1 };
+  const workshop = { version: 1, paused: false, rules: [rule], queue: [job] };
+  expect(validHumanCamp({ ...c, workshop })).toBe(true);
+  for (const patch of [
+    { version: 2 },
+    { paused: 1 },
+    { queue: Array(5).fill(job) },
+    { queue: [{ ...job, powered: true }] },
+    { rules: [rule, rule] },
+    { rules: [{ ...rule, target: -1 }] },
+    { rules: [{ ...rule, product: 'invalid' }] },
+  ]) {
+    expect(validHumanCamp({ ...c, workshop: { ...workshop, ...patch } })).toBe(
+      false,
+    );
+  }
 });

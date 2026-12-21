@@ -1,7 +1,9 @@
+import { WorkshopList, StockControls } from './WorkshopControls';
 import { useState, type ReactNode } from 'react';
 import type { HumanCamp } from '../engine/campaign';
 import {
   products,
+  queueLimit,
   recipes,
   orderTerms,
   type Product,
@@ -10,6 +12,7 @@ import {
 import type { CampBuildingId, CampResource } from '../content/settlement';
 import {
   campStock,
+  queueOrder,
   manufacturingCrew,
   manufacturingPreview,
   startManufacturing,
@@ -37,19 +40,19 @@ export function ManufacturingPanel({
   fulfillment: number;
   onResearch: () => void;
 }) {
+  const [fill, setFill] = useState(false);
   const [chosen, setChosen] = useState<Product>('iron');
   const [batches, setBatches] = useState<ManufacturingOrder['batches']>(1);
   const available = products.filter(
     (id) => camp.discoveries[recipes[id].discovery],
   );
   const job = camp.manufacturing;
-  const product =
-    job?.product ?? (available.includes(chosen) ? chosen : available[0]);
+  const product = available.includes(chosen) ? chosen : available[0];
   if (!product) return null;
   const recipe = recipes[product];
   const plain = manufacturingPreview(camp, product, batches, false);
   const powered = manufacturingPreview(camp, product, batches, true);
-  const paid = job && orderTerms(product, job.batches, job.powered);
+  const paid = job && orderTerms(job.product, job.batches, job.powered);
   const hands = manufacturingCrew(camp);
   const eta = (work: number, crew: number) =>
     crew && fulfillment
@@ -64,11 +67,11 @@ export function ManufacturingPanel({
       <h3 tabIndex={-1} id="job-Manufacturing">
         Manufacturing
       </h3>
-      {job && paid ? (
+      {job && paid && (
         <>
           <p>
             <strong>
-              {paid.output} {recipe.name}
+              {paid.output} {recipes[job.product].name}
             </strong>{' '}
             ·{' '}
             {job.workLeft === 0
@@ -86,96 +89,140 @@ export function ManufacturingPanel({
               .join(' · ')}
           </p>
         </>
-      ) : (
-        <>
-          <div className="firing-actions">
-            {available.map((id) => (
-              <button
-                key={id}
-                aria-pressed={id === product}
-                onClick={() => setChosen(id)}
-              >
-                {recipes[id].name}
-              </button>
-            ))}
-          </div>
-          {!camp.buildings[recipe.facility] ? (
-            setup(recipe.facility)
-          ) : (
-            <>
-              <div className="firing-actions">
-                <label>
-                  Batch{' '}
-                  <select
-                    aria-label="Manufacturing batch"
-                    value={batches}
-                    onChange={(e) =>
-                      setBatches(
-                        Number(e.target.value) as ManufacturingOrder['batches'],
-                      )
-                    }
-                  >
-                    {[1, 5, 25].map((n) => (
-                      <option key={n} value={n}>
-                        {n}×
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                {plain.cost.map(([key, n]) => (
-                  <span
-                    key={key}
-                    className={
-                      campStock(camp, key) < n ? 'cannot' : 'cost-ready'
-                    }
-                  >
-                    {n} {materialName(key)}{' '}
-                    <small>({Math.floor(campStock(camp, key))} held)</small>
-                  </span>
-                ))}
-                <strong>
-                  → {plain.output} {recipe.name}
-                </strong>
-              </div>
-              <div className="firing-actions">
-                <button
-                  disabled={!!plain.reason}
-                  onClick={() =>
-                    update((c) =>
-                      startManufacturing(c, product, batches, false),
+      )}
+      <WorkshopList camp={camp} update={update} />
+      <>
+        <div className="firing-actions">
+          {available.map((id) => (
+            <button
+              key={id}
+              aria-pressed={id === product}
+              onClick={() => setChosen(id)}
+            >
+              {recipes[id].name}
+            </button>
+          ))}
+        </div>
+        {!camp.buildings[recipe.facility] ? (
+          setup(recipe.facility)
+        ) : (
+          <>
+            <div className="firing-actions">
+              <label>
+                Batch{' '}
+                <select
+                  aria-label="Manufacturing batch"
+                  value={batches}
+                  onChange={(e) =>
+                    setBatches(
+                      Number(e.target.value) as ManufacturingOrder['batches'],
                     )
                   }
                 >
-                  Make {plain.output} {recipe.name}
-                  {eta(plain.work, plain.crew)}
-                </button>
-                {showPower && (
+                  {[1, 5, 25].map((n) => (
+                    <option key={n} value={n}>
+                      {n}×
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {plain.cost.map(([key, n]) => (
+                <span
+                  key={key}
+                  className={campStock(camp, key) < n ? 'cannot' : 'cost-ready'}
+                >
+                  {n} {materialName(key)}{' '}
+                  <small>({Math.floor(campStock(camp, key))} held)</small>
+                </span>
+              ))}
+              <strong>
+                → {plain.output} {recipe.name}
+              </strong>
+            </div>
+            <div className="firing-actions order-actions">
+              {!job && (
+                <>
                   <button
-                    disabled={!!powered.reason}
+                    disabled={!!plain.reason}
                     onClick={() =>
                       update((c) =>
-                        startManufacturing(c, product, batches, true),
+                        startManufacturing(c, product, batches, false),
                       )
                     }
                   >
-                    Use {powered.power} Mechanical Power
-                    {eta(powered.work, powered.crew)}
+                    Make {plain.output} {recipe.name}
+                    {eta(plain.work, plain.crew)}
                   </button>
-                )}
-              </div>
-              <p className="hint">
-                {plain.reason ||
+                  {showPower && (
+                    <button
+                      disabled={!!powered.reason}
+                      onClick={() =>
+                        update((c) =>
+                          startManufacturing(c, product, batches, true),
+                        )
+                      }
+                    >
+                      Use {powered.power} Mechanical Power
+                      {eta(powered.work, powered.crew)}
+                    </button>
+                  )}
+                </>
+              )}
+              {[false, ...(showPower ? [true] : [])].map((usePower) => (
+                <button
+                  key={String(usePower)}
+                  disabled={(camp.workshop?.queue.length ?? 0) >= queueLimit}
+                  onClick={() =>
+                    update((c) =>
+                      queueOrder(
+                        c,
+                        { product, batches, powered: usePower },
+                        fill,
+                      ),
+                    )
+                  }
+                >
+                  {fill
+                    ? 'Queue ' +
+                      (queueLimit - (camp.workshop?.queue.length ?? 0)) +
+                      ' × '
+                    : 'Queue '}
+                  {plain.output} {recipe.name}
+                  {usePower ? ' · ' + powered.power + ' power' : ''}
+                </button>
+              ))}
+            </div>
+            <label className="fill-queue">
+              <input
+                type="checkbox"
+                checked={fill}
+                onChange={(e) => setFill(e.target.checked)}
+              />{' '}
+              Fill queue · pay per start
+            </label>
+            <p className="hint">
+              {job
+                ? ''
+                : plain.reason ||
                   plain.crew +
                     ' spare ' +
                     (plain.crew === 1 ? 'worker' : 'workers')}
-                {showPower && !plain.reason && powered.reason
-                  ? ' · ' + powered.reason
-                  : ''}
-              </p>
-            </>
-          )}
-        </>
-      )}
+              {!job && showPower && !plain.reason && powered.reason
+                ? ' · ' + powered.reason
+                : ''}
+            </p>
+          </>
+        )}
+      </>
+      {camp.discoveries['human.production_planning'] &&
+        !!camp.buildings[recipe.facility] && (
+          <StockControls
+            key={product}
+            camp={camp}
+            update={update}
+            product={product}
+          />
+        )}
       {!job && batches > 1 && !!camp.buildings[recipe.facility] && (
         <p className="hint">
           Shared setup ·{' '}
