@@ -206,4 +206,31 @@ test('manufacture from raw stocks, resume a paid order, learn from parts and cho
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+
+  await learn('Market Days');
+  await build('Market');
+  await learn('River Navigation');
+  await openView(page, 'Industry');
+  await click('Lumber');
+  await click(/^Make 8 Lumber/);
+  await page.clock.runFor(13000);
+  await build('River Dock');
+  await openView(page, 'Industry');
+  const boat = page.getByRole('region', { name: 'Barge' });
+  await boat.getByRole('button', { name: /^48 Stone → 8 Charcoal/ }).click();
+  await partner.selectOption('forest');
+  await expect(route).toContainText('Partner busy');
+  await partner.selectOption('ridge');
+  await route.getByRole('button', { name: /^40 Food → 4 Iron/ }).click();
+  await page.reload();
+  await click(/^Barge ·/);
+  await page.clock.runFor(37000);
+  expect((await camp()).deliveries).toMatchObject({ ridge: 2, forest: 3 });
+  await expect(boat).toContainText('Trusted');
+  await expect(boat).toContainText('44 Stone');
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
 });

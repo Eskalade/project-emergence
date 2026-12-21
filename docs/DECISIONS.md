@@ -225,3 +225,7 @@ Interpreted the request to continue after R3 as the next bounded [trade slice](R
 ## R4 — Partners and roads
 
 Owner explicitly approved merging #52 and subsequent work, and requested trading partners, carts and roads. Continue D21 exact-head checks. Merge permission does not include deployment. Partner prices and the revised research split in [R4](R4_TRADE.md) are balance choices.
+
+## R4 — Markets and river shipping
+
+Owner requested markets, merchant relationships, waterways, shipping, balance checks, current context and merge. [R4](R4_TRADE.md) records the implementation choices including delivered-load standing, a shared river and simultaneous shipments to distinct partners. Prices and thresholds are provisional. No deployment requested.

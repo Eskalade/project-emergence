@@ -561,6 +561,7 @@ export function SettlementView({
   ] as const;
   const activeJobs = jobs.filter(([, job]) => job);
   const industrial =
+    camp.barge ||
     camp.caravan ||
     camp.discoveries['human.pack_trains'] ||
     manufacturingVisible ||
@@ -814,11 +815,22 @@ export function SettlementView({
                   .length,
                 Research: readyResearch.length,
                 People: free,
-                Industry: activeJobs.length + Number(!!camp.caravan),
+                Industry:
+                  activeJobs.length +
+                  Number(!!camp.caravan) +
+                  Number(!!camp.barge),
               }}
             />
             {industrial && (
               <div className="work-strip">
+                {camp.barge && (
+                  <button onClick={() => openJob('Barge')}>
+                    Barge ·{' '}
+                    {camp.barge.remainingMs
+                      ? Math.ceil(camp.barge.remainingMs / 1000) + 's'
+                      : 'Unload'}
+                  </button>
+                )}
                 {camp.caravan && (
                   <button onClick={() => openJob('Trade')}>
                     Caravan ·{' '}
@@ -1119,6 +1131,9 @@ export function SettlementView({
               )}
               {(camp.caravan || camp.discoveries['human.pack_trains']) && (
                 <TradePanel camp={camp} update={update} setup={setup} />
+              )}
+              {(camp.barge || camp.discoveries['human.river_navigation']) && (
+                <TradePanel river camp={camp} update={update} setup={setup} />
               )}
               {(camp.discoveries['human.brick_firing'] || camp.firing) && (
                 <section aria-label="Brick firing" className="camp-firing">

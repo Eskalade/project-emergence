@@ -1,6 +1,6 @@
 # Project Emergence — game design
 
-[R4 partners and roads](R4_TRADE.md) give Stone and Lumber competing domestic and export uses. Carts increase loads and roads shorten future trips.
+[R4 markets and shipping](R4_TRADE.md) reward repeat deliveries with better merchant terms. Serving two partners opens bulk river freight alongside road caravans.
 
 ## R3 context
 
