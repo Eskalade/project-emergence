@@ -71,6 +71,7 @@ export const campJobs: { id: CampJob; name: string }[] = [
   { id: 'studying', name: 'Study' },
 ];
 export type CampBuildingId =
+  | 'human.trading_post'
   | 'human.sawmill'
   | 'human.steelworks'
   | 'human.machine_shop'
@@ -109,6 +110,7 @@ export type CampBuildingId =
   | 'human.semiconductor_fab';
 export type DiscoveryId =
   | 'human.ore_dressing'
+  | 'human.pack_trains'
   | 'human.sawmilling'
   | 'human.steelmaking'
   | 'human.machine_tools'
@@ -486,6 +488,14 @@ export const campBuildings: CampBuilding[] = [
     iron: 2,
     effect:
       '+1 milling slot · saw Wood into Lumber by hand or with Mechanical Power',
+  },
+  {
+    id: 'human.trading_post',
+    name: 'Trading Post',
+    wood: 12,
+    lumber: 4,
+    discovery: 'human.pack_trains',
+    effect: '+1 caravan load · exchange 40 Food for 4 Iron per load',
   },
   {
     id: 'human.row_houses',
@@ -1453,6 +1463,17 @@ export const discoveries: CampDiscovery[] = [
       'Unlock Sawmills and Row Houses · spend stored Mechanical Power to saw faster',
     science:
       'A frame holds the blade under tension. A powered mechanism can drive the same repeated cutting motion. The iron prerequisite represents this settlement’s tools.',
+  },
+  {
+    id: 'human.pack_trains',
+    name: 'Pack Trains',
+    knowledge: 32,
+    requires: ['human.sawmilling'],
+    village: true,
+    branch: 'Trade',
+    effect: 'Unlock Trading Posts · send surplus Food for Iron',
+    science:
+      'Dividing cargo among pack animals lets a caravan carry more in one trip. The fixed journey time and exchange rate are game rules.',
   },
   {
     id: 'human.steelmaking',

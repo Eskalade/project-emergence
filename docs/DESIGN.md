@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[R4 caravans](R4_TRADE.md) exchange food above a protected reserve for Iron. Each Trading Post increases voluntary shipment capacity.
+
+## R3 context
+
 R3 adds [manufacturing](R3_MANUFACTURING.md). Use spare labour for materials, bank Mechanical Power for optional faster production and share setup on large orders. Machine Parts produced in the settlement reveal Precision Gauges. Existing Computing remains reachable independently.
 
 ## R2 context

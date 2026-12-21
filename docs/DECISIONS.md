@@ -217,3 +217,7 @@ Owner requested R2 following the [review](CIVILISATION_REVIEW.md) with compact, 
 ## R3 — Manufacturing and industry
 
 The owner requested implementation of the [manufacturing plan](CIVILISATION_REVIEW.md), meaningful material uses, playability and current handoff files. [R3](R3_MANUFACTURING.md) records implementation choices, including the ore abstraction, shared setup and paid jobs. No change to deployment, no trade authorisation or new dependencies. D21 applies.
+
+## R4 — First caravan
+
+Interpreted the request to continue after R3 as the next bounded [trade slice](R4_TRADE.md). The reserve, price and route are implementation choices open to playtesting. Wider logistics, other roadmap phases and deployment remain separate.

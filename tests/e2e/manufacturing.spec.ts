@@ -47,7 +47,7 @@ test('manufacture from raw stocks, resume a paid order, learn from parts and cho
   };
   human.discoveries = Object.fromEntries(
     discoveries
-      .filter((d) => d.branch !== 'Manufacturing')
+      .filter((d) => d.branch !== 'Manufacturing' && d.branch !== 'Trade')
       .map((d) => [d.id, true]),
   );
   const save = createCampaignSave(initialEconomyState, {
@@ -162,4 +162,28 @@ test('manufacture from raw stocks, resume a paid order, learn from parts and cho
   expect((await camp()).buildings['human.tool_factory']).toBe(1);
   await page.reload();
   expect((await camp()).produced.parts).toBe(4);
+
+  await learn('Pack Trains');
+  await openView(page, 'Industry');
+  await click('Lumber');
+  await click(/^Make 8 Lumber/);
+  await page.clock.runFor(13000);
+  await click(/^Find Trading Post/);
+  await page.clock.runFor(50);
+  await click('Build Trading Post');
+  await openView(page, 'Industry');
+  const route = page.getByRole('region', { name: 'Caravan' });
+  await expect(route).toContainText('30s upkeep');
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  const before = (await camp()).resources;
+  await click(/^40 Food → 4 Iron/);
+  await page.reload();
+  expect((await camp()).resources.food).toBeCloseTo(before.food - 40);
+  await click(/^Caravan ·/);
+  await page.clock.runFor(31000);
+  expect((await camp()).resources.iron).toBe((before.iron ?? 0) + 4);
 });

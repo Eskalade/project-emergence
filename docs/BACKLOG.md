@@ -1,5 +1,9 @@
 # Backlog
 
+[R4 first route](R4_TRADE.md) implemented. Compare surplus exports with local smelting in player sessions before adding partners or freight upgrades.
+
+## R3 context
+
 R3 adds [working manufacturing chains and a fresh campaign regression](R3_MANUFACTURING.md). Playtest which investment people choose first, how often a paid order blocks another and whether Charcoal feels scarce. R4 transport and exchange is proposed next. Keep later proposals separate from approval.
 
 ## R2 context
