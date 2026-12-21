@@ -95,6 +95,14 @@ export type CampBuildingId =
   | 'human.kiln'
   | 'human.brick_house'
   | 'human.storehouse'
+  | 'human.paper_mill'
+  | 'human.school'
+  | 'human.printing_press'
+  | 'human.university'
+  | 'human.clinic'
+  | 'human.society'
+  | 'human.calibration_bench'
+  | 'human.laboratory'
   | 'human.library'
   | 'human.drying_rack'
   | 'human.smokehouse'
@@ -159,6 +167,17 @@ export type DiscoveryId =
   | 'human.brick_firing'
   | 'human.masonry'
   | 'human.storehouse_design'
+  | 'human.papermaking'
+  | 'human.printing'
+  | 'human.higher_learning'
+  | 'human.mathematics'
+  | 'human.medicine'
+  | 'human.organisation'
+  | 'human.natural_science'
+  | 'human.engineering'
+  | 'human.peer_review'
+  | 'human.experimentation'
+  | 'human.modelling'
   | 'human.scribe_training'
   | 'human.insulated_kilns'
   | 'human.bonded_brickwork'
@@ -334,12 +353,88 @@ export const campBuildings: CampBuilding[] = [
     effect: 'Wood, Stone and Brick storage ×1.4 per Storehouse',
   },
   {
+    id: 'human.paper_mill',
+    name: 'Paper Mill',
+    discovery: 'human.papermaking',
+    effect: '+1 Paper slot \u00b7 pulp Wood for Schools and Books',
+    wood: 16,
+    stone: 8,
+  },
+  {
+    id: 'human.school',
+    name: 'School',
+    discovery: 'human.papermaking',
+    effect:
+      '+1 Study slot \u00b7 opens Printing \u00b7 pair with a Library after Printing',
+    wood: 10,
+    paper: 6,
+  },
+  {
+    id: 'human.printing_press',
+    name: 'Printing Press',
+    discovery: 'human.printing',
+    effect: '+1 Books slot \u00b7 print textbooks and journals',
+    wood: 12,
+    stone: 8,
+    paper: 6,
+  },
+  {
+    id: 'human.university',
+    name: 'University',
+    discovery: 'human.higher_learning',
+    effect:
+      '+2 Study slots \u00b7 +100 Knowledge capacity \u00b7 first opens five fields',
+    wood: 16,
+    books: 4,
+    stone: 16,
+  },
+  {
+    id: 'human.clinic',
+    name: 'Teaching Clinic',
+    discovery: 'human.medicine',
+    effect: '+25 Food capacity \u00b7 slows starvation pressure by up to 50%',
+    wood: 12,
+    books: 2,
+    paper: 6,
+  },
+  {
+    id: 'human.society',
+    name: 'Scientific Society',
+    discovery: 'human.peer_review',
+    effect:
+      '+1 Observer slot \u00b7 each Society paired with a University adds 15% Study output',
+    wood: 10,
+    books: 4,
+    paper: 12,
+  },
+  {
+    id: 'human.calibration_bench',
+    name: 'Calibration Bench',
+    discovery: 'human.experimentation',
+    effect:
+      '+1 spare worker can join any manufacturing order · needs the original facility',
+    wood: 0,
+    instruments: 3,
+    lumber: 6,
+  },
+  {
+    id: 'human.laboratory',
+    name: 'Laboratory',
+    discovery: 'human.experimentation',
+    effect:
+      '+1 Study slot \u00b7 +0.2 Knowledge/s per staffed lab \u00b7 pair with a running Fab after modelling',
+    wood: 0,
+    books: 2,
+    instruments: 3,
+  },
+  {
     id: 'human.library',
     name: 'Library',
     wood: 16,
     bricks: 12,
     discovery: 'human.scribe_training',
-    effect: '+2 Study slots · +75 Knowledge storage',
+    effect:
+      '+2 Study slots · +75 Knowledge capacity · opens Papermaking with Writing Materials',
   },
   {
     id: 'human.drying_rack',
@@ -586,7 +681,8 @@ export const campBuildings: CampBuilding[] = [
     wood: 0,
     steel: 2,
     parts: 4,
-    effect: '+1 Study slot · +25% research per Study worker per works',
+    effect:
+      '+1 Study slot · +25% per Study worker · makes Instruments after Engineering',
   },
 ];
 export interface CampDiscovery {
@@ -597,6 +693,7 @@ export interface CampDiscovery {
   requires?: DiscoveryId[];
   village?: boolean;
   branch?: string;
+  institution?: CampBuildingId;
   science?: string;
 }
 export const discoveries: CampDiscovery[] = [
@@ -1611,5 +1708,155 @@ export const discoveries: CampDiscovery[] = [
       'Set automatic stock targets in Manufacturing · protect inputs for building',
     science:
       'A reorder point tells a workshop when to replenish stock. Here the workshop checks inventory whenever it is idle and uses spare labour.',
+  },
+  {
+    id: 'human.papermaking',
+    name: 'Papermaking',
+    knowledge: 36,
+    requires: [
+      'human.oral_tradition',
+      'human.writing_materials',
+      'human.scribe_training',
+    ],
+    institution: 'human.library',
+    village: true,
+    branch: 'Education',
+    effect: 'Paper Mills and Schools \u00b7 make Paper from Wood',
+    science:
+      'Wet fibres form a sheet as they dry. Wood represents the local fibre supply. Many earlier papers used other plant fibres or rags.',
+  },
+  {
+    id: 'human.printing',
+    name: 'Printing',
+    knowledge: 44,
+    requires: ['human.papermaking'],
+    institution: 'human.school',
+    village: true,
+    branch: 'Education',
+    effect:
+      'Printing Press \u00b7 each School paired with a Library adds 10% Study output',
+    science:
+      'A reusable printing surface can produce many copies. The game groups different printing methods in one workshop.',
+  },
+  {
+    id: 'human.higher_learning',
+    name: 'Higher Learning',
+    knowledge: 60,
+    requires: ['human.printing'],
+    institution: 'human.printing_press',
+    village: true,
+    branch: 'Education',
+    effect: 'Universities \u00b7 spend Books to open five fields of study',
+    science:
+      'Teachers and students can share texts and compare explanations. A printed curriculum is a choice for this settlement.',
+  },
+  {
+    id: 'human.mathematics',
+    name: 'Mathematics',
+    knowledge: 64,
+    requires: ['human.higher_learning'],
+    institution: 'human.university',
+    village: true,
+    branch: 'Education',
+    effect: 'Double the School and Library pairing bonus to 20%',
+    science:
+      'Shared notation lets students check each step of a calculation. Mathematics also existed long before universities.',
+  },
+  {
+    id: 'human.medicine',
+    name: 'Medicine',
+    knowledge: 52,
+    requires: ['human.higher_learning'],
+    institution: 'human.university',
+    village: true,
+    branch: 'Education',
+    effect:
+      'Teaching Clinics \u00b7 food storage and more time to recover from shortages',
+    science:
+      'Training caregivers spreads practical knowledge. Slower decline represents relief work and care, which cannot replace food.',
+  },
+  {
+    id: 'human.organisation',
+    name: 'Organisation',
+    knowledge: 58,
+    requires: ['human.higher_learning'],
+    institution: 'human.university',
+    village: true,
+    branch: 'Education',
+    effect: 'Each University paired with a Market adds one caravan load',
+    science:
+      'Common ledgers help coordinate deliveries among merchants. Extra carrying capacity represents fewer empty places.',
+  },
+  {
+    id: 'human.natural_science',
+    name: 'Natural Science',
+    knowledge: 64,
+    requires: ['human.higher_learning'],
+    institution: 'human.university',
+    village: true,
+    branch: 'Education',
+    effect:
+      'Farmers +15% Food while a Study worker compares crops \u00b7 opens Peer Review',
+    science:
+      'Comparing plots helps distinguish useful changes from variation in growing conditions. The yield bonus is illustrative.',
+  },
+  {
+    id: 'human.engineering',
+    name: 'Engineering',
+    knowledge: 72,
+    requires: ['human.higher_learning'],
+    institution: 'human.university',
+    village: true,
+    branch: 'Education',
+    effect:
+      '+15% Stone per Stoneworker \u00b7 make Instruments at Instrument Works after Precision Gauges',
+    science:
+      'Standard tools help engineers repeat measurements and plan how to move heavy loads. Instruments stand for many kinds of apparatus.',
+  },
+  {
+    id: 'human.peer_review',
+    name: 'Peer Review',
+    knowledge: 80,
+    requires: ['human.natural_science'],
+    institution: 'human.university',
+    village: true,
+    branch: 'Education',
+    effect:
+      'Scientific Societies \u00b7 connect them to Universities for a Study bonus',
+    science:
+      'Sharing methods lets other investigators question and repeat a result. Publication does not guarantee correctness.',
+  },
+  {
+    id: 'human.experimentation',
+    name: 'Experimental Methods',
+    knowledge: 92,
+    requires: [
+      'human.engineering',
+      'human.peer_review',
+      'human.precision_gauges',
+    ],
+    institution: 'human.society',
+    village: true,
+    branch: 'Education',
+    effect:
+      'Laboratories for research and Calibration Benches for manufacturing',
+    science:
+      'Repeated measurements and controlled comparisons help separate a proposed effect from unrelated changes.',
+  },
+  {
+    id: 'human.modelling',
+    name: 'Computational Modelling',
+    knowledge: 120,
+    requires: [
+      'human.experimentation',
+      'human.mathematics',
+      'human.transistor',
+    ],
+    institution: 'human.laboratory',
+    village: true,
+    branch: 'Education',
+    effect: 'Running Fabs triple the lab bonus for paired staffed Laboratories',
+    science:
+      'Models use calculations to explore predictions. Comparing predictions with observations helps expose mistakes.',
   },
 ];

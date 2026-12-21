@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[R5 education](R5_EDUCATION.md) connects teaching, print, five fields, laboratory work and computation. Paper, Books and Instruments share the existing workshop. Knowledge stays common.
+
+## Workshop context
+
 [Workshop orders](WORKSHOP_ORDERS.md) give manual jobs priority over optional, researched stock rules. Finite queues and automatic replenishment both spend inputs at start.
 
 ## Trade pacing context

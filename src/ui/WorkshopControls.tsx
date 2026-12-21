@@ -21,6 +21,29 @@ export function WorkshopList({ camp, update }: Props) {
       ? manufacturingPreview(camp, first.product, first.batches, first.powered)
           .reason
       : '';
+  const rows = w.rules.map((r) => (
+    <div key={r.product}>
+      <span>
+        {recipes[r.product].name} · below {r.target}
+        {r.reserve ? ' · reserve' : ''}
+      </span>
+      <small>
+        {w.paused
+          ? 'Paused'
+          : w.queue.length
+            ? 'After queue'
+            : camp.manufacturing
+              ? 'After job'
+              : stockPlan(camp, r).reason || 'Ready'}
+      </small>
+      <button
+        aria-label={'Stop automatic ' + recipes[r.product].name}
+        onClick={() => update((c) => setStockRule(c, { ...r, target: 0 }))}
+      >
+        Off
+      </button>
+    </div>
+  ));
   return (
     <div className="workshop-list">
       <div>
@@ -57,29 +80,14 @@ export function WorkshopList({ camp, update }: Props) {
         </div>
       ))}
       {wait && <p className="cannot">Queue waiting · {wait}</p>}
-      {w.rules.map((r) => (
-        <div key={r.product}>
-          <span>
-            {recipes[r.product].name} · below {r.target}
-            {r.reserve ? ' · reserve' : ''}
-          </span>
-          <small>
-            {w.paused
-              ? 'Paused'
-              : w.queue.length
-                ? 'After queue'
-                : camp.manufacturing
-                  ? 'After job'
-                  : stockPlan(camp, r).reason || 'Ready'}
-          </small>
-          <button
-            aria-label={'Stop automatic ' + recipes[r.product].name}
-            onClick={() => update((c) => setStockRule(c, { ...r, target: 0 }))}
-          >
-            Off
-          </button>
-        </div>
-      ))}
+      {w.rules.length > 2 ? (
+        <details className="rule-group">
+          <summary>Manage {w.rules.length} targets</summary>
+          {rows}
+        </details>
+      ) : (
+        rows
+      )}
     </div>
   );
 }

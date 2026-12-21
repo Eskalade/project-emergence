@@ -1,5 +1,11 @@
 # Current status
 
+[R5 education](R5_EDUCATION.md) on codex/r5-education from 28dd0c2 (#56 merged). Eleven discoveries, eight repeatable buildings, Paper, Books and Instruments. Common Knowledge, institution gates, opt-in production targets and powered Labs. Additive stocks preserve schema 2. No deployment approval.
+
+Local npm run check passed with 308/308 units and production build. Final isolated Chromium run passed 70/70 in 49.0s. Reviewed 320px and 1440px captures. Initial checks exposed missing discrete rate expectations and a scripted wait for unavailable campus research. Added the zero rates and skipped that impossible wait, retaining 59 purchases under 1,500s. Fixed a stale recipe reference caught by the powered preview browser journey. A legal campaign reached modelling at 2,165.5s including origins. See branch PR for exact-head CI and integration. Next observe player choices between labs and benches. Enjoyment remains unverified. R6 chronicle and memory is the next proposed phase.
+
+## Workshop context
+
 [Workshop orders](WORKSHOP_ORDERS.md) on codex/workshop-orders from 1cfc745 (#55 merged). Four unpaid slots, fill/reorder/remove, pause new starts and researchable Production Planning after Precision Gauges. Automatic replenishment is explicitly enabled by material. Old saves default to manual. No deployment approved.
 
 Local npm run check passed including 302/302 unit tests and production build. Isolated Chromium 69/69 in 46.8s. Reviewed 320px and 1440px captures. Fixed a JSX delimiter and strict queue indexing during development. An accounting assertion initially omitted 0.0625 Wood harvested on the payment tick. It now compares with an equally advanced control. Minute-check queues matched 1,890 active Steel with 29 order actions. One automatic rule reached 1,896. See branch PR for D21 exact-head integration. Next test constrained storage and comprehension of reserves and blocked queues with players. Enjoyment remains unverified.

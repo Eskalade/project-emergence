@@ -1,5 +1,9 @@
 # Backlog
 
+[R5 education](R5_EDUCATION.md) implemented. Watch players choose laboratories versus benches and manage linked stock targets. Next proposed phase is R6 memory and the chronicle.
+
+## Workshop context
+
 Playtest [workshop orders](WORKSHOP_ORDERS.md) with tight storage and construction competing for inputs. Check understanding of blocked queues and per-rule reserves.
 
 ## Trade pacing context

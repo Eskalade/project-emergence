@@ -5,7 +5,11 @@ import {
   isProduct,
 } from './ManufacturingPanel';
 import { products, recipes } from '../content/manufacturing';
-import { manufacturingCrew } from '../engine/settlement';
+import {
+  education,
+  manufacturingCrew,
+  productAvailable,
+} from '../engine/settlement';
 import { districts, stockGroups, type View } from './settlementLayout';
 import { SettlementTabs } from './SettlementTabs';
 import { FloatingInspector } from './FloatingInspector';
@@ -288,11 +292,10 @@ export function SettlementView({
   )
     visibleResources.push('computingPower');
   const manufacturingVisible =
-    !!camp.manufacturing ||
-    products.some((id) => camp.discoveries[recipes[id].discovery]);
+    !!camp.manufacturing || products.some((id) => productAvailable(camp, id));
   for (const id of products)
     if (
-      camp.discoveries[recipes[id].discovery] ||
+      productAvailable(camp, id) ||
       campStock(camp, id) > 0 ||
       camp.manufacturing?.product === id
     )
@@ -613,6 +616,20 @@ export function SettlementView({
           tabIndex: 0,
         }
       : {};
+  const campus = education(camp);
+  const fields = discoveries.filter(
+    (t) =>
+      t.institution === 'human.university' &&
+      t.requires?.includes('human.higher_learning') &&
+      camp.discoveries[t.id],
+  );
+  const nextInstitute = discoveries.find(
+    (t) =>
+      t.institution &&
+      !camp.discoveries[t.id] &&
+      !camp.buildings[t.institution] &&
+      t.requires?.every((r) => camp.discoveries[r]),
+  );
   const readyResearch = research.filter((t) => canDiscover(camp, t.id));
   const nextTech =
     readyResearch.find((t) => t.id === 'human.precision_gauges') ??
@@ -1028,6 +1045,40 @@ export function SettlementView({
           </section>
         </div>
         <div {...panel('Research')}>
+          {village && (nextInstitute || camp.buildings['human.school']) ? (
+            <div className="campus">
+              {camp.buildings['human.school'] ? (
+                <span>
+                  Library pairs {campus.pairs} · Study +{campus.studyBonus}%
+                  {camp.buildings['human.laboratory']
+                    ? ' · Staffed labs ' +
+                      campus.labs +
+                      ' · +' +
+                      n(supply.labKnowledge) +
+                      ' base Knowledge/s'
+                    : ''}
+                </span>
+              ) : null}
+              {!!camp.buildings['human.university'] && (
+                <details>
+                  <summary>Fields of study · {fields.length}/5</summary>
+                  {fields.length === 0 && (
+                    <p>Choose a field under Education.</p>
+                  )}
+                  {fields.map((t) => (
+                    <p key={t.id}>
+                      <strong>{t.name}</strong> · {t.effect}
+                    </p>
+                  ))}
+                </details>
+              )}
+              {nextInstitute?.institution && (
+                <span>
+                  For {nextInstitute.name} {setup(nextInstitute.institution)}
+                </span>
+              )}
+            </div>
+          ) : null}
           {(hasHearth || research.length > 0 || known.length > 0) && (
             <section
               className="camp-discoveries"

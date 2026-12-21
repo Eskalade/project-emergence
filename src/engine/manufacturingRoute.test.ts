@@ -26,6 +26,8 @@ import {
   startManufacturing,
   freeWorkers,
   campSupply,
+  setStockRule,
+  education,
 } from './settlement';
 import type { Product } from '../content/manufacturing';
 
@@ -170,4 +172,53 @@ it('reaches both manufacturing payoffs and powered Computing from the first cell
   expect(c.produced.parts).toBe(8);
   expect(c.simulationSeconds + 71.5).toBeLessThan(3600);
   console.log({ village, firstParts, gauges, works, fab: c.simulationSeconds });
+
+  const fab = c.simulationSeconds;
+  staff('woodcutting', 2);
+  learn('human.scribe_training');
+  act('library bricks', (c) => startFiring(c, 5));
+  build('human.library');
+  learn('human.papermaking');
+  build('human.paper_mill');
+  make('paper', true);
+  build('human.school');
+  learn('human.printing');
+  build('human.printing_press');
+  learn('human.production_planning');
+  const plan = (product: Product, target: number) => {
+    c = setStockRule(c, { product, target, reserve: false });
+    expect(c.workshop?.rules.some((r) => r.product === product)).toBe(true);
+  };
+  plan('paper', 12);
+  plan('books', 8);
+  learn('human.higher_learning');
+  build('human.university');
+  const university = c.simulationSeconds;
+  staff('studying');
+  learn('human.medicine');
+  build('human.clinic');
+  learn('human.natural_science');
+  learn('human.engineering');
+  learn('human.organisation');
+  learn('human.mathematics');
+  learn('human.peer_review');
+  build('human.society');
+  learn('human.experimentation');
+  if ((c.resources.charcoal ?? 0) < 4) act('fuel', (c) => startCharcoal(c, 5));
+  plan('iron', 8);
+  plan('lumber', 8);
+  plan('steel', 6);
+  plan('parts', 4);
+  plan('instruments', 4);
+  build('human.laboratory');
+  learn('human.modelling');
+  expect(education(c)).toMatchObject({
+    pairs: 1,
+    societies: 1,
+    studyBonus: 35,
+    labs: 1,
+  });
+  expect(campSupply(c).labKnowledge).toBeCloseTo(0.6);
+  expect(validHumanCamp(c)).toBe(true);
+  console.log({ fab, university, modelling: c.simulationSeconds });
 });

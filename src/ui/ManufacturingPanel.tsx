@@ -14,6 +14,7 @@ import {
   campStock,
   queueOrder,
   manufacturingCrew,
+  productAvailable,
   manufacturingPreview,
   startManufacturing,
 } from '../engine/settlement';
@@ -43,9 +44,7 @@ export function ManufacturingPanel({
   const [fill, setFill] = useState(false);
   const [chosen, setChosen] = useState<Product>('iron');
   const [batches, setBatches] = useState<ManufacturingOrder['batches']>(1);
-  const available = products.filter(
-    (id) => camp.discoveries[recipes[id].discovery],
-  );
+  const available = products.filter((id) => productAvailable(camp, id));
   const job = camp.manufacturing;
   const product = available.includes(chosen) ? chosen : available[0];
   if (!product) return null;
@@ -241,11 +240,31 @@ export function ManufacturingPanel({
       ) : (
         <p className="hint">{recipe.use}</p>
       )}
-      {camp.discoveries['human.precision_gauges'] &&
+      {product === 'instruments' &&
+        camp.discoveries['human.experimentation'] && (
+          <div className="firing-actions">
+            {setup('human.laboratory')}
+            {setup('human.calibration_bench')}
+          </div>
+        )}
+      {product === 'paper' && !!camp.buildings['human.paper_mill'] && (
+        <div className="firing-actions">
+          {setup('human.school')}
+          {camp.discoveries['human.printing'] && setup('human.printing_press')}
+        </div>
+      )}
+      {product === 'books' && camp.discoveries['human.higher_learning'] && (
+        <div className="firing-actions">
+          {setup('human.university')}
+          {camp.discoveries['human.peer_review'] && setup('human.society')}
+        </div>
+      )}
+      {(product === 'parts' || product === 'lumber') &&
+        camp.discoveries['human.precision_gauges'] &&
         campStock(camp, 'parts') >= 4 && (
           <div className="firing-actions">
             {setup('human.tool_factory')}
-            {setup('human.instrument_works')}
+            {product === 'parts' && setup('human.instrument_works')}
           </div>
         )}
     </section>

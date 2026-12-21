@@ -252,12 +252,18 @@ export function workerSlots(camp: HumanCamp, job: string): number {
     case 'woodcutting':
       return safe;
     case 'observing':
-      return camp.buildings['human.hearth'] ?? 0;
+      return (
+        (camp.buildings['human.hearth'] ?? 0) +
+        (camp.buildings['human.society'] ?? 0)
+      );
     case 'studying':
       return Math.min(
         safe,
         (camp.buildings['human.workshop'] ?? 0) +
           2 * (camp.buildings['human.library'] ?? 0) +
+          (camp.buildings['human.school'] ?? 0) +
+          2 * (camp.buildings['human.university'] ?? 0) +
+          (camp.buildings['human.laboratory'] ?? 0) +
           (camp.buildings['human.instrument_works'] ?? 0),
       );
     case 'stoneworking':
@@ -390,6 +396,17 @@ export function buildCamp(
   );
   return { success: true, camp: refreshCampProgress(next) };
 }
+export function education(camp: HumanCamp) {
+  const count = (id: CampBuildingId) => camp.buildings[id] ?? 0;
+  const pairs = has(camp, 'human.printing')
+    ? Math.min(count('human.library'), count('human.school'))
+    : 0;
+  const societies = Math.min(count('human.society'), count('human.university'));
+  const labs = Math.min(studyWorkers(camp), count('human.laboratory'));
+  const studyBonus =
+    pairs * (has(camp, 'human.mathematics') ? 20 : 10) + societies * 15;
+  return { pairs, societies, labs, studyBonus };
+}
 // Potential per staffed worker; food fulfillment is applied once in campSupply.
 export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
   const tools = 1 + 0.15 * (camp.buildings['human.tool_factory'] ?? 0);
@@ -398,6 +415,11 @@ export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
       CAMP.foragingPerWorker * (has(camp, 'human.flint_flaking') ? 2 : 1),
     farming:
       CAMP.farmingPerWorker *
+      (has(camp, 'human.natural_science') &&
+      camp.buildings['human.university'] &&
+      studyWorkers(camp) > 0
+        ? 1.15
+        : 1) *
       tools *
       (has(camp, 'human.seed_selection') ? 2 : 1) *
       (has(camp, 'human.irrigation') && staffed(camp, 'stoneworking') > 0
@@ -428,6 +450,9 @@ export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
       (has(camp, 'human.crucible_steel') ? 1.25 : 1),
     stoneworking:
       CAMP.stonePerWorker *
+      (has(camp, 'human.engineering') && camp.buildings['human.university']
+        ? 1.15
+        : 1) *
       tools *
       (has(camp, 'human.hafted_tools') ? 2 : 1) *
       (has(camp, 'human.copper_smelting') ? 1.1 : 1) *
@@ -442,6 +467,7 @@ export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
       (has(camp, 'human.proto_writing') ? 1.25 : 1),
     studying:
       CAMP.studyingPerWorker *
+      (1 + education(camp).studyBonus / 100) *
       (1 + 0.25 * (camp.buildings['human.instrument_works'] ?? 0)) *
       (has(camp, 'human.controlled_firing') ? 1.25 : 1) *
       (has(camp, 'human.written_records') ? 1.5 : 1) *
@@ -461,6 +487,10 @@ export function campSupply(camp: HumanCamp) {
   const ps = powerState(camp, STEAM_POWER_CONFIG);
   const ep = powerState(camp, ELECTRICITY_POWER_CONFIG);
   const cs = powerState(camp, COMPUTING_POWER_CONFIG);
+  const { labs } = education(camp);
+  const labKnowledge =
+    0.2 * labs +
+    (has(camp, 'human.modelling') ? 0.4 * Math.min(labs, cs.running) : 0);
   const food =
     staffed(camp, 'foraging') * yieldPerWorker.foraging +
     staffed(camp, 'farming') * yieldPerWorker.farming;
@@ -498,6 +528,7 @@ export function campSupply(camp: HumanCamp) {
     food,
     demand,
     buildingUpkeep,
+    labKnowledge,
     foodNet,
     starving,
     runway,
@@ -517,7 +548,8 @@ export function campSupply(camp: HumanCamp) {
     knowledge:
       (staffed(camp, 'observing') * yieldPerWorker.observing +
         studyWorkers(camp) * yieldPerWorker.studying +
-        cs.automated) *
+        cs.automated +
+        labKnowledge) *
       fulfillment *
       cs.multiplier,
     // Power generation this second (rate), driving the multiplier and the fab's
@@ -545,6 +577,7 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
     food: Math.min(
       safe,
       CAMP.foodCap +
+        25 * (camp.buildings['human.clinic'] ?? 0) +
         (CAMP.granaryFoodCap - CAMP.foodCap) *
           (camp.buildings['human.granary'] ?? 0) *
           (has(camp, 'human.pottery') ? 2 : 1) +
@@ -558,6 +591,9 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
     steel: Math.min(safe, 40 * containers),
     lumber: Math.min(safe, 40 * containers),
     parts: Math.min(safe, 40 * containers),
+    paper: Math.min(safe, 60 * containers),
+    books: Math.min(safe, 40 * containers),
+    instruments: Math.min(safe, 40 * containers),
     bricks: Math.min(safe, 40 * containers),
     charcoal: Math.min(safe, 40 * containers),
     lime: Math.min(safe, 40 * containers),
@@ -583,6 +619,7 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
     knowledge: Math.min(
       safe,
       CAMP.knowledgeCap +
+        100 * (camp.buildings['human.university'] ?? 0) +
         Math.max(0, (camp.buildings['human.hearth'] ?? 0) - 1) * 25 +
         (camp.buildings['human.archive'] ?? 0) *
           50 *
@@ -626,6 +663,7 @@ function eligibleDiscovery(camp: HumanCamp, id: DiscoveryId) {
     return (
       (id !== 'human.market_days' || partnersServed(camp) >= 1) &&
       (id !== 'human.river_navigation' || partnersServed(camp) >= 2) &&
+      (!definition.institution || !!camp.buildings[definition.institution]) &&
       (id !== 'human.precision_gauges' || (camp.produced.parts ?? 0) >= 4) &&
       (id !== 'human.masonry' || (camp.produced.bricks ?? 0) >= 4) &&
       (!definition.village ||
@@ -807,7 +845,9 @@ function stepCamp(camp: HumanCamp): HumanCamp {
       ? 0
       : Math.max(0, Math.min(1, -supply.foodNet / supply.demand));
   const starvationProgress = supply.starving
-    ? (camp.starvationProgress ?? 0) + shortfallRatio * dt
+    ? (camp.starvationProgress ?? 0) +
+      (shortfallRatio * dt) /
+        (1 + Math.min(1, 0.25 * (camp.buildings['human.clinic'] ?? 0)))
     : 0;
   const next: HumanCamp = {
     ...camp,
@@ -908,6 +948,9 @@ export function campRates(camp: HumanCamp): Record<CampResource, number> {
     steel: 0,
     lumber: 0,
     parts: 0,
+    paper: 0,
+    books: 0,
+    instruments: 0,
     bricks: 0, // Fired batches are discrete payouts, never a continuous rate.
     charcoal: 0, // Burned batches are discrete payouts, never a continuous rate.
     lime: 0, // Burned batches are discrete payouts, never a continuous rate.
@@ -1226,6 +1269,12 @@ const preservingTier = (camp: HumanCamp): 0 | 1 | 2 | 3 =>
       : (camp.buildings['human.drying_rack'] ?? 0) > 0
         ? 1
         : 0;
+function manufacturingSlots(camp: HumanCamp, product: Product) {
+  const facilities = camp.buildings[recipes[product].facility] ?? 0;
+  return facilities
+    ? facilities + (camp.buildings['human.calibration_bench'] ?? 0)
+    : 0;
+}
 // Paid jobs keep their work on withdrawal. Allocate in stable order on every
 // tick (including old saves). New jobs can only start on unused hands.
 function spareCrew(
@@ -1237,7 +1286,7 @@ function spareCrew(
     fibre: fibreShedCount(camp),
     woodland: woodCampCount(camp),
     manufacturing: camp.manufacturing
-      ? (camp.buildings[recipes[camp.manufacturing.product].facility] ?? 0)
+      ? manufacturingSlots(camp, camp.manufacturing.product)
       : safe,
   };
   let left = Math.max(0, freeWorkers(camp));
@@ -1594,25 +1643,30 @@ export function mixConcrete(camp: HumanCamp): HumanCamp {
 
 export const manufacturingCrew = (camp: HumanCamp) =>
   spareCrew(camp, 'manufacturing');
+export function productAvailable(c: HumanCamp, id: Product) {
+  return (
+    has(c, recipes[id].discovery) &&
+    (id !== 'instruments' || has(c, 'human.precision_gauges'))
+  );
+}
 export function manufacturingPreview(
   camp: HumanCamp,
   product: Product,
   batches: ManufacturingOrder['batches'],
   powered: boolean,
 ) {
-  const recipe = recipes[product],
-    terms = orderTerms(product, batches, powered);
-  const slots = camp.buildings[recipe.facility] ?? 0;
+  const terms = orderTerms(product, batches, powered);
+  const slots = manufacturingSlots(camp, product);
   const crew = Math.min(slots, manufacturingCrew(camp));
   const caps = campCapacity(camp);
   const missing = terms.cost.find(([id, n]) => campStock(camp, id) < n);
   const reason = camp.manufacturing
     ? 'Finish the current order.'
-    : !has(camp, recipe.discovery)
+    : !productAvailable(camp, product)
       ? 'Research the technique first.'
       : !slots
         ? 'Build the facility.'
-        : ![1, 5, 25].includes(batches) || (powered && !recipe.power)
+        : ![1, 5, 25].includes(batches) || (powered && !recipes[product].power)
           ? 'Unavailable batch.'
           : !crew
             ? 'Free a worker or finish another job.'
@@ -1713,8 +1767,11 @@ export function tradePreview(
   const delivered = camp.deliveries?.[partner] ?? 0;
   const tier = !markets ? 0 : delivered >= 8 ? 2 : delivered >= 3 ? 1 : 0;
   const price = route.price - Math.floor((route.price * tier) / 12);
+  const organised = has(camp, 'human.organisation')
+    ? Math.min(markets, camp.buildings['human.university'] ?? 0)
+    : 0;
   const capacity = posts
-    ? (river ? 4 * docks : posts + 2 * carts) + (tier ? markets : 0)
+    ? (river ? 4 * docks : posts + 2 * carts + organised) + (tier ? markets : 0)
     : 0;
   const speed = 1 + 0.25 * (camp.buildings['human.stone_road'] ?? 0);
   const seconds = river
@@ -1861,7 +1918,7 @@ export function queueOrder(
     r = recipes[j.product];
   if (
     w.queue.length >= queueLimit ||
-    !has(c, r.discovery) ||
+    !productAvailable(c, j.product) ||
     !c.buildings[r.facility] ||
     ![1, 5, 25].includes(j.batches) ||
     (j.powered && !r.power)
@@ -1900,7 +1957,7 @@ export function setStockRule(c: HumanCamp, rule: StockRule): HumanCamp {
   const rules = w.rules.filter((x) => x.product !== rule.product);
   if (rule.target) {
     if (
-      !has(c, r.discovery) ||
+      !productAvailable(c, rule.product) ||
       !c.buildings[r.facility] ||
       rule.target > campCapacity(c)[rule.product]
     )
