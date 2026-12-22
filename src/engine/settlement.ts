@@ -1,3 +1,4 @@
+import { dispatch } from './grid';
 import {
   decide,
   goals,
@@ -507,13 +508,39 @@ function foodReserveCover(camp: HumanCamp, netDelta: number) {
   if (netDelta >= 0 || reserved <= 0) return 0;
   return Math.min(reserved, -netDelta);
 }
-export function campSupply(camp: HumanCamp) {
+export function campSupply(
+  camp: HumanCamp,
+  working = !!camp.manufacturing?.workLeft && manufacturingCrew(camp) > 0,
+) {
   const yieldPerWorker = campProductivity(camp);
   const ps = powerState(camp, STEAM_POWER_CONFIG);
   const ep = powerState(camp, ELECTRICITY_POWER_CONFIG);
   const cs = powerState(camp, COMPUTING_POWER_CONFIG);
   const { labs } = education(camp);
+  const observers = staffed(camp, 'observing');
+  const mechanical =
+    ps.power + (camp.chronicle?.river?.use === 'mill' ? 0.25 : 0);
+  const motorRoom = Math.max(
+    0,
+    ((STEAM_POWER_CONFIG.stockCap - campStock(camp, 'mechanicalPower')) *
+      1000) /
+      CAMP.stepMs -
+      mechanical,
+  );
+  const grid = dispatch(
+    camp,
+    ep.power,
+    cs.running * COMPUTING_POWER_CONFIG.inputPerUnit,
+    machineCount(camp, COMPUTING_POWER_CONFIG) *
+      COMPUTING_POWER_CONFIG.inputPerUnit,
+    labs,
+    observers,
+    working,
+    motorRoom,
+    electricCapacity(camp),
+  );
   const labKnowledge =
+    grid.sent.labs +
     0.2 * labs +
     (has(camp, 'human.modelling') ? 0.4 * Math.min(labs, cs.running) : 0);
   const food =
@@ -528,7 +555,10 @@ export function campSupply(camp: HumanCamp) {
     if (!FOOD_UPKEEP_EXEMPT.has(building.id))
       buildingUpkeep += foodBuildingUpkeep * (camp.buildings[building.id] ?? 0);
   const demand =
-    camp.resources.population * CAMP.foodPerPerson + buildingUpkeep;
+    (camp.resources.population -
+      0.2 * Math.min(camp.resources.population, grid.sent.cooling * 20)) *
+      CAMP.foodPerPerson +
+    buildingUpkeep;
   const foodNet = food - demand;
   // Track B: runway is a live countdown — while total food assets (fresh food
   // plus reserves) drain at −foodNet under a shortfall, buffer/−foodNet is the
@@ -554,6 +584,7 @@ export function campSupply(camp: HumanCamp) {
     demand,
     buildingUpkeep,
     labKnowledge,
+    grid,
     foodNet,
     starving,
     runway,
@@ -571,23 +602,22 @@ export function campSupply(camp: HumanCamp) {
       fulfillment *
       ep.multiplier,
     knowledge:
-      (staffed(camp, 'observing') * yieldPerWorker.observing +
+      ((observers + 0.5 * Math.min(observers, grid.sent.homes * 8)) *
+        yieldPerWorker.observing +
         studyWorkers(camp) * yieldPerWorker.studying +
         cs.automated +
         labKnowledge) *
       fulfillment *
       cs.multiplier,
-    // Power generation this second (rate), driving the multiplier and the fab's
-    // automated research. The Semiconductor Fab draws the Electrical grid
-    // (cs.drain is 0 because its electrical input is not a multiplied line), so
-    // the electrical supply rate nets that draw out of plant generation — a fab
-    // with no power back-stops stalls here and the multiplier reverts to 1.
-    mechanicalPower:
-      ps.power + (camp.chronicle?.river?.use === 'mill' ? 0.25 : 0),
-    electricalPower:
-      ep.power - cs.running * COMPUTING_POWER_CONFIG.inputPerUnit,
+    mechanicalPower: mechanical + grid.sent.motors * 2,
+    electricalPower: grid.net,
     computingPower: cs.power,
   };
+}
+function electricCapacity(c: HumanCamp) {
+  return (
+    ELECTRICITY_POWER_CONFIG.stockCap * (has(c, 'human.grid_storage') ? 2 : 1)
+  );
 }
 export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
   const containers =
@@ -603,6 +633,7 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
     food: Math.min(
       safe,
       CAMP.foodCap +
+        60 * (camp.buildings['human.cold_store'] ?? 0) +
         (has(camp, 'human.reserve_planning') ? 30 : 0) +
         25 * (camp.buildings['human.clinic'] ?? 0) +
         (CAMP.granaryFoodCap - CAMP.foodCap) *
@@ -612,11 +643,7 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
           (camp.buildings['human.granary'] ?? 0),
     ),
     mechanicalPower: Math.min(safe, STEAM_POWER_CONFIG.stockCap),
-    electricalPower: Math.min(
-      safe,
-      ELECTRICITY_POWER_CONFIG.stockCap *
-        (has(camp, 'human.grid_storage') ? 2 : 1),
-    ),
+    electricalPower: electricCapacity(camp),
     computingPower: Math.min(safe, COMPUTING_POWER_CONFIG.stockCap),
     iron: Math.min(safe, 40 * containers),
     steel: Math.min(safe, 40 * containers),
@@ -625,6 +652,10 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
     paper: Math.min(safe, 60 * containers),
     books: Math.min(safe, 40 * containers),
     instruments: Math.min(safe, 40 * containers),
+    motors: Math.min(safe, 40 * containers),
+    bearings: Math.min(safe, 40 * containers),
+    rails: Math.min(safe, 40 * containers),
+    briquettes: Math.min(safe, 80 * containers),
     bricks: Math.min(safe, 40 * containers),
     charcoal: Math.min(safe, 40 * containers),
     lime: Math.min(safe, 40 * containers),
@@ -898,6 +929,14 @@ function stepCamp(camp: HumanCamp, supply = campSupply(camp)): HumanCamp {
     starvationProgress,
     resources: {
       ...camp.resources,
+      ...(supply.grid.burn > 0
+        ? {
+            briquettes: Math.max(
+              0,
+              campStock(camp, 'briquettes') - supply.grid.burn * dt,
+            ),
+          }
+        : {}),
       food: stock(camp.resources.food, supply.foodNet * dt + cover, caps.food),
       wood: stock(camp.resources.wood, supply.wood * dt, caps.wood),
       stone: stock(camp.resources.stone, supply.stone * dt, caps.stone),
@@ -1006,6 +1045,12 @@ export function campRates(camp: HumanCamp): Record<CampResource, number> {
     paper: 0,
     books: 0,
     instruments: 0,
+    motors: 0,
+    rails: 0,
+    bearings: 0,
+    briquettes:
+      ((next.resources.briquettes ?? 0) - (camp.resources.briquettes ?? 0)) /
+      dt,
     bricks: 0, // Fired batches are discrete payouts, never a continuous rate.
     charcoal: 0, // Burned batches are discrete payouts, never a continuous rate.
     lime: 0, // Burned batches are discrete payouts, never a continuous rate.
@@ -1969,17 +2014,37 @@ export function startManufacturing(
     'construction',
   );
 }
+export function workshopSpeed(
+  c: HumanCamp,
+  batches: number,
+  lines = campSupply(c, true).grid.sent.industry,
+  product = c.manufacturing?.product,
+) {
+  const saw =
+    product === 'lumber' && has(c, 'human.mechanical_saws')
+      ? c.chronicle?.river?.use === 'mill'
+        ? 2
+        : 1.5
+      : 1;
+  return (
+    saw *
+    (1 + (batches > 1 ? 0.25 * (c.buildings['human.factory'] ?? 0) : 0)) *
+    (1 + lines)
+  );
+}
 function advanceManufacturing(
   previous: HumanCamp,
   next: HumanCamp,
   order: ManufacturingOrder,
 ) {
   const { product, batches, powered } = order;
+  const supply = campSupply(previous);
   const left = Math.max(
     0,
     order.workLeft -
       (manufacturingCrew(previous) *
-        campSupply(previous).fulfillment *
+        workshopSpeed(previous, batches, supply.grid.sent.industry) *
+        supply.fulfillment *
         CAMP.stepMs) /
         1000,
   );
@@ -2015,6 +2080,7 @@ export function tradePreview(
   partner: Partner = 'ridge',
   lane: Lane = 'caravan',
   trips: 1 | 3 = 1,
+  express = false,
 ) {
   const route = routes[partner];
   const posts = camp.buildings['human.trading_post'] ?? 0;
@@ -2029,13 +2095,16 @@ export function tradePreview(
   const organised = has(camp, 'human.organisation')
     ? Math.min(markets, camp.buildings['human.university'] ?? 0)
     : 0;
+  const stations = camp.buildings['human.rail_station'] ?? 0;
   const capacity = posts
-    ? (river ? 4 * docks : posts + 2 * carts + organised) + (tier ? markets : 0)
+    ? (river ? 4 * docks : posts + 2 * carts + organised + 4 * stations) +
+      (tier ? markets : 0)
     : 0;
-  const speed = 1 + 0.25 * (camp.buildings['human.stone_road'] ?? 0);
+  const speed = 1 + stations + 0.25 * (camp.buildings['human.stone_road'] ?? 0);
+  const fuel = express ? 2 * trips : 0;
   const seconds = river
     ? route.seconds * 1.5
-    : Math.ceil(route.seconds / speed);
+    : Math.ceil(route.seconds / speed / (express ? 2 : 1));
   const reserve =
     route.input === 'food' ? Math.ceil(campSupply(camp).demand * 30) : 0;
   const space =
@@ -2055,6 +2124,10 @@ export function tradePreview(
   function blocked() {
     if (trips !== 1 && (trips !== 3 || !tier))
       return 'Trusted partner required';
+    if (express && (river || !stations || !has(camp, 'human.fuel_pressing')))
+      return 'Express rail unavailable';
+    if (express && campStock(camp, 'briquettes') < fuel)
+      return 'Need ' + fuel + ' Briquettes';
     if (camp[lane]) return river ? 'Barge away' : 'Caravan away';
     if (other && destination(other) === partner)
       return 'Partner busy · choose another';
@@ -2098,6 +2171,7 @@ export function tradePreview(
     posts,
     capacity,
     seconds,
+    fuel,
     route,
   };
 }
@@ -2107,14 +2181,18 @@ export function sendCaravan(
   partner: Partner = 'ridge',
   lane: Lane = 'caravan',
   trips: 1 | 3 = 1,
+  express = false,
 ): HumanCamp {
-  const p = tradePreview(camp, loads, partner, lane, trips);
+  const p = tradePreview(camp, loads, partner, lane, trips, express);
   if (p.reason) return camp;
   const { input, output, name } = p.route;
   return activity(
     {
       ...camp,
-      resources: payMaterials(camp, [[input, p.cost]]),
+      resources: payMaterials(camp, [
+        [input, p.cost],
+        ['briquettes', p.fuel],
+      ]),
       [lane]:
         trips === 3
           ? {
@@ -2127,7 +2205,8 @@ export function sendCaravan(
             }
           : { version: 2, partner, loads, remainingMs: p.seconds * 1000 },
     },
-    `Sent ${p.cost} ${input} to ${name} for ${p.cargo} ${output}.`,
+    (express ? 'Express rail · ' + p.fuel + ' Briquettes · ' : '') +
+      `Sent ${p.cost} ${input} to ${name} for ${p.cargo} ${output}.`,
     'construction',
   );
 }

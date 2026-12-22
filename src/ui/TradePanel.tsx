@@ -21,13 +21,19 @@ export function TradePanel({
     label = river ? 'Barge' : 'Caravan',
     minimum = river ? 2 : 1;
   const job = camp[lane];
+  const [fast, setFast] = useState(false);
+  const rail =
+    !river &&
+    !!camp.buildings['human.rail_station'] &&
+    !!camp.discoveries['human.fuel_pressing'];
+  const express = rail && fast;
   const [choice, setChoice] = useState<Partner>(() =>
     job ? destination(job) : river ? 'forest' : 'ridge',
   );
   const partner = job ? destination(job) : choice;
-  const p = tradePreview(camp, minimum, partner, lane);
+  const p = tradePreview(camp, minimum, partner, lane, 1, express);
   const { route } = p;
-  const batch = tradePreview(camp, minimum, partner, lane, 3);
+  const batch = tradePreview(camp, minimum, partner, lane, 3, express);
   const offer = (loads: number, trips: 1 | 3 = 1) => {
     const { cost, cargo, after, reason } = tradePreview(
       camp,
@@ -35,17 +41,19 @@ export function TradePanel({
       partner,
       lane,
       trips,
+      express,
     );
     return (
       <button
         className={trips === 3 ? 'trade-bulk' : ''}
         disabled={!!reason}
         onClick={() =>
-          update((c) => sendCaravan(c, loads, partner, lane, trips))
+          update((c) => sendCaravan(c, loads, partner, lane, trips, express))
         }
       >
         {trips === 3 && <strong>Prepay 3 trips · {p.seconds * 3}s</strong>}
         <span>
+          {express && 2 * trips + ' Briquettes + '}
           {cost} {materialName(route.input)} → {cargo}{' '}
           {materialName(route.output)}
         </span>
@@ -72,6 +80,23 @@ export function TradePanel({
               : ''}
         </small>
       </h3>
+      {!river && !!camp.buildings['human.rail_station'] && (
+        <p className="hint">
+          Rail freight · {camp.buildings['human.rail_station']}{' '}
+          {camp.buildings['human.rail_station'] === 1 ? 'station' : 'stations'}{' '}
+          · applies to new trips
+        </p>
+      )}
+      {rail && !job && (
+        <label>
+          <input
+            type="checkbox"
+            checked={fast}
+            onChange={(e) => setFast(e.target.checked)}
+          />{' '}
+          Express · double speed for 2 Briquettes per trip
+        </label>
+      )}
       {job ? (
         <>
           <p>

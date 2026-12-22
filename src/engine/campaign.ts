@@ -1,3 +1,4 @@
+import { validGrid, type Grid } from './grid';
 import { validOffice, type Office } from './forestry';
 import { validChronicle, type Chronicle } from './chronicle';
 import { routes, type Partner, type Caravan } from '../content/trade';
@@ -56,6 +57,7 @@ export interface HumanCamp {
     workLeft: number;
     woodPaid: number;
   };
+  grid?: Grid;
   forestry?: Office;
   woodland?: {
     version: 1;
@@ -218,6 +220,7 @@ function numberMap(value: unknown): value is Record<string, number> {
 export function validHumanCamp(value: unknown): value is HumanCamp {
   if (!record(value) || !record(value.resources) || !record(value.workers))
     return false;
+  if (value.grid !== undefined && !validGrid(value.grid)) return false;
   const resources = value.resources,
     workers = value.workers;
   if (

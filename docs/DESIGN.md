@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[R8 industry](R8_INDUSTRY.md) adds fuel processing, precision components, electric workshops, railway freight and five prioritised grid uses. Briquettes can run backup generation or expedite a shipment. All new draws start off.
+
+## R7.1 context
+
 [R7.1 forestry](R71_FORESTRY.md) fits advisory policies from a rolling 15 minutes of play, available after two active minutes. In an office village paid production keeps priority over cuts. Manual and fixed control remain available.
 
 ## R7 context
