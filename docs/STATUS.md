@@ -1,5 +1,11 @@
 # Current status
 
+[R9 information](R9_INFORMATION.md) on codex/r9-information from b70a3ac (#61 merged). Ten discoveries, seven buildings, four recipes, stock guards and robotic orders. Merge approved after CI. No deployment. Next test Design supply and target clarity with human players before considering R10 aerospace.
+
+Local npm run check passed with 343/343 tests and production build. Isolated Chromium passed 75/75 in 50.7s including 320px and 1440px controls and paid reload. Corrected an initially stocked test target and a strict indexing failure. The first-cell route took 478 seconds beyond R8. First robotic start fell from 91 seconds to one after scheduling changes. No outstanding local failures. Enjoyment remains unverified by human players.
+
+## R8 context
+
 [R8 industry](R8_INDUSTRY.md) on codex/r8-industry from 45aaa06 (#60 merged). Eleven discoveries, nine repeatable buildings, four new products, prepaid express rail and five optional grid priorities. No default draw on old saves. Next proposal is R9 information. Watch charcoal logistics and the incentive to keep managing priorities. Merge approved after CI. No deployment requested.
 
 Local npm run check passed with 338/338 units and production build. Isolated Chromium 73/73 in 51.9s. Reviewed 320px and 1440px captures. The unseeded route initially stalled on Charcoal. Local burning and trade supplied the final route in 530 seconds after modelling. Fixed Fab cycling and idle motor drain, extended the full resource-rate assertion and split the UI runtime for independent caching after a bundle warning. Scripted ten-minute runs measured the priority trade-off. Human enjoyment remains unverified.

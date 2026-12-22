@@ -80,6 +80,12 @@ export function TradePanel({
               : ''}
         </small>
       </h3>
+      {camp.buildings['human.telegraph_office'] ? (
+        <small>
+          Telegraph · +{25 * camp.buildings['human.telegraph_office']}% dispatch
+          speed on new trips
+        </small>
+      ) : null}
       {!river && !!camp.buildings['human.rail_station'] && (
         <p className="hint">
           Rail freight · {camp.buildings['human.rail_station']}{' '}

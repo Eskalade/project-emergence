@@ -1688,7 +1688,7 @@ export function SettlementView({
                     {fabs === 0
                       ? 'Build a Semiconductor Fab to accelerate research.'
                       : fabFueled
-                        ? 'On Electrical Power: multiplies research. Stalls if the grid is drained.'
+                        ? 'Powered Fabs boost research and supply computing for Processors and Designs.'
                         : 'Stalled — the Electrical grid is drained. The fabs stop until there is power.'}
                   </p>
                 </section>

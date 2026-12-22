@@ -33,7 +33,7 @@ import {
 } from './settlement';
 import type { Product } from '../content/manufacturing';
 
-it('reaches both manufacturing payoffs and powered Computing from the first cell without seeded resources', () => {
+it('reaches powered Computing and guarded robotic manufacturing from the first cell without seeded resources', () => {
   const campaign = newCampaign();
   let state = structuredClone(initialEconomyState);
   for (const [id, ms] of [
@@ -263,5 +263,51 @@ it('reaches both manufacturing payoffs and powered Computing from the first cell
   expect(c.simulationSeconds - modelling).toBeLessThan(600);
   expect(c.deliveries?.forest).toBe(8);
   console.log({ modelling, factory, station, city: c.simulationSeconds });
+  expect(validHumanCamp(c)).toBe(true);
+
+  const city = c.simulationSeconds;
+  learn('human.telegraphy');
+  plan('relays', 6);
+  build('human.telegraph_office');
+  learn('human.printed_circuits');
+  build('human.electronics_works');
+  plan('circuits', 6);
+  learn('human.stored_program');
+  build('human.computer_centre');
+  learn('human.microprocessors');
+  plan('processors', 4);
+  learn('human.parallel_computing');
+  build('human.server_rack');
+  learn('human.computer_aided_design');
+  build('human.design_studio');
+  plan('designs', 4);
+  learn('human.programmable_control');
+  build('human.control_room');
+  learn('human.digital_archiving');
+  build('human.data_archive');
+  learn('human.numerical_control');
+  const information = c.simulationSeconds - city;
+  expect(information).toBeLessThan(600);
+  c = setStockRule(c, {
+    product: 'parts',
+    target: (c.resources.parts ?? 0) + 4,
+    reserve: false,
+    robotic: true,
+    guard: { resource: 'electricalPower', minimum: 5 },
+  });
+  for (let i = 0; i < 120 && !c.manufacturing?.robotic; i++)
+    c = advanceCamp(c, 1000);
+  console.log({
+    information,
+    robotWait: c.simulationSeconds - city - information,
+    parts: c.resources.parts,
+    designs: c.resources.designs,
+    power: c.resources.electricalPower,
+  });
+  expect(c.manufacturing?.robotic).toBe(true);
+  expect(c.simulationSeconds - city - information).toBeLessThan(15);
+  const parts = c.resources.parts ?? 0;
+  c = advanceCamp(c, 13000);
+  expect(c.resources.parts).toBeGreaterThan(parts);
   expect(validHumanCamp(c)).toBe(true);
 });

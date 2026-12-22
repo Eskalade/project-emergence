@@ -98,6 +98,10 @@ describe('human settlement economy', () => {
     expect(next.resources.food).toBe(120);
     expect(next.resources.wood).toBe(100);
     expect(campRates(next)).toEqual({
+      relays: 0,
+      circuits: 0,
+      processors: 0,
+      designs: 0,
       bearings: 0,
       rails: 0,
       briquettes: 0,

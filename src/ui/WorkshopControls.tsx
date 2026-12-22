@@ -1,8 +1,15 @@
 import { useState, type ComponentProps } from 'react';
 import type { ManufacturingPanel } from './ManufacturingPanel';
-import { recipes, queueLimit, type Product } from '../content/manufacturing';
+import {
+  recipes,
+  reserves,
+  type Guard,
+  queueLimit,
+  type Product,
+} from '../content/manufacturing';
 import {
   campCapacity,
+  canAutomate,
   editOrder,
   manufacturingPreview,
   setStockRule,
@@ -25,6 +32,10 @@ export function WorkshopList({ camp, update }: Props) {
     <div key={r.product}>
       <span>
         {recipes[r.product].name} · below {r.target}
+        {r.robotic ? ' · robotic' : ''}
+        {r.guard
+          ? ' · ' + reserves[r.guard.resource] + ' ≥ ' + r.guard.minimum
+          : ''}
         {r.reserve ? ' · reserve' : ''}
       </span>
       <small>
@@ -103,11 +114,17 @@ export function StockControls({
     String(rule?.target ?? Math.min(cap, recipe.yield * 5)),
   );
   const [reserve, setReserve] = useState(rule?.reserve ?? true);
+  const [floor, setFloor] = useState<Guard['resource'] | ''>(
+    rule?.guard?.resource ?? '',
+  );
+  const [minimum, setMinimum] = useState(String(rule?.guard?.minimum ?? 1));
+  const [robotic, setRobotic] = useState(!!rule?.robotic);
+  const max = floor ? Math.floor(campCapacity(camp)[floor]) : 0;
   return (
     <details className="stock-controls">
       <summary>Auto · {recipe.name}</summary>
       <p className="hint">
-        Repeat below target · spare workers only · no power
+        Repeat below target · {robotic ? 'no workers' : 'spare workers only'}
       </p>
       <div className="firing-actions">
         <label>
@@ -128,13 +145,69 @@ export function StockControls({
           />{' '}
           Keep inputs for 1 batch
         </label>
+        {camp.discoveries['human.relay_logic'] && (
+          <>
+            <label>
+              Protect{' '}
+              <select
+                aria-label="Protected stock"
+                value={floor}
+                onChange={(e) => setFloor(e.target.value as typeof floor)}
+              >
+                <option value="">No floor</option>
+                {Object.entries(reserves).map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {floor && (
+              <label>
+                Keep at least{' '}
+                <input
+                  type="number"
+                  min={1}
+                  max={max}
+                  value={minimum}
+                  onChange={(e) => setMinimum(e.target.value)}
+                />{' '}
+                / {max} after payment
+              </label>
+            )}
+          </>
+        )}
+        {canAutomate(camp, product) && (
+          <label>
+            <input
+              type="checkbox"
+              checked={robotic}
+              onChange={(e) => setRobotic(e.target.checked)}
+            />{' '}
+            Robotic · 1 Design + 4 Electrical Power per batch
+          </label>
+        )}
         <button
           disabled={
-            !Number.isSafeInteger(+target) || +target <= 0 || +target > cap
+            (!!floor &&
+              (!Number.isSafeInteger(+minimum) ||
+                +minimum < 1 ||
+                +minimum > max)) ||
+            !Number.isSafeInteger(+target) ||
+            +target <= 0 ||
+            +target > cap
           }
           onClick={() =>
             update((c) =>
-              setStockRule(c, { product, target: +target, reserve }),
+              setStockRule(c, {
+                product,
+                target: +target,
+                reserve,
+                ...(floor
+                  ? { guard: { resource: floor, minimum: +minimum } }
+                  : {}),
+                ...(robotic ? { robotic: true as const } : {}),
+              }),
             )
           }
         >
@@ -143,6 +216,7 @@ export function StockControls({
       </div>
       <small>
         Up to {cap} · makes whole batches of {recipe.yield}
+        {robotic ? ' · First turn after manual orders, then rotates.' : ''}
       </small>
     </details>
   );

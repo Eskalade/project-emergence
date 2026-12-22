@@ -12,6 +12,10 @@ export const products = [
   'bearings',
   'rails',
   'motors',
+  'relays',
+  'circuits',
+  'processors',
+  'designs',
 ] as const;
 export type Product = (typeof products)[number];
 export interface ManufacturingOrder {
@@ -20,6 +24,7 @@ export interface ManufacturingOrder {
   batches: 1 | 5 | 25;
   powered: boolean;
   workLeft: number;
+  robotic?: true;
 }
 interface Recipe {
   name: string;
@@ -33,6 +38,46 @@ interface Recipe {
 }
 // Version 1 orders refer to these fixed terms. Preserve them if later balancing changes prices.
 export const recipes: Record<Product, Recipe> = {
+  relays: {
+    name: 'Relays',
+    facility: 'human.instrument_works',
+    discovery: 'human.telegraphy',
+    inputs: { iron: 2, parts: 1 },
+    yield: 6,
+    work: 12,
+    power: 4,
+    use: 'Connect Telegraph Offices, Electronics Works and circuit production.',
+  },
+  circuits: {
+    name: 'Circuits',
+    facility: 'human.electronics_works',
+    discovery: 'human.printed_circuits',
+    inputs: { relays: 2, instruments: 1 },
+    yield: 6,
+    work: 18,
+    power: 6,
+    use: 'Equip Computer Centres and make Processors.',
+  },
+  processors: {
+    name: 'Processors',
+    facility: 'human.semiconductor_fab',
+    discovery: 'human.microprocessors',
+    inputs: { circuits: 2, computingPower: 12 },
+    yield: 4,
+    work: 24,
+    power: 8,
+    use: 'Equip Design Studios, Server Racks and Control Rooms.',
+  },
+  designs: {
+    name: 'Designs',
+    facility: 'human.design_studio',
+    discovery: 'human.computer_aided_design',
+    inputs: { knowledge: 60, computingPower: 20, paper: 2 },
+    yield: 4,
+    work: 24,
+    power: 8,
+    use: 'Build Control Rooms or spend one Design per robotic batch.',
+  },
   briquettes: {
     name: 'Briquettes',
     facility: 'human.fuel_press',
@@ -148,6 +193,7 @@ export function orderTerms(
   product: Product,
   batches: ManufacturingOrder['batches'],
   powered: boolean,
+  robotic = false,
 ) {
   const recipe = recipes[product];
   // A production run shares setup. Materials and output remain per batch.
@@ -155,6 +201,7 @@ export function orderTerms(
   const power = powered ? recipe.power * runs : 0;
   const inputs = {
     ...recipe.inputs,
+    ...(robotic ? { designs: 1, electricalPower: 4 } : {}),
     ...(powered ? { mechanicalPower: power } : {}),
   };
   return {
@@ -172,7 +219,34 @@ export type PlannedOrder = Pick<
   ManufacturingOrder,
   'product' | 'powered' | 'batches'
 >;
-export type StockRule = { product: Product; target: number; reserve: boolean };
+export const reserves = {
+  wood: 'Wood',
+  food: 'Food',
+  knowledge: 'Knowledge',
+  electricalPower: 'Electrical Power',
+  computingPower: 'Computing Power',
+  designs: 'Designs',
+  charcoal: 'Charcoal',
+  steel: 'Steel',
+} as const;
+export type Guard = { resource: keyof typeof reserves; minimum: number };
+export function validGuard(value: unknown): value is Guard {
+  const g = value as Guard;
+  return (
+    !!g &&
+    typeof g.resource === 'string' &&
+    Object.hasOwn(reserves, g.resource) &&
+    Number.isSafeInteger(g.minimum) &&
+    g.minimum > 0
+  );
+}
+export type StockRule = {
+  product: Product;
+  target: number;
+  reserve: boolean;
+  guard?: Guard;
+  robotic?: true;
+};
 export type Workshop = {
   version: 1;
   queue: PlannedOrder[];
