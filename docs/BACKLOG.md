@@ -1,5 +1,9 @@
 # Backlog
 
+[R8 industry](R8_INDUSTRY.md) implemented. Watch charcoal pressure, bulk factories and whether dispatch choices persist with multiple plants. R9 information is the next roadmap proposal.
+
+## R7.1 context
+
 [R7.1 forestry](R71_FORESTRY.md) implemented. Reserve passed standard checks but switched too frequently with competing work. Next forestry proposal is to anticipate interrupted work while keeping every switch in the evaluation. R8 remains separate.
 
 ## R7 context

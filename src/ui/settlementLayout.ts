@@ -23,6 +23,10 @@ export const stockGroups: Record<string, CampResource[]> = {
     'paper',
     'books',
     'instruments',
+    'bearings',
+    'rails',
+    'motors',
+    'briquettes',
   ],
   Reserves: ['preserved'],
   Energy: ['mechanicalPower', 'electricalPower', 'computingPower'],
@@ -30,6 +34,7 @@ export const stockGroups: Record<string, CampResource[]> = {
 export const districts: Record<string, CampBuildingId[]> = {
   Housing: [
     'human.shelter',
+    'human.tenement',
     'human.row_houses',
     'human.brick_house',
     'human.woven_cabin',
@@ -39,6 +44,7 @@ export const districts: Record<string, CampBuildingId[]> = {
   'Food & reserves': [
     'human.farm',
     'human.granary',
+    'human.cold_store',
     'human.drying_rack',
     'human.smokehouse',
     'human.cellar',
@@ -68,6 +74,11 @@ export const districts: Record<string, CampBuildingId[]> = {
   ],
   Industry: [
     'human.kiln',
+    'human.rolling_mill',
+    'human.fuel_press',
+    'human.factory',
+    'human.assembly_line',
+    'human.rail_station',
     'human.char_kiln',
     'human.lime_kiln',
     'human.cement_kiln',
@@ -87,6 +98,8 @@ export const districts: Record<string, CampBuildingId[]> = {
   ],
   'Power & computing': [
     'human.steam_engine',
+    'human.aux_generator',
+    'human.motor_hall',
     'human.power_plant',
     'human.semiconductor_fab',
   ],

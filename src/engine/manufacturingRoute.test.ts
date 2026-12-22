@@ -16,6 +16,8 @@ import {
 } from '../content/settlement';
 import {
   advanceCamp,
+  sendCaravan,
+  tradePreview,
   assignWorker,
   buildCamp,
   discoverCamp,
@@ -221,4 +223,45 @@ it('reaches both manufacturing payoffs and powered Computing from the first cell
   expect(campSupply(c).labKnowledge).toBeCloseTo(0.6);
   expect(validHumanCamp(c)).toBe(true);
   console.log({ fab, university, modelling: c.simulationSeconds });
+
+  const modelling = c.simulationSeconds;
+  learn('human.cartwrights');
+  build('human.trading_post');
+  build('human.freight_cart');
+  act('kiln shipment', (c) => sendCaravan(c, 3, 'forest'));
+  act('fuel', (c) => startCharcoal(c, 5));
+  learn('human.mechanical_saws');
+  learn('human.precision_turning');
+  plan('bearings', 6);
+  learn('human.fuel_pressing');
+  build('human.fuel_press');
+  build('human.aux_generator');
+  plan('briquettes', 8);
+  learn('human.factory_system');
+  build('human.factory');
+  const factory = c.simulationSeconds;
+  learn('human.electric_drives');
+  plan('motors', 3);
+  build('human.motor_hall');
+  learn('human.refrigeration');
+  build('human.cold_store');
+  learn('human.rail_rolling');
+  build('human.rolling_mill');
+  plan('rails', 8);
+  learn('human.railways');
+  const road = tradePreview(c, 1, 'forest');
+  build('human.rail_station');
+  expect(tradePreview(c, 1, 'forest').seconds).toBeLessThan(road.seconds);
+  act('rail freight', (c) => sendCaravan(c, 5, 'forest', 'caravan', 1, true));
+  const station = c.simulationSeconds;
+  learn('human.mass_production');
+  build('human.assembly_line');
+  learn('human.lab_power');
+  learn('human.urban_wiring');
+  if ((c.resources.concrete ?? 0) < 4) act('concrete', mixConcrete);
+  build('human.tenement');
+  expect(c.simulationSeconds - modelling).toBeLessThan(600);
+  expect(c.deliveries?.forest).toBe(8);
+  console.log({ modelling, factory, station, city: c.simulationSeconds });
+  expect(validHumanCamp(c)).toBe(true);
 });

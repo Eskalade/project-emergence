@@ -1,5 +1,11 @@
 # Current status
 
+[R8 industry](R8_INDUSTRY.md) on codex/r8-industry from 45aaa06 (#60 merged). Eleven discoveries, nine repeatable buildings, four new products, prepaid express rail and five optional grid priorities. No default draw on old saves. Next proposal is R9 information. Watch charcoal logistics and the incentive to keep managing priorities. Merge approved after CI. No deployment requested.
+
+Local npm run check passed with 338/338 units and production build. Isolated Chromium 73/73 in 51.9s. Reviewed 320px and 1440px captures. The unseeded route initially stalled on Charcoal. Local burning and trade supplied the final route in 530 seconds after modelling. Fixed Fab cycling and idle motor drain, extended the full resource-rate assertion and split the UI runtime for independent caching after a bundle warning. Scripted ten-minute runs measured the priority trade-off. Human enjoyment remains unverified.
+
+## R7.1 context
+
 [R7.1 settlement forestry](R71_FORESTRY.md) on codex/r71-history from 373ce2d (#59 merged). Record six-second windows during active settlement play with an office. Retrain after two minutes per goal. Paid jobs take priority over cutting. Reserve passed the fresh standard suite in both village traces but failed interrupted switching. No model passed both. All learned forestry remains advisory. Do not reuse 91600–91611 or 91700–91711 for new tuning. Next proposal is predicting labour interruptions, then testing on new worlds. Merge approved after CI. No deployment requested.
 
 Local npm run check passed including 330/330 units and production build. Isolated Chromium passed 72/72 in 50.9s. Reviewed 320px and 1440px captures. Corrected two test assumptions about a worker arrival and a legacy fixture using an unsavable neutral table. Forestry suite 14/14 after adding a second fit round trip. Personal browser data untouched. Evidence uses scripted settlements.

@@ -8,6 +8,10 @@ export const products = [
   'paper',
   'books',
   'instruments',
+  'briquettes',
+  'bearings',
+  'rails',
+  'motors',
 ] as const;
 export type Product = (typeof products)[number];
 export interface ManufacturingOrder {
@@ -29,6 +33,46 @@ interface Recipe {
 }
 // Version 1 orders refer to these fixed terms. Preserve them if later balancing changes prices.
 export const recipes: Record<Product, Recipe> = {
+  briquettes: {
+    name: 'Briquettes',
+    facility: 'human.fuel_press',
+    discovery: 'human.fuel_pressing',
+    inputs: { charcoal: 2 },
+    yield: 8,
+    work: 12,
+    power: 4,
+    use: 'Fire backup generators or prepay express freight.',
+  },
+  bearings: {
+    name: 'Bearings',
+    facility: 'human.machine_shop',
+    discovery: 'human.precision_turning',
+    inputs: { parts: 2, steel: 1 },
+    yield: 6,
+    work: 18,
+    power: 6,
+    use: 'Fit factories, generators and electric motors.',
+  },
+  rails: {
+    name: 'Rails',
+    facility: 'human.rolling_mill',
+    discovery: 'human.rail_rolling',
+    inputs: { steel: 4, lumber: 2 },
+    yield: 8,
+    work: 18,
+    power: 6,
+    use: 'Lay track for freight stations.',
+  },
+  motors: {
+    name: 'Motors',
+    facility: 'human.factory',
+    discovery: 'human.electric_drives',
+    inputs: { bearings: 2, parts: 2, iron: 2 },
+    yield: 3,
+    work: 24,
+    power: 8,
+    use: 'Equip motor halls, refrigerated stores and assembly lines.',
+  },
   paper: {
     name: 'Paper',
     facility: 'human.paper_mill',

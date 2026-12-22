@@ -12,6 +12,7 @@ import {
 import type { CampBuildingId, CampResource } from '../content/settlement';
 import {
   campStock,
+  workshopSpeed,
   queueOrder,
   manufacturingCrew,
   productAvailable,
@@ -53,9 +54,15 @@ export function ManufacturingPanel({
   const powered = manufacturingPreview(camp, product, batches, true);
   const paid = job && orderTerms(job.product, job.batches, job.powered);
   const hands = manufacturingCrew(camp);
+  const speed = workshopSpeed(
+    camp,
+    job?.batches ?? batches,
+    undefined,
+    job?.product ?? product,
+  );
   const eta = (work: number, crew: number) =>
     crew && fulfillment
-      ? ' · ' + Math.ceil(work / (crew * fulfillment)) + 's'
+      ? ' · ' + Math.ceil(work / (crew * fulfillment * speed)) + 's'
       : '';
   const showPower =
     recipe.power > 0 &&
@@ -66,6 +73,21 @@ export function ManufacturingPanel({
       <h3 tabIndex={-1} id="job-Manufacturing">
         Manufacturing
       </h3>
+      {speed > 1 && (
+        <p className="hint">
+          Workshop ×{Number(speed.toFixed(2))} · at current power
+        </p>
+      )}
+      {recipe.inputs.charcoal &&
+        campStock(camp, 'charcoal') < recipe.inputs.charcoal * batches && (
+          <p className="hint">
+            Burn Wood in a Char Kiln
+            {camp.buildings['human.trading_post']
+              ? ' or ship Charcoal from Kiln Woods'
+              : ''}
+            .
+          </p>
+        )}
       {job && paid && (
         <>
           <p>
@@ -239,6 +261,21 @@ export function ManufacturingPanel({
         )
       ) : (
         <p className="hint">{recipe.use}</p>
+      )}
+      {product === 'briquettes' && setup('human.aux_generator')}
+      {product === 'bearings' &&
+        camp.discoveries['human.factory_system'] &&
+        setup('human.factory')}
+      {product === 'rails' &&
+        camp.discoveries['human.railways'] &&
+        setup('human.rail_station')}
+      {product === 'motors' && (
+        <div className="firing-actions">
+          {setup('human.motor_hall')}
+          {camp.discoveries['human.refrigeration'] && setup('human.cold_store')}
+          {camp.discoveries['human.mass_production'] &&
+            setup('human.assembly_line')}
+        </div>
       )}
       {product === 'instruments' &&
         camp.discoveries['human.experimentation'] && (

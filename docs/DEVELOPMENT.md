@@ -1,5 +1,9 @@
 # Development guide
 
+[R8 industry](R8_INDUSTRY.md) uses grid.ts for dispatch and settlement.ts for application. Preserve quarter-second conservation, priority recovery, fixed paid shipment times and optional grid state. Run grid.test.ts, manufacturingRoute.test.ts and industry.spec.ts.
+
+## R7.1 context
+
 [R7.1 forestry](R71_FORESTRY.md) retains R7 models and adds optional six-second records. Test saving mid-window, labour arbitration, training and retraining. Preserve all existing checks and use fresh holdouts beyond 91600–91611 and 91700–91711 for any changes.
 
 ## R7 context

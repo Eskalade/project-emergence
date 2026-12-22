@@ -71,6 +71,15 @@ export const campJobs: { id: CampJob; name: string }[] = [
   { id: 'studying', name: 'Study' },
 ];
 export type CampBuildingId =
+  | 'human.fuel_press'
+  | 'human.aux_generator'
+  | 'human.rolling_mill'
+  | 'human.rail_station'
+  | 'human.factory'
+  | 'human.motor_hall'
+  | 'human.cold_store'
+  | 'human.tenement'
+  | 'human.assembly_line'
   | 'human.freight_cart'
   | 'human.stone_road'
   | 'human.market'
@@ -121,6 +130,17 @@ export type CampBuildingId =
   | 'human.power_plant'
   | 'human.semiconductor_fab';
 export type DiscoveryId =
+  | 'human.mechanical_saws'
+  | 'human.precision_turning'
+  | 'human.fuel_pressing'
+  | 'human.rail_rolling'
+  | 'human.railways'
+  | 'human.factory_system'
+  | 'human.electric_drives'
+  | 'human.refrigeration'
+  | 'human.urban_wiring'
+  | 'human.mass_production'
+  | 'human.lab_power'
   | 'human.reserve_planning'
   | 'human.specialisation'
   | 'human.grid_storage'
@@ -249,6 +269,90 @@ export interface CampBuilding extends Partial<Record<Product, number>> {
   discovery?: DiscoveryId;
 }
 export const campBuildings: CampBuilding[] = [
+  {
+    id: 'human.fuel_press',
+    name: 'Fuel Press',
+    discovery: 'human.fuel_pressing',
+    wood: 10,
+    parts: 2,
+    iron: 4,
+    effect: 'Press Charcoal into Briquettes · +1 slot',
+  },
+  {
+    id: 'human.aux_generator',
+    name: 'Auxiliary Generator',
+    discovery: 'human.fuel_pressing',
+    wood: 10,
+    bearings: 2,
+    steel: 3,
+    effect: 'Dispatch +2 Electrical/s for 0.2 Briquettes/s',
+  },
+  {
+    id: 'human.rolling_mill',
+    name: 'Rolling Mill',
+    discovery: 'human.rail_rolling',
+    wood: 10,
+    steel: 4,
+    parts: 2,
+    effect: 'Roll Rails · +1 slot',
+  },
+  {
+    id: 'human.rail_station',
+    name: 'Freight Station',
+    discovery: 'human.railways',
+    wood: 10,
+    rails: 8,
+    bearings: 2,
+    effect:
+      'Land trade · +4 loads and +100% base speed · use Briquettes for express freight',
+  },
+  {
+    id: 'human.factory',
+    name: 'Factory',
+    discovery: 'human.factory_system',
+    wood: 10,
+    bearings: 4,
+    steel: 4,
+    lumber: 4,
+    effect: '+1 Motor slot · +25% workshop speed per Factory on bulk orders',
+  },
+  {
+    id: 'human.motor_hall',
+    name: 'Motor Hall',
+    discovery: 'human.electric_drives',
+    wood: 10,
+    motors: 1,
+    steel: 2,
+    effect: 'Dispatch 0.5 Electrical/s for 1 Mechanical/s',
+  },
+  {
+    id: 'human.cold_store',
+    name: 'Cold Store',
+    discovery: 'human.refrigeration',
+    wood: 10,
+    motors: 1,
+    lumber: 4,
+    effect: '+60 Food storage · dispatch cooling for up to 10 people',
+  },
+  {
+    id: 'human.tenement',
+    name: 'Reinforced Apartments',
+    discovery: 'human.urban_wiring',
+    wood: 10,
+    concrete: 4,
+    steel: 3,
+    effect: '+10 housing · dispatch lighting for two Observers',
+  },
+  {
+    id: 'human.assembly_line',
+    name: 'Assembly Line',
+    discovery: 'human.mass_production',
+    wood: 10,
+    motors: 2,
+    rails: 4,
+    effect: 'Dispatch 1 Electrical/s for +100% workshop speed',
+  },
+
   { id: 'human.shelter', name: 'Shelter', wood: 12, effect: '+2 housing' },
   {
     id: 'human.wood_camp',
@@ -701,6 +805,137 @@ export interface CampDiscovery {
   science?: string;
 }
 export const discoveries: CampDiscovery[] = [
+  {
+    id: 'human.mechanical_saws',
+    name: 'Mechanical Saws',
+    knowledge: 54,
+    requires: ['human.sawmilling', 'human.machine_tools'],
+    institution: 'human.sawmill',
+    village: true,
+    branch: 'Industrial',
+    effect: 'Saw Lumber 50% faster · twice as fast beside a Watermill',
+    science:
+      'A crank converts rotary power into the back-and-forth motion of a saw.',
+  },
+  {
+    id: 'human.precision_turning',
+    name: 'Precision Turning',
+    knowledge: 74,
+    requires: ['human.precision_gauges'],
+    institution: 'human.machine_shop',
+    village: true,
+    branch: 'Industrial',
+    effect: 'Make Bearings in Machine Shops',
+    science: 'Bearings support a rotating shaft while reducing friction.',
+  },
+  {
+    id: 'human.fuel_pressing',
+    name: 'Fuel Compaction',
+    knowledge: 68,
+    requires: ['human.precision_turning', 'human.charcoal'],
+    institution: 'human.machine_shop',
+    village: true,
+    branch: 'Industrial',
+    effect: 'Fuel Press and dispatchable Auxiliary Generators',
+    science:
+      'Pressing charcoal fines makes fuel easier to handle. The game abstracts the binder and generator.',
+  },
+  {
+    id: 'human.rail_rolling',
+    name: 'Rail Rolling',
+    knowledge: 72,
+    requires: ['human.steelmaking', 'human.steam_engine'],
+    institution: 'human.steelworks',
+    village: true,
+    branch: 'Industrial',
+    effect: 'Rolling Mills shape steel Rails',
+    science: 'Rollers progressively shape hot steel into a consistent profile.',
+  },
+  {
+    id: 'human.railways',
+    name: 'Freight Railways',
+    knowledge: 90,
+    requires: [
+      'human.rail_rolling',
+      'human.roadbuilding',
+      'human.precision_turning',
+    ],
+    institution: 'human.rolling_mill',
+    village: true,
+    branch: 'Industrial',
+    effect: 'Freight Stations speed up future land orders',
+    science:
+      'Rails guide wheels and spread loads across sleepers. Stations here include track and rolling stock.',
+  },
+  {
+    id: 'human.factory_system',
+    name: 'Factory System',
+    knowledge: 84,
+    requires: ['human.precision_turning', 'human.production_planning'],
+    institution: 'human.machine_shop',
+    village: true,
+    branch: 'Industrial',
+    effect: 'Factories speed bulk orders and house Motor production',
+    science: 'Grouping machinery lets workers share setup across a run.',
+  },
+  {
+    id: 'human.electric_drives',
+    name: 'Electric Drives',
+    knowledge: 92,
+    requires: ['human.factory_system', 'human.power_plant'],
+    institution: 'human.factory',
+    village: true,
+    branch: 'Industrial',
+    effect: 'Motors, Motor Halls and Grid dispatch',
+    science: 'Electric motors convert current into rotary motion.',
+  },
+  {
+    id: 'human.refrigeration',
+    name: 'Mechanical Refrigeration',
+    knowledge: 82,
+    requires: ['human.electric_drives'],
+    institution: 'human.factory',
+    village: true,
+    branch: 'Industrial',
+    effect: 'Cold Stores reduce food losses',
+    science:
+      'A compressor moves heat out of storage. The game represents avoided spoilage as lower food demand.',
+  },
+  {
+    id: 'human.urban_wiring',
+    name: 'Urban Wiring',
+    knowledge: 88,
+    requires: ['human.electric_drives', 'human.reinforced_concrete'],
+    institution: 'human.factory',
+    village: true,
+    branch: 'Industrial',
+    effect: 'Reinforced Apartments support evening observation',
+    science:
+      'Lighting extends useful hours. Housing remains available during outages.',
+  },
+  {
+    id: 'human.mass_production',
+    name: 'Moving Assembly Lines',
+    knowledge: 110,
+    requires: ['human.electric_drives', 'human.rail_rolling'],
+    institution: 'human.factory',
+    village: true,
+    branch: 'Industrial',
+    effect: 'Assembly Lines accelerate active workshop orders',
+    science: 'Standard parts move between workstations in sequence.',
+  },
+  {
+    id: 'human.lab_power',
+    name: 'Electric Instruments',
+    knowledge: 98,
+    requires: ['human.electric_drives', 'human.experimentation'],
+    institution: 'human.laboratory',
+    village: true,
+    branch: 'Industrial',
+    effect: 'Dispatch electricity to staffed Laboratories',
+    science: 'Stable power supports repeated measurements.',
+  },
+
   {
     id: 'human.stoneworking',
     name: 'Stoneworking',

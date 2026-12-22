@@ -1,3 +1,4 @@
+import { GridPanel } from './GridPanel';
 import { ForestryOffice } from './ForestryOffice';
 import { Chronicle } from './Chronicle';
 import { TradePanel } from './TradePanel';
@@ -44,6 +45,7 @@ import {
   campHousing,
   campRates,
   campSupply,
+  workshopSpeed,
   campProductivity,
   campStock,
   kilnCrew,
@@ -165,6 +167,8 @@ export function SettlementView({
   const fabs = camp.buildings['human.semiconductor_fab'] ?? 0,
     fabFueled = fabs > 0 && (camp.resources.electricalPower ?? 0) > 0;
   const resourceStatus = (id: CampResource) => {
+    if (id === 'briquettes' && supply.grid.burn > 0)
+      return rate(-supply.grid.burn);
     if (isProduct(id)) {
       if (campStock(camp, id) >= caps[id]) return 'Full';
       const job = camp.manufacturing;
@@ -282,6 +286,7 @@ export function SettlementView({
   )
     visibleResources.push('mechanicalPower');
   if (
+    camp.buildings['human.aux_generator'] ||
     camp.discoveries['human.power_plant'] ||
     (camp.buildings['human.power_plant'] ?? 0) > 0 ||
     campStock(camp, 'electricalPower') > 0
@@ -348,6 +353,14 @@ export function SettlementView({
     studying: 'Knowledge',
   };
   const jobRate = (job: CampJob): number => {
+    if (job === 'observing') {
+      const workers = staffed(camp, job);
+      return (
+        productivity.observing *
+        (workers + 0.5 * Math.min(workers, supply.grid.sent.homes * 8)) *
+        supply.fulfillment
+      );
+    }
     const raw =
       (productivity[job] ?? 0) *
       (job === 'studying' ? studyWorkers(camp) : staffed(camp, job));
@@ -585,6 +598,9 @@ export function SettlementView({
     ['Fibre', camp.fibre, fibre.crew],
     ['Wood', camp.woodland, coppice.crew],
   ] as const;
+  const factoryRate = camp.manufacturing
+    ? workshopSpeed(camp, camp.manufacturing.batches, supply.grid.sent.industry)
+    : 1;
   const activeJobs = jobs.filter(([, job]) => job);
   const industrial =
     camp.barge ||
@@ -806,7 +822,7 @@ export function SettlementView({
                                       ? 'Lime Kilns burn Stone into Lime for plaster and lime-concrete.'
                                       : id === 'concrete'
                                         ? 'Mix Lime, Stone and Wood at a Cement Kiln and Concrete Mixer.'
-                                        : `Production +${n(supply[id])}/s · ${Math.round(
+                                        : `Production ${rate(supply[id])} · ${Math.round(
                                             supply.fulfillment * 100,
                                           )}% fed`}
                       </p>
@@ -903,7 +919,12 @@ export function SettlementView({
                             ? 'Ready'
                             : crew && supply.fulfillment > 0
                               ? Math.ceil(
-                                  job.workLeft / (crew * supply.fulfillment),
+                                  job.workLeft /
+                                    (crew *
+                                      supply.fulfillment *
+                                      (label === 'Manufacturing'
+                                        ? factoryRate
+                                        : 1)),
                                 ) + 's'
                               : 'Paused'}
                       </button>
@@ -914,6 +935,16 @@ export function SettlementView({
                     Out of Wood
                   </button>
                 )}
+                {supply.grid.short > 1e-8 &&
+                  !!camp.grid?.priority.length &&
+                  (!fabs || fabFueled) && (
+                    <button
+                      className="cannot"
+                      onClick={() => jump('Industry', 'grid')}
+                    >
+                      Brownout
+                    </button>
+                  )}
                 {fabs > 0 && !fabFueled && (
                   <button className="cannot" onClick={() => jump('Industry')}>
                     Grid empty
@@ -1213,6 +1244,7 @@ export function SettlementView({
                   fulfillment={supply.fulfillment}
                 />
               )}
+              <GridPanel camp={camp} update={update} grid={supply.grid} />
               {(camp.caravan || camp.discoveries['human.pack_trains']) && (
                 <TradePanel camp={camp} update={update} setup={setup} />
               )}
@@ -1612,6 +1644,10 @@ export function SettlementView({
                     {steamEngines} engine
                     {steamEngines === 1 ? '' : 's'} ·{' '}
                     {n(supply.mechanicalPower)} Mk/s
+                    {supply.grid.sent.motors > 0 &&
+                      ' including ' +
+                        n(supply.grid.sent.motors * 2) +
+                        ' from motors'}
                     {camp.chronicle?.river?.use === 'mill' &&
                       ' including 0.25 from the Watermill'}
                   </p>

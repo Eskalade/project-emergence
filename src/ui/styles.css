@@ -2336,3 +2336,25 @@ details li + li {
 .forest-office th:first-child {
   text-align: left;
 }
+.grid-service {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 36px;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.grid-service small {
+  grid-column: 1/-1;
+  color: var(--accent-soft);
+}
+.dispatch button {
+  min-height: 34px;
+  font-size: 13px;
+}
+.dispatch button[aria-pressed='true'] {
+  border-color: var(--primary-border);
+  background: var(--primary);
+}

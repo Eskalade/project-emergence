@@ -253,3 +253,7 @@ Owner requested the [R7 roadmap](CIVILISATION_REVIEW.md), useful learning, playt
 ## R7.1 — Settlement history
 
 Owner requested forestry learning from settlement history, labour competition, less switching, fresh comparisons without weaker adoption checks, context updates and merge. [R7.1](R71_FORESTRY.md) records implementation choices and mixed evidence. Both stress and standard suites are required. Learned policies stay advisory. No deployment requested.
+
+## R8 — Industrialisation and power
+
+Owner requested [R8](CIVILISATION_REVIEW.md), including factories, fuel processing, railways, playtesting, context updates and merge. [Industry](R8_INDUSTRY.md) records implementation choices and provisional timings. Services and backup are opt-in. No change to forestry adoption. Deployment and R9 remain separate.
