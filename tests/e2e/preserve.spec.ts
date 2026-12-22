@@ -58,7 +58,12 @@ test('a village researches the full Preservation chain and draws on the reserve 
   };
   human.discoveries = Object.fromEntries(
     discoveries
-      .filter((d) => d.branch !== 'Construction' && d.branch !== 'Preservation')
+      .filter(
+        (d) =>
+          d.branch !== 'Experience' &&
+          d.branch !== 'Construction' &&
+          d.branch !== 'Preservation',
+      )
       .map((d) => [d.id, true]),
   );
   human.settlementProgress = {

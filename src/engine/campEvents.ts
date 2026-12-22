@@ -113,6 +113,7 @@ export function advanceCampEvents(
     return { ...camp, worldEvents: { ...state, untilMs } };
   const pool = campEvents.filter(
     (e) =>
+      (!e.village || camp.settlementProgress?.villageEstablished) &&
       (!e.job || camp.workers[e.job] > 0) &&
       (!e.building || (camp.buildings[e.building] ?? 0) > 0) &&
       (!e.choices || !state.pending),

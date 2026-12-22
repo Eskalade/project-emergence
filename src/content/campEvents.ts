@@ -1,4 +1,4 @@
-import type { CampResource } from './settlement';
+import type { CampResource, CampBuildingId } from './settlement';
 export type EventStock = Partial<Record<CampResource, number>>;
 export interface CampEventChoice {
   id: string;
@@ -11,7 +11,8 @@ export interface CampEventDefinition {
   title: string;
   text: string;
   job?: 'foraging' | 'woodcutting' | 'observing';
-  building?: 'human.stone_camp' | 'human.hearth' | 'human.granary';
+  building?: CampBuildingId;
+  village?: boolean;
   gain?: EventStock;
   choices?: CampEventChoice[];
 }
@@ -84,5 +85,38 @@ export const campEvents: CampEventDefinition[] = [
         gain: { wood: 12 },
       },
     ],
+  },
+
+  {
+    id: 'human.merchant_sample',
+    title: 'A merchant leaves a sample',
+    text: 'A trader offers a small sample of iron.',
+    building: 'human.trading_post',
+    village: true,
+    gain: { iron: 2 },
+  },
+  {
+    id: 'human.shallow_deposit',
+    title: 'A seam beside the quarry',
+    text: 'Stoneworkers uncover a shallow seam.',
+    building: 'human.metal_works',
+    village: true,
+    gain: { iron: 3 },
+  },
+  {
+    id: 'human.late_harvest',
+    title: 'A late orchard harvest',
+    text: 'A neighbour brings dried fruit.',
+    building: 'human.drying_rack',
+    village: true,
+    gain: { preserved: 5 },
+  },
+  {
+    id: 'human.offcuts',
+    title: 'The sawyers salvage offcuts',
+    text: 'Offcuts are joined into boards.',
+    building: 'human.sawmill',
+    village: true,
+    gain: { lumber: 3 },
   },
 ];

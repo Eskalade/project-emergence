@@ -1,3 +1,4 @@
+import { validChronicle, type Chronicle } from './chronicle';
 import { routes, type Partner, type Caravan } from '../content/trade';
 import {
   products,
@@ -66,6 +67,7 @@ export interface HumanCamp {
     string,
     { time: number; population: number; jobs: Record<string, number> }
   >;
+  chronicle?: Chronicle;
   worldEvents?: CampEventState;
   history?: ActivityEntry[];
   settlementProgress?: {
@@ -548,6 +550,11 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
           Object.values(memory.jobs).reduce((a, b) => a + b, 0) >
             memory.population,
       ))
+  )
+    return false;
+  if (
+    value.chronicle !== undefined &&
+    !validChronicle(value.chronicle, simulationSeconds)
   )
     return false;
   if (value.worldEvents !== undefined && !validCampEvents(value.worldEvents))

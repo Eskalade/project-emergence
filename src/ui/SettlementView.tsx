@@ -1,3 +1,4 @@
+import { Chronicle } from './Chronicle';
 import { TradePanel } from './TradePanel';
 import {
   ManufacturingPanel,
@@ -362,6 +363,27 @@ export function SettlementView({
   const currentBuildingEffect = () => {
     if (!building) return discovery?.effect;
     switch (building.id) {
+      case 'human.drying_rack':
+        return (
+          '+' +
+          n(
+            campCapacity({
+              ...camp,
+              buildings: {
+                ...camp.buildings,
+                [building.id]: (camp.buildings[building.id] ?? 0) + 1,
+              },
+            }).preserved - caps.preserved,
+          ) +
+          ' Preserved capacity · sun-dried: no fuel, runs on spare hands'
+        );
+      case 'human.wood_camp':
+        return (
+          building.effect +
+          (camp.discoveries['human.rotational_forestry']
+            ? ' · +20 Wood storage'
+            : '')
+        );
       case 'human.brick_house':
         return `+${camp.discoveries['human.bonded_brickwork'] ? 8 : 6} housing`;
       case 'human.shelter':
@@ -823,6 +845,11 @@ export function SettlementView({
                 {pendingEvent ? 'Event waiting' : 'Event log'} ↓
               </a>
             </div>
+            <Chronicle
+              camp={camp}
+              update={update}
+              research={(id) => jump('Research', id)}
+            />
             <SettlementTabs
               active={active}
               views={views}
@@ -1309,7 +1336,9 @@ export function SettlementView({
                       <p>
                         {camp.woodland.woodGained} Wood gained ·{' '}
                         {regrowing(camp)
-                          ? 'Regrowing · Woodcutters halved'
+                          ? d('rotational_forestry')
+                            ? 'Regrowing · Woodcutters at 75%'
+                            : 'Regrowing · Woodcutters halved'
                           : coppice.crew > 0 && supply.fulfillment > 0
                             ? 'Harvesting on spare hands'
                             : 'Paused · needs food and spare hands'}
@@ -1361,7 +1390,10 @@ export function SettlementView({
                           {Math.ceil(
                             coppice.work / (coppice.crew * supply.fulfillment),
                           )}
-                          s · then the stand regrows, halving Woodcutters
+                          s · then the stand regrows,{' '}
+                          {d('rotational_forestry')
+                            ? 'Woodcutters at 75%'
+                            : 'halving Woodcutters'}
                         </p>
                       )}
                       {campCapacity(camp).wood - campStock(camp, 'wood') <
@@ -1574,6 +1606,8 @@ export function SettlementView({
                     {steamEngines} engine
                     {steamEngines === 1 ? '' : 's'} ·{' '}
                     {n(supply.mechanicalPower)} Mk/s
+                    {camp.chronicle?.river?.use === 'mill' &&
+                      ' including 0.25 from the Watermill'}
                   </p>
                   <p className="hint">
                     {steamEngines === 0

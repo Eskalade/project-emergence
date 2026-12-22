@@ -42,7 +42,11 @@ function village(extraBuildings: Record<string, number> = {}) {
     'human.meeting_hall': 1,
     ...extraBuildings,
   };
-  c.discoveries = Object.fromEntries(discoveries.map((d) => [d.id, true]));
+  c.discoveries = Object.fromEntries(
+    discoveries
+      .filter((d) => d.branch !== 'Experience')
+      .map((d) => [d.id, true]),
+  );
   c.settlementProgress = {
     villageEstablished: true,
     populationPeak: 12,

@@ -121,6 +121,10 @@ export type CampBuildingId =
   | 'human.power_plant'
   | 'human.semiconductor_fab';
 export type DiscoveryId =
+  | 'human.reserve_planning'
+  | 'human.specialisation'
+  | 'human.grid_storage'
+  | 'human.rotational_forestry'
   | 'human.ore_dressing'
   | 'human.cartwrights'
   | 'human.roadbuilding'
@@ -1858,5 +1862,53 @@ export const discoveries: CampDiscovery[] = [
     effect: 'Running Fabs triple the lab bonus for paired staffed Laboratories',
     science:
       'Models use calculations to explore predictions. Comparing predictions with observations helps expose mistakes.',
+  },
+
+  {
+    id: 'human.reserve_planning',
+    name: 'Reserve Planning',
+    knowledge: 14,
+    village: true,
+    branch: 'Experience',
+    requires: [],
+    effect: '+30 Food storage · +10 Preserved capacity per Drying Rack',
+    science:
+      'Keeping part of a harvest in reserve helps bridge gaps between harvests. Extra capacity still needs filling.',
+  },
+  {
+    id: 'human.specialisation',
+    name: 'Specialisation',
+    knowledge: 12,
+    village: true,
+    branch: 'Experience',
+    requires: [],
+    effect:
+      'Assign 3 or more Woodcutters or Stoneworkers to boost that group by 15%',
+    science:
+      'Teams can divide a task into steps. The team size is a game rule.',
+  },
+  {
+    id: 'human.rotational_forestry',
+    name: 'Rotational Forestry',
+    knowledge: 24,
+    village: true,
+    branch: 'Experience',
+    requires: [],
+    effect:
+      'Woodcutters retain 75% output during regrowth · +20 Wood capacity per Wood Camp',
+    science:
+      'Cutting different stands at different times leaves some timber available while other plots regrow.',
+  },
+  {
+    id: 'human.grid_storage',
+    name: 'Grid Storage',
+    knowledge: 40,
+    village: true,
+    branch: 'Experience',
+    requires: [],
+    effect:
+      'Double Electrical Power storage from 100 to 200 · bank extra supply for Fabs',
+    science:
+      'Stored energy can bridge a gap in generation. This simplified buffer ignores conversion losses.',
   },
 ];

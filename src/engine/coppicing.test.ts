@@ -53,7 +53,7 @@ function village(): HumanCamp {
   };
   camp.discoveries = Object.fromEntries(
     discoveries
-      .filter((d) => d.id !== 'human.coppicing')
+      .filter((d) => d.id !== 'human.coppicing' && d.branch !== 'Experience')
       .map((d) => [d.id, true]),
   );
   camp.settlementProgress = {

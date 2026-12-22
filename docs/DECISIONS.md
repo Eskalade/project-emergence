@@ -241,3 +241,7 @@ Owner authorised production queues, conditional manufacturing policies, an autom
 ## R5 — Education
 
 Owner requested the [R5 roadmap](CIVILISATION_REVIEW.md), additional manufacturing and automation, playtesting, updated handoff and merge. [R5 education](R5_EDUCATION.md) records implementation choices and provisional balance. Common Knowledge and explicit workshop targets remain. R6 and deployment are separate.
+
+## R6 — Chronicle
+
+Owner requested the [R6 roadmap](CIVILISATION_REVIEW.md), discoveries driven by play, playtesting, handoff updates and merge. [Chronicle](R6_CHRONICLE.md) records provisional thresholds, costs and river effects. Research stays manual. R7 and deployment remain separate.

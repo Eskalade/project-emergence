@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[R6 chronicle](R6_CHRONICLE.md) links village experience to four optional research purchases. Each has a proactive route. River use is reversible and the choice can wait.
+
+## R5 context
+
 [R5 education](R5_EDUCATION.md) connects teaching, print, five fields, laboratory work and computation. Paper, Books and Instruments share the existing workshop. Knowledge stays common.
 
 ## Workshop context

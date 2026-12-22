@@ -1,5 +1,9 @@
 # Development guide
 
+[R6 chronicle](R6_CHRONICLE.md) uses optional versioned village memory. Keep cause IDs stable, test active-time partitioning and both routes, and preserve the separation between revealing, focusing and buying. See chronicle.test.ts and chronicle.spec.ts.
+
+## R5 context
+
 [R5](R5_EDUCATION.md) adds institution gates and three optional stocks. Test both workshop paths, real Study availability, powered lab accounting, the fresh campaign and browser reloads.
 
 ## Workshop context
