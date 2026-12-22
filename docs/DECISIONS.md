@@ -245,3 +245,7 @@ Owner requested the [R5 roadmap](CIVILISATION_REVIEW.md), additional manufacturi
 ## R6 — Chronicle
 
 Owner requested the [R6 roadmap](CIVILISATION_REVIEW.md), discoveries driven by play, playtesting, handoff updates and merge. [Chronicle](R6_CHRONICLE.md) records provisional thresholds, costs and river effects. Research stays manual. R7 and deployment remain separate.
+
+## R7 — Forestry Office
+
+Owner requested the [R7 roadmap](CIVILISATION_REVIEW.md), useful learning, playtests, context updates and merge. [Forestry results](R7_FORESTRY.md) record provisional prices, synthetic seasons and conservative acceptance tests. No learned forestry candidate qualified for live control. Keep manual takeover and opt-in fixed automation, with advisory learning only. No deployment or R8 approval.

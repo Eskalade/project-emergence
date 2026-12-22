@@ -2312,3 +2312,27 @@ details li + li {
   opacity: 1;
   color: var(--fg);
 }
+.forest-office {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--accent-soft);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.forest-office h4,
+.forest-office p {
+  margin: 5px 0;
+}
+.forest-office summary {
+  cursor: pointer;
+  color: var(--accent-soft);
+}
+.forest-office table {
+  width: 100%;
+  max-width: 450px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.forest-office th:first-child {
+  text-align: left;
+}
