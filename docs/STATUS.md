@@ -1,5 +1,11 @@
 # Current status
 
+[R7.1 settlement forestry](R71_FORESTRY.md) on codex/r71-history from 373ce2d (#59 merged). Record six-second windows during active settlement play with an office. Retrain after two minutes per goal. Paid jobs take priority over cutting. Reserve passed the fresh standard suite in both village traces but failed interrupted switching. No model passed both. All learned forestry remains advisory. Do not reuse 91600–91611 or 91700–91711 for new tuning. Next proposal is predicting labour interruptions, then testing on new worlds. Merge approved after CI. No deployment requested.
+
+Local npm run check passed including 330/330 units and production build. Isolated Chromium passed 72/72 in 50.9s. Reviewed 320px and 1440px captures. Corrected two test assumptions about a worker arrival and a legacy fixture using an unsavable neutral table. Forestry suite 14/14 after adding a second fit round trip. Personal browser data untouched. Evidence uses scripted settlements.
+
+## R7 context
+
 [R7 Forestry Office](R7_FORESTRY.md) on codex/r7-forestry from f9f876e (#58 merged). Optional office under Industry → Coppicing. Manual half cuts, fixed automation and three fitted advisory policies. No learned model qualified. Both 83100–83111 and 84300–84311 are known. Next proposal is to model workshop labour and reduce Reserve switching on development data before fresh evaluation. R8 power is separate. Owner approved merge after CI. No deployment.
 
 Local npm run check passed with 326/326 units and production build. Isolated Chromium 72/72 in 48.5s. Reviewed 320px and 1440px captures. Corrected initial test assumptions about reduced cuts and Yield failing both comparison margins. Reproduced and fixed the live steam regrowth forecast overcharge (1.04 vs 0.26 Wood/s). Ten-minute full-engine script recorded a supply versus woodland-rest trade-off. Human enjoyment and wider village contexts remain unverified.

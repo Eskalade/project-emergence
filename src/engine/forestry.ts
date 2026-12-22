@@ -75,6 +75,53 @@ function season(seed: number) {
   return { start, cap, penalty, shifts };
 }
 type World = ReturnType<typeof season>;
+export interface Frame {
+  wood: number;
+  cap: number;
+  growth: number;
+  penalty: number;
+  fuel: number;
+  crew: number;
+  order: number;
+  busy: number;
+}
+export interface Ledger {
+  frames: Frame[];
+  count: number;
+  partial: Frame;
+  ticks: number;
+  lastWood: number;
+}
+export const frameTicks = 24; // six active seconds
+export const minimumFrames = 20;
+export const maxFrames = 150;
+export const personalWorld = 91600,
+  labourWorld = 91700;
+
+function localWorld(frames: Frame[], index: number) {
+  const start = Math.floor((index * frames.length) / 24);
+  const shifts = Array.from(
+    { length: 50 },
+    (_, i) => frames[(start + i) % frames.length]!,
+  );
+  return {
+    start: shifts[0]!.wood,
+    cap: shifts[0]!.cap,
+    penalty: shifts[0]!.penalty,
+    shifts,
+  };
+}
+function competition(w: World, seed: number) {
+  const randomCrew = random(seed * 3571);
+  const shifts = w.shifts.flatMap((s) =>
+    Array.from({ length: 5 }, (_, i) => ({
+      ...s,
+      order: i === 4 ? s.order : 0,
+      crew: Math.max(0, s.crew - (randomCrew() < 0.32 ? 1 : 0)),
+    })),
+  );
+  return { ...w, shifts };
+}
 type Player = 'manual' | 'fixed' | Targets;
 function play(w: World, goal: Goal, player: Player) {
   let wood = w.start,
@@ -88,15 +135,19 @@ function play(w: World, goal: Goal, player: Player) {
     served = 0,
     reserve = 0,
     recent = 0;
+  const interval = 300 / w.shifts.length;
   for (let t = 0; t < 300; t++) {
-    const shift = w.shifts[Math.floor(t / 30)]!;
+    const shift = w.shifts[Math.floor(t / interval)]!;
+    const local = 'busy' in shift ? (shift as Frame) : undefined;
+    const cap = local?.cap ?? w.cap;
+    const penalty = local?.penalty ?? w.penalty;
     if (t % 6 === 0 && !work && !recovery) {
       const state: Stand = {
         ...shift,
         last,
         wood,
-        cap: w.cap,
-        penalty: w.penalty,
+        cap,
+        penalty,
         recent: recent > 0,
       };
       if (player !== 'manual' || t % 30 === 0) {
@@ -111,20 +162,21 @@ function play(w: World, goal: Goal, player: Player) {
         work = cut * 12;
       }
     }
-    const demand = shift.fuel + (t % 30 === 29 ? shift.order : 0);
-    const available = wood + shift.growth * (recovery ? 1 - w.penalty : 1);
+    const demand =
+      shift.fuel + (t % interval === interval - 1 ? shift.order : 0);
+    const available = wood + shift.growth * (recovery ? 1 - penalty : 1);
     const used = Math.min(available, demand);
     served += used;
     if (used < demand) {
       short++;
       recent = 30;
     } else recent = Math.max(0, recent - 1);
-    wood = Math.min(w.cap, available - used);
+    wood = Math.min(cap, available - used);
     if (recovery) recovery--;
     else if (work) {
       work = Math.max(0, work - shift.crew);
       if (!work) {
-        if (wood + cut * 20 <= w.cap) {
+        if (wood + cut * 20 <= cap) {
           wood += cut * 20;
           recovery = cut * 24;
         } else work = Number.EPSILON;
@@ -160,6 +212,19 @@ function mean(rows: Result[]) {
 // Coordinate policy search. Each update maximises observed full-season return.
 export function fit(goal: Goal, first = 71000) {
   const training = worlds(first, 48);
+  return optimise(goal, training, false);
+}
+export function fitHistory(goal: Goal, frames: Frame[]) {
+  if (frames.length < minimumFrames) throw new Error('Need two active minutes');
+  const replay = Array.from({ length: 24 }, (_, i) => localWorld(frames, i));
+  const training = [
+    ...worlds(71000, 12),
+    ...worlds(71012, 12).map((w, i) => competition(w, 71012 + i)),
+    ...replay,
+  ];
+  return optimise(goal, training, true);
+}
+function optimise(goal: Goal, training: World[], personal: boolean) {
   let best = neutral;
   const returns: number[] = [];
   for (let pass = 0; pass < 2; pass++)
@@ -177,8 +242,21 @@ export function fit(goal: Goal, first = 71000) {
           number,
         ] = [...previous];
         candidate[band] = value;
-        const score = mean(training.map((w) => play(w, goal, candidate))).score;
-        if (score > top) {
+        const rows = training.map((w) => play(w, goal, candidate));
+        const result = mean(rows);
+        // Regularise only the fit. Holdout scores still charge one point per switch.
+        const score =
+          result.score -
+          (personal
+            ? 6 * result.switches +
+              4 * result.short +
+              rows.reduce((cost, r) => cost + Math.max(0, 20 - r.end), 0) /
+                rows.length
+            : 0);
+        if (
+          score > top ||
+          (personal && score === top && value === previous[band])
+        ) {
           top = score;
           best = candidate;
         }
@@ -187,8 +265,15 @@ export function fit(goal: Goal, first = 71000) {
     }
   return { targets: best, returns };
 }
-export function compare(goal: Goal, targets: Targets, first: number) {
-  const tests = worlds(first);
+export function compare(
+  goal: Goal,
+  targets: Targets,
+  first: number,
+  stress = false,
+) {
+  const tests = worlds(first).map((w, i) =>
+    stress ? competition(w, first + i) : w,
+  );
   const run = (player: Player) => tests.map((w) => play(w, goal, player));
   const manual = run('manual'),
     fixed = run('fixed'),
@@ -228,12 +313,60 @@ export interface Office {
   last: Cut;
   recent: number;
   models: Partial<Record<Goal, Targets>>;
+  ledger?: Ledger;
+  trainedAt?: Partial<Record<Goal, number>>;
+}
+function validFrame(f: Frame) {
+  return (
+    !!f &&
+    typeof f === 'object' &&
+    ['wood', 'cap', 'growth', 'penalty', 'fuel', 'crew', 'order', 'busy'].every(
+      (k) => {
+        const v = f[k as keyof Frame];
+        return Number.isFinite(v) && v >= 0 && v <= Number.MAX_SAFE_INTEGER;
+      },
+    ) &&
+    f.penalty <= 0.5 &&
+    f.busy <= 1
+  );
+}
+function validLedger(l: Ledger) {
+  return (
+    !!l &&
+    Number.isSafeInteger(l.count) &&
+    l.count >= 0 &&
+    Number.isInteger(l.ticks) &&
+    l.ticks >= 0 &&
+    l.ticks < frameTicks &&
+    Number.isFinite(l.lastWood) &&
+    l.lastWood >= 0 &&
+    validFrame(l.partial) &&
+    Array.isArray(l.frames) &&
+    l.frames.length === Math.min(l.count, maxFrames) &&
+    l.frames.every(
+      (f) => validFrame(f) && f.cap > 0 && Number.isInteger(f.crew),
+    )
+  );
 }
 export function validOffice(value: unknown): value is Office {
   if (!value || typeof value !== 'object') return false;
   const o = value as Office;
   return (
     o.version === 1 &&
+    (o.ledger === undefined || validLedger(o.ledger)) &&
+    (o.trainedAt === undefined ||
+      (!!o.ledger &&
+        !!o.trainedAt &&
+        typeof o.trainedAt === 'object' &&
+        !Array.isArray(o.trainedAt) &&
+        Object.entries(o.trainedAt).every(
+          ([g, n]) =>
+            goals.includes(g as Goal) &&
+            !!o.models?.[g as Goal] &&
+            Number.isSafeInteger(n) &&
+            n >= minimumFrames &&
+            n <= o.ledger!.count,
+        ))) &&
     goals.includes(o.goal) &&
     typeof o.fixed === 'boolean' &&
     [0, 0.5, 1].includes(o.last) &&

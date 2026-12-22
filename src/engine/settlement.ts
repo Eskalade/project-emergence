@@ -1,4 +1,15 @@
-import { decide, goals, type Goal, type Targets, type Stand } from './forestry';
+import {
+  decide,
+  goals,
+  frameTicks,
+  minimumFrames,
+  maxFrames,
+  type Frame,
+  type Ledger,
+  type Goal,
+  type Targets,
+  type Stand,
+} from './forestry';
 import { lessons } from '../content/chronicle';
 import { observeVillage } from './chronicle';
 import {
@@ -974,8 +985,12 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
         ? refreshCampProgress(observed)
         : observed;
     next = advanceCampEvents(next, campCapacity(next));
+    const beforeWorkshop = next.resources.wood;
     if (next.workshop && !next.manufacturing) next = runWorkshop(next);
-    if (next.forestry) next = runForestry(next);
+    if (next.forestry)
+      next = runForestry(
+        recordForestry(previous, next, supply, beforeWorkshop),
+      );
   }
   return { ...next, remainderMs: total % CAMP.stepMs };
 }
@@ -1330,12 +1345,11 @@ function spareCrew(
       : safe,
   };
   let left = Math.max(0, freeWorkers(camp));
-  for (const id of [
-    'preserving',
-    'fibre',
-    'woodland',
-    'manufacturing',
-  ] as const) {
+  // The office lends only workers left after paid production, even mid-cut.
+  const priority = camp.forestry
+    ? (['preserving', 'fibre', 'manufacturing', 'woodland'] as const)
+    : (['preserving', 'fibre', 'woodland', 'manufacturing'] as const);
+  for (const id of priority) {
     if ((camp[id]?.workLeft ?? 0) <= 0) continue;
     const tending = Math.min(left, slots[id]);
     if (job === id) return tending;
@@ -1626,6 +1640,13 @@ export function openOffice(c: HumanCamp): HumanCamp {
         last: 0,
         recent: 0,
         models: {},
+        ledger: {
+          ticks: 0,
+          partial: blank,
+          frames: [],
+          count: 0,
+          lastWood: c.resources.wood - 20,
+        },
       },
     },
     'Forestry Office opened · manual control',
@@ -1644,21 +1665,36 @@ export function saveAdvice(
   c: HumanCamp,
   goal: Goal,
   targets: Targets,
+  trainedAt?: number,
 ): HumanCamp {
   const o = c.forestry;
-  if (!o || o.goal !== goal || o.models[goal]) return c;
+  if (!o || o.goal !== goal) return c;
+  if (trainedAt !== undefined) {
+    if (
+      !o.ledger ||
+      trainedAt > o.ledger.count ||
+      trainedAt - (o.trainedAt?.[goal] ?? 0) < minimumFrames
+    )
+      return c;
+  } else if (o.models[goal]) return c;
   return activity(
-    { ...c, forestry: { ...o, models: { ...o.models, [goal]: targets } } },
+    {
+      ...c,
+      forestry: {
+        ...o,
+        ...(trainedAt === undefined
+          ? {}
+          : { trainedAt: { ...o.trainedAt, [goal]: trainedAt } }),
+        models: { ...o.models, [goal]: targets },
+      },
+    },
     'Forestry · ' + goal + ' trials complete. Advice available.',
     'milestone',
   );
 }
 export function readStand(c: HumanCamp): Stand {
   const supply = campSupply(c);
-  const fuel =
-    machineCount(c, STEAM_POWER_CONFIG) * STEAM_POWER_CONFIG.inputPerUnit +
-    machineCount(c, ELECTRICITY_POWER_CONFIG) *
-      ELECTRICITY_POWER_CONFIG.inputPerUnit;
+  const fuel = woodDemand(c);
   const steam = powerState(c, STEAM_POWER_CONFIG);
   const spent = steam.drain + powerState(c, ELECTRICITY_POWER_CONFIG).drain;
   const growth = Math.max(0, supply.wood + spent);
@@ -1681,6 +1717,85 @@ export function readStand(c: HumanCamp): Stand {
     last: c.forestry?.last ?? 0,
     penalty: staffedShare * (has(c, 'human.rotational_forestry') ? 0.25 : 0.5),
   };
+}
+function woodDemand(c: HumanCamp) {
+  return (
+    machineCount(c, STEAM_POWER_CONFIG) * STEAM_POWER_CONFIG.inputPerUnit +
+    machineCount(c, ELECTRICITY_POWER_CONFIG) *
+      ELECTRICITY_POWER_CONFIG.inputPerUnit
+  );
+}
+const blank: Frame = {
+  wood: 0,
+  cap: 0,
+  crew: 0,
+  growth: 0,
+  penalty: 0,
+  fuel: 0,
+  order: 0,
+  busy: 0,
+};
+function recordForestry(
+  before: HumanCamp,
+  c: HumanCamp,
+  supply: ReturnType<typeof campSupply>,
+  beforeWorkshop: number,
+): HumanCamp {
+  const office = c.forestry!;
+  const log = office.ledger ?? {
+    ticks: 0,
+    partial: blank,
+    frames: [],
+    count: 0,
+    lastWood: before.resources.wood,
+  };
+  const p = log.partial;
+  // Observe the crew that would have been available without this cut.
+  const competing =
+    (before.preserving?.workLeft ? preservingCrew(before) : 0) +
+    (before.fibre?.workLeft ? fibreCrew(before) : 0) +
+    (before.manufacturing?.workLeft ? manufacturingCrew(before) : 0);
+  const hands = Math.max(0, freeWorkers(before));
+  const crew =
+    supply.fulfillment >= 1
+      ? Math.min(woodCampCount(before), Math.max(0, hands - competing))
+      : 0;
+  const steam = powerState(before, STEAM_POWER_CONFIG);
+  const fueled = powerState(before, ELECTRICITY_POWER_CONFIG);
+  const auto = steam.automated * steam.multiplier * supply.fulfillment;
+  const reduction = has(before, 'human.rotational_forestry') ? 0.25 : 0.5;
+  const cutters =
+    Math.max(0, supply.wood + steam.drain + fueled.drain - auto) /
+    (regrowing(before) ? 1 - reduction : 1);
+  const growth = auto + cutters;
+  const ticks = log.ticks + 1;
+  const partial: Frame = {
+    wood: log.ticks ? p.wood : before.resources.wood,
+    cap: log.ticks ? p.cap : campCapacity(before).wood,
+    crew: log.ticks ? Math.min(p.crew, crew) : crew,
+    growth: p.growth + growth / frameTicks,
+    penalty:
+      p.penalty + (growth ? (cutters * reduction) / growth : 0) / frameTicks,
+    fuel: p.fuel + woodDemand(before) / frameTicks,
+    order: Math.min(
+      safe,
+      p.order +
+        Math.max(0, log.lastWood - before.resources.wood) +
+        Math.max(0, beforeWorkshop - c.resources.wood),
+    ),
+    busy: p.busy + (competing > 0 ? 1 / frameTicks : 0),
+  };
+  const ledger: Ledger =
+    ticks === frameTicks
+      ? {
+          frames: [...log.frames, partial].slice(-maxFrames),
+          count: log.count + 1,
+          partial: blank,
+          ticks: 0,
+          lastWood: c.resources.wood,
+        }
+      : { ...log, partial, ticks, lastWood: c.resources.wood };
+  return { ...c, forestry: { ...office, ledger } };
 }
 function runForestry(c: HumanCamp): HumanCamp {
   const o = c.forestry!;

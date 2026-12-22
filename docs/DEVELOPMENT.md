@@ -1,5 +1,9 @@
 # Development guide
 
+[R7.1 forestry](R71_FORESTRY.md) retains R7 models and adds optional six-second records. Test saving mid-window, labour arbitration, training and retraining. Preserve all existing checks and use fresh holdouts beyond 91600–91611 and 91700–91711 for any changes.
+
+## R7 context
+
 [R7 Forestry Office](R7_FORESTRY.md) keeps synthetic rehearsals in src/engine/forestry.ts and applies fixed decisions through normal coppicing in settlement.ts. Compare the neutral learner, manual rhythm and fixed control. Preserve both known holdouts and use new worlds for further tuning. Run forestry.test.ts and coppicing.spec.ts.
 
 ## R6 context
