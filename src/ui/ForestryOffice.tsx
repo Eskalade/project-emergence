@@ -7,6 +7,10 @@ import {
   fit,
   compare,
   finalWorld,
+  fitHistory,
+  personalWorld,
+  labourWorld,
+  minimumFrames,
   type Goal,
   type Cut,
 } from '../engine/forestry';
@@ -33,9 +37,19 @@ export function ForestryOffice({
   const office = camp.forestry,
     goal = office?.goal ?? 'Yield',
     model = office?.models[goal];
+  const trained = office?.trainedAt?.[goal];
+  const ledger = office?.ledger;
+  const count = ledger?.count ?? 0;
+  const frames = ledger?.frames ?? [];
+  const remaining = Math.max(0, minimumFrames - count + (trained ?? 0));
   const report = useMemo(
-    () => (model ? compare(goal, model, finalWorld) : null),
-    [goal, model],
+    () =>
+      model ? compare(goal, model, trained ? personalWorld : finalWorld) : null,
+    [goal, model, trained],
+  );
+  const stress = useMemo(
+    () => (model && trained ? compare(goal, model, labourWorld, true) : null),
+    [goal, model, trained],
   );
   if (!office)
     return (
@@ -94,18 +108,42 @@ export function ForestryOffice({
         {stand.recent ? 'recent shortage · ' : ''}changing goals pauses
         automation. Started cuts finish.
       </p>
-      {!report || !model ? (
+      <p className="hint">
+        Local record · {frames.length * 6}s ·{' '}
+        {Math.round(frames.reduce((n, f) => n + f.order, 0))} Wood spent outside
+        fuel · {Math.round(frames.reduce((n, f) => n + f.busy * 6, 0))}s on
+        other jobs
+      </p>
+      {remaining ? (
+        <p>
+          {trained ? 'Retrain' : 'Learn from this village'} in {remaining * 6}s
+          of play
+        </p>
+      ) : (
         <button
           onClick={() => {
-            const { targets } = fit(goal);
-            update((c) => saveAdvice(c, goal, targets));
+            const { targets } = fitHistory(goal, frames);
+            update((c) => saveAdvice(c, goal, targets, count));
           }}
         >
-          Train {goal} · 48 practice seasons
+          {trained ? 'Retrain' : 'Train'} {goal} from village history
         </button>
+      )}
+      {!report || !model ? (
+        remaining ? (
+          <button
+            onClick={() => {
+              const { targets } = fit(goal);
+              update((c) => saveAdvice(c, goal, targets));
+            }}
+          >
+            Train {goal} · 48 practice seasons
+          </button>
+        ) : null
       ) : (
         <>
           <p>
+            {trained ? 'Village' : 'Practice'} ·{' '}
             <strong>
               Advice · {blocked ?? action(decide(stand, goal, model))}
             </strong>
@@ -120,7 +158,8 @@ export function ForestryOffice({
               {((report.learned.score / report.fixed.score - 1) * 100).toFixed(
                 1,
               )}
-              % vs fixed · {report.reasons.join(' · ')}
+              % vs fixed ·{' '}
+              {report.reasons.join(' · ') || 'Standard checks passed'}
             </p>
             <p>12 simulated 5-minute seasons · averages</p>
             <table>
@@ -160,6 +199,30 @@ export function ForestryOffice({
               Switches · fixed {report.fixed.switches.toFixed(1)} / learned{' '}
               {report.learned.switches.toFixed(1)}
             </p>
+            {stress && (
+              <details>
+                <summary>
+                  Competing jobs ·{' '}
+                  {stress.reasons.length ? 'checks failed' : 'checks passed'}
+                </summary>
+                <p>{stress.reasons.join(' · ') || 'Passed this suite'}</p>
+                <p>
+                  12 more trials · fixed / learned · score{' '}
+                  {stress.fixed.score.toFixed(1)} /{' '}
+                  {stress.learned.score.toFixed(1)} · switches{' '}
+                  {stress.fixed.switches.toFixed(1)} /{' '}
+                  {stress.learned.switches.toFixed(1)} (manual{' '}
+                  {stress.manual.switches.toFixed(1)}) · short{' '}
+                  {stress.fixed.short.toFixed(1)}s /{' '}
+                  {stress.learned.short.toFixed(1)}s
+                </p>
+                <p>
+                  Other work gets first pick of spare hands. Training replays
+                  the last {Math.min(trained ?? 0, 150) * 6}s at fit time
+                  alongside practice seasons.
+                </p>
+              </details>
+            )}
             <p>
               Manual checks every 30s below 55 Wood. Short counts unmet demand.
               Practice uses simulated orders, no village resources.

@@ -249,3 +249,7 @@ Owner requested the [R6 roadmap](CIVILISATION_REVIEW.md), discoveries driven by 
 ## R7 — Forestry Office
 
 Owner requested the [R7 roadmap](CIVILISATION_REVIEW.md), useful learning, playtests, context updates and merge. [Forestry results](R7_FORESTRY.md) record provisional prices, synthetic seasons and conservative acceptance tests. No learned forestry candidate qualified for live control. Keep manual takeover and opt-in fixed automation, with advisory learning only. No deployment or R8 approval.
+
+## R7.1 — Settlement history
+
+Owner requested forestry learning from settlement history, labour competition, less switching, fresh comparisons without weaker adoption checks, context updates and merge. [R7.1](R71_FORESTRY.md) records implementation choices and mixed evidence. Both stress and standard suites are required. Learned policies stay advisory. No deployment requested.

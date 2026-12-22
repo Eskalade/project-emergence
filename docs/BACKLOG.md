@@ -1,5 +1,9 @@
 # Backlog
 
+[R7.1 forestry](R71_FORESTRY.md) implemented. Reserve passed standard checks but switched too frequently with competing work. Next forestry proposal is to anticipate interrupted work while keeping every switch in the evaluation. R8 remains separate.
+
+## R7 context
+
 [R7 Forestry Office](R7_FORESTRY.md) implemented with manual, fixed and advisory modes. All final learned controllers failed at least one check. Next forestry proposal is to model competing labour and reduce switching before fresh comparisons. R8 power remains separate.
 
 ## R6 context

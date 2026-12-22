@@ -257,4 +257,35 @@ test('Forestry Office trains advisory models without delegating and pauses fixed
   await office.getByRole('button', { name: 'Enable fixed' }).click();
   await select.selectOption('Yield');
   expect((await camp(page)).forestry?.fixed).toBe(false);
+
+  await select.selectOption('Fuel');
+  await page.clock.runFor(75000);
+  const localBefore = await camp(page);
+  await office
+    .getByRole('button', { name: 'Train Fuel from village history' })
+    .click();
+  const local = await camp(page);
+  expect(local.forestry?.trainedAt?.Fuel).toBe(20);
+  expect(local.forestry?.fixed).toBe(false);
+  expect(local.resources).toEqual(localBefore.resources);
+  await page.reload();
+  await openView(page, 'Industry');
+  await expect(office).toContainText('Village · Advice');
+  await office.getByText(/Trial results/).click();
+  await office.getByText(/Competing jobs/).click();
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.clock.runFor(50);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await office.screenshot({
+      path: 'output/forestry/local-' + width + '.png',
+    });
+  }
+  await page.clock.runFor(120000);
+  await office
+    .getByRole('button', { name: 'Retrain Fuel from village history' })
+    .click();
+  expect((await camp(page)).forestry?.trainedAt?.Fuel).toBe(40);
 });

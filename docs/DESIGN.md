@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[R7.1 forestry](R71_FORESTRY.md) fits advisory policies from a rolling 15 minutes of play, available after two active minutes. In an office village paid production keeps priority over cuts. Manual and fixed control remain available.
+
+## R7 context
+
 [R7 Forestry Office](R7_FORESTRY.md) gives players manual half cuts, an optional fixed rule and trained advice for Yield, Reserve or Fuel. Better supply can mean fewer idle workers and less time for woodland recovery. Training never grants production bonuses.
 
 ## R6 context
