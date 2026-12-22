@@ -1,5 +1,9 @@
 # Development guide
 
+[R9 information](R9_INFORMATION.md) uses typed recipes and guards in content/manufacturing.ts, settlement scheduling, campaign validation and WorkshopControls. See information.test.ts, manufacturingRoute.test.ts and tests/e2e/information.spec.ts. Check both labour and power accounting after reload.
+
+## R8 context
+
 [R8 industry](R8_INDUSTRY.md) uses grid.ts for dispatch and settlement.ts for application. Preserve quarter-second conservation, priority recovery, fixed paid shipment times and optional grid state. Run grid.test.ts, manufacturingRoute.test.ts and industry.spec.ts.
 
 ## R7.1 context

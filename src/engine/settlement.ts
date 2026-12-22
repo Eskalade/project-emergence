@@ -26,6 +26,8 @@ import {
   type PlannedOrder,
   type StockRule,
   orderTerms,
+  validGuard,
+  reserves,
   products,
   type Product,
   type ManufacturingOrder,
@@ -275,6 +277,7 @@ export function workerSlots(camp: HumanCamp, job: string): number {
       return Math.min(
         safe,
         (camp.buildings['human.workshop'] ?? 0) +
+          (camp.buildings['human.computer_centre'] ?? 0) +
           2 * (camp.buildings['human.library'] ?? 0) +
           (camp.buildings['human.school'] ?? 0) +
           2 * (camp.buildings['human.university'] ?? 0) +
@@ -611,7 +614,9 @@ export function campSupply(
       cs.multiplier,
     mechanicalPower: mechanical + grid.sent.motors * 2,
     electricalPower: grid.net,
-    computingPower: cs.power,
+    computingPower:
+      cs.power +
+      0.5 * Math.min(cs.running, camp.buildings['human.server_rack'] ?? 0),
   };
 }
 function electricCapacity(c: HumanCamp) {
@@ -644,7 +649,11 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
     ),
     mechanicalPower: Math.min(safe, STEAM_POWER_CONFIG.stockCap),
     electricalPower: electricCapacity(camp),
-    computingPower: Math.min(safe, COMPUTING_POWER_CONFIG.stockCap),
+    computingPower: Math.min(
+      safe,
+      COMPUTING_POWER_CONFIG.stockCap +
+        50 * (camp.buildings['human.computer_centre'] ?? 0),
+    ),
     iron: Math.min(safe, 40 * containers),
     steel: Math.min(safe, 40 * containers),
     lumber: Math.min(safe, 40 * containers),
@@ -652,6 +661,13 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
     paper: Math.min(safe, 60 * containers),
     books: Math.min(safe, 40 * containers),
     instruments: Math.min(safe, 40 * containers),
+    relays: Math.min(safe, 40 * containers),
+    circuits: Math.min(safe, 40 * containers),
+    processors: Math.min(safe, 40 * containers),
+    designs: Math.min(
+      safe,
+      40 * containers + 20 * (camp.buildings['human.data_archive'] ?? 0),
+    ),
     motors: Math.min(safe, 40 * containers),
     bearings: Math.min(safe, 40 * containers),
     rails: Math.min(safe, 40 * containers),
@@ -687,6 +703,7 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
     knowledge: Math.min(
       safe,
       CAMP.knowledgeCap +
+        200 * (camp.buildings['human.data_archive'] ?? 0) +
         100 * (camp.buildings['human.university'] ?? 0) +
         Math.max(0, (camp.buildings['human.hearth'] ?? 0) - 1) * 25 +
         (camp.buildings['human.archive'] ?? 0) *
@@ -1046,6 +1063,10 @@ export function campRates(camp: HumanCamp): Record<CampResource, number> {
     books: 0,
     instruments: 0,
     motors: 0,
+    relays: 0,
+    circuits: 0,
+    processors: 0,
+    designs: 0,
     rails: 0,
     bearings: 0,
     briquettes:
@@ -1395,6 +1416,7 @@ function spareCrew(
     ? (['preserving', 'fibre', 'manufacturing', 'woodland'] as const)
     : (['preserving', 'fibre', 'woodland', 'manufacturing'] as const);
   for (const id of priority) {
+    if (id === 'manufacturing' && camp.manufacturing?.robotic) continue;
     if ((camp[id]?.workLeft ?? 0) <= 0) continue;
     const tending = Math.min(left, slots[id]);
     if (job === id) return tending;
@@ -1799,7 +1821,9 @@ function recordForestry(
   const competing =
     (before.preserving?.workLeft ? preservingCrew(before) : 0) +
     (before.fibre?.workLeft ? fibreCrew(before) : 0) +
-    (before.manufacturing?.workLeft ? manufacturingCrew(before) : 0);
+    (before.manufacturing?.workLeft && !before.manufacturing.robotic
+      ? manufacturingCrew(before)
+      : 0);
   const hands = Math.max(0, freeWorkers(before));
   const crew =
     supply.fulfillment >= 1
@@ -1945,8 +1969,20 @@ export function mixConcrete(camp: HumanCamp): HumanCamp {
   );
 }
 
+export function canAutomate(c: HumanCamp, product: Product) {
+  return (
+    product !== 'designs' &&
+    has(c, 'human.programmable_control') &&
+    !!c.buildings['human.control_room']
+  );
+}
 export const manufacturingCrew = (camp: HumanCamp) =>
-  spareCrew(camp, 'manufacturing');
+  camp.manufacturing?.robotic
+    ? Math.min(
+        camp.buildings['human.control_room'] ?? 0,
+        manufacturingSlots(camp, camp.manufacturing.product),
+      )
+    : spareCrew(camp, 'manufacturing');
 export function productAvailable(c: HumanCamp, id: Product) {
   return (
     has(c, recipes[id].discovery) &&
@@ -1958,36 +1994,49 @@ export function manufacturingPreview(
   product: Product,
   batches: ManufacturingOrder['batches'],
   powered: boolean,
+  robotic = false,
 ) {
-  const terms = orderTerms(product, batches, powered);
+  const terms = orderTerms(product, batches, powered, robotic);
   const slots = manufacturingSlots(camp, product);
-  const crew = Math.min(slots, manufacturingCrew(camp));
+  const crew = Math.min(
+    slots,
+    robotic
+      ? (camp.buildings['human.control_room'] ?? 0)
+      : manufacturingCrew(camp),
+  );
   const caps = campCapacity(camp);
   const missing = terms.cost.find(([id, n]) => campStock(camp, id) < n);
   const reason = camp.manufacturing
     ? 'Finish the current order.'
-    : !productAvailable(camp, product)
-      ? 'Research the technique first.'
-      : !slots
-        ? 'Build the facility.'
-        : ![1, 5, 25].includes(batches) || (powered && !recipes[product].power)
-          ? 'Unavailable batch.'
-          : !crew
-            ? 'Free a worker or finish another job.'
-            : !campSupply(camp).fulfillment
-              ? 'Restore food production.'
-              : terms.output > caps[product] - campStock(camp, product) ||
-                  terms.cost.some(
-                    ([id, n]) => n > caps[id] && n > campStock(camp, id),
-                  )
-                ? 'Choose a smaller batch or expand storage.'
-                : missing
-                  ? 'More ' +
-                    (missing[0] === 'mechanicalPower'
-                      ? 'Mechanical Power'
-                      : missing[0]) +
-                    ' needed.'
-                  : '';
+    : robotic && (powered || !canAutomate(camp, product))
+      ? 'Robotic run unavailable.'
+      : !productAvailable(camp, product)
+        ? 'Research the technique first.'
+        : !slots
+          ? 'Build the facility.'
+          : ![1, 5, 25].includes(batches) ||
+              (powered && !recipes[product].power)
+            ? 'Unavailable batch.'
+            : !crew
+              ? 'Free a worker or finish another job.'
+              : !campSupply(camp).fulfillment
+                ? 'Restore food production.'
+                : terms.output > caps[product] - campStock(camp, product) ||
+                    terms.cost.some(
+                      ([id, n]) => n > caps[id] && n > campStock(camp, id),
+                    )
+                  ? 'Choose a smaller batch or expand storage.'
+                  : missing
+                    ? 'More ' +
+                      (missing[0] === 'mechanicalPower'
+                        ? 'Mechanical Power'
+                        : missing[0] === 'electricalPower'
+                          ? 'Electrical Power'
+                          : missing[0] === 'computingPower'
+                            ? 'Computing Power'
+                            : missing[0]) +
+                      ' needed.'
+                    : '';
   return { ...terms, crew, reason };
 }
 export function startManufacturing(
@@ -1995,8 +2044,15 @@ export function startManufacturing(
   product: Product,
   batches: ManufacturingOrder['batches'],
   powered: boolean,
+  robotic = false,
 ) {
-  const preview = manufacturingPreview(camp, product, batches, powered);
+  const preview = manufacturingPreview(
+    camp,
+    product,
+    batches,
+    powered,
+    robotic,
+  );
   if (preview.reason) return camp;
   return activity(
     {
@@ -2007,6 +2063,7 @@ export function startManufacturing(
         product,
         batches,
         powered,
+        ...(robotic ? { robotic: true as const } : {}),
         workLeft: preview.work,
       },
     },
@@ -2026,7 +2083,12 @@ export function workshopSpeed(
         ? 2
         : 1.5
       : 1;
+  const precision =
+    c.manufacturing?.robotic &&
+    has(c, 'human.numerical_control') &&
+    (product === 'parts' || product === 'bearings' || product === 'motors');
   return (
+    (precision ? 2 : 1) *
     saw *
     (1 + (batches > 1 ? 0.25 * (c.buildings['human.factory'] ?? 0) : 0)) *
     (1 + lines)
@@ -2102,9 +2164,11 @@ export function tradePreview(
     : 0;
   const speed = 1 + stations + 0.25 * (camp.buildings['human.stone_road'] ?? 0);
   const fuel = express ? 2 * trips : 0;
-  const seconds = river
-    ? route.seconds * 1.5
-    : Math.ceil(route.seconds / speed / (express ? 2 : 1));
+  const signal = 1 + 0.25 * (camp.buildings['human.telegraph_office'] ?? 0);
+  const seconds = Math.ceil(
+    (river ? route.seconds * 1.5 : route.seconds / speed / (express ? 2 : 1)) /
+      signal,
+  );
   const reserve =
     route.input === 'food' ? Math.ceil(campSupply(camp).demand * 30) : 0;
   const space =
@@ -2295,12 +2359,20 @@ export function setStockRule(c: HumanCamp, rule: StockRule): HumanCamp {
   const rules = w.rules.filter((x) => x.product !== rule.product);
   if (rule.target) {
     if (
+      (rule.guard !== undefined &&
+        (!validGuard(rule.guard) ||
+          !has(c, 'human.relay_logic') ||
+          rule.guard.minimum > campCapacity(c)[rule.guard.resource])) ||
+      (rule.robotic !== undefined &&
+        (rule.robotic !== true || !canAutomate(c, rule.product))) ||
       !productAvailable(c, rule.product) ||
       !c.buildings[r.facility] ||
       rule.target > campCapacity(c)[rule.product]
     )
       return c;
-    rules.push(rule);
+    // Try the edited machine target first. A successful start rotates it to the back.
+    if (rule.robotic) rules.unshift(rule);
+    else rules.push(rule);
   }
   return { ...c, workshop: { ...w, rules } };
 }
@@ -2315,12 +2387,21 @@ export function stockPlan(c: HumanCamp, rule: StockRule) {
     r = recipes[product];
   const deficit = target - campStock(c, product);
   if (deficit <= 0) return { reason: 'Stocked', batches: 1 as const };
-  const base = orderTerms(product, 1, false);
+  if (rule.guard && !has(c, 'human.relay_logic'))
+    return { reason: 'Requires Relay Logic', batches: 1 as const };
+  const base = orderTerms(product, 1, false, rule.robotic);
   for (const batches of [5, 1] as const) {
     if (batches === 5 && deficit < 5 * r.yield) continue;
-    const p = manufacturingPreview(c, product, batches, false);
+    const p = manufacturingPreview(c, product, batches, false, rule.robotic);
+    const guard = rule.guard;
+    const protectedCost = guard
+      ? (p.cost.find(([key]) => key === guard.resource)?.[1] ?? 0)
+      : 0;
     const reason =
       p.reason ||
+      (guard && campStock(c, guard.resource) - protectedCost < guard.minimum
+        ? 'Keep ' + guard.minimum + ' ' + reserves[guard.resource]
+        : '') ||
       (reserve &&
       base.cost.some(([key, n]) => campStock(c, key) < n * (batches + 1))
         ? 'Keeping inputs'
@@ -2346,7 +2427,13 @@ function runWorkshop(c: HumanCamp): HumanCamp {
   for (const rule of w.rules) {
     const plan = stockPlan(c, rule);
     if (plan.reason) continue;
-    const next = startManufacturing(c, rule.product, plan.batches, false);
+    const next = startManufacturing(
+      c,
+      rule.product,
+      plan.batches,
+      false,
+      rule.robotic,
+    );
     if (next !== c)
       return {
         ...next,

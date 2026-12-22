@@ -4,6 +4,7 @@ import type { CampResource, CampBuildingId } from '../content/settlement';
 export function settlementStage(camp: HumanCamp) {
   if (!camp.settlementProgress?.villageEstablished) return 'Human camp';
   const built = (id: CampBuildingId) => (camp.buildings[id] ?? 0) > 0;
+  if (built('human.computer_centre')) return 'Information City';
   if (built('human.semiconductor_fab')) return 'Modern City';
   if (built('human.steam_engine') || built('human.power_plant'))
     return 'Industrial City';
@@ -27,6 +28,10 @@ export const stockGroups: Record<string, CampResource[]> = {
     'rails',
     'motors',
     'briquettes',
+    'relays',
+    'circuits',
+    'processors',
+    'designs',
   ],
   Reserves: ['preserved'],
   Energy: ['mechanicalPower', 'electricalPower', 'computingPower'],
@@ -60,6 +65,9 @@ export const districts: Record<string, CampBuildingId[]> = {
     'human.hearth',
     'human.workshop',
     'human.archive',
+    'human.computer_centre',
+    'human.design_studio',
+    'human.data_archive',
     'human.library',
     'human.paper_mill',
     'human.school',
@@ -74,6 +82,9 @@ export const districts: Record<string, CampBuildingId[]> = {
   ],
   Industry: [
     'human.kiln',
+    'human.telegraph_office',
+    'human.electronics_works',
+    'human.control_room',
     'human.rolling_mill',
     'human.fuel_press',
     'human.factory',
@@ -98,6 +109,7 @@ export const districts: Record<string, CampBuildingId[]> = {
   ],
   'Power & computing': [
     'human.steam_engine',
+    'human.server_rack',
     'human.aux_generator',
     'human.motor_hall',
     'human.power_plant',

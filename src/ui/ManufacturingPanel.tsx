@@ -21,11 +21,15 @@ import {
 } from '../engine/settlement';
 
 export const materialName = (id: string) =>
-  id === 'mechanicalPower'
-    ? 'Mechanical Power'
-    : id === 'parts'
-      ? 'Machine Parts'
-      : id.charAt(0).toUpperCase() + id.slice(1);
+  id === 'computingPower'
+    ? 'Computing Power'
+    : id === 'electricalPower'
+      ? 'Electrical Power'
+      : id === 'mechanicalPower'
+        ? 'Mechanical Power'
+        : id === 'parts'
+          ? 'Machine Parts'
+          : id.charAt(0).toUpperCase() + id.slice(1);
 export const isProduct = (key: CampResource): key is Product =>
   products.some((id) => id === key);
 
@@ -52,7 +56,8 @@ export function ManufacturingPanel({
   const recipe = recipes[product];
   const plain = manufacturingPreview(camp, product, batches, false);
   const powered = manufacturingPreview(camp, product, batches, true);
-  const paid = job && orderTerms(job.product, job.batches, job.powered);
+  const paid =
+    job && orderTerms(job.product, job.batches, job.powered, job.robotic);
   const hands = manufacturingCrew(camp);
   const speed = workshopSpeed(
     camp,
@@ -101,7 +106,9 @@ export function ManufacturingPanel({
                 ? 'Paused · free a worker'
                 : !fulfillment
                   ? 'Paused · restore food'
-                  : hands + ' tending' + eta(job.workLeft, hands)}
+                  : hands +
+                    (job.robotic ? ' robotic' : ' tending') +
+                    eta(job.workLeft, hands)}
           </p>
           <p className="hint">
             Paid{' '}
@@ -262,6 +269,27 @@ export function ManufacturingPanel({
       ) : (
         <p className="hint">{recipe.use}</p>
       )}
+      {product === 'designs' &&
+        camp.discoveries['human.digital_archiving'] &&
+        setup('human.data_archive')}
+      {product === 'designs' &&
+        camp.discoveries['human.programmable_control'] &&
+        setup('human.control_room')}
+      {product === 'processors' &&
+        camp.discoveries['human.computer_aided_design'] &&
+        setup('human.design_studio')}
+      {product === 'processors' &&
+        camp.discoveries['human.parallel_computing'] &&
+        setup('human.server_rack')}
+      {product === 'circuits' &&
+        camp.discoveries['human.stored_program'] &&
+        setup('human.computer_centre')}
+      {product === 'relays' &&
+        camp.discoveries['human.printed_circuits'] &&
+        setup('human.electronics_works')}
+      {product === 'relays' &&
+        camp.discoveries['human.telegraphy'] &&
+        setup('human.telegraph_office')}
       {product === 'briquettes' && setup('human.aux_generator')}
       {product === 'bearings' &&
         camp.discoveries['human.factory_system'] &&

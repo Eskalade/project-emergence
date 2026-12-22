@@ -257,3 +257,7 @@ Owner requested forestry learning from settlement history, labour competition, l
 ## R8 — Industrialisation and power
 
 Owner requested [R8](CIVILISATION_REVIEW.md), including factories, fuel processing, railways, playtesting, context updates and merge. [Industry](R8_INDUSTRY.md) records implementation choices and provisional timings. Services and backup are opt-in. No change to forestry adoption. Deployment and R9 remain separate.
+
+## R9 — Information age
+
+Owner requested electronics, computing and automation under [R9](CIVILISATION_REVIEW.md), with playtesting, context updates and merge. The [implementation notes](R9_INFORMATION.md) distinguish the chosen resource floors, consumable Designs and scheduling trade-offs from the brief. Costs and pacing remain provisional. No change to forestry adoption or deployment approval.

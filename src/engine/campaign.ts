@@ -5,6 +5,7 @@ import { routes, type Partner, type Caravan } from '../content/trade';
 import {
   products,
   queueLimit,
+  validGuard,
   type Workshop,
   recipes,
   orderTerms,
@@ -406,6 +407,13 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
         seen.has(r.product) ||
         !integer(r.target) ||
         !r.target ||
+        (r.guard !== undefined &&
+          (!validGuard(r.guard) || !value.discoveries['human.relay_logic'])) ||
+        (r.robotic !== undefined &&
+          (r.robotic !== true ||
+            r.product === 'designs' ||
+            !value.discoveries['human.programmable_control'] ||
+            !value.buildings['human.control_room'])) ||
         typeof r.reserve !== 'boolean'
       )
         return false;
@@ -420,6 +428,13 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
       !products.includes(j.product as Product) ||
       ![1, 5, 25].includes(j.batches as number) ||
       typeof j.powered !== 'boolean' ||
+      (j.robotic !== undefined &&
+        (j.robotic !== true ||
+          j.product === 'designs' ||
+          j.powered ||
+          !value.discoveries['human.programmable_control'] ||
+          !value.buildings['human.control_room'] ||
+          !value.buildings[recipes[j.product as Product].facility])) ||
       !finite(j.workLeft)
     )
       return false;

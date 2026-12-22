@@ -1,5 +1,9 @@
 # Backlog
 
+[R9 information](R9_INFORMATION.md) implemented. Watch first robotic order latency, Knowledge pressure and competition for Design production. Next proposal is R10 aerospace after testing logistics with players. No deployment approved.
+
+## R8 context
+
 [R8 industry](R8_INDUSTRY.md) implemented. Watch charcoal pressure, bulk factories and whether dispatch choices persist with multiple plants. R9 information is the next roadmap proposal.
 
 ## R7.1 context

@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[R9 information](R9_INFORMATION.md) adds ten discoveries, seven repeatable buildings and four recipes. Computing now funds Processors and Designs. Robotic targets trade preparation and electricity for labour. Floors protect a chosen stock at payment. Manual orders retain priority.
+
+## R8 context
+
 [R8 industry](R8_INDUSTRY.md) adds fuel processing, precision components, electric workshops, railway freight and five prioritised grid uses. Briquettes can run backup generation or expedite a shipment. All new draws start off.
 
 ## R7.1 context

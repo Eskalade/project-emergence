@@ -71,6 +71,13 @@ export const campJobs: { id: CampJob; name: string }[] = [
   { id: 'studying', name: 'Study' },
 ];
 export type CampBuildingId =
+  | 'human.telegraph_office'
+  | 'human.electronics_works'
+  | 'human.computer_centre'
+  | 'human.design_studio'
+  | 'human.server_rack'
+  | 'human.control_room'
+  | 'human.data_archive'
   | 'human.fuel_press'
   | 'human.aux_generator'
   | 'human.rolling_mill'
@@ -130,6 +137,16 @@ export type CampBuildingId =
   | 'human.power_plant'
   | 'human.semiconductor_fab';
 export type DiscoveryId =
+  | 'human.telegraphy'
+  | 'human.relay_logic'
+  | 'human.printed_circuits'
+  | 'human.stored_program'
+  | 'human.microprocessors'
+  | 'human.parallel_computing'
+  | 'human.computer_aided_design'
+  | 'human.programmable_control'
+  | 'human.digital_archiving'
+  | 'human.numerical_control'
   | 'human.mechanical_saws'
   | 'human.precision_turning'
   | 'human.fuel_pressing'
@@ -269,6 +286,71 @@ export interface CampBuilding extends Partial<Record<Product, number>> {
   discovery?: DiscoveryId;
 }
 export const campBuildings: CampBuilding[] = [
+  {
+    id: 'human.telegraph_office',
+    name: 'Telegraph Office',
+    discovery: 'human.telegraphy',
+    wood: 8,
+    relays: 3,
+    paper: 4,
+    effect: '+25% dispatch speed on new land and river trips',
+  },
+  {
+    id: 'human.electronics_works',
+    name: 'Electronics Works',
+    discovery: 'human.printed_circuits',
+    wood: 8,
+    relays: 3,
+    steel: 2,
+    effect: '+1 slot for printed Circuits',
+  },
+  {
+    id: 'human.computer_centre',
+    name: 'Computer Centre',
+    discovery: 'human.stored_program',
+    wood: 8,
+    circuits: 4,
+    books: 2,
+    effect: '+50 Computing Power storage · +1 Study slot',
+  },
+  {
+    id: 'human.design_studio',
+    name: 'Design Studio',
+    discovery: 'human.computer_aided_design',
+    wood: 8,
+    processors: 2,
+    instruments: 2,
+    effect: '+1 slot for Designs from Knowledge and Computing Power',
+  },
+  {
+    id: 'human.server_rack',
+    name: 'Server Rack',
+    discovery: 'human.parallel_computing',
+    wood: 8,
+    processors: 2,
+    circuits: 2,
+    effect: '+50% Computing Power output per rack paired with a running Fab',
+  },
+  {
+    id: 'human.control_room',
+    name: 'Control Room',
+    discovery: 'human.programmable_control',
+    wood: 8,
+    designs: 2,
+    processors: 2,
+    motors: 1,
+    effect: 'Robotic targets · one machine per room up to facility slots',
+  },
+  {
+    id: 'human.data_archive',
+    name: 'Data Archive',
+    discovery: 'human.digital_archiving',
+    wood: 8,
+    designs: 3,
+    circuits: 2,
+    effect: '+200 Knowledge and +20 Design storage',
+  },
+
   {
     id: 'human.fuel_press',
     name: 'Fuel Press',
@@ -805,6 +887,127 @@ export interface CampDiscovery {
   science?: string;
 }
 export const discoveries: CampDiscovery[] = [
+  {
+    id: 'human.telegraphy',
+    name: 'Electric Telegraph',
+    knowledge: 80,
+    requires: ['human.precision_gauges', 'human.power_plant'],
+    institution: 'human.instrument_works',
+    village: true,
+    branch: 'Information',
+    effect: 'Relays and Telegraph Offices for faster freight',
+    science:
+      'Electrical signals coordinate dispatch before cargo reaches a station. The game compresses coordination into travel time.',
+  },
+  {
+    id: 'human.relay_logic',
+    name: 'Relay Logic',
+    knowledge: 90,
+    requires: ['human.telegraphy', 'human.production_planning'],
+    institution: 'human.telegraph_office',
+    village: true,
+    branch: 'Information',
+    effect: 'Set a protected stock floor on any automatic target',
+    science:
+      'Relays open or close contacts in response to a signal. Here a threshold decides whether an order starts.',
+  },
+  {
+    id: 'human.printed_circuits',
+    name: 'Printed Circuits',
+    knowledge: 100,
+    requires: ['human.relay_logic', 'human.transistor'],
+    institution: 'human.telegraph_office',
+    village: true,
+    branch: 'Information',
+    effect: 'Electronics Works assemble Circuits',
+    science:
+      'Conductive tracks connect components on a board. The recipe abstracts the materials.',
+  },
+  {
+    id: 'human.stored_program',
+    name: 'Stored Programs',
+    knowledge: 110,
+    requires: ['human.printed_circuits', 'human.mathematics'],
+    institution: 'human.electronics_works',
+    village: true,
+    branch: 'Information',
+    effect: 'Computer Centres store more Computing Power and support Study',
+    science:
+      'Storing instructions in memory allows a machine to change tasks without rewiring.',
+  },
+  {
+    id: 'human.microprocessors',
+    name: 'Microprocessors',
+    knowledge: 125,
+    requires: ['human.stored_program', 'human.precision_turning'],
+    institution: 'human.semiconductor_fab',
+    village: true,
+    branch: 'Information',
+    effect: 'Make Processors at Semiconductor Fabs',
+    science:
+      'A processor integrates many logic operations on one chip. Computing Power represents testing and design work.',
+  },
+  {
+    id: 'human.parallel_computing',
+    name: 'Parallel Computing',
+    knowledge: 155,
+    requires: ['human.microprocessors'],
+    institution: 'human.computer_centre',
+    village: true,
+    branch: 'Information',
+    effect: 'Pair Server Racks with running Fabs to increase compute output',
+    science:
+      'Independent parts of a calculation can run at the same time. Coordination limits the speedup.',
+  },
+  {
+    id: 'human.computer_aided_design',
+    name: 'Computer-Aided Design',
+    knowledge: 145,
+    requires: ['human.microprocessors', 'human.modelling'],
+    institution: 'human.computer_centre',
+    village: true,
+    branch: 'Information',
+    effect: 'Spend Knowledge and Computing Power on Designs',
+    science:
+      'Digital models let engineers check dimensions and revise parts before production.',
+  },
+  {
+    id: 'human.programmable_control',
+    name: 'Programmable Control',
+    knowledge: 165,
+    requires: ['human.computer_aided_design', 'human.mass_production'],
+    institution: 'human.design_studio',
+    village: true,
+    branch: 'Information',
+    effect: 'Control Rooms run selected targets without spare workers',
+    science:
+      'Stored instructions direct machines through a sequence. A paid Design represents preparing and checking the production run.',
+  },
+  {
+    id: 'human.digital_archiving',
+    name: 'Digital Archives',
+    knowledge: 180,
+    requires: ['human.computer_aided_design', 'human.parallel_computing'],
+    institution: 'human.design_studio',
+    village: true,
+    branch: 'Information',
+    effect: 'Data Archives expand Knowledge and Design storage',
+    science:
+      'Organised digital records make designs easier to retrieve. The storage units are a game abstraction.',
+  },
+  {
+    id: 'human.numerical_control',
+    name: 'Numerical Control',
+    knowledge: 195,
+    requires: ['human.programmable_control', 'human.parallel_computing'],
+    institution: 'human.control_room',
+    village: true,
+    branch: 'Information',
+    effect: 'Double robotic throughput for Parts, Bearings and Motors',
+    science:
+      'Numerical instructions guide cutting tools along specified paths. The game also groups motor assembly with precision work.',
+  },
+
   {
     id: 'human.mechanical_saws',
     name: 'Mechanical Saws',

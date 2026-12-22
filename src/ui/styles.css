@@ -2184,6 +2184,14 @@ details li + li {
 .stock-controls summary {
   cursor: pointer;
 }
+.stock-controls select {
+  max-width: 100%;
+  padding: 5px;
+  background: var(--panel);
+  color: var(--fg);
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+}
 .stock-controls input[type='number'] {
   width: 7ch;
   background: var(--panel);
