@@ -1,5 +1,11 @@
 # Current status
 
+[R6 chronicle](R6_CHRONICLE.md) on codex/r6-chronicle from 47fe464 (#57 merged). Four experience discoveries, a persistent timeline, a reversible river choice, four ambient events and village milestones. Orbital memory awaits space gameplay. Next proposal is the R7 Forestry Office comparison. Merge approved after CI. No deployment approved.
+
+Local npm run check passed including 316/316 unit tests and production build. Isolated Chromium passed 71/71 in 50.1s. Reviewed 320px and 1440px captures. Fixed baseline fixtures that granted new upgrades, an early regrowth assertion and optional-field typing. Retuned Specialisation after the connected route exceeded 1500s. It now takes 1499s. See the playtest notes for limitations.
+
+## R5 context
+
 [R5 education](R5_EDUCATION.md) on codex/r5-education from 28dd0c2 (#56 merged). Eleven discoveries, eight repeatable buildings, Paper, Books and Instruments. Common Knowledge, institution gates, opt-in production targets and powered Labs. Additive stocks preserve schema 2. No deployment approval.
 
 Local npm run check passed with 308/308 units and production build. Final isolated Chromium run passed 70/70 in 49.0s. Reviewed 320px and 1440px captures. Initial checks exposed missing discrete rate expectations and a scripted wait for unavailable campus research. Added the zero rates and skipped that impossible wait, retaining 59 purchases under 1,500s. Fixed a stale recipe reference caught by the powered preview browser journey. A legal campaign reached modelling at 2,165.5s including origins. See branch PR for exact-head CI and integration. Next observe player choices between labs and benches. Enjoyment remains unverified. R6 chronicle and memory is the next proposed phase.

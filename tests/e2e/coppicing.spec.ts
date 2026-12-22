@@ -83,7 +83,7 @@ test('a village learns Coppicing, takes a windfall that halves Woodcutting while
   human.workers.farming = 2;
   human.discoveries = Object.fromEntries(
     discoveries
-      .filter((d) => d.id !== 'human.coppicing')
+      .filter((d) => d.id !== 'human.coppicing' && d.branch !== 'Experience')
       .map((d) => [d.id, true]),
   );
   human.settlementProgress = {

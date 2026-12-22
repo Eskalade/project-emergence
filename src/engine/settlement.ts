@@ -1,3 +1,5 @@
+import { lessons } from '../content/chronicle';
+import { observeVillage } from './chronicle';
 import {
   routes,
   destination,
@@ -409,12 +411,17 @@ export function education(camp: HumanCamp) {
 }
 // Potential per staffed worker; food fulfillment is applied once in campSupply.
 export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
+  const river = camp.chronicle?.river?.use;
+  const specialists = (job: CampJob) =>
+    has(camp, 'human.specialisation') && staffed(camp, job) >= 3 ? 1.15 : 1;
   const tools = 1 + 0.15 * (camp.buildings['human.tool_factory'] ?? 0);
   return {
     foraging:
-      CAMP.foragingPerWorker * (has(camp, 'human.flint_flaking') ? 2 : 1),
+      CAMP.foragingPerWorker * (has(camp, 'human.flint_flaking') ? 2 : 1) +
+      (river === 'marsh' ? 0.2 : 0),
     farming:
       CAMP.farmingPerWorker *
+      (river === 'farms' ? 1.15 : 1) *
       (has(camp, 'human.natural_science') &&
       camp.buildings['human.university'] &&
       studyWorkers(camp) > 0
@@ -437,6 +444,7 @@ export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
       (has(camp, 'human.terracing') ? 1.2 : 1) *
       (has(camp, 'human.chinampas') ? 1.25 : 1),
     woodcutting:
+      specialists('woodcutting') *
       ((camp.buildings['human.wood_camp'] ?? 0) > 0
         ? CAMP.improvedWoodPerWorker
         : CAMP.woodPerWorker) *
@@ -445,11 +453,16 @@ export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
       (has(camp, 'human.cordage') ? 1.25 : 1) *
       // A recently coppiced stand regrows; its cut shoots yield less wood until
       // the regrowth pause ends, the delayed cost of the present windfall.
-      (regrowing(camp) ? 0.5 : 1) *
+      (regrowing(camp)
+        ? has(camp, 'human.rotational_forestry')
+          ? 0.75
+          : 0.5
+        : 1) *
       (has(camp, 'human.iron_tools') ? 1.2 : 1) *
       (has(camp, 'human.crucible_steel') ? 1.25 : 1),
     stoneworking:
       CAMP.stonePerWorker *
+      specialists('stoneworking') *
       (has(camp, 'human.engineering') && camp.buildings['human.university']
         ? 1.15
         : 1) *
@@ -557,7 +570,8 @@ export function campSupply(camp: HumanCamp) {
     // (cs.drain is 0 because its electrical input is not a multiplied line), so
     // the electrical supply rate nets that draw out of plant generation — a fab
     // with no power back-stops stalls here and the multiplier reverts to 1.
-    mechanicalPower: ps.power,
+    mechanicalPower:
+      ps.power + (camp.chronicle?.river?.use === 'mill' ? 0.25 : 0),
     electricalPower:
       ep.power - cs.running * COMPUTING_POWER_CONFIG.inputPerUnit,
     computingPower: cs.power,
@@ -577,6 +591,7 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
     food: Math.min(
       safe,
       CAMP.foodCap +
+        (has(camp, 'human.reserve_planning') ? 30 : 0) +
         25 * (camp.buildings['human.clinic'] ?? 0) +
         (CAMP.granaryFoodCap - CAMP.foodCap) *
           (camp.buildings['human.granary'] ?? 0) *
@@ -585,7 +600,11 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
           (camp.buildings['human.granary'] ?? 0),
     ),
     mechanicalPower: Math.min(safe, STEAM_POWER_CONFIG.stockCap),
-    electricalPower: Math.min(safe, ELECTRICITY_POWER_CONFIG.stockCap),
+    electricalPower: Math.min(
+      safe,
+      ELECTRICITY_POWER_CONFIG.stockCap *
+        (has(camp, 'human.grid_storage') ? 2 : 1),
+    ),
     computingPower: Math.min(safe, COMPUTING_POWER_CONFIG.stockCap),
     iron: Math.min(safe, 40 * containers),
     steel: Math.min(safe, 40 * containers),
@@ -608,7 +627,13 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
         (camp.buildings['human.concrete_mixer'] ?? 0) * 30) *
         (has(camp, 'human.prestress_concrete') ? 1.5 : 1),
     ),
-    wood: Math.min(safe, CAMP.woodCap * containers),
+    wood: Math.min(
+      safe,
+      CAMP.woodCap * containers +
+        (has(camp, 'human.rotational_forestry')
+          ? 20 * (camp.buildings['human.wood_camp'] ?? 0)
+          : 0),
+    ),
     stone: Math.min(
       safe,
       CAMP.stoneCap * containers +
@@ -637,7 +662,8 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
     ),
     preserved: Math.min(
       safe,
-      ((camp.buildings['human.drying_rack'] ?? 0) * 20 +
+      ((camp.buildings['human.drying_rack'] ?? 0) *
+        (has(camp, 'human.reserve_planning') ? 30 : 20) +
         (camp.buildings['human.smokehouse'] ?? 0) * 40 +
         (camp.buildings['human.cellar'] ?? 0) * 90 +
         // Density headroom: salt-curing stocks lean-season food on top of
@@ -659,6 +685,13 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
 }
 function eligibleDiscovery(camp: HumanCamp, id: DiscoveryId) {
   const definition = discoveries.find((d) => d.id === id);
+  if (definition?.branch === 'Experience')
+    return (
+      !!camp.settlementProgress?.villageEstablished &&
+      !!lessons
+        .find((l) => l.id === id)
+        ?.paths.some((p) => camp.chronicle?.records[p] !== undefined)
+    );
   if (definition?.requires)
     return (
       (id !== 'human.market_days' || partnersServed(camp) >= 1) &&
@@ -832,9 +865,8 @@ export function arrivalStatus(camp: HumanCamp): 'housing' | 'food' | 'ready' {
     return 'food';
   return 'ready';
 }
-function stepCamp(camp: HumanCamp): HumanCamp {
+function stepCamp(camp: HumanCamp, supply = campSupply(camp)): HumanCamp {
   const dt = CAMP.stepMs / 1000,
-    supply = campSupply(camp),
     caps = campCapacity(camp),
     cover = foodReserveCover(camp, supply.foodNet * dt);
   // Track B: starvation pressure accumulates while fresh food and reserves are
@@ -922,7 +954,8 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
   let next = camp;
   for (let i = 0; i < Math.floor(total / CAMP.stepMs); i++) {
     const previous = next;
-    next = stepCamp(next);
+    const supply = campSupply(previous);
+    next = stepCamp(next, supply);
     next = advanceFiring(previous, next);
     next = advancePreserve(previous, next);
     next = advanceFibre(previous, next);
@@ -934,6 +967,11 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
     if (previous.caravan)
       next = advanceTrade(next, previous.caravan, 'caravan');
     if (previous.barge) next = advanceTrade(next, previous.barge, 'barge');
+    const observed = observeVillage(previous, next, supply.foodNet);
+    next =
+      observed.history !== next.history
+        ? refreshCampProgress(observed)
+        : observed;
     next = advanceCampEvents(next, campCapacity(next));
     if (next.workshop && !next.manufacturing) next = runWorkshop(next);
   }
@@ -1505,7 +1543,7 @@ const woodCampCount = (camp: HumanCamp) =>
   camp.buildings['human.wood_camp'] ?? 0;
 const coppiceCrew = (camp: HumanCamp) => spareCrew(camp, 'woodland');
 // Regrowth is active only while a stand is recovering from a recent harvest;
-// campProductivity.woodcutting applies the halving when this is true.
+// Rotational Forestry reduces the regrowth penalty.
 export function regrowing(camp: HumanCamp) {
   return !!(camp.woodland && camp.woodland.regrowLeft > 0);
 }

@@ -2252,3 +2252,63 @@ details li + li {
   margin: 4px 0;
   color: var(--fg);
 }
+
+.chronicle {
+  margin: 6px 0;
+  font-size: 13px;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  background: var(--panel);
+}
+.chronicle summary {
+  cursor: pointer;
+  padding: 8px 10px;
+  color: var(--accent);
+}
+.chronicle h4,
+.chronicle p {
+  margin: 4px 10px;
+}
+.chronicle ol {
+  margin: 4px 0;
+  padding: 0 10px;
+  max-height: 280px;
+  overflow: auto;
+}
+.chronicle li {
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  border-top: 1px solid var(--border-soft);
+  padding: 8px 0;
+  gap: 4px;
+}
+.chronicle li p {
+  margin: 3px 0 0;
+  color: var(--accent);
+}
+.chronicle time {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-soft);
+}
+.chronicle .firing-actions,
+.river-choices {
+  margin: 8px;
+}
+.river-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 5px;
+}
+.chronicle button {
+  font-size: 13px;
+  min-height: 36px;
+}
+.river-choices small {
+  display: block;
+  color: var(--accent-soft);
+}
+.river-choices button[aria-pressed='true'] {
+  background: var(--primary);
+  opacity: 1;
+  color: var(--fg);
+}

@@ -1,5 +1,9 @@
 # Backlog
 
+[R6 chronicle](R6_CHRONICLE.md) implemented for the village. Watch river use, hint visibility and research pacing. Add an orbital milestone with orbital gameplay. Next proposal is R7 manual and fixed Forestry Office comparisons.
+
+## R5 context
+
 [R5 education](R5_EDUCATION.md) implemented. Watch players choose laboratories versus benches and manage linked stock targets. Next proposed phase is R6 memory and the chronicle.
 
 ## Workshop context

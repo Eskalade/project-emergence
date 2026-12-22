@@ -307,6 +307,8 @@ describe('an expanding, remembering village', () => {
       progress = false;
       for (const d of candidates) {
         if (camp.discoveries[d.id]) continue;
+        if (d.branch === 'Experience' && !discoveryAvailable(camp, d.id))
+          continue;
         // Do not bank Knowledge for hidden research requiring an unbuilt institution.
         if (d.institution && !camp.buildings[d.institution]) continue;
         while (
@@ -325,7 +327,9 @@ describe('an expanding, remembering village', () => {
         }
       }
     }
-    expect(Object.keys(camp.discoveryRecord!)).toHaveLength(59);
+    expect(Object.keys(camp.discoveryRecord!)).toHaveLength(60);
+    expect(camp.chronicle?.records.surplus).toBe(60);
+    expect(camp.discoveryRecord?.['human.specialisation']).toBeDefined();
     expect(camp.simulationSeconds).toBeLessThan(1500);
     camp = buildCamp(camp, 'human.archive').camp;
     expect(campCapacity(camp).knowledge).toBe(600);
