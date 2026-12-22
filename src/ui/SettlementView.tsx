@@ -1,3 +1,4 @@
+import { ForestryOffice } from './ForestryOffice';
 import { Chronicle } from './Chronicle';
 import { TradePanel } from './TradePanel';
 import {
@@ -114,7 +115,7 @@ export function SettlementView({
   const preserve = preservingPreview(camp, preserveBatches);
   const [fibreBatches, setFibreBatches] = useState<1 | 5 | 25>(1);
   const fibre = fibrePreview(camp, fibreBatches);
-  const [coppiceBatches, setCoppiceBatches] = useState<1 | 5 | 25>(1);
+  const [coppiceBatches, setCoppiceBatches] = useState<0.5 | 1 | 5 | 25>(1);
   const coppice = coppicePreview(camp, coppiceBatches);
   const [charcoalBatches, setCharcoalBatches] = useState<1 | 5 | 25>(1);
   const charcoal = charcoalPreview(camp, charcoalBatches);
@@ -1334,7 +1335,8 @@ export function SettlementView({
                   {camp.woodland ? (
                     <>
                       <p>
-                        {camp.woodland.woodGained} Wood gained ·{' '}
+                        {camp.woodland.woodGained} Wood{' '}
+                        {camp.woodland.stored ? 'gained' : 'pending'} ·{' '}
                         {regrowing(camp)
                           ? d('rotational_forestry')
                             ? 'Regrowing · Woodcutters at 75%'
@@ -1361,15 +1363,16 @@ export function SettlementView({
                             value={coppiceBatches}
                             onChange={(event) =>
                               setCoppiceBatches(
-                                Number(event.target.value) as 1 | 5 | 25,
+                                Number(event.target.value) as 0.5 | 1 | 5 | 25,
                               )
                             }
                           >
-                            <option value={1}>{coppice.output} Wood</option>
-                            <option value={5}>{coppice.output * 5} Wood</option>
-                            <option value={25}>
-                              {coppice.output * 25} Wood
-                            </option>
+                            {camp.forestry && (
+                              <option value={0.5}>10 Wood</option>
+                            )}
+                            <option value={1}>20 Wood</option>
+                            <option value={5}>100 Wood</option>
+                            <option value={25}>500 Wood</option>
                           </select>
                         </label>
                         <button
@@ -1403,6 +1406,9 @@ export function SettlementView({
                         </p>
                       ) : null}
                     </>
+                  )}
+                  {village && b('wood_camp') && d('coppicing') && (
+                    <ForestryOffice camp={camp} update={update} />
                   )}
                 </section>
               )}

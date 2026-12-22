@@ -190,3 +190,71 @@ test('a village learns Coppicing, takes a windfall that halves Woodcutting while
   );
   expect(errors).toEqual([]);
 });
+
+test('Forestry Office trains advisory models without delegating and pauses fixed work', async ({
+  page,
+}) => {
+  const human = createHumanCamp();
+  human.housing = 8;
+  human.resources = {
+    food: 90,
+    population: 8,
+    wood: 70,
+    knowledge: 50,
+    stone: 0,
+  };
+  human.buildings = {
+    'human.wood_camp': 1,
+    'human.shelter': 3,
+    'human.meeting_hall': 1,
+    'human.farm': 1,
+    'human.hearth': 1,
+  };
+  human.discoveryRecord = {};
+  human.discoveries['human.coppicing'] = true;
+  human.settlementProgress = {
+    revealedDiscoveries: {},
+    villageEstablished: true,
+    populationPeak: 8,
+  };
+  human.workers.farming = 2;
+  await start(page, human);
+  await openView(page, 'Industry');
+  await page.getByRole('button', { name: /Open Forestry Office/ }).click();
+  const office = page.getByRole('region', { name: 'Forestry Office' });
+  const select = office.getByRole('combobox');
+  await select.selectOption('Fuel');
+  const before = await camp(page);
+  await office.getByRole('button', { name: /Train Fuel/ }).click();
+  expect((await camp(page)).resources).toEqual(before.resources);
+  await office.getByText(/Trial results/).click();
+  await expect(office).toContainText('gain below 5%');
+  await expect(office).toContainText('Advice · Cut 20 Wood');
+  await expect(office).toContainText('Fixed · Rest');
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.clock.runFor(50);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await office.screenshot({
+      path: 'output/forestry/office-' + width + '.png',
+    });
+  }
+  await select.selectOption('Reserve');
+  await office.getByRole('button', { name: 'Enable fixed' }).click();
+  await page.clock.runFor(6500);
+  expect((await camp(page)).woodland?.woodGained).toBe(10);
+  await office.getByRole('button', { name: 'Take manual control' }).click();
+  await camp(page);
+  await page.reload();
+  await openView(page, 'Industry');
+  expect((await camp(page)).forestry?.fixed).toBe(false);
+  await select.selectOption('Fuel');
+  await expect(office.getByText(/Trial results/)).toBeVisible();
+  await page.clock.runFor(40000);
+  expect((await camp(page)).woodland).toBeUndefined();
+  await office.getByRole('button', { name: 'Enable fixed' }).click();
+  await select.selectOption('Yield');
+  expect((await camp(page)).forestry?.fixed).toBe(false);
+});

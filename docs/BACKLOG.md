@@ -1,5 +1,9 @@
 # Backlog
 
+[R7 Forestry Office](R7_FORESTRY.md) implemented with manual, fixed and advisory modes. All final learned controllers failed at least one check. Next forestry proposal is to model competing labour and reduce switching before fresh comparisons. R8 power remains separate.
+
+## R6 context
+
 [R6 chronicle](R6_CHRONICLE.md) implemented for the village. Watch river use, hint visibility and research pacing. Add an orbital milestone with orbital gameplay. Next proposal is R7 manual and fixed Forestry Office comparisons.
 
 ## R5 context

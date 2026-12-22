@@ -1,3 +1,4 @@
+import { decide, goals, type Goal, type Targets, type Stand } from './forestry';
 import { lessons } from '../content/chronicle';
 import { observeVillage } from './chronicle';
 import {
@@ -974,6 +975,7 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
         : observed;
     next = advanceCampEvents(next, campCapacity(next));
     if (next.workshop && !next.manufacturing) next = runWorkshop(next);
+    if (next.forestry) next = runForestry(next);
   }
   return { ...next, remainderMs: total % CAMP.stepMs };
 }
@@ -1561,7 +1563,8 @@ export function coppicePreview(camp: HumanCamp, batches: number) {
     crew,
     regrow,
     canStart:
-      COPPICE_BATCHES.includes(batches) &&
+      (COPPICE_BATCHES.includes(batches) ||
+        (batches === 0.5 && !!camp.forestry)) &&
       !camp.woodland &&
       has(camp, 'human.coppicing') &&
       crew > 0 &&
@@ -1575,9 +1578,17 @@ export function startCoppice(camp: HumanCamp, batches: number): HumanCamp {
   return activity(
     {
       ...camp,
+      ...(camp.forestry
+        ? {
+            forestry: {
+              ...camp.forestry,
+              last: batches === 0.5 ? (0.5 as const) : (1 as const),
+            },
+          }
+        : {}),
       woodland: {
         version: 1,
-        harvest: batches as 1 | 5 | 25,
+        harvest: batches as 0.5 | 1 | 5 | 25,
         workLeft: preview.work,
         regrowLeft: 0,
         woodGained: preview.output,
@@ -1587,6 +1598,101 @@ export function startCoppice(camp: HumanCamp, batches: number): HumanCamp {
     `Coppiced ${preview.output} Wood from a managed stand; it must regrow.`,
     'construction',
   );
+}
+export function canOpenOffice(c: HumanCamp) {
+  return (
+    !c.forestry &&
+    !!c.settlementProgress?.villageEstablished &&
+    !!c.discoveries['human.coppicing'] &&
+    woodCampCount(c) > 0 &&
+    c.resources.knowledge >= 16 &&
+    c.resources.wood >= 20
+  );
+}
+export function openOffice(c: HumanCamp): HumanCamp {
+  if (!canOpenOffice(c)) return c;
+  return activity(
+    {
+      ...c,
+      resources: {
+        ...c.resources,
+        wood: c.resources.wood - 20,
+        knowledge: c.resources.knowledge - 16,
+      },
+      forestry: {
+        version: 1,
+        goal: 'Yield',
+        fixed: false,
+        last: 0,
+        recent: 0,
+        models: {},
+      },
+    },
+    'Forestry Office opened · manual control',
+    'construction',
+  );
+}
+export function setForestry(
+  c: HumanCamp,
+  goal: Goal,
+  fixed: boolean,
+): HumanCamp {
+  if (!c.forestry || !goals.includes(goal)) return c;
+  return { ...c, forestry: { ...c.forestry, goal, fixed, last: 0 } };
+}
+export function saveAdvice(
+  c: HumanCamp,
+  goal: Goal,
+  targets: Targets,
+): HumanCamp {
+  const o = c.forestry;
+  if (!o || o.goal !== goal || o.models[goal]) return c;
+  return activity(
+    { ...c, forestry: { ...o, models: { ...o.models, [goal]: targets } } },
+    'Forestry · ' + goal + ' trials complete. Advice available.',
+    'milestone',
+  );
+}
+export function readStand(c: HumanCamp): Stand {
+  const supply = campSupply(c);
+  const fuel =
+    machineCount(c, STEAM_POWER_CONFIG) * STEAM_POWER_CONFIG.inputPerUnit +
+    machineCount(c, ELECTRICITY_POWER_CONFIG) *
+      ELECTRICITY_POWER_CONFIG.inputPerUnit;
+  const steam = powerState(c, STEAM_POWER_CONFIG);
+  const spent = steam.drain + powerState(c, ELECTRICITY_POWER_CONFIG).drain;
+  const growth = Math.max(0, supply.wood + spent);
+  // Only staffed Woodcutters slow during regrowth. Steam output continues.
+  const staffedShare =
+    growth > 0
+      ? Math.max(
+          0,
+          1 -
+            (steam.automated * steam.multiplier * supply.fulfillment) / growth,
+        )
+      : 0;
+  return {
+    wood: c.resources.wood,
+    cap: campCapacity(c).wood,
+    crew: !c.woodland && supply.fulfillment >= 1 ? coppiceCrew(c) : 0,
+    growth,
+    fuel,
+    recent: !!c.forestry?.recent,
+    last: c.forestry?.last ?? 0,
+    penalty: staffedShare * (has(c, 'human.rotational_forestry') ? 0.25 : 0.5),
+  };
+}
+function runForestry(c: HumanCamp): HumanCamp {
+  const o = c.forestry!;
+  const recent =
+    c.resources.wood <= 1e-9 ? 30 : Math.max(0, o.recent - CAMP.stepMs / 1000);
+  const next = recent === o.recent ? c : { ...c, forestry: { ...o, recent } };
+  if (c.woodland || c.simulationSeconds % 6 !== 0) return next;
+  if (!o.fixed)
+    return o.last ? { ...next, forestry: { ...o, recent, last: 0 } } : next;
+  const cut = decide(readStand(next), o.goal);
+  const updated = { ...next, forestry: { ...o, recent, last: cut } };
+  return cut ? startCoppice(updated, cut) : updated;
 }
 function advanceWoodland(previous: HumanCamp, next: HumanCamp): HumanCamp {
   const job = previous.woodland;

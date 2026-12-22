@@ -1,3 +1,4 @@
+import { validOffice, type Office } from './forestry';
 import { validChronicle, type Chronicle } from './chronicle';
 import { routes, type Partner, type Caravan } from '../content/trade';
 import {
@@ -55,9 +56,10 @@ export interface HumanCamp {
     workLeft: number;
     woodPaid: number;
   };
+  forestry?: Office;
   woodland?: {
     version: 1;
-    harvest: 1 | 5 | 25;
+    harvest: 0.5 | 1 | 5 | 25;
     workLeft: number;
     regrowLeft: number;
     woodGained: number;
@@ -516,12 +518,21 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
     )
       return false;
   }
+  if (
+    value.forestry !== undefined &&
+    (!validOffice(value.forestry) ||
+      value.discoveries['human.coppicing'] !== true ||
+      !value.buildings['human.wood_camp'])
+  )
+    return false;
   if (value.woodland !== undefined) {
     const job = value.woodland;
     if (
       !record(job) ||
       job.version !== 1 ||
-      ![1, 5, 25].includes(job.harvest as number) ||
+      !(value.forestry ? [0.5, 1, 5, 25] : [1, 5, 25]).includes(
+        job.harvest as number,
+      ) ||
       !integer(job.woodGained) ||
       job.woodGained !== (job.harvest as number) * 20 ||
       !finite(job.workLeft) ||

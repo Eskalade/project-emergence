@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[R7 Forestry Office](R7_FORESTRY.md) gives players manual half cuts, an optional fixed rule and trained advice for Yield, Reserve or Fuel. Better supply can mean fewer idle workers and less time for woodland recovery. Training never grants production bonuses.
+
+## R6 context
+
 [R6 chronicle](R6_CHRONICLE.md) links village experience to four optional research purchases. Each has a proactive route. River use is reversible and the choice can wait.
 
 ## R5 context

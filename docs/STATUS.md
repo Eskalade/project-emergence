@@ -1,5 +1,11 @@
 # Current status
 
+[R7 Forestry Office](R7_FORESTRY.md) on codex/r7-forestry from f9f876e (#58 merged). Optional office under Industry → Coppicing. Manual half cuts, fixed automation and three fitted advisory policies. No learned model qualified. Both 83100–83111 and 84300–84311 are known. Next proposal is to model workshop labour and reduce Reserve switching on development data before fresh evaluation. R8 power is separate. Owner approved merge after CI. No deployment.
+
+Local npm run check passed with 326/326 units and production build. Isolated Chromium 72/72 in 48.5s. Reviewed 320px and 1440px captures. Corrected initial test assumptions about reduced cuts and Yield failing both comparison margins. Reproduced and fixed the live steam regrowth forecast overcharge (1.04 vs 0.26 Wood/s). Ten-minute full-engine script recorded a supply versus woodland-rest trade-off. Human enjoyment and wider village contexts remain unverified.
+
+## R6 context
+
 [R6 chronicle](R6_CHRONICLE.md) on codex/r6-chronicle from 47fe464 (#57 merged). Four experience discoveries, a persistent timeline, a reversible river choice, four ambient events and village milestones. Orbital memory awaits space gameplay. Next proposal is the R7 Forestry Office comparison. Merge approved after CI. No deployment approved.
 
 Local npm run check passed including 316/316 unit tests and production build. Isolated Chromium passed 71/71 in 50.1s. Reviewed 320px and 1440px captures. Fixed baseline fixtures that granted new upgrades, an early regrowth assertion and optional-field typing. Retuned Specialisation after the connected route exceeded 1500s. It now takes 1499s. See the playtest notes for limitations.

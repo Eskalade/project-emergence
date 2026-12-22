@@ -1,5 +1,9 @@
 # Development guide
 
+[R7 Forestry Office](R7_FORESTRY.md) keeps synthetic rehearsals in src/engine/forestry.ts and applies fixed decisions through normal coppicing in settlement.ts. Compare the neutral learner, manual rhythm and fixed control. Preserve both known holdouts and use new worlds for further tuning. Run forestry.test.ts and coppicing.spec.ts.
+
+## R6 context
+
 [R6 chronicle](R6_CHRONICLE.md) uses optional versioned village memory. Keep cause IDs stable, test active-time partitioning and both routes, and preserve the separation between revealing, focusing and buying. See chronicle.test.ts and chronicle.spec.ts.
 
 ## R5 context
