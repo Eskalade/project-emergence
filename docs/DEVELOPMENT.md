@@ -1,5 +1,9 @@
 # Development guide
 
+[F4 projects](F4_PROJECTS.md) — Use engine/projects.ts for works and flight actions, settlement.ts for shared slots and time, and PublicWorks for both views. Preserve optional v1 state, per-flight limits, no idle service spending and post-arrival scanning. Compare the staged and upfront branches in manufacturingRoute.test.ts.
+
+## F3 context
+
 [F3 manufacturing](F3_LINES.md) — Use engine/lines.ts to locate orders. Keep facility groups disjoint and validate parallel saves in campaign.ts. Extend the unseeded Mars comparison, lines tests and browser purchase/reload path when changing routing or costs.
 
 ## F2 context

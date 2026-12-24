@@ -1,3 +1,4 @@
+import { PublicWorks } from './PublicWorks';
 import type { ComponentProps } from 'react';
 import type { ManufacturingPanel } from './ManufacturingPanel';
 import { materialName } from './ManufacturingPanel';
@@ -16,10 +17,11 @@ export function FlightControl({
   camp,
   update,
   setup,
+  onFuel,
 }: Pick<
   ComponentProps<typeof ManufacturingPanel>,
   'camp' | 'update' | 'setup'
->) {
+> & { onFuel: () => void }) {
   if (!camp.discoveries['human.orbital_flight']) return null;
   const o = camp.orbit ?? emptyOrbit;
   const slots = 1 + (camp.buildings['human.tracking_array'] ?? 0);
@@ -60,6 +62,7 @@ export function FlightControl({
               {Math.ceil(o.flight.remaining / 4)}s
             </strong>
           )}
+          <PublicWorks space camp={camp} update={update} onFuel={onFuel} />
           <div className="mission-grid">
             {missionIds.map((id) => {
               const m = missions[id];

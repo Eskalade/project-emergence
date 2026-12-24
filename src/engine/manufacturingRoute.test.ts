@@ -1,3 +1,4 @@
+import { commission, networkIds, surveyIds } from './projects';
 import { objectivePlan } from './objectivePlan';
 import { it, expect } from 'vitest';
 import { initialEconomyState } from './economy';
@@ -35,7 +36,9 @@ import {
 } from './settlement';
 import type { Product } from '../content/manufacturing';
 
-it('reaches guarded robotic manufacturing and a Mars orbiter from the first cell without seeded resources', () => {
+// Ten campaign routes share this test. Allow for slower CI hardware.
+const routeBudget = { timeout: 20_000 };
+it('compares ten unseeded cell-to-Mars routes', routeBudget, () => {
   const campaign = newCampaign();
   let state = structuredClone(initialEconomyState);
   for (const [id, ms] of [
@@ -175,7 +178,13 @@ it('reaches guarded robotic manufacturing and a Mars orbiter from the first cell
   expect(campSupply(c).computingPower).toBeGreaterThan(0);
   expect(c.produced.parts).toBe(8);
   expect(c.simulationSeconds + 71.5).toBeLessThan(3600);
-  console.log({ village, firstParts, gauges, works, fab: c.simulationSeconds });
+  console.log({
+    village,
+    firstParts,
+    gauges,
+    works,
+    fab: c.simulationSeconds,
+  });
 
   const fab = c.simulationSeconds;
   staff('woodcutting', 2);
@@ -324,8 +333,11 @@ it('reaches guarded robotic manufacturing and a Mars orbiter from the first cell
     'electronics',
     'aerospace',
     'all',
+    'projects',
+    'inFlight',
   ] as const) {
     c = structuredClone(checkpoint);
+    const projects = specialist === 'projects' || specialist === 'inFlight';
     const start = c.simulationSeconds;
     for (const s of [
       'timber',
@@ -334,12 +346,22 @@ it('reaches guarded robotic manufacturing and a Mars orbiter from the first cell
       'education',
       'electronics',
     ] as const)
-      if (specialist === 'all' || specialist === s) build(`human.${s}_line`);
+      if (projects || specialist === 'all' || specialist === s)
+        build(`human.${s}_line`);
+    const invest = (step: number) => {
+      for (const id of networkIds)
+        act(id + step, (c) => commission(c, { kind: 'works', id, step }));
+      if (step === 2)
+        act('spares', (c) =>
+          commission(c, { kind: 'works', id: 'freight', step: 3 }),
+        );
+    };
+    if (specialist === 'projects') for (const step of [0, 1, 2]) invest(step);
     learn('human.rocketry');
     build('human.rocket_works');
     plan('boosters', 4);
     learn('human.avionics');
-    if (specialist === 'all' || specialist === 'aerospace')
+    if (projects || specialist === 'all' || specialist === 'aerospace')
       build('human.aerospace_line');
     build('human.integration_lab');
     plan('payloads', 4);
@@ -348,24 +370,44 @@ it('reaches guarded robotic manufacturing and a Mars orbiter from the first cell
     build('human.launch_pad');
     const fly = (id: Parameters<typeof launch>[1]) => {
       act(id, (c) => launch(c, id));
+      if (projects && id !== 'mars') {
+        const next = commission(c, { kind: 'flight', id: 'navigate' });
+        expect(next.orbit?.flight?.task).toBe('navigate');
+        c = next;
+      }
       console.log(id, c.simulationSeconds - start);
     };
     fly('satellite');
+    if (projects) act('reserve fuel', (c) => startCharcoal(c, 5));
+    if (specialist === 'inFlight') invest(0);
     learn('human.telemetry');
     c.objective = { kind: 'build', id: 'human.tracking_array', target: 1 };
     expect(objectivePlan(c)?.done).toBe(false);
     build('human.tracking_array');
     expect(objectivePlan(c)?.done).toBe(true);
     fly('satellite');
+    if (specialist === 'inFlight') invest(1);
     learn('human.docking');
     fly('labs');
+    if (specialist === 'inFlight') invest(2);
     learn('human.deep_space');
     c.objective = { kind: 'launch', id: 'mars', target: 1 };
     expect(objectivePlan(c)?.done).toBe(false);
     fly('moon');
     fly('mars');
     expect(objectivePlan(c)?.reason).toContain('In flight');
-    c = advanceCamp(c, 90000);
+    if (projects) {
+      for (const id of surveyIds) {
+        c = advanceCamp(
+          c,
+          id === 'ice' ? 15000 : id === 'basalt' ? 15000 : 30000,
+        );
+        act(id, (c) => commission(c, { kind: 'survey', id }));
+        expect(c.orbit?.flight?.remaining).toBeGreaterThan(0);
+      }
+      expect(c.orbit?.flight?.id).toBe('mars');
+      c = advanceCamp(c, c.orbit!.flight!.remaining * 250);
+    } else c = advanceCamp(c, 90000);
     times.push(c.simulationSeconds - start);
     console.log('Mars', specialist, c.simulationSeconds - start);
     expect(c.simulationSeconds - start).toBeLessThan(750);
@@ -373,6 +415,8 @@ it('reaches guarded robotic manufacturing and a Mars orbiter from the first cell
     expect(c.orbit?.mars).toBe(1);
     expect(validHumanCamp(c)).toBe(true);
   }
-  expect(times.slice(1, -1).every((seconds) => seconds < times[0]!)).toBe(true);
-  expect(times.at(-1)).toBeLessThan(Math.min(...times.slice(0, -1)));
+  expect(times.at(-1)).toBeLessThan(times.at(-2)!);
+  expect(times.at(-1)).toBeLessThan(times.at(-3)! + 60);
+  expect(times.slice(1, -3).every((seconds) => seconds < times[0]!)).toBe(true);
+  expect(times.at(-3)).toBeLessThan(Math.min(...times.slice(0, -3)));
 });

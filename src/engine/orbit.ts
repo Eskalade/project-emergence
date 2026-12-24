@@ -52,7 +52,11 @@ export type Orbit = {
   moon: number;
   mars: number;
   service: Service;
-  flight?: { id: Mission; remaining: number };
+  flight?: {
+    id: Mission;
+    remaining: number;
+    task?: 'navigate' | 'control' | 'freight';
+  };
 };
 export const emptyOrbit: Orbit = {
   version: 1,
@@ -92,6 +96,8 @@ export function validOrbit(
     f === undefined ||
     !!(
       f &&
+      (f.task === undefined ||
+        ['navigate', 'control', 'freight'].includes(f.task)) &&
       missionIds.includes(f.id) &&
       Number.isInteger(f.remaining) &&
       f.remaining > 0 &&

@@ -277,3 +277,7 @@ Owner requested [F2](GAMEPLAY_REVIEW.md), compact desktop and mobile controls th
 ## F3 — Parallel manufacturing
 
 Owner requested industrial specialisation, parallel manufacturing, playtesting, handoff and merge. [F3 notes](F3_LINES.md) record the chosen six sectors, routing, shared limits and provisional economy. No additional automation authority or deployment.
+
+## F4 — Public works and mission operations
+
+Owner requested recurring industrial demand, infrastructure projects, meaningful activities during missions, playtesting, handoff and merge. [F4](F4_PROJECTS.md) documents implementation choices and provisional balance. No automatic upkeep, new policy authority or deployment.

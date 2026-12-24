@@ -1,3 +1,4 @@
+import { validWorks, type Works } from './projects';
 import { campBuildings } from '../content/settlement';
 import { sectorFor, sectorIds, site, type Sector } from './lines';
 import { validObjective, type Objective } from './objective';
@@ -21,6 +22,7 @@ import type { EconomyState, ActivityEntry } from './economy';
 
 export type Chapter = 'origins' | 'human';
 export interface HumanCamp {
+  works?: Works;
   caravan?: Caravan;
   barge?: Caravan;
   deliveries?: Partial<Record<Partner, number>>;
@@ -266,6 +268,7 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
   if (
     (value.orbit !== undefined &&
       !validOrbit(value.orbit, value.buildings, value.discoveries)) ||
+    !validWorks(value as unknown as HumanCamp) ||
     !integer(value.housing) ||
     value.housing < resources.population ||
     !finite(value.simulationSeconds) ||
