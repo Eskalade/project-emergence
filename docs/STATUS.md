@@ -1,5 +1,11 @@
 # Current status
 
+[L1 memory](L1_MEMORY.md) on codex/l1-memory from a2ab052 (#68 merged). Local ten-minute economic history, delivery timings, recurring findings, control links and session comparisons. Merge approved after exact head CI. No deployment. Next proposed L2 is Council food and population forecasting.
+
+Local npm run check passed with 378/378 tests and production build. Isolated Chromium passed 93/93 in 1.0m. Reviewed mobile and desktop reports. The first delivery test expected four seconds without accounting for the Timber Line bonus. Verified the powered job completes in 3.5s and corrected the fixture. All twelve F5 route times held. Tracking Array recovery took 36s via queue versus 126s via automatic target in the additional branch. No outstanding local failures. Human enjoyment and physical device checks remain open.
+
+## F5 context
+
 [F5 traditions](F5_TRADITIONS.md) on codex/f5-milestones from 65284fa (#67 merged). Six rewards, six responsive offers, Meeting Hall storage filtering and Chronicle controls. Merge approved after exact head CI. No deployment. Next proposed L1 is shared local history and diagnostics.
 
 Local npm run check passed with 372/372 tests and production build. Isolated Chromium passed 89/89 in 59.9s. Initial global windfall filtering changed two forestry histories. Meeting Hall routing restored them and the original pacing assertions. The first phone test advanced time before UI readiness. Waiting for Chronicle and verifying the offer before reload passed six repeated checks. No outstanding local failures. Reviewed both widths. Staged arrivals were 370 seconds normally, 346 with furnace recovery and 361 with reference tables. Real player preferences remain unverified.

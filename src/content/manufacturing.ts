@@ -26,6 +26,7 @@ export interface ManufacturingOrder {
   batches: 1 | 5 | 25;
   powered: boolean;
   workLeft: number;
+  startedAt?: number;
   robotic?: true;
 }
 interface Recipe {

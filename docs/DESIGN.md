@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[L1 memory](L1_MEMORY.md) — An established village records a rolling ten minutes of local economic observations and up to 48 manufacturing deliveries. Memory links findings to controls and supports a session comparison. Selecting a finding never spends or reassigns workers.
+
+## F5 context
+
 [F5 traditions](F5_TRADITIONS.md) — Pair discoveries with village evidence to earn six traditions. One active reward, first adoption free, optional 12 Knowledge switches. Responsive events use the regular active-time clock and protect pending decisions. Meeting Halls filter windfalls against available storage.
 
 ## F4 context

@@ -1,3 +1,4 @@
+import { EconomicMemory } from './EconomicMemory';
 import { PublicWorks } from './PublicWorks';
 import { activeOrders, laneJob, lane } from '../engine/lines';
 import { useSettlementPins } from './useSettlementPins';
@@ -978,6 +979,15 @@ export function SettlementView({
                 camp={camp}
                 update={update}
                 research={(id) => jump('Research', id)}
+              />
+              <EconomicMemory
+                camp={camp}
+                jump={jump}
+                openJob={openJob}
+                showProduct={(p) => {
+                  setChosen(p);
+                  openJob('Manufacturing');
+                }}
               />
               <ObjectivePanel
                 key={camp.objective?.id}

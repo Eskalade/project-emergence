@@ -1,3 +1,11 @@
+import {
+  remember,
+  delivered,
+  sampleSeconds,
+  type Sample,
+  type Wait,
+} from './memory';
+import { objectivePlan } from './objectivePlan';
 import { complete, projectSpeed } from './projects';
 import {
   activeOrders,
@@ -53,6 +61,7 @@ import { advanceCampEvents } from './campEvents';
 import {
   CAMP,
   campBuildings,
+  campJobs,
   discoveries,
   type CampBuildingId,
   type CampJob,
@@ -1098,6 +1107,16 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
       next = runForestry(
         recordForestry(previous, next, supply, beforeWorkshop),
       );
+    if (
+      next.settlementProgress?.villageEstablished &&
+      Math.floor(next.simulationSeconds / sampleSeconds) >
+        Math.floor(previous.simulationSeconds / sampleSeconds)
+    ) {
+      const sample = economicSample(next);
+      sample.at =
+        Math.floor(next.simulationSeconds / sampleSeconds) * sampleSeconds;
+      next = remember(next, sample);
+    }
   }
   return { ...next, remainderMs: total % CAMP.stepMs };
 }
@@ -2112,6 +2131,9 @@ export function manufacturingPreview(
       : manufacturingCrew(setOrder(camp, product, candidate), candidate);
   const caps = campCapacity(camp);
   const missing = terms.cost.find(([id, n]) => campStock(camp, id) < n);
+  const noRoom =
+    terms.output > caps[product] - campStock(camp, product) ||
+    terms.cost.some(([id, n]) => n > caps[id] && n > campStock(camp, id));
   const reason = busy
     ? 'Finish the current order.'
     : robotic && (powered || !canAutomate(camp, product))
@@ -2129,10 +2151,7 @@ export function manufacturingPreview(
                 : 'Free a worker or finish another job.'
               : !campSupply(camp).fulfillment
                 ? 'Restore food production.'
-                : terms.output > caps[product] - campStock(camp, product) ||
-                    terms.cost.some(
-                      ([id, n]) => n > caps[id] && n > campStock(camp, id),
-                    )
+                : noRoom
                   ? 'Choose a smaller batch or expand storage.'
                   : missing
                     ? 'More ' +
@@ -2145,7 +2164,7 @@ export function manufacturingPreview(
                             : missing[0]) +
                       ' needed.'
                     : '';
-  return { ...terms, crew, reason };
+  return { ...terms, crew, reason, noRoom, missing: missing?.[0] };
 }
 export function startManufacturing(
   camp: HumanCamp,
@@ -2173,6 +2192,9 @@ export function startManufacturing(
         powered,
         ...(robotic ? { robotic: true as const } : {}),
         workLeft: preview.work,
+        ...(camp.settlementProgress?.villageEstablished
+          ? { startedAt: camp.simulationSeconds }
+          : {}),
       },
     ),
     `Started ${preview.output} ${recipes[product].name}.`,
@@ -2263,7 +2285,7 @@ function advanceManufacturing(
     };
   return refreshCampProgress(
     activity(
-      done,
+      delivered(done, order),
       `Made ${output} ${recipes[product].name}.` +
         (recovered ? ' Recovered ' + recovered + ' Charcoal.' : ''),
       'construction',
@@ -2627,4 +2649,111 @@ function advanceOrbit(c: HumanCamp) {
     missions[f.id].name + ' operational. ' + missions[f.id].effect + '.',
     'milestone',
   );
+}
+
+// Observe eligible lane heads after scheduling. Do not classify normal
+// rotation behind a running job, a paused workshop or paid inputs as stalls.
+function workshopWaits(c: HumanCamp) {
+  const waits: Wait[] = [];
+  for (const j of activeOrders(c)) {
+    if (!j.workLeft) waits.push({ product: j.product, block: 'storage' });
+    else if (!manufacturingCrew(c, j))
+      waits.push({ product: j.product, block: j.robotic ? 'robots' : 'hands' });
+  }
+  const w = c.workshop;
+  if (!w || w.paused) return waits;
+  const reserved = new Set<string>();
+  function inspect(j: PlannedOrder, robotic = false, protectedStock = false) {
+    const { product, batches, powered } = j;
+    const p = manufacturingPreview(c, product, batches, powered, robotic);
+    if (!p.reason) {
+      if (protectedStock) waits.push({ product, block: 'reserve' });
+      return;
+    }
+    if (!p.crew) waits.push({ product, block: robotic ? 'robots' : 'hands' });
+    else if (p.noRoom) waits.push({ product, block: 'storage' });
+    else if (p.missing) {
+      const input = p.missing;
+      if (
+        input &&
+        !activeOrders(c).some((order) => order.product === input) &&
+        !(input === 'charcoal' && c.charcoal)
+      )
+        waits.push({ product, block: 'input', input });
+    }
+  }
+  for (const j of w.queue) {
+    const key = lane(c, j.product);
+    if (!reserved.has(key) && !laneJob(c, j.product)) inspect(j);
+    reserved.add(key);
+  }
+  for (const r of w.rules) {
+    if (
+      reserved.has(lane(c, r.product)) ||
+      laneJob(c, r.product) ||
+      campStock(c, r.product) >= r.target
+    )
+      continue;
+    const plan = stockPlan(c, r);
+    if (plan.reason)
+      inspect(
+        { product: r.product, batches: plan.batches, powered: false },
+        !!r.robotic,
+        true,
+      );
+  }
+  return waits;
+}
+export function economicSample(c: HumanCamp): Sample {
+  const supply = campSupply(c),
+    caps = campCapacity(c),
+    rates = campRates(c);
+  const gaps: Sample['gaps'] = {};
+  for (const row of objectivePlan(c)?.rows ?? []) {
+    const missing = row.required - row.held - row.paid;
+    if (missing > 0) gaps[row.id] = missing;
+  }
+  const stock: Sample['stock'] = {},
+    capacity: Sample['capacity'] = {},
+    flow: Sample['rates'] = {};
+  for (const k of Object.keys(caps) as CampResource[]) {
+    const n = campStock(c, k);
+    capacity[k] = caps[k];
+    if (
+      n ||
+      gaps[k] ||
+      rates[k] ||
+      c.workshop?.rules.some((r) => r.product === k)
+    ) {
+      stock[k] = n;
+      if (rates[k]) flow[k] = rates[k];
+    }
+  }
+  return {
+    at: c.simulationSeconds,
+    stock,
+    capacity,
+    rates: flow,
+    gaps,
+    ...(c.objective ? { goal: { ...c.objective } } : {}),
+    population: c.resources.population,
+    housing: campHousing(c),
+    free: freeWorkers(c),
+    workers: Object.fromEntries(
+      campJobs.map(({ id }) => [id, c.workers[id]]),
+    ) as Sample['workers'],
+    foodNet: supply.foodNet,
+    generation: supply.grid.generation,
+    draw: supply.grid.fab + supply.grid.draw,
+    short: supply.grid.short,
+    targets: Object.fromEntries(
+      (c.workshop?.rules ?? []).map((r) => [r.product, r.target]),
+    ),
+    queue: c.workshop?.queue.map((j) => j.product) ?? [],
+    paused: !!c.workshop?.paused,
+    running: Object.fromEntries(
+      activeOrders(c).map((j) => [j.product, manufacturingCrew(c, j)]),
+    ),
+    waits: workshopWaits(c),
+  };
 }
