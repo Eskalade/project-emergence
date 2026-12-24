@@ -1,4 +1,4 @@
-import { openView } from './settlementTabs';
+import { industryArea, openView } from './settlementTabs';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { format } from 'prettier';
@@ -134,6 +134,7 @@ test('the Steam Engine powers and automates Woodcutting, stalls on fuel, and res
     .click();
   expect((await camp(page)).buildings['human.steam_engine']).toBe(1);
   await openView(page, 'Industry');
+  await industryArea(page, 'Power');
   await page
     .getByText(/Mechanical Power/)
     .first()
@@ -153,6 +154,7 @@ test('the Steam Engine powers and automates Woodcutting, stalls on fuel, and res
   };
   await rehydrate(page, stalled);
   await openView(page, 'Industry');
+  await industryArea(page, 'Power');
   // Checked on first paint: with Wood at zero the engine stalls and the manual
   // Woodcutters have not yet regenerated stock above zero (which is what would
   // otherwise immediately re-fuel and resume the engine).
@@ -167,6 +169,7 @@ test('the Steam Engine powers and automates Woodcutting, stalls on fuel, and res
   };
   await rehydrate(page, restored);
   await openView(page, 'Industry');
+  await industryArea(page, 'Power');
   // Checked on first paint too: refuelling resumes the engine (power and the
   // multiplier return) and the stall clears. Asserting immediately keeps the
   // snapshot deterministic for the export/reload round-trip below.

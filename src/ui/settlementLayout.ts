@@ -125,4 +125,5 @@ export const districts: Record<string, CampBuildingId[]> = {
     'human.semiconductor_fab',
   ],
 };
-export type View = 'City' | 'Research' | 'Industry' | 'People';
+export type View =
+  'City' | 'Research' | 'Industry' | 'People' | 'Trade' | 'Policies' | 'Space';

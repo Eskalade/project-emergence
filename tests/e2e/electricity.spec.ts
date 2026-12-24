@@ -1,4 +1,4 @@
-import { openView } from './settlementTabs';
+import { industryArea, openView } from './settlementTabs';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { format } from 'prettier';
@@ -136,6 +136,7 @@ test('the Power Plant multiplies quarrying on Electrical Power, stalls on fuel, 
     .click();
   expect((await camp(page)).buildings['human.power_plant']).toBe(1);
   await openView(page, 'Industry');
+  await industryArea(page, 'Power');
   await page
     .getByRole('heading', { name: 'Electricity', exact: true })
     .first()
@@ -155,6 +156,7 @@ test('the Power Plant multiplies quarrying on Electrical Power, stalls on fuel, 
   };
   await rehydrate(page, stalled);
   await openView(page, 'Industry');
+  await industryArea(page, 'Power');
   expect(await resRate(page, /Electrical Power/)).toBeCloseTo(0, 1);
   expect(await resRate(page, /^Stone/)).toBeCloseTo(1.19, 2);
   await expect(page.getByText(/Stalled/)).toBeVisible();
@@ -165,6 +167,7 @@ test('the Power Plant multiplies quarrying on Electrical Power, stalls on fuel, 
   };
   await rehydrate(page, restored);
   await openView(page, 'Industry');
+  await industryArea(page, 'Power');
   expect(await resRate(page, /Electrical Power/)).toBeCloseTo(1, 1);
   expect(await resRate(page, /^Stone/)).toBeCloseTo(1.31, 2);
   await expect(page.getByText(/Stalled/)).toHaveCount(0);

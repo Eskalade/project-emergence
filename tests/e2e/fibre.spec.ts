@@ -1,4 +1,4 @@
-import { openView } from './settlementTabs';
+import { industryArea, openView } from './settlementTabs';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { format } from 'prettier';
@@ -216,6 +216,7 @@ test('a village researches the full Fibre chain and spins Wood into Fibre on spa
   // a full batch pays wood up front and costs no food
   const before = await camp(page);
   await openView(page, 'Industry');
+  await industryArea(page, 'Goods');
   await page
     .getByRole('button', { name: 'Prepare 10 Fibre', exact: true })
     .click();
@@ -230,6 +231,7 @@ test('a village researches the full Fibre chain and spins Wood into Fibre on spa
   await page.clock.runFor(30_000);
   expect((await camp(page)).fibre).toEqual(paused.fibre);
   await openView(page, 'Industry');
+  await industryArea(page, 'Goods');
   await expect(
     page.getByRole('region', { name: 'Fibre weaving' }),
   ).toContainText('Paused');
@@ -275,6 +277,7 @@ test('a village researches the full Fibre chain and spins Wood into Fibre on spa
     ).toBe(true);
   }
   await openView(page, 'Industry');
+  await industryArea(page, 'Goods');
   await page
     .getByRole('region', { name: 'Fibre weaving' })
     .scrollIntoViewIfNeeded();

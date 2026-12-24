@@ -1,3 +1,6 @@
+import { useSettlementPins } from './useSettlementPins';
+import { circuits, connected } from '../engine/grid';
+import { stockPlan } from '../engine/settlement';
 import { ObjectivePanel } from './ObjectivePanel';
 import { FlightControl } from './FlightControl';
 import { GridPanel } from './GridPanel';
@@ -91,6 +94,9 @@ export function SettlementView({
   update: (change: (camp: HumanCamp) => HumanCamp) => void;
   returnOrigins: () => void;
 }) {
+  const { pins, toggle } = useSettlementPins();
+  const [area, setArea] = useState('');
+  const [district, setDistrict] = useState('');
   const [view, setView] = useState<View>('City');
   const [compactLog, setCompactLog] = useState(false);
   const [folded, setFolded] = useState<string[]>(() =>
@@ -170,10 +176,11 @@ export function SettlementView({
   const fabs = camp.buildings['human.semiconductor_fab'] ?? 0,
     fabFueled = fabs > 0 && (camp.resources.electricalPower ?? 0) > 0;
   const resourceStatus = (id: CampResource) => {
+    if (!caps[id]) return 'No storage';
     if (id === 'briquettes' && supply.grid.burn > 0)
       return rate(-supply.grid.burn);
     if (isProduct(id)) {
-      if (campStock(camp, id) >= caps[id]) return 'Full';
+      if (caps[id] > 0 && campStock(camp, id) >= caps[id]) return 'Full';
       const job = camp.manufacturing;
       if (job?.product !== id) return 'Made in Industry';
       return !job.workLeft
@@ -605,45 +612,94 @@ export function SettlementView({
     ? workshopSpeed(camp, camp.manufacturing.batches, supply.grid.sent.industry)
     : 1;
   const activeJobs = jobs.filter(([, job]) => job);
-  const industrial =
-    camp.barge ||
+  const trade = !!(
     camp.caravan ||
-    camp.discoveries['human.pack_trains'] ||
-    manufacturingVisible ||
-    activeJobs.length > 0 ||
-    steamEngines + powerPlants + fabs > 0 ||
-    [
-      'brick_firing',
-      'charcoal',
-      'lime_burning',
-      'portland_cement',
-      'drying',
-      'smoking',
-      'coppicing',
-      'fibre',
-      'steam_engine',
-      'power_plant',
-      'transistor',
-    ].some(d);
+    camp.barge ||
+    d('pack_trains') ||
+    d('river_navigation')
+  );
+  const forest = !!(b('wood_camp') && d('coppicing'));
+  const policies = forest || d('production_planning');
+  const [showStocked, setShowStocked] = useState(false);
+  const rules = camp.workshop?.rules ?? [];
+  const shortages = rules.filter(
+    (rule) => campStock(camp, rule.product) < rule.target,
+  );
+  const filterRules = rules.length > 5 && shortages.length < rules.length;
+  const visibleRules = filterRules && !showStocked ? shortages : rules;
+  const space = d('orbital_flight');
+  const gridAvailable =
+    b('aux_generator') || circuits.some((id) => connected(camp, id));
+  const industryGroups = [
+    { label: 'Workshop', show: manufacturingVisible, jobs: ['Manufacturing'] },
+    {
+      label: 'Kilns',
+      show:
+        ['brick_firing', 'charcoal', 'lime_burning', 'portland_cement'].some(
+          d,
+        ) ||
+        camp.firing ||
+        camp.charcoal ||
+        camp.lime,
+      jobs: ['Bricks', 'Charcoal', 'Lime', 'Concrete'],
+    },
+    {
+      label: 'Power',
+      show:
+        gridAvailable ||
+        steamEngines + powerPlants + fabs > 0 ||
+        ['steam_engine', 'power_plant', 'transistor'].some(d),
+      jobs: ['grid', 'mechanicalPower', 'electricalPower', 'computingPower'],
+    },
+    {
+      label: 'Goods',
+      show:
+        ['drying', 'smoking', 'coppicing', 'fibre'].some(d) ||
+        camp.woodland ||
+        camp.fibre ||
+        camp.preserving,
+      jobs: ['Wood', 'Food', 'Fibre'],
+    },
+  ].filter((g) => g.show);
+  const sections = village && industryGroups.length >= 3;
+  const currentArea =
+    industryGroups.find((g) => g.label === area)?.label ??
+    industryGroups[0]?.label;
+  const hide = (label: string) => sections && label !== currentArea;
   const views: View[] = ['City', 'Research'];
+  const industrial = industryGroups.length > 0;
   if (industrial) views.push('Industry');
+  if (village && trade) views.push('Trade');
+  if (village && policies) views.push('Policies');
+  if (village && space) views.push('Space');
   views.push('People');
   const active = views.includes(view) ? view : 'City';
   const select = (next: View) => {
     setSelected(null);
     setPinned(false);
     setQuery('');
+    setDistrict('');
     setView(next);
-    const strip = document.querySelector('.settlement-strip');
+    const strip = document.querySelector('.settlement-dock');
     if (
       strip &&
-      (strip.getBoundingClientRect().top < 0 ||
+      ((strip.parentElement?.getBoundingClientRect().top ?? 0) < 0 ||
         strip.getBoundingClientRect().top > window.innerHeight - 150)
     )
-      strip.scrollIntoView({ block: 'start' });
+      document
+        .querySelector('.settlement-strip')
+        ?.scrollIntoView({ block: 'start' });
   };
   const openJob = (label: string) => {
-    jump('Industry');
+    const group = industryGroups.find((g) => g.jobs.includes(label));
+    if (group) setArea(group.label);
+    jump(
+      label === 'Flight'
+        ? 'Space'
+        : label === 'Barge' || label === 'Trade'
+          ? 'Trade'
+          : 'Industry',
+    );
     requestAnimationFrame(() =>
       document.getElementById('job-' + label)?.focus(),
     );
@@ -677,16 +733,30 @@ export function SettlementView({
     readyResearch.find((t) => t.id === 'human.precision_gauges') ??
     readyResearch[0] ??
     research[0];
+  const pinnedStocks = visibleResources.filter((id) => pins.includes(id));
+  const cityGroups = {
+    ...(choices.some((b) => pins.includes(b.id))
+      ? { Pinned: choices.filter((b) => pins.includes(b.id)).map((b) => b.id) }
+      : {}),
+    ...districts,
+  };
   const history = (camp.history ?? []).filter(
     (event) => !compactLog || event.kind !== 'construction',
   );
+  const latestNews = [...history]
+    .reverse()
+    .find((e) => e.kind === 'milestone' || e.kind === 'habitat');
   const jump = (target: View, id?: string) => {
+    if (target === 'Industry' && id === 'grid') setArea('Power');
     select(target);
     document.getElementById('tab-' + target)?.focus({ preventScroll: true });
     if (id)
-      requestAnimationFrame(() =>
-        document.getElementById('action-' + id)?.focus(),
-      );
+      requestAnimationFrame(() => {
+        const el = document.getElementById('action-' + id);
+        const group = el?.closest('details');
+        if (group) group.open = true;
+        el?.focus();
+      });
   };
   const setup = (id: CampBuildingId) => {
     const facility = campBuildings.find((item) => item.id === id)!;
@@ -705,7 +775,14 @@ export function SettlementView({
       aria-label={label}
       placeholder={label}
       value={query}
-      onChange={(event) => setQuery(event.target.value)}
+      onChange={(event) => {
+        setQuery(event.target.value);
+        setDistrict('');
+        if (view === 'City')
+          document
+            .querySelectorAll<HTMLDetailsElement>('.district')
+            .forEach((el) => (el.open = true));
+      }}
     />
   );
   const waitForBuild =
@@ -723,10 +800,21 @@ export function SettlementView({
   const wait = Math.max(0, ...waitForBuild);
   return (
     <div className="origins-layout settlement-layout">
-      <aside className="resource-sidebar" aria-label="Settlement resources">
+      <aside
+        id="settlement-stock"
+        className="resource-sidebar"
+        aria-label="Settlement resources"
+      >
         <h2>Resources</h2>
-        {Object.entries(stockGroups).map(([name, keys]) => {
-          const rows = visibleResources.filter((id) => keys.includes(id));
+        {Object.entries({
+          ...(pinnedStocks.length ? { Pinned: pinnedStocks } : {}),
+          ...stockGroups,
+        }).map(([name, keys]) => {
+          const rows = visibleResources.filter(
+            (id) =>
+              keys.includes(id) &&
+              (name === 'Pinned' || !pinnedStocks.includes(id)),
+          );
           if (!rows.length) return null;
           const closed = folded.includes(name);
           return (
@@ -755,7 +843,7 @@ export function SettlementView({
                         <span>{resourceLabel(id)}</span>
                         <strong
                           className={
-                            campStock(camp, id) >= caps[id]
+                            caps[id] > 0 && campStock(camp, id) >= caps[id]
                               ? 'storage-full'
                               : undefined
                           }
@@ -764,15 +852,17 @@ export function SettlementView({
                         </strong>
                         <small
                           className={
-                            campStock(camp, id) >= caps[id]
+                            caps[id] > 0 && campStock(camp, id) >= caps[id]
                               ? 'storage-full'
-                              : rates[id] < 0
-                                ? 'cannot'
-                                : ''
+                              : rates[id] > 0
+                                ? 'stock-gain'
+                                : rates[id] < 0
+                                  ? 'cannot'
+                                  : ''
                           }
                         >
                           {resourceStatus(id) ??
-                            (campStock(camp, id) >= caps[id]
+                            (caps[id] > 0 && campStock(camp, id) >= caps[id]
                               ? rates[id] === 0
                                 ? 'Full'
                                 : `${rate(rates[id])} · Full`
@@ -792,7 +882,9 @@ export function SettlementView({
                       </summary>
                       <p>
                         Storage {caps[id]}
-                        {campStock(camp, id) >= caps[id] ? ' · Full' : ''}
+                        {caps[id] > 0 && campStock(camp, id) >= caps[id]
+                          ? ' · Full'
+                          : ''}
                       </p>
                       <p>
                         {isProduct(id)
@@ -829,6 +921,15 @@ export function SettlementView({
                                             supply.fulfillment * 100,
                                           )}% fed`}
                       </p>
+                      {village && (
+                        <button
+                          className="pin-control"
+                          onClick={() => toggle(id)}
+                        >
+                          {pins.includes(id) ? 'Unpin' : 'Pin'}{' '}
+                          {resourceLabel(id)}
+                        </button>
+                      )}
                     </details>
                   </li>
                 ))}
@@ -865,41 +966,76 @@ export function SettlementView({
                 {pendingEvent ? 'Event waiting' : 'Event log'} ↓
               </a>
             </div>
-            <Chronicle
-              camp={camp}
-              update={update}
-              research={(id) => jump('Research', id)}
-            />
-            <ObjectivePanel
-              key={camp.objective?.id}
-              camp={camp}
-              update={update}
-              choices={choices}
-              research={research}
-              jump={jump}
-              openJob={openJob}
-              showProduct={(p) => {
-                setChosen(p);
-                openJob('Manufacturing');
-              }}
-            />
-            <SettlementTabs
-              active={active}
-              views={views}
-              select={select}
-              counts={{
-                City: choices.filter((item) => canBuildCamp(camp, item.id))
-                  .length,
-                Research: readyResearch.length,
-                People: free,
-                Industry:
-                  activeJobs.length +
-                  Number(!!camp.caravan) +
-                  Number(!!camp.barge),
-              }}
-            />
-            {industrial && (
+            <div className="village-tools">
+              <Chronicle
+                camp={camp}
+                update={update}
+                research={(id) => jump('Research', id)}
+              />
+              <ObjectivePanel
+                key={camp.objective?.id}
+                camp={camp}
+                update={update}
+                choices={choices}
+                research={research}
+                jump={jump}
+                openJob={openJob}
+                showProduct={(p) => {
+                  setChosen(p);
+                  openJob('Manufacturing');
+                }}
+              />
+            </div>
+            <div className="settlement-dock">
+              <div className="pocket-stocks">
+                <a href="#settlement-stock">Stocks ↑</a>
+                {camp.objective && <a href="#objective-panel">Goal ↑</a>}
+                {(pinnedStocks.length
+                  ? pinnedStocks
+                  : visibleResources.filter((id) =>
+                      stockGroups.Essentials!.includes(id),
+                    )
+                ).map((id) => (
+                  <a
+                    key={id}
+                    href="#settlement-stock"
+                    className={
+                      rates[id] < 0
+                        ? 'cannot'
+                        : caps[id] > 0 && campStock(camp, id) >= caps[id]
+                          ? 'storage-full'
+                          : ''
+                    }
+                  >
+                    {resourceLabel(id)} <b>{n(campStock(camp, id))}</b>
+                  </a>
+                ))}
+              </div>
+              <SettlementTabs
+                active={active}
+                views={views}
+                select={select}
+                counts={{
+                  City: choices.filter((item) => canBuildCamp(camp, item.id))
+                    .length,
+                  Research: readyResearch.length,
+                  People: free,
+                  Industry: activeJobs.length,
+                  Trade: Number(!!camp.caravan) + Number(!!camp.barge),
+                  Space: Number(!!camp.orbit?.flight),
+                  Policies:
+                    (camp.workshop?.rules.length ?? 0) +
+                    Number(!!camp.forestry?.fixed),
+                }}
+              />
+            </div>
+            {(industrial || trade || space) && (
               <div className="work-strip">
+                {camp.orbit?.flight && (
+                  <button onClick={() => openJob('Flight')}>
+                    Flight · {Math.ceil(camp.orbit.flight.remaining / 4)}s
+                  </button>
+                )}
                 {!!camp.workshop?.queue.length && !camp.manufacturing && (
                   <button onClick={() => openJob('Manufacturing')}>
                     Queue · {camp.workshop.paused ? 'Paused' : 'Waiting'}
@@ -962,7 +1098,10 @@ export function SettlementView({
                     </button>
                   )}
                 {fabs > 0 && !fabFueled && (
-                  <button className="cannot" onClick={() => jump('Industry')}>
+                  <button
+                    className="cannot"
+                    onClick={() => openJob('computingPower')}
+                  >
                     Grid empty
                   </button>
                 )}
@@ -1090,21 +1229,51 @@ export function SettlementView({
         <div {...panel('City')}>
           <section aria-labelledby="camp-buildings">
             <h3 id="camp-buildings">Buildings</h3>
-            {village && choices.length > 12 && filterField('Find a building')}
+            {village && choices.length > 12 && (
+              <div className="city-filter">
+                {filterField('Find a building')}
+                <select
+                  aria-label="Building district"
+                  value={district}
+                  onChange={(e) => {
+                    setDistrict(e.target.value);
+                    document
+                      .querySelectorAll<HTMLDetailsElement>('.district')
+                      .forEach((el) => (el.open = true));
+                    setQuery('');
+                  }}
+                >
+                  <option value="">All districts</option>
+                  {Object.entries(cityGroups)
+                    .filter(([, ids]) =>
+                      choices.some((b) => ids.includes(b.id)),
+                    )
+                    .map(([name]) => (
+                      <option key={name}>{name}</option>
+                    ))}
+                </select>
+              </div>
+            )}
             {village && query && !choices.some(match) && (
               <p>No matching buildings.</p>
             )}
             {village ? (
-              Object.entries(districts).map(([label, ids]) => {
+              Object.entries(cityGroups).map(([label, ids]) => {
                 const entries = choices.filter(
-                  (item) => ids.includes(item.id) && match(item),
+                  (item) =>
+                    ids.includes(item.id) &&
+                    match(item) &&
+                    (!district || !!query || district === label) &&
+                    (label === 'Pinned' ||
+                      (!!district && !query) ||
+                      !pins.includes(item.id)),
                 );
                 return (
                   entries.length > 0 && (
-                    <div className="district" key={label}>
-                      <h4>{label}</h4>
+                    <details open className="district" key={label}>
+                      <summary>{label}</summary>
                       <ul className="structures">{renderBuildings(entries)}</ul>
-                    </div>
+                    </details>
                   )
                 );
               })
@@ -1169,12 +1338,12 @@ export function SettlementView({
                 const entries = research.filter((d) => d.branch === branch);
                 return (
                   entries.length > 0 && (
-                    <div key={branch} className="research-branch">
-                      <h4>{branch}</h4>
+                    <details open key={branch} className="research-branch">
+                      <summary>{branch}</summary>
                       <ul className="structures">
                         {entries.map(discoveryButton)}
                       </ul>
-                    </div>
+                    </details>
                   )
                 );
               })}
@@ -1248,10 +1417,115 @@ export function SettlementView({
               </p>
             )}
         </div>
-        {industrial && (
-          <div {...panel('Industry')}>
+        {trade && (
+          <div {...panel('Trade')}>
+            <div className="industry-grid">
+              {' '}
+              {(camp.caravan || camp.discoveries['human.pack_trains']) && (
+                <TradePanel camp={camp} update={update} setup={setup} />
+              )}
+              {(camp.barge || camp.discoveries['human.river_navigation']) && (
+                <TradePanel river camp={camp} update={update} setup={setup} />
+              )}
+            </div>
+          </div>
+        )}
+        {space && (
+          <div {...panel('Space')}>
             <div className="industry-grid">
               <FlightControl camp={camp} update={update} setup={setup} />
+            </div>
+          </div>
+        )}
+        {village && policies && (
+          <div {...panel('Policies')}>
+            {d('production_planning') && (
+              <section className="rule-index">
+                <h3>Stock targets {camp.workshop?.paused ? '· Paused' : ''}</h3>
+                {!camp.workshop?.rules.length && (
+                  <p className="hint">
+                    Select a product in Manufacturing and open Auto to set a
+                    target.
+                  </p>
+                )}
+                {filterRules && (
+                  <button
+                    className="stock-filter"
+                    aria-pressed={showStocked}
+                    onClick={() => setShowStocked(!showStocked)}
+                  >
+                    {showStocked
+                      ? 'Show shortages only'
+                      : 'Show all ' + rules.length + ' targets'}{' '}
+                    · {shortages.length} below target
+                  </button>
+                )}
+                {visibleRules.map((rule) => (
+                  <button
+                    key={rule.product}
+                    onClick={() => {
+                      setChosen(rule.product);
+                      openJob('Manufacturing');
+                      requestAnimationFrame(() => {
+                        const details =
+                          document.querySelector<HTMLDetailsElement>(
+                            '#panel-Industry .stock-controls',
+                          );
+                        if (details) {
+                          details.open = true;
+                          details.querySelector('summary')?.focus();
+                          details.scrollIntoView({ block: 'center' });
+                        }
+                      });
+                    }}
+                  >
+                    <span>
+                      {materialName(rule.product)}{' '}
+                      {n(campStock(camp, rule.product))}/{rule.target}
+                      {rule.robotic ? ' · robotic' : ''}
+                    </span>
+                    <small>
+                      {campStock(camp, rule.product) >= rule.target
+                        ? 'Stocked'
+                        : camp.workshop?.paused
+                          ? 'Paused'
+                          : camp.workshop?.queue.length
+                            ? 'After queue'
+                            : stockPlan(camp, rule).reason || 'Ready'}{' '}
+                      →
+                    </small>
+                  </button>
+                ))}
+                {manufacturingVisible && (
+                  <button onClick={() => openJob('Manufacturing')}>
+                    Manage in Manufacturing →
+                  </button>
+                )}
+              </section>
+            )}
+            {forest && <ForestryOffice camp={camp} update={update} />}
+          </div>
+        )}
+        {industrial && (
+          <div {...panel('Industry')}>
+            {sections && (
+              <div
+                className="area-switch"
+                role="group"
+                aria-label="Industry sections"
+              >
+                {industryGroups.map((g) => (
+                  <button
+                    key={g.label}
+                    aria-pressed={currentArea === g.label}
+                    onClick={() => setArea(g.label)}
+                  >
+                    {g.label}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="industry-grid" hidden={hide('Workshop')}>
               {manufacturingVisible && (
                 <ManufacturingPanel
                   chosen={chosen}
@@ -1263,13 +1537,9 @@ export function SettlementView({
                   fulfillment={supply.fulfillment}
                 />
               )}
-              <GridPanel camp={camp} update={update} grid={supply.grid} />
-              {(camp.caravan || camp.discoveries['human.pack_trains']) && (
-                <TradePanel camp={camp} update={update} setup={setup} />
-              )}
-              {(camp.barge || camp.discoveries['human.river_navigation']) && (
-                <TradePanel river camp={camp} update={update} setup={setup} />
-              )}
+            </div>
+            <div className="industry-grid" hidden={hide('Kilns')}>
+              {' '}
               {(camp.discoveries['human.brick_firing'] || camp.firing) && (
                 <section aria-label="Brick firing" className="camp-firing">
                   <h3 id="job-Bricks" tabIndex={-1}>
@@ -1378,6 +1648,8 @@ export function SettlementView({
                   )}
                 </section>
               )}
+            </div>
+            <div className="industry-grid" hidden={hide('Goods')}>
               {(camp.discoveries['human.coppicing'] || camp.woodland) && (
                 <section aria-label="Coppicing" className="camp-coppicing">
                   <h3 id="job-Wood" tabIndex={-1}>
@@ -1458,11 +1730,16 @@ export function SettlementView({
                       ) : null}
                     </>
                   )}
-                  {village && b('wood_camp') && d('coppicing') && (
-                    <ForestryOffice camp={camp} update={update} />
+                  {village && forest && (
+                    <button onClick={() => jump('Policies')}>
+                      Forestry policies →
+                    </button>
                   )}
                 </section>
               )}
+            </div>
+            <div className="industry-grid" hidden={hide('Kilns')}>
+              {' '}
               {(camp.discoveries['human.charcoal'] || camp.charcoal) && (
                 <section aria-label="Char burning" className="camp-charcoal">
                   <h3 id="job-Charcoal" tabIndex={-1}>
@@ -1658,6 +1935,10 @@ export function SettlementView({
                   {concrete.reason && <p className="hint">{concrete.reason}</p>}
                 </section>
               )}
+            </div>
+            <div className="industry-grid" hidden={hide('Power')}>
+              {' '}
+              <GridPanel camp={camp} update={update} grid={supply.grid} />
               {(steamEngines > 0 || camp.discoveries['human.steam_engine']) && (
                 <section aria-label="Steam power" className="camp-steam">
                   <h3 id="job-mechanicalPower" tabIndex={-1}>
@@ -1720,6 +2001,9 @@ export function SettlementView({
                   </p>
                 </section>
               )}
+            </div>
+            <div className="industry-grid" hidden={hide('Goods')}>
+              {' '}
               {(camp.discoveries['human.drying'] ||
                 camp.discoveries['human.smoking'] ||
                 camp.preserving) && (
@@ -2039,6 +2323,19 @@ export function SettlementView({
                 </button>
               )
             )}
+            {pinned && building && village && !buildingOwned && (
+              <button
+                className="pin-control"
+                onClick={() => {
+                  toggle(building.id);
+                  setDistrict('');
+                  setSelected(null);
+                  setPinned(false);
+                }}
+              >
+                {pins.includes(building.id) ? 'Unpin' : 'Pin'} {building.name}
+              </button>
+            )}
             {pinned &&
               village &&
               ((building && !buildingOwned) ||
@@ -2103,8 +2400,13 @@ export function SettlementView({
         aria-label="Settlement activity"
       >
         {village && (!camp.objective || supply.foodNet < 0) && (
-          <div className="next-step">
-            <h3>Next step</h3>
+          <details
+            className="next-step"
+            open={supply.foodNet < 0 || known.length < 25}
+          >
+            <summary>
+              {supply.foodNet < 0 ? 'Food warning' : 'Suggestions'}
+            </summary>
             {supply.foodNet < 0 ? (
               <button onClick={() => jump('People')}>
                 Restore food supply
@@ -2122,7 +2424,7 @@ export function SettlementView({
                 {free ? 'Assign workers' : 'Review staffing'}
               </button>
             )}
-          </div>
+          </details>
         )}
         <h2>Event log</h2>
         {pendingEvent && camp.worldEvents?.pending && (
@@ -2181,6 +2483,9 @@ export function SettlementView({
             <small>No deadline. Your camp keeps working.</small>
           </section>
         )}
+        {village && latestNews && history.at(-1) !== latestNews && (
+          <p className="recent-highlight">{latestNews.message}</p>
+        )}
         <label className="log-filter">
           <input
             type="checkbox"
@@ -2190,11 +2495,17 @@ export function SettlementView({
           Hide construction
         </label>
         <ol className="event-log">
-          {[...history].reverse().map((event, i) => (
-            <li key={i}>
-              <p>{event.message}</p>
-            </li>
-          ))}
+          {[...history]
+            .reverse()
+            .filter(
+              (e) =>
+                !village || history.at(-1) === latestNews || e !== latestNews,
+            )
+            .map((event, i) => (
+              <li key={i} data-kind={event.kind}>
+                <p>{event.message}</p>
+              </li>
+            ))}
         </ol>
       </aside>
     </div>

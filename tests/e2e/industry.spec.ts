@@ -116,6 +116,7 @@ test('allocate scarce power, recover on pressed fuel and keep priorities through
       path: 'output/industry/dispatch-' + width + '.png',
     });
   }
+  await openView(page, 'Trade');
   const trade = page.getByRole('region', { name: 'Caravan' });
   await trade.getByLabel('Trading partner').selectOption('forest');
   await trade.getByRole('checkbox', { name: /Express/ }).check();
@@ -125,6 +126,7 @@ test('allocate scarce power, recover on pressed fuel and keep priorities through
     .first()
     .click();
   expect((await camp(page)).resources.briquettes).toBe(6);
+  await openView(page, 'Industry');
   await button('Backup off').click();
   await expect(grid).toContainText('Stable');
   await page.clock.runFor(13000);

@@ -1,4 +1,4 @@
-import { openView } from './settlementTabs';
+import { industryArea, openView } from './settlementTabs';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { format } from 'prettier';
@@ -143,6 +143,7 @@ test('the Semiconductor Fab accelerates research on Electrical Power, stalls on 
     .click();
   expect((await camp(page)).buildings['human.semiconductor_fab']).toBe(1);
   await openView(page, 'Industry');
+  await industryArea(page, 'Power');
   await page
     .locator('[aria-label="Computing"]')
     .first()
@@ -159,6 +160,7 @@ test('the Semiconductor Fab accelerates research on Electrical Power, stalls on 
   };
   await rehydrate(page, stalled);
   await openView(page, 'Industry');
+  await industryArea(page, 'Power');
   expect(await resRate(page, /Computing Power/)).toBeCloseTo(0, 1);
   const stalledKnowledge = await resRate(page, /Knowledge/);
   expect(stalledKnowledge).toBeGreaterThan(0);
@@ -181,6 +183,7 @@ test('the Semiconductor Fab accelerates research on Electrical Power, stalls on 
   };
   await rehydrate(page, restored);
   await openView(page, 'Industry');
+  await industryArea(page, 'Power');
   expect(await resRate(page, /Computing Power/)).toBeCloseTo(1, 1);
   expect(await resRate(page, /Knowledge/)).toBeGreaterThan(stalledKnowledge);
   await expect(
@@ -242,6 +245,7 @@ test('industrial village makes its own Concrete before buying a Fab', async ({
   await click('Build Cement Kiln');
   await click('Build Concrete Mixer');
   await openView(page, 'Industry');
+  await industryArea(page, 'Kilns');
   const mix = page.getByRole('button', { name: 'Mix 16 Concrete' });
   await expect(mix).toBeDisabled();
   for (let i = 0; i < 2; i++) {
@@ -279,7 +283,12 @@ test('late settlement keeps paid work running across keyboard navigation and nar
   await page.keyboard.press('End');
   await expect(tab('People')).toHaveAttribute('aria-selected', 'true');
   await page.keyboard.press('ArrowLeft');
+  for (const name of ['Space', 'Policies', 'Trade']) {
+    await expect(tab(name)).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+  }
   await expect(tab('Industry')).toBeFocused();
+  await industryArea(page, 'Goods');
   await page.getByRole('button', { name: /Find Fibre Shed/ }).click();
   await page.clock.runFor(50);
   await expect(
@@ -287,6 +296,7 @@ test('late settlement keeps paid work running across keyboard navigation and nar
   ).toBeFocused();
   expect((await camp(page)).buildings['human.fibre_shed']).toBeUndefined();
   await openView(page, 'Industry');
+  await industryArea(page, 'Kilns');
   await page.getByRole('button', { name: 'Prepare 4 Lime' }).click();
   await page.keyboard.press('Escape');
   await openView(page, 'City');

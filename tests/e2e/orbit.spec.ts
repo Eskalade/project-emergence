@@ -59,14 +59,14 @@ for (const width of [320, 1440])
     ])
       c.discoveries['human.' + id] = true;
     await start(page, c);
-    await openView(page, 'Industry');
+    await openView(page, 'Space');
     const panel = page.locator('.flight-control');
     await panel.getByRole('button', { name: /Satellite ·/ }).click();
     await page.clock.runFor(5000);
     expect((await camp(page)).resources.boosters).toBe(3);
     await page.reload();
     await page.clock.runFor(26000);
-    await openView(page, 'Industry');
+    await openView(page, 'Space');
     await panel.getByRole('button', { name: 'Farming' }).click();
     await panel.getByRole('button', { name: /Orbital Lab ·/ }).click();
     await expect(panel.getByRole('status')).toContainText(

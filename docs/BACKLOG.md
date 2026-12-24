@@ -1,5 +1,9 @@
 # Backlog
 
+[F2 interface](F2_INTERFACE.md) implemented. Validate navigation on physical phones with many pins. Next proposed F3 separates shared workshop capacity into specialist production lines. Plan labour, queue migration, F1 estimates and energy before implementation.
+
+## F1 context
+
 [F1 and the gameplay review](GAMEPLAY_REVIEW.md) implemented. Next proposed F2 focuses on compact late-game navigation, resource pins, clearer storage states and phone layouts. Keep goals accessible across sections. F3–F5, L1–L7 and X remain proposals.
 
 ## R10 context
