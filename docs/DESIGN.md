@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[L2 Council](L2_COUNCIL.md) — Established villages preview the next active minute of food and population. Compare staffing scenarios, then choose manually. The Council retains ten completed predictions and shows misses even after interventions.
+
+## L1 context
+
 [L1 memory](L1_MEMORY.md) — An established village records a rolling ten minutes of local economic observations and up to 48 manufacturing deliveries. Memory links findings to controls and supports a session comparison. Selecting a finding never spends or reassigns workers.
 
 ## F5 context

@@ -1,3 +1,4 @@
+import { validCouncil, type Council } from './council';
 import { validMemory, type Memory } from './memory';
 import { earned, traditionIds, type TraditionId } from './traditions';
 import { validWorks, type Works } from './projects';
@@ -25,6 +26,7 @@ import type { EconomyState, ActivityEntry } from './economy';
 export type Chapter = 'origins' | 'human';
 export interface HumanCamp {
   memory?: Memory;
+  council?: Council;
   tradition?: TraditionId;
   works?: Works;
   caravan?: Caravan;
@@ -276,6 +278,8 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
     !integer(value.housing) ||
     value.housing < resources.population ||
     !finite(value.simulationSeconds) ||
+    (value.council !== undefined &&
+      !validCouncil(value.council, value.simulationSeconds)) ||
     (value.memory !== undefined &&
       !validMemory(value.memory, value.simulationSeconds)) ||
     !integer(value.remainderMs) ||

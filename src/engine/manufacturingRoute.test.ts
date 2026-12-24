@@ -469,6 +469,14 @@ it('compares twelve unseeded cell-to-Mars routes', routeBudget, () => {
       c = adopt(c, 'survey');
       expect(c.tradition).toBe('survey');
     } else times.push(c.simulationSeconds - start);
+    const calls = c.council!.history;
+    expect(calls).toHaveLength(10);
+    console.log(
+      'Miss',
+      specialist,
+      calls.reduce((n, v) => n + Math.abs(v.food - v.actualFood), 0),
+      calls.filter((v) => v.people !== v.actualPeople).length,
+    );
     console.log('Mars', specialist, c.simulationSeconds - start);
     expect(c.simulationSeconds - start).toBeLessThan(750);
     expect(objectivePlan(c)?.done).toBe(true);

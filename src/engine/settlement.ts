@@ -1,3 +1,4 @@
+import { horizon, recordCall } from './council';
 import {
   remember,
   delivered,
@@ -1116,6 +1117,10 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
       sample.at =
         Math.floor(next.simulationSeconds / sampleSeconds) * sampleSeconds;
       next = remember(next, sample);
+      if (sample.at % horizon === 0) {
+        const { food, people } = forecastCamp(next);
+        next = recordCall(next, { at: sample.at, food, people });
+      }
     }
   }
   return { ...next, remainderMs: total % CAMP.stepMs };
@@ -2755,5 +2760,33 @@ export function economicSample(c: HumanCamp): Sample {
       activeOrders(c).map((j) => [j.product, manufacturingCrew(c, j)]),
     ),
     waits: workshopWaits(c),
+  };
+}
+
+// Replay only subsistence and current preservation. Future events and
+// economic decisions are deliberately outside the elders' information.
+export function forecastCamp(c: HumanCamp) {
+  let next = c;
+  let arrival: number | undefined,
+    loss: number | undefined,
+    shortage: number | undefined;
+  for (let ms = 0; ms < horizon * 1000; ms += CAMP.stepMs) {
+    const before = next;
+    const supply = campSupply(before);
+    if (supply.starving) shortage ??= ms / 1000;
+    next = advancePreserve(before, stepCamp(before, supply));
+    const change = next.resources.population - before.resources.population;
+    const when = (ms + CAMP.stepMs) / 1000;
+    if (change > 0) arrival ??= when;
+    if (change < 0) loss ??= when;
+  }
+  return {
+    food: next.resources.food,
+    people: next.resources.population,
+    reserve: next.resources.preserved ?? 0,
+    arrival,
+    loss,
+    shortage,
+    net: campSupply(next).foodNet,
   };
 }

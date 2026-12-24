@@ -1,3 +1,4 @@
+import { Council } from './Council';
 import { EconomicMemory } from './EconomicMemory';
 import { PublicWorks } from './PublicWorks';
 import { activeOrders, laneJob, lane } from '../engine/lines';
@@ -979,6 +980,11 @@ export function SettlementView({
                 camp={camp}
                 update={update}
                 research={(id) => jump('Research', id)}
+              />
+              <Council
+                camp={camp}
+                staff={() => jump('People')}
+                house={() => jump('City', 'human.shelter')}
               />
               <EconomicMemory
                 camp={camp}

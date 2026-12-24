@@ -1,5 +1,9 @@
 # Development guide
 
+[L2 Council](L2_COUNCIL.md) — See engine/council.ts for bounded local records and settlement.ts for forecastCamp and minute boundaries. Keep forecasts separate from advanceCamp event draws. Run council and manufacturingRoute tests, plus the Council browser rescue on mobile and desktop.
+
+## L1 context
+
 [L1 memory](L1_MEMORY.md) — See engine/memory.ts and settlement.ts for validation, ten-second sampling and delivery timing. UI comparison marks are temporary. Test old saves, time partitions, window limits, goal dependency recovery, guarded queues, grid and labour signals, all campaign timings and browser journeys when modifying this path.
 
 ## F5 context
