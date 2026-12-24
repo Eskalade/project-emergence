@@ -313,38 +313,66 @@ it('reaches guarded robotic manufacturing and a Mars orbiter from the first cell
   expect(c.resources.parts).toBeGreaterThan(parts);
   expect(validHumanCamp(c)).toBe(true);
 
-  const start = c.simulationSeconds;
-  learn('human.rocketry');
-  build('human.rocket_works');
-  plan('boosters', 4);
-  learn('human.avionics');
-  build('human.integration_lab');
-  plan('payloads', 4);
-  learn('human.orbital_flight');
-  if ((c.resources.concrete ?? 0) < 2) act('concrete', mixConcrete);
-  build('human.launch_pad');
-  const fly = (id: Parameters<typeof launch>[1]) => {
-    act(id, (c) => launch(c, id));
-    console.log(id, c.simulationSeconds - start);
-  };
-  fly('satellite');
-  learn('human.telemetry');
-  c.objective = { kind: 'build', id: 'human.tracking_array', target: 1 };
-  expect(objectivePlan(c)?.done).toBe(false);
-  build('human.tracking_array');
-  expect(objectivePlan(c)?.done).toBe(true);
-  fly('satellite');
-  learn('human.docking');
-  fly('labs');
-  learn('human.deep_space');
-  c.objective = { kind: 'launch', id: 'mars', target: 1 };
-  expect(objectivePlan(c)?.done).toBe(false);
-  fly('moon');
-  fly('mars');
-  expect(objectivePlan(c)?.reason).toContain('In flight');
-  c = advanceCamp(c, 90000);
-  expect(c.simulationSeconds - start).toBeLessThan(750);
-  expect(objectivePlan(c)?.done).toBe(true);
-  expect(c.orbit?.mars).toBe(1);
-  expect(validHumanCamp(c)).toBe(true);
+  const checkpoint = c;
+  const times: number[] = [];
+  for (const specialist of [
+    'shared',
+    'precision',
+    'timber',
+    'metallurgy',
+    'education',
+    'electronics',
+    'aerospace',
+    'all',
+  ] as const) {
+    c = structuredClone(checkpoint);
+    const start = c.simulationSeconds;
+    for (const s of [
+      'timber',
+      'metallurgy',
+      'precision',
+      'education',
+      'electronics',
+    ] as const)
+      if (specialist === 'all' || specialist === s) build(`human.${s}_line`);
+    learn('human.rocketry');
+    build('human.rocket_works');
+    plan('boosters', 4);
+    learn('human.avionics');
+    if (specialist === 'all' || specialist === 'aerospace')
+      build('human.aerospace_line');
+    build('human.integration_lab');
+    plan('payloads', 4);
+    learn('human.orbital_flight');
+    if ((c.resources.concrete ?? 0) < 2) act('concrete', mixConcrete);
+    build('human.launch_pad');
+    const fly = (id: Parameters<typeof launch>[1]) => {
+      act(id, (c) => launch(c, id));
+      console.log(id, c.simulationSeconds - start);
+    };
+    fly('satellite');
+    learn('human.telemetry');
+    c.objective = { kind: 'build', id: 'human.tracking_array', target: 1 };
+    expect(objectivePlan(c)?.done).toBe(false);
+    build('human.tracking_array');
+    expect(objectivePlan(c)?.done).toBe(true);
+    fly('satellite');
+    learn('human.docking');
+    fly('labs');
+    learn('human.deep_space');
+    c.objective = { kind: 'launch', id: 'mars', target: 1 };
+    expect(objectivePlan(c)?.done).toBe(false);
+    fly('moon');
+    fly('mars');
+    expect(objectivePlan(c)?.reason).toContain('In flight');
+    c = advanceCamp(c, 90000);
+    times.push(c.simulationSeconds - start);
+    console.log('Mars', specialist, c.simulationSeconds - start);
+    expect(c.simulationSeconds - start).toBeLessThan(750);
+    expect(objectivePlan(c)?.done).toBe(true);
+    expect(c.orbit?.mars).toBe(1);
+    expect(validHumanCamp(c)).toBe(true);
+  }
+  expect(times.slice(1, -1).every((seconds) => seconds < times[0]!)).toBe(true);
+  expect(times.at(-1)).toBeLessThan(Math.min(...times.slice(0, -1)));
 });

@@ -1,3 +1,4 @@
+import { lane, laneJob } from './lines';
 import type { HumanCamp } from './campaign';
 import {
   campBuildings,
@@ -38,14 +39,12 @@ const productKey = (id: CampResource): id is Product =>
 function source(c: HumanCamp, id: CampResource) {
   if (productKey(id)) {
     const recipe = recipes[id];
+    const job = laneJob(c, id);
     return {
       output: recipe.yield,
       inputs: recipe.inputs,
       facility: recipe.facility,
-      paid:
-        c.manufacturing?.product === id
-          ? recipe.yield * c.manufacturing.batches
-          : 0,
+      paid: job?.product === id ? recipe.yield * job.batches : 0,
     };
   }
   switch (id) {
@@ -99,8 +98,9 @@ function autoStatus(c: HumanCamp, id: Product, required: number) {
   if (!rule) return 'Auto off';
   if (rule.target < required)
     return 'Auto target ' + rule.target + ' below need';
-  if (w?.queue.length) return 'Auto after queue';
-  if (c.manufacturing) return 'Auto after job';
+  if (w?.queue.some((j) => lane(c, j.product) === lane(c, id)))
+    return 'Auto after queue';
+  if (laneJob(c, id)) return 'Auto after job';
   return stockPlan(c, rule).reason || 'Auto ready';
 }
 // Expand only newly needed batches. Shared stocks and surplus from earlier

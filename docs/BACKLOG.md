@@ -1,5 +1,9 @@
 # Backlog
 
+[F3 manufacturing](F3_LINES.md) — F3 implemented. Next proposed F4 explores recurring uses, projects and alternative strategies. Check flight downtime, low-labour settlements and how benches compare with specialist purchases.
+
+## F2 context
+
 [F2 interface](F2_INTERFACE.md) implemented. Validate navigation on physical phones with many pins. Next proposed F3 separates shared workshop capacity into specialist production lines. Plan labour, queue migration, F1 estimates and energy before implementation.
 
 ## F1 context

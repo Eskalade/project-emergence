@@ -71,6 +71,12 @@ export const campJobs: { id: CampJob; name: string }[] = [
   { id: 'studying', name: 'Study' },
 ];
 export type CampBuildingId =
+  | 'human.timber_line'
+  | 'human.metallurgy_line'
+  | 'human.precision_line'
+  | 'human.education_line'
+  | 'human.electronics_line'
+  | 'human.aerospace_line'
   | 'human.rocket_works'
   | 'human.integration_lab'
   | 'human.launch_pad'
@@ -296,6 +302,67 @@ export interface CampBuilding extends Partial<Record<Product, number>> {
   discovery?: DiscoveryId;
 }
 export const campBuildings: CampBuilding[] = [
+  {
+    id: 'human.timber_line',
+    name: 'Timber Line',
+    discovery: 'human.production_planning',
+    effect: 'Independent queue · +15% line speed per site',
+    wood: 8,
+    lumber: 4,
+    parts: 2,
+    costGrowth: 1.6,
+  },
+  {
+    id: 'human.metallurgy_line',
+    name: 'Metallurgy Line',
+    discovery: 'human.production_planning',
+    effect: 'Independent queue · +15% line speed per site',
+    wood: 8,
+    steel: 3,
+    parts: 2,
+    costGrowth: 1.6,
+  },
+  {
+    id: 'human.precision_line',
+    name: 'Precision Line',
+    discovery: 'human.factory_system',
+    effect: 'Independent queue · +15% line speed per site',
+    wood: 8,
+    instruments: 2,
+    bearings: 2,
+    costGrowth: 1.6,
+  },
+  {
+    id: 'human.education_line',
+    name: 'Education Line',
+    discovery: 'human.higher_learning',
+    effect: 'Independent queue · +15% line speed per site',
+    wood: 8,
+    books: 2,
+    instruments: 2,
+    costGrowth: 1.6,
+  },
+  {
+    id: 'human.electronics_line',
+    name: 'Electronics Line',
+    discovery: 'human.printed_circuits',
+    effect: 'Independent queue · +15% line speed per site',
+    wood: 8,
+    circuits: 2,
+    parts: 3,
+    costGrowth: 1.6,
+  },
+  {
+    id: 'human.aerospace_line',
+    name: 'Aerospace Line',
+    discovery: 'human.avionics',
+    effect: 'Independent queue · +15% line speed per site',
+    wood: 8,
+    processors: 1,
+    motors: 1,
+    designs: 2,
+    costGrowth: 1.6,
+  },
   {
     id: 'human.rocket_works',
     name: 'Rocket Works',

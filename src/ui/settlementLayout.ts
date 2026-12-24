@@ -65,6 +65,7 @@ export const districts: Record<string, CampBuildingId[]> = {
     'human.stone_store',
   ],
   Knowledge: [
+    'human.education_line',
     'human.hearth',
     'human.workshop',
     'human.archive',
@@ -84,12 +85,17 @@ export const districts: Record<string, CampBuildingId[]> = {
     'human.meeting_hall',
   ],
   Aerospace: [
+    'human.aerospace_line',
     'human.rocket_works',
     'human.integration_lab',
     'human.launch_pad',
     'human.tracking_array',
   ],
   Industry: [
+    'human.electronics_line',
+    'human.precision_line',
+    'human.metallurgy_line',
+    'human.timber_line',
     'human.kiln',
     'human.telegraph_office',
     'human.electronics_works',
