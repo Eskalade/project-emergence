@@ -293,3 +293,7 @@ Owner requested local history, observations, economic diagnostics, playtesting, 
 ## L2 — Council of Elders
 
 Owner requested the Council, food and population forecasts, playtesting, context updates and merge. [L2 notes](L2_COUNCIL.md) document the chosen minute horizon and manual experiments. Further training, delegation and deployment remain separate decisions.
+
+## L3 — Artisan Guild
+
+Owner requested manufacturing priority learning, fixed comparisons, playtesting, context updates and merge. [L3 report](L3_GUILD.md) records the implementation choices, independent tests and trade-offs. Goal tracking itself never starts an experiment. No automatic purchasing, rule changes, deployment or L4 delegation approved here.

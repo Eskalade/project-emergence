@@ -1,5 +1,9 @@
 # Backlog
 
+[L3 Artisan Guild](L3_GUILD.md) — L3 implemented as an experiment. Measure value on longer competing chains with fresh seeds. L4 proposes explanations, comparisons, explicit delegation and override. Keep control manual pending evidence about power, switching and worst losses.
+
+## L2 context
+
 [L2 Council](L2_COUNCIL.md) — L2 implemented. Test understanding of live and recorded calls with players. Next proposed L3 is the Artisan Guild. Compare learned production priorities with strong fixed baselines on unseen workloads before considering delegation.
 
 ## L1 context

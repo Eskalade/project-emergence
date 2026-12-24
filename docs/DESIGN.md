@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[L3 Artisan Guild](L3_GUILD.md) — Production Planning unlocks optional goal rehearsals in the Workshop. Train a local two-stage policy, compare a range of fixed schedules and inspect a first run. Retain manual spending and per-rule guards. Matching a strong fixed schedule is a visible outcome.
+
+## L2 context
+
 [L2 Council](L2_COUNCIL.md) — Established villages preview the next active minute of food and population. Compare staffing scenarios, then choose manually. The Council retains ten completed predictions and shows misses even after interventions.
 
 ## L1 context
