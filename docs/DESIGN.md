@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[R10 aerospace](R10_AEROSPACE.md) connects a repeatable satellite fleet and modular labs to industry. Players direct coverage and choose between more orbital capacity and one-time exploration missions. Existing workshop rules can supply the pad. Launches are manual.
+
+## R9 context
+
 [R9 information](R9_INFORMATION.md) adds ten discoveries, seven repeatable buildings and four recipes. Computing now funds Processors and Designs. Robotic targets trade preparation and electricity for labour. Floors protect a chosen stock at payment. Manual orders retain priority.
 
 ## R8 context

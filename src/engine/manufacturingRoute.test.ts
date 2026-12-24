@@ -16,6 +16,7 @@ import {
 } from '../content/settlement';
 import {
   advanceCamp,
+  launch,
   sendCaravan,
   tradePreview,
   assignWorker,
@@ -33,7 +34,7 @@ import {
 } from './settlement';
 import type { Product } from '../content/manufacturing';
 
-it('reaches powered Computing and guarded robotic manufacturing from the first cell without seeded resources', () => {
+it('reaches guarded robotic manufacturing and a Mars orbiter from the first cell without seeded resources', () => {
   const campaign = newCampaign();
   let state = structuredClone(initialEconomyState);
   for (const [id, ms] of [
@@ -309,5 +310,33 @@ it('reaches powered Computing and guarded robotic manufacturing from the first c
   const parts = c.resources.parts ?? 0;
   c = advanceCamp(c, 13000);
   expect(c.resources.parts).toBeGreaterThan(parts);
+  expect(validHumanCamp(c)).toBe(true);
+
+  const start = c.simulationSeconds;
+  learn('human.rocketry');
+  build('human.rocket_works');
+  plan('boosters', 4);
+  learn('human.avionics');
+  build('human.integration_lab');
+  plan('payloads', 4);
+  learn('human.orbital_flight');
+  if ((c.resources.concrete ?? 0) < 2) act('concrete', mixConcrete);
+  build('human.launch_pad');
+  const fly = (id: Parameters<typeof launch>[1]) => {
+    act(id, (c) => launch(c, id));
+    console.log(id, c.simulationSeconds - start);
+  };
+  fly('satellite');
+  learn('human.telemetry');
+  build('human.tracking_array');
+  fly('satellite');
+  learn('human.docking');
+  fly('labs');
+  learn('human.deep_space');
+  fly('moon');
+  fly('mars');
+  c = advanceCamp(c, 90000);
+  expect(c.simulationSeconds - start).toBeLessThan(750);
+  expect(c.orbit?.mars).toBe(1);
   expect(validHumanCamp(c)).toBe(true);
 });

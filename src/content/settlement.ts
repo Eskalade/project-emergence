@@ -71,6 +71,10 @@ export const campJobs: { id: CampJob; name: string }[] = [
   { id: 'studying', name: 'Study' },
 ];
 export type CampBuildingId =
+  | 'human.rocket_works'
+  | 'human.integration_lab'
+  | 'human.launch_pad'
+  | 'human.tracking_array'
   | 'human.telegraph_office'
   | 'human.electronics_works'
   | 'human.computer_centre'
@@ -137,6 +141,12 @@ export type CampBuildingId =
   | 'human.power_plant'
   | 'human.semiconductor_fab';
 export type DiscoveryId =
+  | 'human.rocketry'
+  | 'human.avionics'
+  | 'human.orbital_flight'
+  | 'human.telemetry'
+  | 'human.docking'
+  | 'human.deep_space'
   | 'human.telegraphy'
   | 'human.relay_logic'
   | 'human.printed_circuits'
@@ -286,6 +296,47 @@ export interface CampBuilding extends Partial<Record<Product, number>> {
   discovery?: DiscoveryId;
 }
 export const campBuildings: CampBuilding[] = [
+  {
+    id: 'human.rocket_works',
+    name: 'Rocket Works',
+    discovery: 'human.rocketry',
+    effect: '+1 Booster slot',
+    wood: 8,
+    steel: 4,
+    motors: 1,
+    designs: 1,
+  },
+  {
+    id: 'human.integration_lab',
+    name: 'Integration Lab',
+    discovery: 'human.avionics',
+    effect: '+1 Payload slot',
+    wood: 8,
+    processors: 2,
+    instruments: 1,
+    circuits: 2,
+  },
+  {
+    id: 'human.launch_pad',
+    name: 'Launch Pad',
+    discovery: 'human.orbital_flight',
+    effect:
+      'Launch missions \u00b7 each additional pad adds 25% preparation speed',
+    wood: 8,
+    concrete: 2,
+    steel: 3,
+    rails: 2,
+  },
+  {
+    id: 'human.tracking_array',
+    name: 'Tracking Array',
+    discovery: 'human.telemetry',
+    effect: 'Support one additional satellite',
+    wood: 8,
+    relays: 4,
+    circuits: 2,
+    processors: 1,
+  },
   {
     id: 'human.telegraph_office',
     name: 'Telegraph Office',
@@ -887,6 +938,77 @@ export interface CampDiscovery {
   science?: string;
 }
 export const discoveries: CampDiscovery[] = [
+  {
+    id: 'human.rocketry',
+    name: 'Rocket Propulsion',
+    knowledge: 140,
+    requires: ['human.numerical_control', 'human.railways'],
+    institution: 'human.control_room',
+    village: true,
+    branch: 'Aerospace',
+    effect: 'Rocket Works and Boosters',
+    science:
+      'Expelling mass accelerates a vehicle even in a vacuum. Each Booster includes its propellant.',
+  },
+  {
+    id: 'human.avionics',
+    name: 'Avionics',
+    knowledge: 155,
+    requires: ['human.rocketry'],
+    institution: 'human.rocket_works',
+    village: true,
+    branch: 'Aerospace',
+    effect: 'Integration Labs assemble Payloads',
+    science: 'Sensors and computers guide a vehicle and record measurements.',
+  },
+  {
+    id: 'human.orbital_flight',
+    name: 'Orbital Flight',
+    knowledge: 170,
+    requires: ['human.avionics'],
+    institution: 'human.integration_lab',
+    village: true,
+    branch: 'Aerospace',
+    effect: 'Launch Pad and the first satellite',
+    science:
+      'An orbit is continuous free fall around a body. Mission times here compress preparation and travel.',
+  },
+  {
+    id: 'human.telemetry',
+    name: 'Satellite Telemetry',
+    knowledge: 185,
+    requires: ['human.orbital_flight'],
+    institution: 'human.launch_pad',
+    village: true,
+    branch: 'Aerospace',
+    effect: 'Tracking Arrays expand satellite coverage',
+    science:
+      'Radio links carry measurements to ground stations. Each satellite represents a network of instruments.',
+  },
+  {
+    id: 'human.docking',
+    name: 'Orbital Assembly',
+    knowledge: 200,
+    requires: ['human.telemetry'],
+    institution: 'human.launch_pad',
+    village: true,
+    branch: 'Aerospace',
+    effect: 'Send laboratory modules to orbit',
+    science:
+      'Vehicles match their motion before docking. Labs here improve how quickly new designs are tested.',
+  },
+  {
+    id: 'human.deep_space',
+    name: 'Deep Space Navigation',
+    knowledge: 215,
+    requires: ['human.docking', 'human.digital_archiving'],
+    institution: 'human.launch_pad',
+    village: true,
+    branch: 'Aerospace',
+    effect: 'Lunar survey and Mars orbiter missions',
+    science:
+      'Tracking radio signals helps estimate a distant spacecraft\u2019s position and velocity.',
+  },
   {
     id: 'human.telegraphy',
     name: 'Electric Telegraph',

@@ -1,3 +1,4 @@
+import { FlightControl } from './FlightControl';
 import { GridPanel } from './GridPanel';
 import { ForestryOffice } from './ForestryOffice';
 import { Chronicle } from './Chronicle';
@@ -1235,6 +1236,7 @@ export function SettlementView({
         {industrial && (
           <div {...panel('Industry')}>
             <div className="industry-grid">
+              <FlightControl camp={camp} update={update} setup={setup} />
               {manufacturingVisible && (
                 <ManufacturingPanel
                   onResearch={() => jump('Research', 'human.precision_gauges')}

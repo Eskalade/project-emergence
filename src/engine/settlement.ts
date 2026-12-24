@@ -1,3 +1,10 @@
+import {
+  coverage,
+  emptyOrbit,
+  launchTerms,
+  missions,
+  type Mission,
+} from './orbit';
 import { dispatch } from './grid';
 import {
   decide,
@@ -437,6 +444,7 @@ export function campProductivity(camp: HumanCamp): Record<CampJob, number> {
       (river === 'marsh' ? 0.2 : 0),
     farming:
       CAMP.farmingPerWorker *
+      coverage(camp, 'crops') *
       (river === 'farms' ? 1.15 : 1) *
       (has(camp, 'human.natural_science') &&
       camp.buildings['human.university'] &&
@@ -611,11 +619,13 @@ export function campSupply(
         cs.automated +
         labKnowledge) *
       fulfillment *
-      cs.multiplier,
+      cs.multiplier *
+      coverage(camp, 'science'),
     mechanicalPower: mechanical + grid.sent.motors * 2,
     electricalPower: grid.net,
     computingPower:
       cs.power +
+      0.5 * (camp.orbit?.moon ?? 0) * cs.running +
       0.5 * Math.min(cs.running, camp.buildings['human.server_rack'] ?? 0),
   };
 }
@@ -664,6 +674,8 @@ export function campCapacity(camp: HumanCamp): Record<CampResource, number> {
     relays: Math.min(safe, 40 * containers),
     circuits: Math.min(safe, 40 * containers),
     processors: Math.min(safe, 40 * containers),
+    boosters: Math.min(safe, 40 * containers),
+    payloads: Math.min(safe, 40 * containers),
     designs: Math.min(
       safe,
       40 * containers + 20 * (camp.buildings['human.data_archive'] ?? 0),
@@ -1034,6 +1046,7 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
       next = advanceManufacturing(previous, next, previous.manufacturing);
     if (previous.caravan)
       next = advanceTrade(next, previous.caravan, 'caravan');
+    if (previous.orbit?.flight) next = advanceOrbit(next);
     if (previous.barge) next = advanceTrade(next, previous.barge, 'barge');
     const observed = observeVillage(previous, next, supply.foodNet);
     next =
@@ -1066,6 +1079,8 @@ export function campRates(camp: HumanCamp): Record<CampResource, number> {
     relays: 0,
     circuits: 0,
     processors: 0,
+    boosters: 0,
+    payloads: 0,
     designs: 0,
     rails: 0,
     bearings: 0,
@@ -2088,6 +2103,8 @@ export function workshopSpeed(
     has(c, 'human.numerical_control') &&
     (product === 'parts' || product === 'bearings' || product === 'motors');
   return (
+    (product === 'designs' ? 1 + 0.5 * (c.orbit?.labs ?? 0) : 1) *
+    (c.manufacturing?.robotic && c.orbit?.mars ? 1.25 : 1) *
     (precision ? 2 : 1) *
     saw *
     (1 + (batches > 1 ? 0.25 * (c.buildings['human.factory'] ?? 0) : 0)) *
@@ -2167,7 +2184,8 @@ export function tradePreview(
   const signal = 1 + 0.25 * (camp.buildings['human.telegraph_office'] ?? 0);
   const seconds = Math.ceil(
     (river ? route.seconds * 1.5 : route.seconds / speed / (express ? 2 : 1)) /
-      signal,
+      signal /
+      coverage(camp, 'freight'),
   );
   const reserve =
     route.input === 'food' ? Math.ceil(campSupply(camp).demand * 30) : 0;
@@ -2441,4 +2459,38 @@ function runWorkshop(c: HumanCamp): HumanCamp {
       };
   }
   return c;
+}
+
+export function launch(c: HumanCamp, id: Mission): HumanCamp {
+  const { cost, reason, seconds } = launchTerms(c, id);
+  if (reason) return c;
+  return activity(
+    {
+      ...c,
+      resources: payMaterials(c, cost),
+      orbit: {
+        ...(c.orbit ?? emptyOrbit),
+        flight: { id, remaining: seconds * 4 },
+      },
+    },
+    missions[id].name + ' launched.',
+    'milestone',
+  );
+}
+function advanceOrbit(c: HumanCamp) {
+  const o = c.orbit,
+    f = o?.flight;
+  if (!o || !f) return c;
+  if (f.remaining > 1)
+    return {
+      ...c,
+      orbit: { ...o, flight: { ...f, remaining: f.remaining - 1 } },
+    };
+  const orbit = { ...o, [f.id]: o[f.id] + 1 };
+  delete orbit.flight;
+  return activity(
+    { ...c, orbit },
+    missions[f.id].name + ' operational. ' + missions[f.id].effect + '.',
+    'milestone',
+  );
 }

@@ -101,6 +101,8 @@ describe('human settlement economy', () => {
       relays: 0,
       circuits: 0,
       processors: 0,
+      boosters: 0,
+      payloads: 0,
       designs: 0,
       bearings: 0,
       rails: 0,
