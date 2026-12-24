@@ -1,3 +1,4 @@
+import { validOrbit, type Orbit } from './orbit';
 import { validGrid, type Grid } from './grid';
 import { validOffice, type Office } from './forestry';
 import { validChronicle, type Chronicle } from './chronicle';
@@ -59,6 +60,7 @@ export interface HumanCamp {
     woodPaid: number;
   };
   grid?: Grid;
+  orbit?: Orbit;
   forestry?: Office;
   woodland?: {
     version: 1;
@@ -255,6 +257,8 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
   )
     return false;
   if (
+    (value.orbit !== undefined &&
+      !validOrbit(value.orbit, value.buildings, value.discoveries)) ||
     !integer(value.housing) ||
     value.housing < resources.population ||
     !finite(value.simulationSeconds) ||

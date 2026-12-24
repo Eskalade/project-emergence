@@ -15,6 +15,8 @@ export const products = [
   'relays',
   'circuits',
   'processors',
+  'boosters',
+  'payloads',
   'designs',
 ] as const;
 export type Product = (typeof products)[number];
@@ -38,6 +40,26 @@ interface Recipe {
 }
 // Version 1 orders refer to these fixed terms. Preserve them if later balancing changes prices.
 export const recipes: Record<Product, Recipe> = {
+  boosters: {
+    name: 'Boosters',
+    facility: 'human.rocket_works',
+    discovery: 'human.rocketry',
+    inputs: { steel: 3, motors: 1, parts: 2 },
+    yield: 2,
+    work: 24,
+    power: 8,
+    use: 'Launch vehicles for satellites, station modules and probes.',
+  },
+  payloads: {
+    name: 'Payloads',
+    facility: 'human.integration_lab',
+    discovery: 'human.avionics',
+    inputs: { processors: 1, instruments: 1, designs: 1 },
+    yield: 2,
+    work: 24,
+    power: 8,
+    use: 'Guidance and science equipment for missions in Flight Control.',
+  },
   relays: {
     name: 'Relays',
     facility: 'human.instrument_works',

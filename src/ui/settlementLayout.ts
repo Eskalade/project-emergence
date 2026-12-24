@@ -4,6 +4,7 @@ import type { CampResource, CampBuildingId } from '../content/settlement';
 export function settlementStage(camp: HumanCamp) {
   if (!camp.settlementProgress?.villageEstablished) return 'Human camp';
   const built = (id: CampBuildingId) => (camp.buildings[id] ?? 0) > 0;
+  if (camp.orbit?.labs) return 'Spacefaring City';
   if (built('human.computer_centre')) return 'Information City';
   if (built('human.semiconductor_fab')) return 'Modern City';
   if (built('human.steam_engine') || built('human.power_plant'))
@@ -31,6 +32,8 @@ export const stockGroups: Record<string, CampResource[]> = {
     'relays',
     'circuits',
     'processors',
+    'boosters',
+    'payloads',
     'designs',
   ],
   Reserves: ['preserved'],
@@ -79,6 +82,12 @@ export const districts: Record<string, CampBuildingId[]> = {
 
     'human.instrument_works',
     'human.meeting_hall',
+  ],
+  Aerospace: [
+    'human.rocket_works',
+    'human.integration_lab',
+    'human.launch_pad',
+    'human.tracking_array',
   ],
   Industry: [
     'human.kiln',

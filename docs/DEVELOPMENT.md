@@ -1,5 +1,9 @@
 # Development guide
 
+[R10 aerospace](R10_AEROSPACE.md) uses engine/orbit.ts for terms and validation, settlement.ts for payments, active time and effects, and FlightControl.tsx for display. Run orbit.test.ts, manufacturingRoute.test.ts and orbit.spec.ts for mission regressions.
+
+## R9 context
+
 [R9 information](R9_INFORMATION.md) uses typed recipes and guards in content/manufacturing.ts, settlement scheduling, campaign validation and WorkshopControls. See information.test.ts, manufacturingRoute.test.ts and tests/e2e/information.spec.ts. Check both labour and power accounting after reload.
 
 ## R8 context

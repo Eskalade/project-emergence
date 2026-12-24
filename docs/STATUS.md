@@ -1,5 +1,11 @@
 # Current status
 
+[R10 aerospace](R10_AEROSPACE.md) on codex/r10-aerospace from f3def3b (#62 merged). Six discoveries, four repeatable buildings, two workshop products, satellite coverage, orbital labs and lunar and Mars missions. Merge approved after CI. No deployment. Next playtest fleet switching under supply pressure with players.
+
+Local npm run check passed with 347/347 tests and production build. Isolated Chromium passed 77/77 in 57.5s including paid reload and redirection at 320px and 1440px. Reviewed both layouts. Two-satellite route from the R9 demonstration through Mars fell from 801 to 715 seconds after matching Booster batch size. No outstanding local failures. Human enjoyment remains unverified.
+
+## R9 context
+
 [R9 information](R9_INFORMATION.md) on codex/r9-information from b70a3ac (#61 merged). Ten discoveries, seven buildings, four recipes, stock guards and robotic orders. Merge approved after CI. No deployment. Next test Design supply and target clarity with human players before considering R10 aerospace.
 
 Local npm run check passed with 343/343 tests and production build. Isolated Chromium passed 75/75 in 50.7s including 320px and 1440px controls and paid reload. Corrected an initially stocked test target and a strict indexing failure. The first-cell route took 478 seconds beyond R8. First robotic start fell from 91 seconds to one after scheduling changes. No outstanding local failures. Enjoyment remains unverified by human players.

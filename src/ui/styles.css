@@ -2366,3 +2366,39 @@ details li + li {
   border-color: var(--primary-border);
   background: var(--primary);
 }
+.industry-grid .flight-control {
+  grid-column: 1/-1;
+}
+.flight-control button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--panel);
+}
+.flight-control .mission {
+  border-top: 1px solid var(--border-soft);
+  margin-top: 8px;
+  padding-top: 8px;
+}
+.mission > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mission small span {
+  display: inline-block;
+  margin-right: 8px;
+}
+.flight-control strong {
+  color: var(--accent);
+}
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  column-gap: 16px;
+}
+.flight-control .mission p {
+  margin: 4px 0;
+}
+.flight-control .mission button:disabled {
+  opacity: 0.75;
+}

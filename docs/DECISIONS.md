@@ -261,3 +261,7 @@ Owner requested [R8](CIVILISATION_REVIEW.md), including factories, fuel processi
 ## R9 — Information age
 
 Owner requested electronics, computing and automation under [R9](CIVILISATION_REVIEW.md), with playtesting, context updates and merge. The [implementation notes](R9_INFORMATION.md) distinguish the chosen resource floors, consumable Designs and scheduling trade-offs from the brief. Costs and pacing remain provisional. No change to forestry adoption or deployment approval.
+
+## R10 — Aerospace
+
+Owner requested [R10](CIVILISATION_REVIEW.md) including satellites, orbital infrastructure, missions, playtesting, context updates and merge. [Aerospace](R10_AEROSPACE.md) records the chosen implementation and provisional balance. Deployment and further expansion remain separate.

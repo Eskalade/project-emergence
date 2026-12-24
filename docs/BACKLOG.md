@@ -1,5 +1,9 @@
 # Backlog
 
+[R10 aerospace](R10_AEROSPACE.md) implemented. Next compare satellite services under real shortages and test the wait for Mars with players. Further space expansion needs a separate brief.
+
+## R9 context
+
 [R9 information](R9_INFORMATION.md) implemented. Watch first robotic order latency, Knowledge pressure and competition for Design production. Next proposal is R10 aerospace after testing logistics with players. No deployment approved.
 
 ## R8 context
