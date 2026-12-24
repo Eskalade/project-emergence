@@ -25,7 +25,9 @@ export function FlightControl({
   const slots = 1 + (camp.buildings['human.tracking_array'] ?? 0);
   return (
     <section aria-label="Flight Control" className="flight-control">
-      <h3>Flight Control</h3>
+      <h3 id="job-Flight" tabIndex={-1}>
+        Flight Control
+      </h3>
       {!camp.buildings['human.launch_pad'] ? (
         setup('human.launch_pad')
       ) : (

@@ -1,3 +1,4 @@
+import { validObjective, type Objective } from './objective';
 import { validOrbit, type Orbit } from './orbit';
 import { validGrid, type Grid } from './grid';
 import { validOffice, type Office } from './forestry';
@@ -61,6 +62,7 @@ export interface HumanCamp {
   };
   grid?: Grid;
   orbit?: Orbit;
+  objective?: Objective;
   forestry?: Office;
   woodland?: {
     version: 1;
@@ -222,6 +224,8 @@ function numberMap(value: unknown): value is Record<string, number> {
 }
 export function validHumanCamp(value: unknown): value is HumanCamp {
   if (!record(value) || !record(value.resources) || !record(value.workers))
+    return false;
+  if (value.objective !== undefined && !validObjective(value.objective))
     return false;
   if (value.grid !== undefined && !validGrid(value.grid)) return false;
   const resources = value.resources,

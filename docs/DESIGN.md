@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[F1 and the gameplay review](GAMEPLAY_REVIEW.md) lets village players track a building, research, workshop stock level or mission. A supply chain explains shared demand and links to production. The player remains responsible for spending. Later Living Institutions and succession are proposals.
+
+## R10 context
+
 [R10 aerospace](R10_AEROSPACE.md) connects a repeatable satellite fleet and modular labs to industry. Players direct coverage and choose between more orbital capacity and one-time exploration missions. Existing workshop rules can supply the pad. Launches are manual.
 
 ## R9 context

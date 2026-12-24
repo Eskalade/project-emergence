@@ -1,5 +1,11 @@
 # Current status
 
+[F1 and the gameplay review](GAMEPLAY_REVIEW.md) on codex/f1-objectives from fd4947c (#63 merged). Review, roadmap, player-selected goals and production dependencies. Merge approved after CI. No deployment. Next proposed F2 is compact late-game navigation and a clearer resource dashboard.
+
+Local npm run check passed with 354/354 tests and production build. Isolated Chromium passed 80/80 in 1.0m after restoring the missing holdout fixture in the disposable copy and advancing the paused test clock for focus. Reviewed [phone](../output/objectives/tracking-320.png) and [desktop](../output/objectives/tracking-1440.png) captures. Recovered the Circuits shortage and checked the first-cell route with goals through Mars in 715 aerospace seconds. No open local failures. Human usability remains unverified.
+
+## R10 context
+
 [R10 aerospace](R10_AEROSPACE.md) on codex/r10-aerospace from f3def3b (#62 merged). Six discoveries, four repeatable buildings, two workshop products, satellite coverage, orbital labs and lunar and Mars missions. Merge approved after CI. No deployment. Next playtest fleet switching under supply pressure with players.
 
 Local npm run check passed with 347/347 tests and production build. Isolated Chromium passed 77/77 in 57.5s including paid reload and redirection at 320px and 1440px. Reviewed both layouts. Two-satellite route from the R9 demonstration through Mars fell from 801 to 715 seconds after matching Booster batch size. No outstanding local failures. Human enjoyment remains unverified.

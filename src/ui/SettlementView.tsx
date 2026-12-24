@@ -1,3 +1,4 @@
+import { ObjectivePanel } from './ObjectivePanel';
 import { FlightControl } from './FlightControl';
 import { GridPanel } from './GridPanel';
 import { ForestryOffice } from './ForestryOffice';
@@ -8,7 +9,7 @@ import {
   materialName,
   isProduct,
 } from './ManufacturingPanel';
-import { products, recipes } from '../content/manufacturing';
+import { products, recipes, type Product } from '../content/manufacturing';
 import {
   education,
   manufacturingCrew,
@@ -108,6 +109,7 @@ export function SettlementView({
     narrow.addEventListener('change', resize);
     return () => narrow.removeEventListener('change', resize);
   }, []);
+  const [chosen, setChosen] = useState<Product>('iron');
   const [query, setQuery] = useState('');
   const match = (item: { name: string }) =>
     item.name.toLowerCase().includes(query.trim().toLowerCase());
@@ -868,6 +870,19 @@ export function SettlementView({
               update={update}
               research={(id) => jump('Research', id)}
             />
+            <ObjectivePanel
+              key={camp.objective?.id}
+              camp={camp}
+              update={update}
+              choices={choices}
+              research={research}
+              jump={jump}
+              openJob={openJob}
+              showProduct={(p) => {
+                setChosen(p);
+                openJob('Manufacturing');
+              }}
+            />
             <SettlementTabs
               active={active}
               views={views}
@@ -1239,6 +1254,8 @@ export function SettlementView({
               <FlightControl camp={camp} update={update} setup={setup} />
               {manufacturingVisible && (
                 <ManufacturingPanel
+                  chosen={chosen}
+                  setChosen={setChosen}
                   onResearch={() => jump('Research', 'human.precision_gauges')}
                   camp={camp}
                   update={update}
@@ -1623,7 +1640,9 @@ export function SettlementView({
               )}
               {camp.discoveries['human.portland_cement'] && (
                 <section aria-label="Concrete mixing">
-                  <h3>Concrete mixing</h3>
+                  <h3 id="job-Concrete" tabIndex={-1}>
+                    Concrete mixing
+                  </h3>
                   <div className="firing-actions">
                     <button
                       disabled={!!concrete.reason}
@@ -1641,7 +1660,9 @@ export function SettlementView({
               )}
               {(steamEngines > 0 || camp.discoveries['human.steam_engine']) && (
                 <section aria-label="Steam power" className="camp-steam">
-                  <h3>Steam power</h3>
+                  <h3 id="job-mechanicalPower" tabIndex={-1}>
+                    Steam power
+                  </h3>
                   <p>
                     {steamEngines} engine
                     {steamEngines === 1 ? '' : 's'} ·{' '}
@@ -1664,7 +1685,9 @@ export function SettlementView({
               )}
               {(powerPlants > 0 || camp.discoveries['human.power_plant']) && (
                 <section aria-label="Electricity" className="camp-electricity">
-                  <h3>Electricity</h3>
+                  <h3 id="job-electricalPower" tabIndex={-1}>
+                    Electricity
+                  </h3>
                   <p>
                     {powerPlants} plant
                     {powerPlants === 1 ? '' : 's'} · {n(supply.electricalPower)}{' '}
@@ -1681,7 +1704,9 @@ export function SettlementView({
               )}
               {(fabs > 0 || camp.discoveries['human.transistor']) && (
                 <section aria-label="Computing" className="camp-computing">
-                  <h3>Computing</h3>
+                  <h3 id="job-computingPower" tabIndex={-1}>
+                    Computing
+                  </h3>
                   <p>
                     {fabs} fab
                     {fabs === 1 ? '' : 's'} · {n(supply.computingPower)} Gf/s
@@ -2014,6 +2039,36 @@ export function SettlementView({
                 </button>
               )
             )}
+            {pinned &&
+              village &&
+              ((building && !buildingOwned) ||
+                (discovery && !camp.discoveries[discovery.id])) && (
+                <button
+                  onClick={() => {
+                    if (building)
+                      update((c) => ({
+                        ...c,
+                        objective: {
+                          kind: 'build',
+                          id: building.id,
+                          target: (c.buildings[building.id] ?? 0) + 1,
+                        },
+                      }));
+                    else if (discovery)
+                      update((c) => ({
+                        ...c,
+                        objective: { kind: 'research', id: discovery.id },
+                      }));
+                    setPinned(false);
+                    setSelected(null);
+                    requestAnimationFrame(() =>
+                      document.getElementById('objective-panel')?.focus(),
+                    );
+                  }}
+                >
+                  {camp.objective ? 'Replace goal' : 'Set as goal'}
+                </button>
+              )}
           </FloatingInspector>
         )}
         <details className="origin-help">
@@ -2047,7 +2102,7 @@ export function SettlementView({
         className="activity-sidebar"
         aria-label="Settlement activity"
       >
-        {village && (
+        {village && (!camp.objective || supply.foodNet < 0) && (
           <div className="next-step">
             <h3>Next step</h3>
             {supply.foodNet < 0 ? (

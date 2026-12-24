@@ -1,5 +1,9 @@
 # Development guide
 
+[F1 and the gameplay review](GAMEPLAY_REVIEW.md) uses engine/objective.ts for types and save validation, objectivePlan.ts for read-only projections and ui/ObjectivePanel.tsx for selection and navigation. Keep manual batch costs separate from automation settings. Exercise objective.test.ts, manufacturingRoute.test.ts and objectives.spec.ts. Include docs/evidence when copying browser fixtures.
+
+## R10 context
+
 [R10 aerospace](R10_AEROSPACE.md) uses engine/orbit.ts for terms and validation, settlement.ts for payments, active time and effects, and FlightControl.tsx for display. Run orbit.test.ts, manufacturingRoute.test.ts and orbit.spec.ts for mission regressions.
 
 ## R9 context

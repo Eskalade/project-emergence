@@ -39,15 +39,19 @@ export function ManufacturingPanel({
   setup,
   fulfillment,
   onResearch,
+  chosen,
+  setChosen,
 }: {
   camp: HumanCamp;
   update: (change: (camp: HumanCamp) => HumanCamp) => void;
   setup: (id: CampBuildingId) => ReactNode;
   fulfillment: number;
   onResearch: () => void;
+  chosen: Product;
+  setChosen: (id: Product) => void;
 }) {
   const [fill, setFill] = useState(false);
-  const [chosen, setChosen] = useState<Product>('iron');
+
   const [batches, setBatches] = useState<ManufacturingOrder['batches']>(1);
   const available = products.filter((id) => productAvailable(camp, id));
   const job = camp.manufacturing;
