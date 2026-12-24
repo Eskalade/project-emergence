@@ -2788,6 +2788,7 @@ details li + li {
   button:disabled:not([aria-pressed='true']) {
   color: var(--muted);
 }
+.elders,
 .economy-memory {
   font-size: 13px;
   min-width: 0;
@@ -2797,15 +2798,18 @@ details li + li {
   padding: 4px 8px;
   background: var(--panel);
 }
+.elders[open],
 .economy-memory[open] {
   flex-basis: 100%;
 }
+.elders summary,
 .economy-memory summary {
   cursor: pointer;
   color: var(--accent);
   padding: 5px 0;
   font-weight: 600;
 }
+.elders p,
 .economy-memory p,
 .economy-memory h4 {
   margin: 5px 0;
@@ -2855,10 +2859,29 @@ details li + li {
   color: var(--muted);
   flex: 1 1 160px;
 }
+.elders select,
 .economy-memory select {
   color: var(--fg);
   background: var(--panel);
   border: 1px solid var(--border-soft);
   padding-inline: 6px;
   border-radius: 5px;
+}
+
+.elder-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+.elder-options > div {
+  padding: 8px;
+  border-left: 2px solid var(--border-soft);
+}
+.elder-options > div + div {
+  border-color: var(--accent);
+}
+.elders {
+  overflow-wrap: anywhere;
+  line-height: 1.45;
 }

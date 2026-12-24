@@ -289,3 +289,7 @@ Owner requested F5, responsive events, playtesting, handoff and merge. [Traditio
 ## L1 — Civilisation memory
 
 Owner requested local history, observations, economic diagnostics, playtesting, handoff and merge. [L1 notes](L1_MEMORY.md) record sampling, comparison and display choices. This phase does not grant forecasting, training, automatic spending, delegation or deployment authority.
+
+## L2 — Council of Elders
+
+Owner requested the Council, food and population forecasts, playtesting, context updates and merge. [L2 notes](L2_COUNCIL.md) document the chosen minute horizon and manual experiments. Further training, delegation and deployment remain separate decisions.

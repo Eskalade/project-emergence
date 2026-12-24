@@ -1,5 +1,9 @@
 # Current status
 
+[L2 Council](L2_COUNCIL.md) on codex/l2-council from 0005b56 (#69 merged). Conditional food and population previews, manual job experiments and ten recorded comparisons. All 64 controlled starts matched, and twelve campaign route timings held. Initial strict array typing errors fixed. The 64-start test exceeded five seconds under load, so it now uses the campaign test budget with the same assertions. npm run check passed including 381 tests and production build. Isolated Chromium passed 95/95 in 1.1m. Reviewed both captures. No outstanding local failures. Merge authorised after green head CI. No deployment. Human play and physical device feedback remain open. Next proposal is L3 Artisan Guild production priorities.
+
+## L1 context
+
 [L1 memory](L1_MEMORY.md) on codex/l1-memory from a2ab052 (#68 merged). Local ten-minute economic history, delivery timings, recurring findings, control links and session comparisons. Merge approved after exact head CI. No deployment. Next proposed L2 is Council food and population forecasting.
 
 Local npm run check passed with 378/378 tests and production build. Isolated Chromium passed 93/93 in 1.0m. Reviewed mobile and desktop reports. The first delivery test expected four seconds without accounting for the Timber Line bonus. Verified the powered job completes in 3.5s and corrected the fixture. All twelve F5 route times held. Tracking Array recovery took 36s via queue versus 126s via automatic target in the additional branch. No outstanding local failures. Human enjoyment and physical device checks remain open.

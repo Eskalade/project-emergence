@@ -1,5 +1,9 @@
 # Backlog
 
+[L2 Council](L2_COUNCIL.md) — L2 implemented. Test understanding of live and recorded calls with players. Next proposed L3 is the Artisan Guild. Compare learned production priorities with strong fixed baselines on unseen workloads before considering delegation.
+
+## L1 context
+
 [L1 memory](L1_MEMORY.md) — L1 implemented. Test the comparison loop with players. Next proposed L2 is Council of Elders food and population forecasts, with baseline comparisons, out-of-sample validation and transparent uncertainty.
 
 ## F5 context
