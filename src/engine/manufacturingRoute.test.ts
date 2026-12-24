@@ -1,3 +1,4 @@
+import { observations } from './memory';
 import { adopt, earned } from './traditions';
 import { commission, networkIds, surveyIds } from './projects';
 import { objectivePlan } from './objectivePlan';
@@ -19,6 +20,8 @@ import {
 } from '../content/settlement';
 import {
   advanceCamp,
+  queueOrder,
+  economicSample,
   launch,
   sendCaravan,
   tradePreview,
@@ -338,8 +341,11 @@ it('compares twelve unseeded cell-to-Mars routes', routeBudget, () => {
     'inFlight',
     'foundry',
     'tables',
+    'interruption',
   ] as const) {
     c = structuredClone(checkpoint);
+    if (specialist === 'interruption')
+      c = setStockRule(c, { product: 'circuits', target: 0, reserve: false });
     const tradition =
       specialist === 'tables' || specialist === 'foundry' ? specialist : null;
     if (tradition) {
@@ -397,6 +403,36 @@ it('compares twelve unseeded cell-to-Mars routes', routeBudget, () => {
     learn('human.telemetry');
     c.objective = { kind: 'build', id: 'human.tracking_array', target: 1 };
     expect(objectivePlan(c)?.done).toBe(false);
+    if (specialist === 'interruption') {
+      c = advanceCamp(c, 60000);
+      const stalled = c;
+      const observation = observations(
+        c.memory!.samples,
+        economicSample(c),
+      ).find(
+        (r) =>
+          typeof r.signal !== 'string' &&
+          r.signal.product === 'circuits' &&
+          r.signal.block === 'goal',
+      );
+      expect(observation).toMatchObject({ hits: 6, current: true });
+      expect(economicSample(c).gaps.circuits).toBe(2);
+      plan('circuits', 6);
+      build('human.tracking_array');
+      const automatic = c.simulationSeconds - stalled.simulationSeconds;
+      c = queueOrder(stalled, {
+        product: 'circuits',
+        batches: 1,
+        powered: false,
+      });
+      expect(c.workshop?.queue[0]?.product).toBe('circuits');
+      build('human.tracking_array');
+      const manual = c.simulationSeconds - stalled.simulationSeconds;
+      expect(manual).toBeLessThan(automatic);
+      expect(objectivePlan(c)?.done).toBe(true);
+      console.log('Tracking Array recovery', { manual, automatic });
+      continue;
+    }
     build('human.tracking_array');
     expect(objectivePlan(c)?.done).toBe(true);
     fly('satellite');
@@ -437,6 +473,18 @@ it('compares twelve unseeded cell-to-Mars routes', routeBudget, () => {
     expect(c.simulationSeconds - start).toBeLessThan(750);
     expect(objectivePlan(c)?.done).toBe(true);
     expect(c.orbit?.mars).toBe(1);
+    expect(c.memory?.samples).toHaveLength(60);
+    expect(c.memory?.samples.some((s) => s.goal?.id === 'mars')).toBe(true);
+    expect(c.memory?.deliveries.some((d) => d.product === 'boosters')).toBe(
+      true,
+    );
+    if (specialist === 'inFlight')
+      console.log(
+        'Memory bytes',
+        JSON.stringify(c.memory).length,
+        'deliveries',
+        c.memory?.deliveries.length,
+      );
     expect(validHumanCamp(c)).toBe(true);
   }
   expect(times.at(-1)).toBeLessThan(times.at(-2)!);

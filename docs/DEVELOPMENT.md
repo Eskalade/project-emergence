@@ -1,5 +1,9 @@
 # Development guide
 
+[L1 memory](L1_MEMORY.md) — See engine/memory.ts and settlement.ts for validation, ten-second sampling and delivery timing. UI comparison marks are temporary. Test old saves, time partitions, window limits, goal dependency recovery, guarded queues, grid and labour signals, all campaign timings and browser journeys when modifying this path.
+
+## F5 context
+
 [F5 traditions](F5_TRADITIONS.md) — Use engine/traditions.ts to derive eligibility and handle switches. Keep event content in content/campEvents.ts, draw rules in engine/campEvents.ts and price displays consistent with engine previews. Run the twelve-route comparison and both forestry history checks when changing event weights or rewards.
 
 ## F4 context

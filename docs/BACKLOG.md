@@ -1,5 +1,9 @@
 # Backlog
 
+[L1 memory](L1_MEMORY.md) — L1 implemented. Test the comparison loop with players. Next proposed L2 is Council of Elders food and population forecasts, with baseline comparisons, out-of-sample validation and transparent uncertainty.
+
+## F5 context
+
 [F5 traditions](F5_TRADITIONS.md) — F5 implemented. Watch player use of the 12 Knowledge switch cost, underused preservation and trade rewards, and event frequency. Next proposed L1 is shared local history, observations and economic diagnostics.
 
 ## F4 context

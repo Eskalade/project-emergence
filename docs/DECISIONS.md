@@ -285,3 +285,7 @@ Owner requested recurring industrial demand, infrastructure projects, meaningful
 ## F5 — Technology interactions and milestone rewards
 
 Owner requested F5, responsive events, playtesting, handoff and merge. [Traditions](F5_TRADITIONS.md) records the six selectable rewards, event conditions and provisional balance. No additional policy authority, deployment or later phase is approved.
+
+## L1 — Civilisation memory
+
+Owner requested local history, observations, economic diagnostics, playtesting, handoff and merge. [L1 notes](L1_MEMORY.md) record sampling, comparison and display choices. This phase does not grant forecasting, training, automatic spending, delegation or deployment authority.

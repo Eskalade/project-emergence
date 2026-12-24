@@ -1,3 +1,4 @@
+import { validMemory, type Memory } from './memory';
 import { earned, traditionIds, type TraditionId } from './traditions';
 import { validWorks, type Works } from './projects';
 import { campBuildings } from '../content/settlement';
@@ -23,6 +24,7 @@ import type { EconomyState, ActivityEntry } from './economy';
 
 export type Chapter = 'origins' | 'human';
 export interface HumanCamp {
+  memory?: Memory;
   tradition?: TraditionId;
   works?: Works;
   caravan?: Caravan;
@@ -274,6 +276,8 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
     !integer(value.housing) ||
     value.housing < resources.population ||
     !finite(value.simulationSeconds) ||
+    (value.memory !== undefined &&
+      !validMemory(value.memory, value.simulationSeconds)) ||
     !integer(value.remainderMs) ||
     value.remainderMs >= 250 ||
     !integer(value.arrivalProgressMs) ||
@@ -464,6 +468,8 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
     if (
       !record(j) ||
       j.version !== 1 ||
+      (j.startedAt !== undefined &&
+        (!finite(j.startedAt) || j.startedAt > value.simulationSeconds)) ||
       !products.includes(j.product as Product) ||
       ![1, 5, 25].includes(j.batches as number) ||
       typeof j.powered !== 'boolean' ||
