@@ -281,3 +281,7 @@ Owner requested industrial specialisation, parallel manufacturing, playtesting, 
 ## F4 — Public works and mission operations
 
 Owner requested recurring industrial demand, infrastructure projects, meaningful activities during missions, playtesting, handoff and merge. [F4](F4_PROJECTS.md) documents implementation choices and provisional balance. No automatic upkeep, new policy authority or deployment.
+
+## F5 — Technology interactions and milestone rewards
+
+Owner requested F5, responsive events, playtesting, handoff and merge. [Traditions](F5_TRADITIONS.md) records the six selectable rewards, event conditions and provisional balance. No additional policy authority, deployment or later phase is approved.

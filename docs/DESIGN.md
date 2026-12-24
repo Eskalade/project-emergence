@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[F5 traditions](F5_TRADITIONS.md) — Pair discoveries with village evidence to earn six traditions. One active reward, first adoption free, optional 12 Knowledge switches. Responsive events use the regular active-time clock and protect pending decisions. Meeting Halls filter windfalls against available storage.
+
+## F4 context
+
 [F4 projects](F4_PROJECTS.md) — Public works give surplus goods recurring uses. Invest in stages, time a staffed or robotic service and choose between a shorter flight and supplying industry. Mars surveys establish a freely switchable industrial focus.
 
 ## F3 context

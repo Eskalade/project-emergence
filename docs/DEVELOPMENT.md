@@ -1,5 +1,9 @@
 # Development guide
 
+[F5 traditions](F5_TRADITIONS.md) — Use engine/traditions.ts to derive eligibility and handle switches. Keep event content in content/campEvents.ts, draw rules in engine/campEvents.ts and price displays consistent with engine previews. Run the twelve-route comparison and both forestry history checks when changing event weights or rewards.
+
+## F4 context
+
 [F4 projects](F4_PROJECTS.md) — Use engine/projects.ts for works and flight actions, settlement.ts for shared slots and time, and PublicWorks for both views. Preserve optional v1 state, per-flight limits, no idle service spending and post-arrival scanning. Compare the staged and upfront branches in manufacturingRoute.test.ts.
 
 ## F3 context

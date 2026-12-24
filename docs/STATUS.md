@@ -1,5 +1,11 @@
 # Current status
 
+[F5 traditions](F5_TRADITIONS.md) on codex/f5-milestones from 65284fa (#67 merged). Six rewards, six responsive offers, Meeting Hall storage filtering and Chronicle controls. Merge approved after exact head CI. No deployment. Next proposed L1 is shared local history and diagnostics.
+
+Local npm run check passed with 372/372 tests and production build. Isolated Chromium passed 89/89 in 59.9s. Initial global windfall filtering changed two forestry histories. Meeting Hall routing restored them and the original pacing assertions. The first phone test advanced time before UI readiness. Waiting for Chronicle and verifying the offer before reload passed six repeated checks. No outstanding local failures. Reviewed both widths. Staged arrivals were 370 seconds normally, 346 with furnace recovery and 361 with reference tables. Real player preferences remain unverified.
+
+## F4 context
+
 [F4 projects](F4_PROJECTS.md) — On codex/f4-projects from b373cfa (#66 merged). Freight loop, control network, manual industrial services, optional flight tasks, Mars surveys and a charcoal shortcut. Merge approved after head CI. No deployment. F5 remains proposed.
 
 Local npm run check passed with 366/366 tests and production build. Isolated Chromium passed 87/87 in 58.6s. Reviewed 320 and 1440 px captures. Initial scripted runs exhausted charcoal or Designs. Refuelling and staggering purchases reached Mars in 383 seconds from automation versus 419 upfront and 364 without projects on six lines. No open local failures. Human enjoyment and physical device checks remain open. Next proposed work is F5 technology interactions and responsive rewards.
