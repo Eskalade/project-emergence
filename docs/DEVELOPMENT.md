@@ -1,5 +1,9 @@
 # Development guide
 
+[F2 interface](F2_INTERFACE.md) uses SettlementView, SettlementTabs, settlementLayout, useSettlementPins and styles.css. Keep inactive panels mounted. Route active jobs and goal links through openJob and jump. Test interface.spec.ts plus existing keyboard, trade, forestry, objectives, queue and flight flows. Preserve campaign storage boundaries.
+
+## F1 context
+
 [F1 and the gameplay review](GAMEPLAY_REVIEW.md) uses engine/objective.ts for types and save validation, objectivePlan.ts for read-only projections and ui/ObjectivePanel.tsx for selection and navigation. Keep manual batch costs separate from automation settings. Exercise objective.test.ts, manufacturingRoute.test.ts and objectives.spec.ts. Include docs/evidence when copying browser fixtures.
 
 ## R10 context

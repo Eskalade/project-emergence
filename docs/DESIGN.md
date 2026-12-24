@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[F2 interface](F2_INTERFACE.md) adds progressive Trade, Policies and Space tabs, a sticky mobile stock strip, collapsible groups, device-local resource and City pins, stock policy shortcuts and a compact event log. Full storage is amber. Zero capacity is separate.
+
+## F1 context
+
 [F1 and the gameplay review](GAMEPLAY_REVIEW.md) lets village players track a building, research, workshop stock level or mission. A supply chain explains shared demand and links to production. The player remains responsible for spending. Later Living Institutions and succession are proposals.
 
 ## R10 context

@@ -269,3 +269,7 @@ Owner requested [R10](CIVILISATION_REVIEW.md) including satellites, orbital infr
 ## F1 — Selected objectives
 
 Owner requested the [full gameplay review and roadmap](GAMEPLAY_REVIEW.md), F1 objectives and production dependency tracking, playtesting, handoff and merge. One active goal, standard recipe estimates and village availability are implementation choices. No permission for automated spending, deployment or later roadmap phases is implied.
+
+## F2 — Settlement interface
+
+Owner requested [F2](GAMEPLAY_REVIEW.md), compact desktop and mobile controls through late play, playtesting, context updates and merge. [Interface notes](F2_INTERFACE.md) record layout thresholds, device-local pins and measurements. No expansion of policy authority, save schema or deployment permission.

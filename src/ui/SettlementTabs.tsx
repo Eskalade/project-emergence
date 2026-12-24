@@ -16,6 +16,9 @@ export function SettlementTabs({
     Research: 'affordable discoveries',
     Industry: 'active jobs',
     People: 'unassigned workers',
+    Trade: 'active routes',
+    Policies: 'active rules',
+    Space: 'missions in flight',
   };
   return (
     <div role="tablist" aria-label="Settlement" className="settlement-tabs">

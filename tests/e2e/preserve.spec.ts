@@ -1,4 +1,4 @@
-import { openView } from './settlementTabs';
+import { industryArea, openView } from './settlementTabs';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { format } from 'prettier';
@@ -187,6 +187,7 @@ test('a village researches the full Preservation chain and draws on the reserve 
   // a full cellar batch reserves its output up front and costs two wood per batch
   const before = await camp(page);
   await openView(page, 'Industry');
+  await industryArea(page, 'Goods');
   await page
     .getByRole('button', { name: 'Preserve 100 Food', exact: true })
     .click();
@@ -202,6 +203,7 @@ test('a village researches the full Preservation chain and draws on the reserve 
   await page.clock.runFor(30_000);
   expect((await camp(page)).preserving).toEqual(paused.preserving);
   await openView(page, 'Industry');
+  await industryArea(page, 'Goods');
   await expect(
     page.getByRole('region', { name: 'Food preservation' }),
   ).toContainText('Paused');
@@ -282,6 +284,7 @@ test('a village researches the full Preservation chain and draws on the reserve 
     ).toBe(true);
   }
   await openView(page, 'Industry');
+  await industryArea(page, 'Goods');
   await page
     .getByRole('region', { name: 'Food preservation' })
     .scrollIntoViewIfNeeded();

@@ -1,4 +1,4 @@
-import { openView } from './settlementTabs';
+import { industryArea, openView } from './settlementTabs';
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import {
@@ -125,6 +125,7 @@ test('the lime and plaster ladder — a lime kiln burns stone, plaster boosts st
   expect(burning.discoveries['human.lime_burning']).toBe(true);
   expect(burning.resources.knowledge).toBe(300 - 14);
   await openView(page, 'Industry');
+  await industryArea(page, 'Kilns');
   await expect(
     page.getByRole('region', { name: 'Lime burning' }),
   ).toBeVisible();
@@ -132,6 +133,7 @@ test('the lime and plaster ladder — a lime kiln burns stone, plaster boosts st
   await build(page, 'Lime Kiln', 'human.lime_kiln');
   // Start a batch of 20 Lime; the Kiln charges the Stone and the crew begins.
   await openView(page, 'Industry');
+  await industryArea(page, 'Kilns');
   await page.getByLabel('Lime batch', { exact: true }).selectOption('5');
   const before = await camp(page);
   await page
@@ -147,6 +149,7 @@ test('the lime and plaster ladder — a lime kiln burns stone, plaster boosts st
   // The running batch survives a reload, then advances to a banked batch.
   await page.reload();
   await openView(page, 'Industry');
+  await industryArea(page, 'Kilns');
   await expect(
     page.getByRole('region', { name: 'Lime burning' }),
   ).toContainText('Study tending');

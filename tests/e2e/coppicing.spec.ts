@@ -1,4 +1,4 @@
-import { openView } from './settlementTabs';
+import { industryArea, openView } from './settlementTabs';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { format } from 'prettier';
@@ -119,6 +119,7 @@ test('a village learns Coppicing, takes a windfall that halves Woodcutting while
   expect(before).toBeGreaterThan(0);
   // The windfall is bounded by the (large) store, so it lands in full.
   await openView(page, 'Industry');
+  await industryArea(page, 'Goods');
   await page
     .getByRole('button', { name: 'Coppice 20 Wood', exact: true })
     .click();
@@ -219,7 +220,7 @@ test('Forestry Office trains advisory models without delegating and pauses fixed
   };
   human.workers.farming = 2;
   await start(page, human);
-  await openView(page, 'Industry');
+  await openView(page, 'Policies');
   await page.getByRole('button', { name: /Open Forestry Office/ }).click();
   const office = page.getByRole('region', { name: 'Forestry Office' });
   const select = office.getByRole('combobox');
@@ -248,7 +249,7 @@ test('Forestry Office trains advisory models without delegating and pauses fixed
   await office.getByRole('button', { name: 'Take manual control' }).click();
   await camp(page);
   await page.reload();
-  await openView(page, 'Industry');
+  await openView(page, 'Policies');
   expect((await camp(page)).forestry?.fixed).toBe(false);
   await select.selectOption('Fuel');
   await expect(office.getByText(/Trial results/)).toBeVisible();
@@ -269,7 +270,7 @@ test('Forestry Office trains advisory models without delegating and pauses fixed
   expect(local.forestry?.fixed).toBe(false);
   expect(local.resources).toEqual(localBefore.resources);
   await page.reload();
-  await openView(page, 'Industry');
+  await openView(page, 'Policies');
   await expect(office).toContainText('Village · Advice');
   await office.getByText(/Trial results/).click();
   await office.getByText(/Competing jobs/).click();

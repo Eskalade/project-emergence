@@ -8,7 +8,7 @@ import {
 import { discoveries } from '../../src/content/settlement';
 import { createCampaignSave } from '../../src/engine/save';
 import { initialEconomyState } from '../../src/engine/economy';
-import { openView } from './settlementTabs';
+import { industryArea, openView } from './settlementTabs';
 const key = 'emergence/economy/v1';
 test('manufacture from raw stocks, resume a paid order, learn from parts and choose tools', async ({
   page,
@@ -90,8 +90,10 @@ test('manufacture from raw stocks, resume a paid order, learn from parts and cho
   await build('Metal Works');
   await build('Char Kiln');
   await openView(page, 'Industry');
+  await industryArea(page, 'Kilns');
   await click('Prepare 4 Charcoal');
   await page.clock.runFor(31000);
+  await industryArea(page, 'Workshop');
   const panel = page.getByRole('region', { name: 'Manufacturing' });
   await expect(panel).toContainText('10 Stone');
   await click(/^Make 8 Iron/);
@@ -173,10 +175,11 @@ test('manufacture from raw stocks, resume a paid order, learn from parts and cho
   await click('Lumber');
   await click(/^Make 8 Lumber/);
   await page.clock.runFor(13000);
+  await openView(page, 'Trade');
   await click(/^Find Trading Post/);
   await page.clock.runFor(50);
   await click('Build Trading Post');
-  await openView(page, 'Industry');
+  await openView(page, 'Trade');
   const route = page.getByRole('region', { name: 'Caravan' });
   await expect(route).toContainText('30s upkeep');
   expect(
@@ -201,7 +204,7 @@ test('manufacture from raw stocks, resume a paid order, learn from parts and cho
   await learn('Road Building');
   await build('Freight Cart');
   await build('Stone Road');
-  await openView(page, 'Industry');
+  await openView(page, 'Trade');
   await expect(route).toContainText('Kiln Woods');
   await page.clock.runFor(25000);
   await partner.selectOption('forge');
@@ -220,7 +223,7 @@ test('manufacture from raw stocks, resume a paid order, learn from parts and cho
   await click(/^Make 8 Lumber/);
   await page.clock.runFor(13000);
   await build('River Dock');
-  await openView(page, 'Industry');
+  await openView(page, 'Trade');
   const boat = page.getByRole('region', { name: 'Barge' });
   await boat.getByRole('button', { name: /^48 Stone → 8 Charcoal/ }).click();
   await partner.selectOption('forest');

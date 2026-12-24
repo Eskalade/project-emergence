@@ -1,5 +1,11 @@
 # Current status
 
+[F2 interface](F2_INTERFACE.md) on codex/f2-interface from 71ab55e (#64 merged). Progressive tabs, compact dashboard, device pins, goal and policy links, storage states and event priorities. Merge approved after CI. No deployment. Next proposed F3 is specialist production lines.
+
+Local npm run check passed with 354/354 units and production build. Isolated Chromium 83/83 in 58.8s. Early tests used the old Industry locations and red full-storage expectation. Updated navigation and the amber assertion. Removed two storage bonuses from the zero-capacity fixture. Final suite has no outstanding failures. Nine review replay cases and a deep-scroll check passed. Mars Industry at 360px fell from 6588 to 2007px. Physical device and human usability remain unverified.
+
+## F1 context
+
 [F1 and the gameplay review](GAMEPLAY_REVIEW.md) on codex/f1-objectives from fd4947c (#63 merged). Review, roadmap, player-selected goals and production dependencies. Merge approved after CI. No deployment. Next proposed F2 is compact late-game navigation and a clearer resource dashboard.
 
 Local npm run check passed with 354/354 tests and production build. Isolated Chromium passed 80/80 in 1.0m after restoring the missing holdout fixture in the disposable copy and advancing the paused test clock for focus. Reviewed [phone](../output/objectives/tracking-320.png) and [desktop](../output/objectives/tracking-1440.png) captures. Recovered the Circuits shortage and checked the first-cell route with goals through Mars in 715 aerospace seconds. No open local failures. Human usability remains unverified.

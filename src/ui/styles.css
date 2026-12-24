@@ -2451,3 +2451,293 @@ details li + li {
 .objective small {
   flex: 1 1 155px;
 }
+
+/* Settlement navigation and compact dashboards */
+.settlement-dock {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg);
+  margin-bottom: 6px;
+}
+.settlement-dock .settlement-tabs {
+  position: static;
+}
+.pocket-stocks,
+.industry-grid[hidden],
+.industry-grid:empty {
+  display: none;
+}
+.settlement-layout .storage-full,
+.pocket-stocks .storage-full {
+  color: #f4c578;
+}
+.settlement-layout .stock-gain {
+  color: var(--good);
+}
+.settlement-layout .pin-control,
+.area-switch button,
+.city-filter select,
+.rule-index button {
+  background: var(--field);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  padding: 6px 9px;
+  min-height: 34px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.area-switch,
+.city-filter {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 6px 0 9px;
+}
+.area-switch button {
+  flex: 1;
+  padding: 5px 3px;
+}
+.area-switch button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--surface);
+}
+.city-filter .settlement-search {
+  flex: 1 1 130px;
+  min-width: 0;
+  margin: 0;
+}
+.city-filter select {
+  flex: 1 1 105px;
+  min-width: 0;
+}
+.rule-index {
+  margin: 10px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 5px;
+}
+.rule-index h3,
+.rule-index p {
+  grid-column: 1/-1;
+  margin: 4px 0;
+}
+.rule-index button {
+  display: grid;
+  text-align: left;
+  gap: 2px;
+}
+.rule-index small {
+  color: var(--accent);
+}
+.settlement-layout .event-log {
+  max-height: 300px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.settlement-layout .event-log li[data-kind='milestone'],
+.settlement-layout .event-log li[data-kind='habitat'] {
+  color: var(--accent);
+  font-weight: 600;
+}
+.settlement-layout .research-branch summary,
+.district summary,
+.next-step summary {
+  color: var(--accent);
+  font-size: 13px;
+  cursor: pointer;
+  font-weight: 600;
+  padding: 5px 0;
+}
+.settlement-layout .industry-grid:not([hidden]):not(:empty) {
+  margin-top: 7px;
+}
+.settlement-layout .structure-action,
+.industry-grid h3,
+#action-grid {
+  scroll-margin-top: 112px;
+}
+.settlement-layout .industry-grid[hidden] {
+  display: none;
+}
+@media (max-width: 1200px) {
+  .settlement-tabs:has(:nth-child(5)) span {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  .settlement-tabs:has(:nth-child(5)) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .settlement-tabs:has(:nth-child(5)) button {
+    min-height: 34px;
+    font-size: 12px;
+    border-radius: 4px;
+  }
+}
+@media (max-width: 700px) {
+  .settlement-layout .resource-sidebar {
+    padding: 4px 8px;
+  }
+  .settlement-layout .stock-group > button {
+    min-height: 29px;
+  }
+  .settlement-layout .settlement-resources > li {
+    padding: 2px 0;
+  }
+  .settlement-layout .settlement-resources summary {
+    font-size: 12px;
+  }
+  .settlement-layout .settlement-resources summary small {
+    font-size: 11px;
+  }
+  .pocket-stocks {
+    display: flex;
+    overflow-x: auto;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    scrollbar-width: thin;
+  }
+  .pocket-stocks a {
+    font-size: 11px;
+    display: block;
+    padding: 7px 0;
+    text-decoration: none;
+  }
+  .pocket-stocks a:first-child {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .settlement-layout .structure-action,
+  .industry-grid h3,
+  #action-grid {
+    scroll-margin-top: 130px;
+  }
+  .settlement-layout .district,
+  .settlement-layout .research-branch {
+    margin-top: 5px;
+  }
+  .settlement-layout .origins-main .structures {
+    gap: 4px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .settlement-layout .structure-action {
+    padding: 5px;
+    font-size: 12px;
+  }
+  .settlement-layout .inspect-action {
+    min-width: 28px;
+    width: 28px;
+  }
+  .settlement-layout .event-log {
+    max-height: 190px;
+  }
+}
+.settlement-layout :is(.district, .research-branch) .structures {
+  padding: 0;
+  margin: 0;
+}
+.settlement-layout :is(.district, .research-branch) li + li {
+  margin-top: 0;
+}
+.settlement-layout .district,
+.settlement-layout .research-branch {
+  margin-top: 6px;
+}
+.settlement-layout .recent-highlight {
+  padding: 7px 9px;
+  margin: 6px 0;
+  border-left: 2px solid var(--accent);
+  background: var(--field);
+  color: var(--accent);
+  font-size: 13px;
+}
+.pocket-stocks a:not(.storage-full, .cannot) {
+  color: var(--accent);
+}
+.pocket-stocks a.cannot {
+  color: var(--bad);
+}
+.settlement-layout .industry-grid > section,
+.settlement-layout .camp-job {
+  min-width: 0;
+}
+.settlement-layout .tutorial-help {
+  margin: 6px 0;
+}
+.settlement-layout
+  :is(
+    .stock-controls,
+    .settlement-search,
+    .district summary,
+    .research-branch summary
+  ) {
+  scroll-margin-top: 125px;
+}
+@media (max-width: 700px) {
+  .settlement-layout .resource-sidebar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .settlement-layout
+    .stock-group:has(#stocks-Manufactured):has([aria-expanded='false']) {
+    grid-column: auto;
+  }
+  .settlement-layout .settlement-resources {
+    gap: 2px 10px;
+  }
+  .settlement-layout .origins-main .structures {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 135px), 1fr));
+  }
+  .settlement-layout .chronicle {
+    margin: 4px 0;
+  }
+  .settlement-layout .settlement-dock {
+    clear: both;
+  }
+}
+.village-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.village-tools .chronicle {
+  flex: 1 1 140px;
+  min-width: 0;
+  margin: 4px 0;
+}
+.village-tools .chronicle[open],
+.village-tools .objective:has(strong, select) {
+  flex-basis: 100%;
+}
+.village-tools .objective {
+  min-width: 0;
+}
+.village-tools .objective button {
+  min-height: 34px;
+}
+.rule-index .stock-filter {
+  color: var(--accent);
+  grid-column: 1/-1;
+}
+.rule-index button:not(.stock-filter) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.rule-index button small {
+  max-width: 100%;
+}
+@media (max-width: 850px) {
+  .settlement-layout :is(summary, button, select) {
+    scroll-margin-top: 124px;
+  }
+}

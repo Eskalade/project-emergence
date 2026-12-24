@@ -40,7 +40,7 @@ async function start(page: Page, human: HumanCamp) {
     page.getByRole('heading', { name: 'Human camp', exact: true }),
   ).toBeVisible();
 }
-test('full resources say Full in red and extra Hearths expand capacity without free staffing', async ({
+test('full resources say Full in amber and extra Hearths expand capacity without free staffing', async ({
   page,
 }) => {
   const human = createHumanCamp();
@@ -58,7 +58,7 @@ test('full resources say Full in red and extra Hearths expand capacity without f
     await expect(resource(name).locator('small')).toHaveText('Full');
     await expect(resource(name).locator('strong')).toHaveCSS(
       'color',
-      'rgb(255, 153, 153)',
+      'rgb(244, 197, 120)',
     );
     await expect(resource(name)).not.toContainText('0/s');
   }
