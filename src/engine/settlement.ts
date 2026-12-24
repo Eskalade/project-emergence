@@ -631,6 +631,9 @@ export function campSupply(
     knowledge:
       ((observers + 0.5 * Math.min(observers, grid.sent.homes * 8)) *
         yieldPerWorker.observing +
+        (camp.tradition === 'teaching'
+          ? 0.06 * Math.min(observers, studyWorkers(camp))
+          : 0) +
         studyWorkers(camp) * yieldPerWorker.studying +
         cs.automated +
         labKnowledge) *
@@ -1493,7 +1496,7 @@ export function preservingPreview(camp: HumanCamp, batches: number) {
       canStart: false,
     };
   const output = batches * PRESERVE_OUTPUT[tier],
-    wood = batches * PRESERVE_FUEL[tier],
+    wood = camp.tradition === 'crocks' ? 0 : batches * PRESERVE_FUEL[tier],
     work = batches * PRESERVE_WORK[tier],
     crew = preservingCrew(camp),
     headroom = campCapacity(camp).preserved - campStock(camp, 'preserved');
@@ -2209,6 +2212,9 @@ export function workshopSpeed(
     (precision ? 2 : 1) *
     saw *
     (1 + (batches > 1 ? 0.25 * (c.buildings['human.factory'] ?? 0) : 0)) *
+    (c.tradition === 'tables' && product === 'designs' && education(c).pairs
+      ? 2
+      : 1) *
     projectSpeed(c, product, !!robotic) *
     (1 + sites * 0.15) *
     (1 + lines / Math.max(1, working + projected))
@@ -2241,13 +2247,27 @@ function advanceManufacturing(
     { ...next, resources: { ...next.resources, [product]: stock + output } },
     product,
   );
+  let recovered = 0;
+  if (product === 'steel' && previous.tradition === 'foundry') {
+    const stored = campStock(done, 'charcoal');
+    recovered = Math.min(
+      batches,
+      Math.max(0, campCapacity(done).charcoal - stored),
+    );
+    if (recovered) done.resources.charcoal = stored + recovered;
+  }
   if (product === 'parts')
     done.produced = {
       ...done.produced,
       parts: Math.min(safe, (done.produced.parts ?? 0) + output),
     };
   return refreshCampProgress(
-    activity(done, `Made ${output} ${recipes[product].name}.`, 'construction'),
+    activity(
+      done,
+      `Made ${output} ${recipes[product].name}.` +
+        (recovered ? ' Recovered ' + recovered + ' Charcoal.' : ''),
+      'construction',
+    ),
   );
 }
 
@@ -2282,7 +2302,7 @@ export function tradePreview(
       (tier ? markets : 0)
     : 0;
   const speed = 1 + stations + 0.25 * (camp.buildings['human.stone_road'] ?? 0);
-  const fuel = express ? 2 * trips : 0;
+  const fuel = express ? (camp.tradition === 'exchange' ? 1 : 2) * trips : 0;
   const signal = 1 + 0.25 * (camp.buildings['human.telegraph_office'] ?? 0);
   const seconds = Math.ceil(
     (river ? route.seconds * 1.5 : route.seconds / speed / (express ? 2 : 1)) /

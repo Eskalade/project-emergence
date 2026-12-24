@@ -1,3 +1,4 @@
+import { earned, traditionIds, type TraditionId } from './traditions';
 import { validWorks, type Works } from './projects';
 import { campBuildings } from '../content/settlement';
 import { sectorFor, sectorIds, site, type Sector } from './lines';
@@ -22,6 +23,7 @@ import type { EconomyState, ActivityEntry } from './economy';
 
 export type Chapter = 'origins' | 'human';
 export interface HumanCamp {
+  tradition?: TraditionId;
   works?: Works;
   caravan?: Caravan;
   barge?: Caravan;
@@ -638,6 +640,12 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
     )
       return false;
   }
+  if (
+    value.tradition !== undefined &&
+    (!traditionIds.includes(value.tradition as TraditionId) ||
+      !earned(value as unknown as HumanCamp, value.tradition as TraditionId))
+  )
+    return false;
   if (
     value.starvationProgress !== undefined &&
     !finite(value.starvationProgress)

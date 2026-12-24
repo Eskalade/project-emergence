@@ -1,4 +1,11 @@
 import {
+  adopt,
+  earned,
+  switchCost,
+  traditions,
+  traditionIds,
+} from '../engine/traditions';
+import {
   causes,
   lessons,
   rivers,
@@ -33,15 +40,73 @@ export function Chronicle({
       l.paths.some((key) => m?.records[key] !== undefined),
   );
   const river = m?.river;
+  const ready = traditionIds.filter((id) => earned(camp, id));
+  const visible = traditionIds.filter((id) =>
+    traditions[id].tech.some((k) => camp.discoveries[k]),
+  );
+  const cost = camp.tradition ? switchCost : 0;
   return (
     <details className="chronicle">
       <summary>
         Chronicle · {entries.length}
+        {!!ready.length && (
+          <strong>
+            {' '}
+            ·{' '}
+            {camp.tradition
+              ? traditions[camp.tradition].name
+              : 'Choose tradition'}{' '}
+            ({ready.length})
+          </strong>
+        )}
         {pending.length > 0 && <strong> · {pending.length} to research</strong>}
         {m?.records.river !== undefined && !river && (
           <strong> · River choice</strong>
         )}
       </summary>
+      {!!visible.length && (
+        <section aria-label="Settlement traditions">
+          <h4>Traditions · one active</h4>
+          <p>
+            {cost
+              ? 'Switch for ' + cost + ' Knowledge'
+              : 'First choice is free'}
+          </p>
+          <div className="river-choices">
+            {visible.map((id) => {
+              const t = traditions[id],
+                unlocked = ready.includes(id);
+              const needs = [
+                ...t.tech
+                  .filter((k) => !camp.discoveries[k])
+                  .map((k) => discoveries.find((d) => d.id === k)!.name),
+                ...(!t.earned(camp) ? [t.milestone] : []),
+              ];
+              return (
+                <button
+                  key={id}
+                  aria-pressed={camp.tradition === id}
+                  disabled={
+                    !unlocked ||
+                    camp.tradition === id ||
+                    camp.resources.knowledge < cost
+                  }
+                  onClick={() => update((c) => adopt(c, id))}
+                >
+                  <strong>
+                    {t.name}
+                    {camp.tradition === id ? ' · Active' : ''}
+                  </strong>
+                  <small>{t.effect}</small>
+                  <small>
+                    {unlocked ? '✓ ' + t.milestone : needs.join(' · ')}
+                  </small>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
       {m?.records.river !== undefined && (
         <section aria-label="Riverbank">
           <h4>

@@ -1,3 +1,4 @@
+import { adopt, earned } from './traditions';
 import { commission, networkIds, surveyIds } from './projects';
 import { objectivePlan } from './objectivePlan';
 import { it, expect } from 'vitest';
@@ -36,9 +37,9 @@ import {
 } from './settlement';
 import type { Product } from '../content/manufacturing';
 
-// Ten campaign routes share this test. Allow for slower CI hardware.
+// Twelve campaign routes share this test. Allow for slower CI hardware.
 const routeBudget = { timeout: 20_000 };
-it('compares ten unseeded cell-to-Mars routes', routeBudget, () => {
+it('compares twelve unseeded cell-to-Mars routes', routeBudget, () => {
   const campaign = newCampaign();
   let state = structuredClone(initialEconomyState);
   for (const [id, ms] of [
@@ -335,9 +336,18 @@ it('compares ten unseeded cell-to-Mars routes', routeBudget, () => {
     'all',
     'projects',
     'inFlight',
+    'foundry',
+    'tables',
   ] as const) {
     c = structuredClone(checkpoint);
-    const projects = specialist === 'projects' || specialist === 'inFlight';
+    const tradition =
+      specialist === 'tables' || specialist === 'foundry' ? specialist : null;
+    if (tradition) {
+      expect(earned(c, tradition)).toBe(true);
+      c = adopt(c, tradition);
+    }
+    const staged = !!tradition || specialist === 'inFlight';
+    const projects = specialist === 'projects' || staged;
     const start = c.simulationSeconds;
     for (const s of [
       'timber',
@@ -373,23 +383,27 @@ it('compares ten unseeded cell-to-Mars routes', routeBudget, () => {
       if (projects && id !== 'mars') {
         const next = commission(c, { kind: 'flight', id: 'navigate' });
         expect(next.orbit?.flight?.task).toBe('navigate');
+        expect(next.resources.designs ?? 0).toBe(
+          (c.resources.designs ?? 0) - (tradition === 'tables' ? 0 : 1),
+        );
         c = next;
       }
       console.log(id, c.simulationSeconds - start);
     };
     fly('satellite');
-    if (projects) act('reserve fuel', (c) => startCharcoal(c, 5));
-    if (specialist === 'inFlight') invest(0);
+    if (projects && specialist !== 'foundry')
+      act('reserve fuel', (c) => startCharcoal(c, 5));
+    if (staged) invest(0);
     learn('human.telemetry');
     c.objective = { kind: 'build', id: 'human.tracking_array', target: 1 };
     expect(objectivePlan(c)?.done).toBe(false);
     build('human.tracking_array');
     expect(objectivePlan(c)?.done).toBe(true);
     fly('satellite');
-    if (specialist === 'inFlight') invest(1);
+    if (staged) invest(1);
     learn('human.docking');
     fly('labs');
-    if (specialist === 'inFlight') invest(2);
+    if (staged) invest(2);
     learn('human.deep_space');
     c.objective = { kind: 'launch', id: 'mars', target: 1 };
     expect(objectivePlan(c)?.done).toBe(false);
@@ -408,7 +422,17 @@ it('compares ten unseeded cell-to-Mars routes', routeBudget, () => {
       expect(c.orbit?.flight?.id).toBe('mars');
       c = advanceCamp(c, c.orbit!.flight!.remaining * 250);
     } else c = advanceCamp(c, 90000);
-    times.push(c.simulationSeconds - start);
+    if (tradition) {
+      console.log(
+        'remaining',
+        tradition,
+        c.resources.charcoal,
+        c.resources.designs,
+      );
+      expect(earned(c, 'survey')).toBe(true);
+      c = adopt(c, 'survey');
+      expect(c.tradition).toBe('survey');
+    } else times.push(c.simulationSeconds - start);
     console.log('Mars', specialist, c.simulationSeconds - start);
     expect(c.simulationSeconds - start).toBeLessThan(750);
     expect(objectivePlan(c)?.done).toBe(true);

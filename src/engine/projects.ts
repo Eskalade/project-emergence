@@ -187,6 +187,8 @@ export const flightBill = [
   ['designs', 1],
   ['computingPower', 4],
 ] as const;
+export const taskCost = (c: HumanCamp) =>
+  c.tradition === 'tables' ? ([flightBill[1]] as const) : flightBill;
 export type Action =
   | { kind: 'end'; id: NetworkId }
   | { kind: 'works'; id: NetworkId; step: number }
@@ -221,7 +223,7 @@ export function commission(c: HumanCamp, a: Action): HumanCamp {
       if (f.remaining < 4) return c;
       message = 'Course refined · 25% less remaining flight time';
     }
-    cost = flightBill;
+    cost = taskCost(c);
     orbit = {
       ...orbit,
       flight: {
@@ -263,7 +265,11 @@ export function projectSpeed(
   const focus = c.works?.focus;
   return (
     (c.works?.boost?.id === (robotic ? 'control' : 'freight') ? 1.5 : 1) *
-    (focus && p && (surveys[focus].goods as readonly Product[]).includes(p)
+    (focus &&
+    p &&
+    (c.tradition === 'survey' ? surveyIds : [focus]).some((id) =>
+      (surveys[id].goods as readonly Product[]).includes(p),
+    )
       ? 1.25
       : 1)
   );

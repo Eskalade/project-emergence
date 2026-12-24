@@ -1,5 +1,9 @@
 # Backlog
 
+[F5 traditions](F5_TRADITIONS.md) — F5 implemented. Watch player use of the 12 Knowledge switch cost, underused preservation and trade rewards, and event frequency. Next proposed L1 is shared local history, observations and economic diagnostics.
+
+## F4 context
+
 [F4 projects](F4_PROJECTS.md) — F4 implemented. Check service renewal fatigue and the low-labour route with players. Next proposed F5 covers technology interactions, responsive events and milestone rewards.
 
 ## F3 context

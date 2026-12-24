@@ -4,7 +4,7 @@ import {
   affordable,
   commission,
   complete,
-  flightBill,
+  taskCost,
   networkIds,
   networks,
   offer,
@@ -25,6 +25,7 @@ export function PublicWorks({
   onFuel,
   space = false,
 }: Props & { space?: boolean }) {
+  const flightBill = taskCost(camp);
   const ids = networkIds.filter((id) => camp.discoveries[networks[id].tech]);
   const f = camp.orbit?.flight,
     w = camp.works,
@@ -54,7 +55,11 @@ export function PublicWorks({
             </p>
           ) : (
             <>
-              <p className="hint">One optional task · {bill(flightBill)}</p>
+              <p className="hint">
+                One optional task · {bill(flightBill)}
+                {camp.tradition === 'tables' &&
+                  ' · Reference tables replace Designs'}
+              </p>
               <div>
                 <button
                   disabled={f.remaining < 4 || !affordable(camp, flightBill)}
@@ -93,8 +98,9 @@ export function PublicWorks({
         <section aria-label="Mars survey" className="mission">
           <strong>Mars survey · {w?.scans?.length ?? 0}/3</strong>
           <p className="hint">
-            Simulated sites · focus one research programme for +25% production
-            speed. Switch freely after scanning. Scans remain after arrival.
+            {camp.tradition === 'survey'
+              ? 'Planetary atlas · all three programmes active at +25% speed.'
+              : 'Simulated sites · focus one research programme for +25% production speed. Switch freely after scanning. Scans remain after arrival.'}
           </p>
           <div className="mission-grid">
             {surveyIds.map((id) => {
@@ -104,8 +110,14 @@ export function PublicWorks({
               return (
                 <div key={id} className="mission">
                   <button
-                    aria-pressed={w?.focus === id}
-                    disabled={!!delay || (!known && !affordable(camp, s.cost))}
+                    aria-pressed={
+                      camp.tradition === 'survey' || w?.focus === id
+                    }
+                    disabled={
+                      camp.tradition === 'survey' ||
+                      !!delay ||
+                      (!known && !affordable(camp, s.cost))
+                    }
                     onClick={() =>
                       update((c) => commission(c, { kind: 'survey', id }))
                     }
@@ -114,7 +126,7 @@ export function PublicWorks({
                     {delay
                       ? ' · opens in ' + delay + 's'
                       : known
-                        ? w?.focus === id
+                        ? camp.tradition === 'survey' || w?.focus === id
                           ? ' · Focused'
                           : ' · Focus'
                         : ''}

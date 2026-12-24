@@ -2779,3 +2779,12 @@ details li + li {
 .public-works button:disabled {
   color: var(--bad);
 }
+
+.chronicle [aria-label='Settlement traditions'] button:disabled {
+  opacity: 1;
+}
+.chronicle
+  [aria-label='Settlement traditions']
+  button:disabled:not([aria-pressed='true']) {
+  color: var(--muted);
+}

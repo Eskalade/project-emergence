@@ -1,3 +1,4 @@
+import { activeOrders } from './lines';
 import type { HumanCamp } from './campaign';
 import { CAMP, type CampResource } from '../content/settlement';
 import { campEvents, type EventStock } from '../content/campEvents';
@@ -111,15 +112,60 @@ export function advanceCampEvents(
   const untilMs = Math.max(0, state.untilMs - 250);
   if (untilMs > 0 || state.sequence >= safe)
     return { ...camp, worldEvents: { ...state, untilMs } };
+  const village = camp.settlementProgress?.villageEstablished;
+  const stock = (k: CampResource) => camp.resources[k] ?? 0;
+  const fits = (gain: EventStock) =>
+    Object.keys(gain).some(
+      (key) => stock(key as CampResource) < caps[key as CampResource],
+    );
+  const pressures = {
+    food: stock('food') < Math.min(20, caps.food / 4) && !stock('preserved'),
+    fuel: stock('charcoal') < 4 && !camp.charcoal,
+    teaching:
+      camp.discoveries['human.oral_tradition'] &&
+      camp.workers.observing &&
+      camp.workers.studying &&
+      stock('knowledge') < caps.knowledge / 2,
+    flight:
+      !!camp.orbit?.flight && !!camp.discoveries['human.computer_aided_design'],
+    grid: stock('electricalPower') < 5,
+    workshop: activeOrders(camp).length >= 2 && stock('parts') < 4,
+  };
   const pool = campEvents.filter(
     (e) =>
-      (!e.village || camp.settlementProgress?.villageEstablished) &&
+      (!e.village || village) &&
+      (!e.response || (village && pressures[e.response])) &&
+      // The Meeting Hall lets the village redirect a full windfall to a store
+      // with headroom. Earlier villages keep the original seeded draws.
+      (!village ||
+        (!e.choices && !camp.buildings['human.meeting_hall']) ||
+        (e.choices
+          ? e.choices.some(
+              (a) =>
+                fits(a.gain) &&
+                Object.entries(a.cost).every(
+                  ([k, n]) => stock(k as CampResource) >= n!,
+                ),
+            )
+          : fits(e.gain!))) &&
       (!e.job || camp.workers[e.job] > 0) &&
       (!e.building || (camp.buildings[e.building] ?? 0) > 0) &&
       (!e.choices || !state.pending),
   );
   const variety = pool.filter((e) => e.id !== state.last),
-    choices = variety.length ? variety : pool;
+    responsive = variety.filter((e) => e.response);
+  // A pending choice owns its token until resolved. Leave room for ordinary
+  // events between two responses, even under sustained pressure.
+  const lastResponse = campEvents.find((e) => e.id === state.last)?.response;
+  const ordinary = variety.filter((e) => !e.response);
+  const choices =
+    responsive.length && !lastResponse
+      ? responsive
+      : ordinary.length
+        ? ordinary
+        : variety.length
+          ? variety
+          : pool;
   let rng = nextRandom(state.rng);
   if (choices.length === 0)
     return { ...camp, worldEvents: { ...state, rng, untilMs: 60000 } };

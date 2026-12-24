@@ -605,7 +605,8 @@ export const campBuildings: CampBuilding[] = [
     name: 'Meeting Hall',
     wood: 30,
     stone: 20,
-    effect: 'Establish a village: 8 people, food work and a food surplus',
+    effect:
+      'Establish a village: 8 people, food work and a food surplus · redirect windfalls away from full stores',
     maxCount: 1,
     discovery: 'human.cooperation',
   },

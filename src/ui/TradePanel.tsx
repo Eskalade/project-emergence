@@ -35,7 +35,7 @@ export function TradePanel({
   const { route } = p;
   const batch = tradePreview(camp, minimum, partner, lane, 3, express);
   const offer = (loads: number, trips: 1 | 3 = 1) => {
-    const { cost, cargo, after, reason } = tradePreview(
+    const { cost, cargo, after, reason, fuel } = tradePreview(
       camp,
       loads,
       partner,
@@ -53,7 +53,7 @@ export function TradePanel({
       >
         {trips === 3 && <strong>Prepay 3 trips · {p.seconds * 3}s</strong>}
         <span>
-          {express && 2 * trips + ' Briquettes + '}
+          {express && fuel + (fuel === 1 ? ' Briquette + ' : ' Briquettes + ')}
           {cost} {materialName(route.input)} → {cargo}{' '}
           {materialName(route.output)}
         </span>
@@ -100,7 +100,9 @@ export function TradePanel({
             checked={fast}
             onChange={(e) => setFast(e.target.checked)}
           />{' '}
-          Express · double speed for 2 Briquettes per trip
+          Express · double speed for{' '}
+          {camp.tradition === 'exchange' ? '1 Briquette' : '2 Briquettes'} per
+          trip
         </label>
       )}
       {job ? (
