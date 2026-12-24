@@ -2402,3 +2402,52 @@ details li + li {
 .flight-control .mission button:disabled {
   opacity: 0.75;
 }
+.objective {
+  margin: 4px 0;
+  font-size: 13px;
+}
+.objective:has(strong),
+.objective:has(select) {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px;
+  background: var(--field);
+}
+.objective div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.objective div + div,
+.objective details {
+  margin-top: 5px;
+}
+.objective button,
+.objective select,
+.objective input {
+  max-width: 100%;
+  font-size: 13px;
+  color: var(--fg);
+  background: var(--panel);
+  padding: 5px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--input-border);
+}
+.objective input {
+  width: 9ch;
+}
+.objective strong,
+.objective summary,
+.objective span {
+  color: var(--accent);
+}
+.objective summary {
+  cursor: pointer;
+}
+.objective button.shortage {
+  color: var(--danger, #ff9990);
+}
+.objective small {
+  flex: 1 1 155px;
+}

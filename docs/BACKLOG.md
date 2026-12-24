@@ -1,5 +1,9 @@
 # Backlog
 
+[F1 and the gameplay review](GAMEPLAY_REVIEW.md) implemented. Next proposed F2 focuses on compact late-game navigation, resource pins, clearer storage states and phone layouts. Keep goals accessible across sections. F3–F5, L1–L7 and X remain proposals.
+
+## R10 context
+
 [R10 aerospace](R10_AEROSPACE.md) implemented. Next compare satellite services under real shortages and test the wait for Mars with players. Further space expansion needs a separate brief.
 
 ## R9 context

@@ -265,3 +265,7 @@ Owner requested electronics, computing and automation under [R9](CIVILISATION_RE
 ## R10 — Aerospace
 
 Owner requested [R10](CIVILISATION_REVIEW.md) including satellites, orbital infrastructure, missions, playtesting, context updates and merge. [Aerospace](R10_AEROSPACE.md) records the chosen implementation and provisional balance. Deployment and further expansion remain separate.
+
+## F1 — Selected objectives
+
+Owner requested the [full gameplay review and roadmap](GAMEPLAY_REVIEW.md), F1 objectives and production dependency tracking, playtesting, handoff and merge. One active goal, standard recipe estimates and village availability are implementation choices. No permission for automated spending, deployment or later roadmap phases is implied.

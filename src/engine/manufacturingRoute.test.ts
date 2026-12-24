@@ -1,3 +1,4 @@
+import { objectivePlan } from './objectivePlan';
 import { it, expect } from 'vitest';
 import { initialEconomyState } from './economy';
 import {
@@ -328,15 +329,22 @@ it('reaches guarded robotic manufacturing and a Mars orbiter from the first cell
   };
   fly('satellite');
   learn('human.telemetry');
+  c.objective = { kind: 'build', id: 'human.tracking_array', target: 1 };
+  expect(objectivePlan(c)?.done).toBe(false);
   build('human.tracking_array');
+  expect(objectivePlan(c)?.done).toBe(true);
   fly('satellite');
   learn('human.docking');
   fly('labs');
   learn('human.deep_space');
+  c.objective = { kind: 'launch', id: 'mars', target: 1 };
+  expect(objectivePlan(c)?.done).toBe(false);
   fly('moon');
   fly('mars');
+  expect(objectivePlan(c)?.reason).toContain('In flight');
   c = advanceCamp(c, 90000);
   expect(c.simulationSeconds - start).toBeLessThan(750);
+  expect(objectivePlan(c)?.done).toBe(true);
   expect(c.orbit?.mars).toBe(1);
   expect(validHumanCamp(c)).toBe(true);
 });
