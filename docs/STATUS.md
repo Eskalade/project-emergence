@@ -4,6 +4,8 @@
 
 Local npm run check passed with 366/366 tests and production build. Isolated Chromium passed 87/87 in 58.6s. Reviewed 320 and 1440 px captures. Initial scripted runs exhausted charcoal or Designs. Refuelling and staggering purchases reached Mars in 383 seconds from automation versus 419 upfront and 364 without projects on six lines. No open local failures. Human enjoyment and physical device checks remain open. Next proposed work is F5 technology interactions and responsive rewards.
 
+CI run 51548386575 passed 365/366 tests and exceeded the five-second runner timeout on the ten-route simulation. Set a 20-second limit for this test alone. All simulated-time thresholds and comparisons remain unchanged. Verify replacement head CI before merge.
+
 ## F3 context
 
 [F3 manufacturing](F3_LINES.md) — On codex/f3-lines from 40d5f68 (#65 merged). Six specialist lines, queue routing, staffing, power sharing, goals and compact workshop controls. Merge approved after head CI. No deployment. F4 recurring projects remain proposed.

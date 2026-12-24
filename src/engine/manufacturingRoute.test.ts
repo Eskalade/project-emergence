@@ -36,7 +36,9 @@ import {
 } from './settlement';
 import type { Product } from '../content/manufacturing';
 
-it('reaches guarded robotic manufacturing and a Mars orbiter from the first cell without seeded resources', () => {
+// Ten campaign routes share this test. Allow for slower CI hardware.
+const routeBudget = { timeout: 20_000 };
+it('compares ten unseeded cell-to-Mars routes', routeBudget, () => {
   const campaign = newCampaign();
   let state = structuredClone(initialEconomyState);
   for (const [id, ms] of [
@@ -176,7 +178,13 @@ it('reaches guarded robotic manufacturing and a Mars orbiter from the first cell
   expect(campSupply(c).computingPower).toBeGreaterThan(0);
   expect(c.produced.parts).toBe(8);
   expect(c.simulationSeconds + 71.5).toBeLessThan(3600);
-  console.log({ village, firstParts, gauges, works, fab: c.simulationSeconds });
+  console.log({
+    village,
+    firstParts,
+    gauges,
+    works,
+    fab: c.simulationSeconds,
+  });
 
   const fab = c.simulationSeconds;
   staff('woodcutting', 2);
