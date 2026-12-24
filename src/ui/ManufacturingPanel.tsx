@@ -1,3 +1,4 @@
+import { ArtisanGuild } from './ArtisanGuild';
 import {
   activeOrders,
   laneJob,
@@ -171,6 +172,17 @@ export function ManufacturingPanel({
               .join(' · ')}
           </p>
         </>
+      )}
+      {camp.discoveries['human.production_planning'] && (
+        <ArtisanGuild
+          key={JSON.stringify(camp.objective)}
+          camp={camp}
+          inspect={(p, b) => {
+            setChosen(p);
+            setBatches(b);
+            setFill(false);
+          }}
+        />
       )}
       <WorkshopList camp={camp} update={update} />
       <>

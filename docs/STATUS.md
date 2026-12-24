@@ -1,5 +1,9 @@
 # Current status
 
+[L3 Artisan Guild](L3_GUILD.md) on codex/l3-guild from ae5eccd (#70 merged). Worker-based production rehearsal with manual inspection. Initial development lost to dependencies. Frozen policy subsequently beat all fixed mean times in 96 paired holdouts, with more power and switches than setup aware. Local fits kept fixed advice across 24 additional camps, while an actual Bearings replay won by one second. All seeds spent. npm run check passed with 385 tests and production build. Isolated Chromium passed 97/97 in 1.1m. Reviewed mobile and desktop captures. No outstanding local failures. Merge approved after green head CI. No deployment. Next proposed L4 work is explanation and override design, contingent on fresh safety evidence before delegation. Human enjoyment remains unverified.
+
+## L2 context
+
 [L2 Council](L2_COUNCIL.md) on codex/l2-council from 0005b56 (#69 merged). Conditional food and population previews, manual job experiments and ten recorded comparisons. All 64 controlled starts matched, and twelve campaign route timings held. Initial strict array typing errors fixed. The 64-start test exceeded five seconds under load, so it now uses the campaign test budget with the same assertions. npm run check passed including 381 tests and production build. Isolated Chromium passed 95/95 in 1.1m. Reviewed both captures. No outstanding local failures. Merge authorised after green head CI. No deployment. Human play and physical device feedback remain open. Next proposal is L3 Artisan Guild production priorities.
 
 ## L1 context

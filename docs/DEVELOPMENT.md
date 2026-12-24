@@ -1,5 +1,9 @@
 # Development guide
 
+[L3 Artisan Guild](L3_GUILD.md) — See engine/guild.ts for isolated rehearsals, guild.worker.ts for the local worker and ui/ArtisanGuild.tsx for manual inspection. Run guild.test.ts and guild.spec.ts. Preserve comparison controls, use fresh seeds before retuning, check active-only execution and never bypass actual purchase checks.
+
+## L2 context
+
 [L2 Council](L2_COUNCIL.md) — See engine/council.ts for bounded local records and settlement.ts for forecastCamp and minute boundaries. Keep forecasts separate from advanceCamp event draws. Run council and manufacturingRoute tests, plus the Council browser rescue on mobile and desktop.
 
 ## L1 context

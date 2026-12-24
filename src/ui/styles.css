@@ -2885,3 +2885,26 @@ details li + li {
   overflow-wrap: anywhere;
   line-height: 1.45;
 }
+.guild {
+  border: 1px solid var(--border-soft);
+  padding: 6px 9px;
+  margin-block: 6px;
+  border-radius: 6px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.guild summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+}
+.guild :is(p, h4, details) {
+  margin: 6px 0;
+}
+.guild details details summary {
+  font-weight: 400;
+  color: var(--fg);
+  border-top: 1px solid var(--border-soft);
+  padding-top: 5px;
+}
