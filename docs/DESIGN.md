@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[F4 projects](F4_PROJECTS.md) — Public works give surplus goods recurring uses. Invest in stages, time a staffed or robotic service and choose between a shorter flight and supplying industry. Mars surveys establish a freely switchable industrial focus.
+
+## F3 context
+
 [F3 manufacturing](F3_LINES.md) — Optional industrial specialisation moves matching jobs from the shared workshop into six sectors. Manual starts and queue heads precede automatic targets. Capacity competes for workers, control rooms, benches and grid support.
 
 ## F2 context

@@ -1,5 +1,9 @@
 # Backlog
 
+[F4 projects](F4_PROJECTS.md) — F4 implemented. Check service renewal fatigue and the low-labour route with players. Next proposed F5 covers technology interactions, responsive events and milestone rewards.
+
+## F3 context
+
 [F3 manufacturing](F3_LINES.md) — F3 implemented. Next proposed F4 explores recurring uses, projects and alternative strategies. Check flight downtime, low-labour settlements and how benches compare with specialist purchases.
 
 ## F2 context

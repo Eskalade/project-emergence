@@ -2741,3 +2741,41 @@ details li + li {
     scroll-margin-top: 124px;
   }
 }
+.public-works {
+  grid-column: 1/-1;
+  min-width: 0;
+  font-size: 13px;
+}
+.public-works summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  padding: 9px 0;
+}
+.public-works .mission {
+  border-top: 1px solid var(--border-soft);
+  padding: 7px 0;
+  min-width: 0;
+}
+.public-works .mission-grid {
+  display: grid;
+  align-items: start;
+}
+.public-works .mission p {
+  margin: 5px 0;
+}
+.public-works button {
+  min-height: 34px;
+  white-space: normal;
+  max-width: 100%;
+}
+.public-works small {
+  display: block;
+  font-size: 12px;
+}
+.public-works .hint small {
+  display: inline;
+}
+.public-works button:disabled {
+  color: var(--bad);
+}

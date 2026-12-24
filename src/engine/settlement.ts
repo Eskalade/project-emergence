@@ -1,3 +1,4 @@
+import { complete, projectSpeed } from './projects';
 import {
   activeOrders,
   lane,
@@ -1059,6 +1060,21 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
     next = advanceLime(previous, next);
     for (const j of activeOrders(previous))
       next = advanceManufacturing(previous, next, j, supply);
+    const boost = previous.works?.boost;
+    if (
+      boost &&
+      supply.fulfillment &&
+      activeOrders(previous).some(
+        (j) =>
+          !!j.robotic === (boost.id === 'control') &&
+          manufacturingCrew(previous, j) > 0,
+      )
+    ) {
+      const works = { version: 1 as const, ...next.works };
+      if (boost.ticks === 1) delete works.boost;
+      else works.boost = { ...boost, ticks: boost.ticks - 1 };
+      next = { ...next, works };
+    }
     if (previous.caravan)
       next = advanceTrade(next, previous.caravan, 'caravan');
     if (previous.orbit?.flight) next = advanceOrbit(next);
@@ -1424,11 +1440,16 @@ const preservingTier = (camp: HumanCamp): 0 | 1 | 2 | 3 =>
       : (camp.buildings['human.drying_rack'] ?? 0) > 0
         ? 1
         : 0;
+const machineSlots = (c: HumanCamp) =>
+  (c.buildings['human.calibration_bench'] ?? 0) +
+  Number(complete(c, 'freight'));
+function robotSlots(c: HumanCamp) {
+  const rooms = c.buildings['human.control_room'] ?? 0;
+  return rooms ? rooms + Number(complete(c, 'control')) : 0;
+}
 function manufacturingSlots(camp: HumanCamp, product: Product) {
   const facilities = camp.buildings[recipes[product].facility] ?? 0;
-  return facilities
-    ? facilities + (camp.buildings['human.calibration_bench'] ?? 0)
-    : 0;
+  return facilities ? facilities + machineSlots(camp) : 0;
 }
 // Paid jobs keep their work on withdrawal. Allocate in stable order on every
 // tick (including old saves). New jobs can only start on unused hands.
@@ -2018,8 +2039,8 @@ function staffing(
   hands = spareCrew(c, 'manufacturing'),
 ) {
   const crew = new Map<Product, number>();
-  let robots = c.buildings['human.control_room'] ?? 0,
-    benches = c.buildings['human.calibration_bench'] ?? 0;
+  let robots = robotSlots(c),
+    benches = machineSlots(c);
   for (const first of [true, false]) {
     for (const j of orders) {
       const facility = c.buildings[recipes[j.product].facility] ?? 0;
@@ -2080,7 +2101,7 @@ export function manufacturingPreview(
     (j) => j.workLeft && !!j.robotic === robotic,
   ).length;
   const operators = robotic
-    ? (camp.buildings['human.control_room'] ?? 0)
+    ? robotSlots(camp)
     : spareCrew(camp, 'manufacturing');
   const crew =
     busy || occupied >= operators
@@ -2188,6 +2209,7 @@ export function workshopSpeed(
     (precision ? 2 : 1) *
     saw *
     (1 + (batches > 1 ? 0.25 * (c.buildings['human.factory'] ?? 0) : 0)) *
+    projectSpeed(c, product, !!robotic) *
     (1 + sites * 0.15) *
     (1 + lines / Math.max(1, working + projected))
   );

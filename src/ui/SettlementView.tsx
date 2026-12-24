@@ -1,3 +1,4 @@
+import { PublicWorks } from './PublicWorks';
 import { activeOrders, laneJob, lane } from '../engine/lines';
 import { useSettlementPins } from './useSettlementPins';
 import { circuits, connected } from '../engine/grid';
@@ -1452,7 +1453,12 @@ export function SettlementView({
         {space && (
           <div {...panel('Space')}>
             <div className="industry-grid">
-              <FlightControl camp={camp} update={update} setup={setup} />
+              <FlightControl
+                onFuel={() => openJob('Charcoal')}
+                camp={camp}
+                update={update}
+                setup={setup}
+              />
             </div>
           </div>
         )}
@@ -1552,6 +1558,11 @@ export function SettlementView({
               </div>
             )}
             <div className="industry-grid" hidden={hide('Workshop')}>
+              <PublicWorks
+                camp={camp}
+                update={update}
+                onFuel={() => openJob('Charcoal')}
+              />
               {manufacturingVisible && (
                 <ManufacturingPanel
                   chosen={chosen}

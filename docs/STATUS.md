@@ -1,5 +1,11 @@
 # Current status
 
+[F4 projects](F4_PROJECTS.md) — On codex/f4-projects from b373cfa (#66 merged). Freight loop, control network, manual industrial services, optional flight tasks, Mars surveys and a charcoal shortcut. Merge approved after head CI. No deployment. F5 remains proposed.
+
+Local npm run check passed with 366/366 tests and production build. Isolated Chromium passed 87/87 in 58.6s. Reviewed 320 and 1440 px captures. Initial scripted runs exhausted charcoal or Designs. Refuelling and staggering purchases reached Mars in 383 seconds from automation versus 419 upfront and 364 without projects on six lines. No open local failures. Human enjoyment and physical device checks remain open. Next proposed work is F5 technology interactions and responsive rewards.
+
+## F3 context
+
 [F3 manufacturing](F3_LINES.md) — On codex/f3-lines from 40d5f68 (#65 merged). Six specialist lines, queue routing, staffing, power sharing, goals and compact workshop controls. Merge approved after head CI. No deployment. F4 recurring projects remain proposed.
 
 Local npm run check passed with 360/360 tests and production build. Isolated Chromium passed 85/85 in 56.4s. The initial labour fixture assigned eleven workers from ten and a storage assertion needed an explicit capacity. Both corrected. No outstanding local failures. Eight scripted routes from the same automation checkpoint reached Mars in 364–715 seconds. Physical device and human enjoyment checks remain open. Next proposed check is F4 flight downtime versus demand for spare capacity.
