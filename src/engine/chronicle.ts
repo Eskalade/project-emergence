@@ -1,3 +1,4 @@
+import { laneJob } from './lines';
 import type { HumanCamp } from './campaign';
 import { CAMP } from '../content/settlement';
 import {
@@ -171,8 +172,8 @@ export function observeVillage(
     note('smoke');
   if (
     b['human.library'] &&
-    before.manufacturing?.product === 'books' &&
-    !c.manufacturing
+    laneJob(before, 'books')?.product === 'books' &&
+    !laneJob(c, 'books')
   )
     note('library');
   return {

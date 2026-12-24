@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[F3 manufacturing](F3_LINES.md) — Optional industrial specialisation moves matching jobs from the shared workshop into six sectors. Manual starts and queue heads precede automatic targets. Capacity competes for workers, control rooms, benches and grid support.
+
+## F2 context
+
 [F2 interface](F2_INTERFACE.md) adds progressive Trade, Policies and Space tabs, a sticky mobile stock strip, collapsible groups, device-local resource and City pins, stock policy shortcuts and a compact event log. Full storage is amber. Zero capacity is separate.
 
 ## F1 context

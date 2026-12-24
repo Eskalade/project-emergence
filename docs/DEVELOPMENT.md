@@ -1,5 +1,9 @@
 # Development guide
 
+[F3 manufacturing](F3_LINES.md) — Use engine/lines.ts to locate orders. Keep facility groups disjoint and validate parallel saves in campaign.ts. Extend the unseeded Mars comparison, lines tests and browser purchase/reload path when changing routing or costs.
+
+## F2 context
+
 [F2 interface](F2_INTERFACE.md) uses SettlementView, SettlementTabs, settlementLayout, useSettlementPins and styles.css. Keep inactive panels mounted. Route active jobs and goal links through openJob and jump. Test interface.spec.ts plus existing keyboard, trade, forestry, objectives, queue and flight flows. Preserve campaign storage boundaries.
 
 ## F1 context

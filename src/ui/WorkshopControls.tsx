@@ -1,3 +1,4 @@
+import { lane, laneJob } from '../engine/lines';
 import { useState, type ComponentProps } from 'react';
 import type { ManufacturingPanel } from './ManufacturingPanel';
 import {
@@ -24,7 +25,7 @@ export function WorkshopList({ camp, update }: Props) {
   if (!w || (!w.queue.length && !w.rules.length && !w.paused)) return null;
   const first = w.queue[0];
   const wait =
-    first && !camp.manufacturing && !w.paused
+    first && !laneJob(camp, first.product) && !w.paused
       ? manufacturingPreview(camp, first.product, first.batches, first.powered)
           .reason
       : '';
@@ -41,9 +42,9 @@ export function WorkshopList({ camp, update }: Props) {
       <small>
         {w.paused
           ? 'Paused'
-          : w.queue.length
+          : w.queue.some((j) => lane(camp, j.product) === lane(camp, r.product))
             ? 'After queue'
-            : camp.manufacturing
+            : laneJob(camp, r.product)
               ? 'After job'
               : stockPlan(camp, r).reason || 'Ready'}
       </small>
@@ -72,6 +73,8 @@ export function WorkshopList({ camp, update }: Props) {
           <span>
             {i + 1}. {j.batches * recipes[j.product].yield}{' '}
             {recipes[j.product].name}
+            {lane(camp, j.product) !== 'shared' &&
+              ' · ' + lane(camp, j.product)}
             {j.powered ? ' · powered' : ''}
           </span>
           {i > 0 && (

@@ -1,3 +1,12 @@
+import {
+  activeOrders,
+  laneJob,
+  site,
+  sectorFor,
+  lane,
+  sectors,
+} from '../engine/lines';
+import { campBuildingAvailable } from '../engine/settlement';
 import { WorkshopList, StockControls } from './WorkshopControls';
 import { useState, type ReactNode } from 'react';
 import type { HumanCamp } from '../engine/campaign';
@@ -54,15 +63,18 @@ export function ManufacturingPanel({
 
   const [batches, setBatches] = useState<ManufacturingOrder['batches']>(1);
   const available = products.filter((id) => productAvailable(camp, id));
-  const job = camp.manufacturing;
+
   const product = available.includes(chosen) ? chosen : available[0];
   if (!product) return null;
+  const job = laneJob(camp, product);
+  const sector = sectorFor(product);
+  const orders = activeOrders(camp);
   const recipe = recipes[product];
   const plain = manufacturingPreview(camp, product, batches, false);
   const powered = manufacturingPreview(camp, product, batches, true);
   const paid =
     job && orderTerms(job.product, job.batches, job.powered, job.robotic);
-  const hands = manufacturingCrew(camp);
+  const hands = manufacturingCrew(camp, job);
   const speed = workshopSpeed(
     camp,
     job?.batches ?? batches,
@@ -82,6 +94,42 @@ export function ManufacturingPanel({
       <h3 tabIndex={-1} id="job-Manufacturing">
         Manufacturing
       </h3>
+      {camp.parallel && (
+        <div className="firing-actions" aria-label="Running lines">
+          {orders.map((j) => {
+            const crew = manufacturingCrew(camp, j);
+            return (
+              <button
+                key={j.product}
+                aria-pressed={j.product === product}
+                onClick={() => setChosen(j.product)}
+              >
+                {camp.manufacturing === j ? 'shared' : lane(camp, j.product)} ·{' '}
+                {recipes[j.product].name} ·{' '}
+                {!j.workLeft
+                  ? 'Full'
+                  : !crew || !fulfillment
+                    ? 'Paused'
+                    : crew +
+                      (j.robotic ? ' robots' : ' crew') +
+                      ' · ' +
+                      Math.ceil(
+                        j.workLeft /
+                          (crew *
+                            fulfillment *
+                            workshopSpeed(
+                              camp,
+                              j.batches,
+                              undefined,
+                              j.product,
+                            )),
+                      ) +
+                      's'}
+              </button>
+            );
+          })}
+        </div>
+      )}
       {speed > 1 && (
         <p className="hint">
           Workshop ×{Number(speed.toFixed(2))} · at current power
@@ -107,7 +155,9 @@ export function ManufacturingPanel({
             {job.workLeft === 0
               ? 'Ready · make room in storage'
               : !hands
-                ? 'Paused · free a worker'
+                ? job.robotic
+                  ? 'Paused · free a control room'
+                  : 'Paused · free a worker'
                 : !fulfillment
                   ? 'Paused · restore food'
                   : hands +
@@ -135,6 +185,24 @@ export function ManufacturingPanel({
             </button>
           ))}
         </div>
+        {campBuildingAvailable(camp, site(sector)) && (
+          <>
+            <p className="hint">
+              {lane(camp, product) === 'shared'
+                ? 'Split from workshop'
+                : sector + ' line'}{' '}
+              · {sectors[sector].map((p) => recipes[p].name).join(', ')} · +15%
+              speed per site
+            </p>
+            {setup(site(sector))}
+            {camp.parallel && (
+              <p className="hint">
+                Lines share workers, control rooms and grid power. Queue order
+                applies per line.
+              </p>
+            )}
+          </>
+        )}
         {!camp.buildings[recipe.facility] ? (
           setup(recipe.facility)
         ) : (
@@ -237,7 +305,7 @@ export function ManufacturingPanel({
                 ? ''
                 : plain.reason ||
                   plain.crew +
-                    ' spare ' +
+                    ' assigned ' +
                     (plain.crew === 1 ? 'worker' : 'workers')}
               {!job && showPower && !plain.reason && powered.reason
                 ? ' · ' + powered.reason

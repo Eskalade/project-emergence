@@ -1,3 +1,5 @@
+import { campBuildings } from '../content/settlement';
+import { sectorFor, sectorIds, site, type Sector } from './lines';
 import { validObjective, type Objective } from './objective';
 import { validOrbit, type Orbit } from './orbit';
 import { validGrid, type Grid } from './grid';
@@ -23,6 +25,7 @@ export interface HumanCamp {
   barge?: Caravan;
   deliveries?: Partial<Record<Partner, number>>;
   manufacturing?: ManufacturingOrder;
+  parallel?: Partial<Record<Sector, ManufacturingOrder>>;
   workshop?: Workshop;
   firing?: {
     version: 1;
@@ -428,8 +431,31 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
       seen.add(r.product);
     }
   }
-  if (value.manufacturing !== undefined) {
-    const j = value.manufacturing;
+  const orders: unknown[] =
+    value.manufacturing === undefined ? [] : [value.manufacturing];
+  if (value.parallel !== undefined) {
+    if (!record(value.parallel)) return false;
+    for (const [key, j] of Object.entries(value.parallel)) {
+      const s = key as Sector;
+      const tech = campBuildings.find((b) => b.id === site(s))?.discovery;
+      if (
+        !sectorIds.includes(s) ||
+        !tech ||
+        !value.discoveries[tech] ||
+        !value.buildings[site(s)] ||
+        !record(j) ||
+        !products.includes(j.product as Product) ||
+        sectorFor(j.product as Product) !== s ||
+        !value.discoveries[recipes[j.product as Product].discovery] ||
+        !value.buildings[recipes[j.product as Product].facility] ||
+        (record(value.manufacturing) &&
+          sectorFor(value.manufacturing.product as Product) === s)
+      )
+        return false;
+      orders.push(j);
+    }
+  }
+  for (const j of orders) {
     if (
       !record(j) ||
       j.version !== 1 ||

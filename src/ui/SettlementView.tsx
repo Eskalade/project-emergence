@@ -1,3 +1,4 @@
+import { activeOrders, laneJob, lane } from '../engine/lines';
 import { useSettlementPins } from './useSettlementPins';
 import { circuits, connected } from '../engine/grid';
 import { stockPlan } from '../engine/settlement';
@@ -181,11 +182,11 @@ export function SettlementView({
       return rate(-supply.grid.burn);
     if (isProduct(id)) {
       if (caps[id] > 0 && campStock(camp, id) >= caps[id]) return 'Full';
-      const job = camp.manufacturing;
+      const job = laneJob(camp, id);
       if (job?.product !== id) return 'Made in Industry';
       return !job.workLeft
         ? 'Ready'
-        : manufacturingCrew(camp) && supply.fulfillment
+        : manufacturingCrew(camp, job) && supply.fulfillment
           ? 'Making'
           : 'Paused';
     }
@@ -314,7 +315,7 @@ export function SettlementView({
     if (
       productAvailable(camp, id) ||
       campStock(camp, id) > 0 ||
-      camp.manufacturing?.product === id
+      laneJob(camp, id)?.product === id
     )
       visibleResources.push(id);
   const built = campBuildings.filter(
@@ -599,8 +600,13 @@ export function SettlementView({
     done: step.done || camp.settlementProgress?.villageEstablished === true,
   }));
   const village = !!camp.settlementProgress?.villageEstablished;
+  const running = activeOrders(camp);
+  const lead = running[0];
+  const waiting = running.filter(
+    (j) => !j.workLeft || !manufacturingCrew(camp, j) || !supply.fulfillment,
+  ).length;
   const jobs = [
-    ['Manufacturing', camp.manufacturing, manufacturingCrew(camp)],
+    ['Manufacturing', lead, manufacturingCrew(camp, lead)],
     ['Bricks', camp.firing, kilnCrew(camp)],
     ['Charcoal', camp.charcoal, charKilnCrew(camp)],
     ['Lime', camp.lime, lime.crew],
@@ -608,8 +614,8 @@ export function SettlementView({
     ['Fibre', camp.fibre, fibre.crew],
     ['Wood', camp.woodland, coppice.crew],
   ] as const;
-  const factoryRate = camp.manufacturing
-    ? workshopSpeed(camp, camp.manufacturing.batches, supply.grid.sent.industry)
+  const factoryRate = lead
+    ? workshopSpeed(camp, lead.batches, supply.grid.sent.industry, lead.product)
     : 1;
   const activeJobs = jobs.filter(([, job]) => job);
   const trade = !!(
@@ -1036,7 +1042,7 @@ export function SettlementView({
                     Flight · {Math.ceil(camp.orbit.flight.remaining / 4)}s
                   </button>
                 )}
-                {!!camp.workshop?.queue.length && !camp.manufacturing && (
+                {!!camp.workshop?.queue.length && !lead && (
                   <button onClick={() => openJob('Manufacturing')}>
                     Queue · {camp.workshop.paused ? 'Paused' : 'Waiting'}
                   </button>
@@ -1059,10 +1065,23 @@ export function SettlementView({
                 )}
                 {activeJobs.map(
                   ([label, job, crew]) =>
-                    job && (
+                    job &&
+                    (label === 'Manufacturing' && running.length > 1 ? (
                       <button key={label} onClick={() => openJob(label)}>
-                        {label === 'Manufacturing' && camp.manufacturing
-                          ? materialName(camp.manufacturing.product)
+                        {running.length} orders ·{' '}
+                        {waiting ? waiting + ' waiting' : 'all running'}
+                      </button>
+                    ) : (
+                      <button
+                        key={label}
+                        onClick={() => {
+                          if (label === 'Manufacturing' && lead)
+                            setChosen(lead.product);
+                          openJob(label);
+                        }}
+                      >
+                        {label === 'Manufacturing' && lead
+                          ? materialName(lead.product)
                           : label}{' '}
                         ·{' '}
                         {label === 'Wood' && regrowing(camp)
@@ -1080,7 +1099,7 @@ export function SettlementView({
                                 ) + 's'
                               : 'Paused'}
                       </button>
-                    ),
+                    )),
                 )}
                 {steamEngines + powerPlants > 0 && !camp.resources.wood && (
                   <button className="cannot" onClick={() => jump('People')}>
@@ -1489,9 +1508,16 @@ export function SettlementView({
                         ? 'Stocked'
                         : camp.workshop?.paused
                           ? 'Paused'
-                          : camp.workshop?.queue.length
-                            ? 'After queue'
-                            : stockPlan(camp, rule).reason || 'Ready'}{' '}
+                          : laneJob(camp, rule.product)?.product ===
+                              rule.product
+                            ? 'Running'
+                            : camp.workshop?.queue.some(
+                                  (j) =>
+                                    lane(camp, j.product) ===
+                                    lane(camp, rule.product),
+                                )
+                              ? 'After queue'
+                              : stockPlan(camp, rule).reason || 'Ready'}{' '}
                       →
                     </small>
                   </button>

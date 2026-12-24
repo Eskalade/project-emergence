@@ -1,4 +1,13 @@
 import {
+  activeOrders,
+  lane,
+  laneJob,
+  sectorFor,
+  site,
+  setOrder,
+  sectorIds,
+} from './lines';
+import {
   coverage,
   emptyOrbit,
   launchTerms,
@@ -404,6 +413,12 @@ export function buildCamp(
     ...camp,
     buildings: { ...camp.buildings, [id]: (camp.buildings[id] ?? 0) + 1 },
   };
+  // Transfer the already paid batch on commissioning, including a blocked delivery.
+  const job = camp.manufacturing;
+  if (job && site(sectorFor(job.product)) === id) {
+    delete withBuilding.manufacturing;
+    withBuilding.parallel = { ...camp.parallel, [sectorFor(job.product)]: job };
+  }
   const next = activity(
     {
       ...withBuilding,
@@ -521,7 +536,7 @@ function foodReserveCover(camp: HumanCamp, netDelta: number) {
 }
 export function campSupply(
   camp: HumanCamp,
-  working = !!camp.manufacturing?.workLeft && manufacturingCrew(camp) > 0,
+  working = activeOrders(camp).some((j) => manufacturingCrew(camp, j) > 0),
 ) {
   const yieldPerWorker = campProductivity(camp);
   const ps = powerState(camp, STEAM_POWER_CONFIG);
@@ -1042,8 +1057,8 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
     next = advanceWoodland(previous, next);
     next = advanceCharcoal(previous, next);
     next = advanceLime(previous, next);
-    if (previous.manufacturing)
-      next = advanceManufacturing(previous, next, previous.manufacturing);
+    for (const j of activeOrders(previous))
+      next = advanceManufacturing(previous, next, j, supply);
     if (previous.caravan)
       next = advanceTrade(next, previous.caravan, 'caravan');
     if (previous.orbit?.flight) next = advanceOrbit(next);
@@ -1055,7 +1070,11 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
         : observed;
     next = advanceCampEvents(next, campCapacity(next));
     const beforeWorkshop = next.resources.wood;
-    if (next.workshop && !next.manufacturing) next = runWorkshop(next);
+    if (
+      next.workshop &&
+      (!next.manufacturing || sectorIds.some((s) => next.buildings[site(s)]))
+    )
+      next = runWorkshop(next);
     if (next.forestry)
       next = runForestry(
         recordForestry(previous, next, supply, beforeWorkshop),
@@ -1421,9 +1440,7 @@ function spareCrew(
     preserving: preservingSlots(camp),
     fibre: fibreShedCount(camp),
     woodland: woodCampCount(camp),
-    manufacturing: camp.manufacturing
-      ? manufacturingSlots(camp, camp.manufacturing.product)
-      : safe,
+    manufacturing: safe,
   };
   let left = Math.max(0, freeWorkers(camp));
   // The office lends only workers left after paid production, even mid-cut.
@@ -1431,7 +1448,11 @@ function spareCrew(
     ? (['preserving', 'fibre', 'manufacturing', 'woodland'] as const)
     : (['preserving', 'fibre', 'woodland', 'manufacturing'] as const);
   for (const id of priority) {
-    if (id === 'manufacturing' && camp.manufacturing?.robotic) continue;
+    if (id === 'manufacturing') {
+      if (job === id) return left;
+      left -= humanStaff(camp, left);
+      continue;
+    }
     if ((camp[id]?.workLeft ?? 0) <= 0) continue;
     const tending = Math.min(left, slots[id]);
     if (job === id) return tending;
@@ -1836,9 +1857,7 @@ function recordForestry(
   const competing =
     (before.preserving?.workLeft ? preservingCrew(before) : 0) +
     (before.fibre?.workLeft ? fibreCrew(before) : 0) +
-    (before.manufacturing?.workLeft && !before.manufacturing.robotic
-      ? manufacturingCrew(before)
-      : 0);
+    humanStaff(before);
   const hands = Math.max(0, freeWorkers(before));
   const crew =
     supply.fulfillment >= 1
@@ -1991,13 +2010,46 @@ export function canAutomate(c: HumanCamp, product: Product) {
     !!c.buildings['human.control_room']
   );
 }
-export const manufacturingCrew = (camp: HumanCamp) =>
-  camp.manufacturing?.robotic
-    ? Math.min(
-        camp.buildings['human.control_room'] ?? 0,
-        manufacturingSlots(camp, camp.manufacturing.product),
-      )
-    : spareCrew(camp, 'manufacturing');
+// One operator per running line before assigning extra machines. A bench
+// supplies one additional slot across the entire settlement.
+function staffing(
+  c: HumanCamp,
+  orders: ManufacturingOrder[],
+  hands = spareCrew(c, 'manufacturing'),
+) {
+  const crew = new Map<Product, number>();
+  let robots = c.buildings['human.control_room'] ?? 0,
+    benches = c.buildings['human.calibration_bench'] ?? 0;
+  for (const first of [true, false]) {
+    for (const j of orders) {
+      const facility = c.buildings[recipes[j.product].facility] ?? 0;
+      if (!facility || !j.workLeft) continue;
+      const current = crew.get(j.product) ?? 0;
+      const count = Math.min(
+        j.robotic ? robots : hands,
+        first ? 1 : facility + benches - current,
+      );
+      if (j.robotic) robots -= count;
+      else hands -= count;
+      benches -= Math.max(0, current + count - facility);
+      crew.set(j.product, current + count);
+    }
+  }
+  return crew;
+}
+function humanStaff(c: HumanCamp, left?: number) {
+  const orders = activeOrders(c);
+  const staff = staffing(c, orders, left);
+  return orders.reduce(
+    (n, j) => n + (j.robotic ? 0 : (staff.get(j.product) ?? 0)),
+    0,
+  );
+}
+export function manufacturingCrew(c: HumanCamp, j = c.manufacturing): number {
+  return j
+    ? (staffing(c, activeOrders(c)).get(j.product) ?? 0)
+    : spareCrew(c, 'manufacturing');
+}
 export function productAvailable(c: HumanCamp, id: Product) {
   return (
     has(c, recipes[id].discovery) &&
@@ -2013,15 +2065,30 @@ export function manufacturingPreview(
 ) {
   const terms = orderTerms(product, batches, powered, robotic);
   const slots = manufacturingSlots(camp, product);
-  const crew = Math.min(
-    slots,
-    robotic
-      ? (camp.buildings['human.control_room'] ?? 0)
-      : manufacturingCrew(camp),
-  );
+  const busy = laneJob(camp, product);
+  const candidate: ManufacturingOrder = {
+    version: 1,
+    product,
+    batches,
+    powered,
+    workLeft: terms.work,
+    ...(robotic ? { robotic: true } : {}),
+  };
+  // Admit only if an operator is available without displacing another
+  // line. Preview extra hands in the same stable order as the next tick.
+  const occupied = activeOrders(camp).filter(
+    (j) => j.workLeft && !!j.robotic === robotic,
+  ).length;
+  const operators = robotic
+    ? (camp.buildings['human.control_room'] ?? 0)
+    : spareCrew(camp, 'manufacturing');
+  const crew =
+    busy || occupied >= operators
+      ? 0
+      : manufacturingCrew(setOrder(camp, product, candidate), candidate);
   const caps = campCapacity(camp);
   const missing = terms.cost.find(([id, n]) => campStock(camp, id) < n);
-  const reason = camp.manufacturing
+  const reason = busy
     ? 'Finish the current order.'
     : robotic && (powered || !canAutomate(camp, product))
       ? 'Robotic run unavailable.'
@@ -2033,7 +2100,9 @@ export function manufacturingPreview(
               (powered && !recipes[product].power)
             ? 'Unavailable batch.'
             : !crew
-              ? 'Free a worker or finish another job.'
+              ? robotic
+                ? 'Free a control room.'
+                : 'Free a worker or finish another job.'
               : !campSupply(camp).fulfillment
                 ? 'Restore food production.'
                 : terms.output > caps[product] - campStock(camp, product) ||
@@ -2070,10 +2139,10 @@ export function startManufacturing(
   );
   if (preview.reason) return camp;
   return activity(
-    {
-      ...camp,
-      resources: payMaterials(camp, preview.cost),
-      manufacturing: {
+    setOrder(
+      { ...camp, resources: payMaterials(camp, preview.cost) },
+      product,
+      {
         version: 1,
         product,
         batches,
@@ -2081,7 +2150,7 @@ export function startManufacturing(
         ...(robotic ? { robotic: true as const } : {}),
         workLeft: preview.work,
       },
-    },
+    ),
     `Started ${preview.output} ${recipes[product].name}.`,
     'construction',
   );
@@ -2092,6 +2161,17 @@ export function workshopSpeed(
   lines = campSupply(c, true).grid.sent.industry,
   product = c.manufacturing?.product,
 ) {
+  const orders = activeOrders(c);
+  const robotic = orders.find((j) => j.product === product)?.robotic;
+  const staff = staffing(c, orders);
+  const working = orders.filter((j) => staff.get(j.product)).length;
+  const projected = product && !laneJob(c, product) ? 1 : 0;
+  const sites =
+    product &&
+    lane(c, product) !== 'shared' &&
+    c.manufacturing?.product !== product
+      ? (c.buildings[site(sectorFor(product))] ?? 0)
+      : 0;
   const saw =
     product === 'lumber' && has(c, 'human.mechanical_saws')
       ? c.chronicle?.river?.use === 'mill'
@@ -2099,30 +2179,31 @@ export function workshopSpeed(
         : 1.5
       : 1;
   const precision =
-    c.manufacturing?.robotic &&
+    robotic &&
     has(c, 'human.numerical_control') &&
     (product === 'parts' || product === 'bearings' || product === 'motors');
   return (
     (product === 'designs' ? 1 + 0.5 * (c.orbit?.labs ?? 0) : 1) *
-    (c.manufacturing?.robotic && c.orbit?.mars ? 1.25 : 1) *
+    (robotic && c.orbit?.mars ? 1.25 : 1) *
     (precision ? 2 : 1) *
     saw *
     (1 + (batches > 1 ? 0.25 * (c.buildings['human.factory'] ?? 0) : 0)) *
-    (1 + lines)
+    (1 + sites * 0.15) *
+    (1 + lines / Math.max(1, working + projected))
   );
 }
 function advanceManufacturing(
   previous: HumanCamp,
   next: HumanCamp,
   order: ManufacturingOrder,
+  supply: ReturnType<typeof campSupply>,
 ) {
   const { product, batches, powered } = order;
-  const supply = campSupply(previous);
   const left = Math.max(
     0,
     order.workLeft -
-      (manufacturingCrew(previous) *
-        workshopSpeed(previous, batches, supply.grid.sent.industry) *
+      (manufacturingCrew(previous, order) *
+        workshopSpeed(previous, batches, supply.grid.sent.industry, product) *
         supply.fulfillment *
         CAMP.stepMs) /
         1000,
@@ -2130,15 +2211,14 @@ function advanceManufacturing(
   const output = orderTerms(product, batches, powered).output;
   const stock = campStock(next, product);
   if (left > 1e-9 || stock + output > campCapacity(next)[product])
-    return {
-      ...next,
-      manufacturing: { ...order, workLeft: left < 1e-9 ? 0 : left },
-    };
-  const done = {
-    ...next,
-    resources: { ...next.resources, [product]: stock + output },
-  };
-  delete done.manufacturing;
+    return setOrder(next, product, {
+      ...order,
+      workLeft: left < 1e-9 ? 0 : left,
+    });
+  const done = setOrder(
+    { ...next, resources: { ...next.resources, [product]: stock + output } },
+    product,
+  );
   if (product === 'parts')
     done.produced = {
       ...done.produced,
@@ -2431,18 +2511,22 @@ export function stockPlan(c: HumanCamp, rule: StockRule) {
 function runWorkshop(c: HumanCamp): HumanCamp {
   const w = workshop(c);
   if (w.paused) return c;
-  const first = w.queue[0];
-  if (first) {
-    const next = startManufacturing(
-      c,
-      first.product,
-      first.batches,
-      first.powered,
-    );
-    return next === c ? c : editOrder(next, 0, 'remove');
+  const reserved = new Set<string>();
+  let index = 0;
+  for (const j of w.queue) {
+    const key = lane(c, j.product);
+    const next =
+      reserved.has(key) || laneJob(c, j.product)
+        ? c
+        : startManufacturing(c, j.product, j.batches, j.powered);
+    reserved.add(key);
+    if (next === c) index++;
+    else c = editOrder(next, index, 'remove');
   }
   if (!has(c, 'human.production_planning')) return c;
   for (const rule of w.rules) {
+    if (reserved.has(lane(c, rule.product)) || laneJob(c, rule.product))
+      continue;
     const plan = stockPlan(c, rule);
     if (plan.reason) continue;
     const next = startManufacturing(
@@ -2452,11 +2536,19 @@ function runWorkshop(c: HumanCamp): HumanCamp {
       false,
       rule.robotic,
     );
-    if (next !== c)
-      return {
+    if (next !== c) {
+      const current = workshop(next);
+      c = {
         ...next,
-        workshop: { ...w, rules: [...w.rules.filter((r) => r !== rule), rule] },
+        workshop: {
+          ...current,
+          rules: [
+            ...current.rules.filter((r) => r.product !== rule.product),
+            rule,
+          ],
+        },
       };
+    }
   }
   return c;
 }

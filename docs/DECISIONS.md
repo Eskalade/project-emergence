@@ -273,3 +273,7 @@ Owner requested the [full gameplay review and roadmap](GAMEPLAY_REVIEW.md), F1 o
 ## F2 — Settlement interface
 
 Owner requested [F2](GAMEPLAY_REVIEW.md), compact desktop and mobile controls through late play, playtesting, context updates and merge. [Interface notes](F2_INTERFACE.md) record layout thresholds, device-local pins and measurements. No expansion of policy authority, save schema or deployment permission.
+
+## F3 — Parallel manufacturing
+
+Owner requested industrial specialisation, parallel manufacturing, playtesting, handoff and merge. [F3 notes](F3_LINES.md) record the chosen six sectors, routing, shared limits and provisional economy. No additional automation authority or deployment.

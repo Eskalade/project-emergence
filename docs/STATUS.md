@@ -1,5 +1,11 @@
 # Current status
 
+[F3 manufacturing](F3_LINES.md) — On codex/f3-lines from 40d5f68 (#65 merged). Six specialist lines, queue routing, staffing, power sharing, goals and compact workshop controls. Merge approved after head CI. No deployment. F4 recurring projects remain proposed.
+
+Local npm run check passed with 360/360 tests and production build. Isolated Chromium passed 85/85 in 56.4s. The initial labour fixture assigned eleven workers from ten and a storage assertion needed an explicit capacity. Both corrected. No outstanding local failures. Eight scripted routes from the same automation checkpoint reached Mars in 364–715 seconds. Physical device and human enjoyment checks remain open. Next proposed check is F4 flight downtime versus demand for spare capacity.
+
+## F2 context
+
 [F2 interface](F2_INTERFACE.md) on codex/f2-interface from 71ab55e (#64 merged). Progressive tabs, compact dashboard, device pins, goal and policy links, storage states and event priorities. Merge approved after CI. No deployment. Next proposed F3 is specialist production lines.
 
 Local npm run check passed with 354/354 units and production build. Isolated Chromium 83/83 in 58.8s. Early tests used the old Industry locations and red full-storage expectation. Updated navigation and the amber assertion. Removed two storage bonuses from the zero-capacity fixture. Final suite has no outstanding failures. Nine review replay cases and a deep-scroll check passed. Mars Industry at 360px fell from 6588 to 2007px. Physical device and human usability remain unverified.
