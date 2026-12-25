@@ -52,7 +52,7 @@ interface Policy {
   threshold: number;
   savePower?: boolean;
 }
-interface Move {
+export interface Move {
   powered: boolean;
   product: Product;
   batches: Run;
@@ -571,11 +571,15 @@ export function experiment(c: HumanCamp) {
     learned.idle <= winner.idle + 0.01 &&
     learned.shortages <= winner.shortages &&
     learned.power <= winner.power;
-  const result = evaluate(w, ahead ? q : winner.name);
+  const fixedPlan = evaluate(w, winner.name);
+  const result = ahead ? projection : fixedPlan;
   return {
     rows,
     ahead,
     at: c.simulationSeconds,
+    fixedPath: fixedPlan.path,
+    fixedReady: fixedPlan.done && !!fixedPlan.first,
+    objective: c.objective,
     learnedPath: projection.path,
     path: result.path,
     first: result.first,

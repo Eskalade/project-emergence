@@ -24,7 +24,10 @@ import { validCampEvents, type CampEventState } from './campEvents';
 import type { EconomyState, ActivityEntry } from './economy';
 
 export type Chapter = 'origins' | 'human';
+// Session consent survives immutable updates but never JSON, imports or worker snapshots.
+export const mandate = Symbol('workshop mandate');
 export interface HumanCamp {
+  [mandate]?: import('./delegation').Mandate;
   memory?: Memory;
   council?: Council;
   tradition?: TraditionId;

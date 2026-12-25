@@ -1,3 +1,5 @@
+import { mandate } from '../engine/campaign';
+import { takeOver } from '../engine/delegation';
 import { Council } from './Council';
 import { EconomicMemory } from './EconomicMemory';
 import { PublicWorks } from './PublicWorks';
@@ -975,6 +977,18 @@ export function SettlementView({
                 {pendingEvent ? 'Event waiting' : 'Event log'} ↓
               </a>
             </div>
+            {camp[mandate] && (
+              <div className="guild-status">
+                <span>
+                  {camp[mandate].name} · {camp[mandate].remaining.length} orders
+                  left ·{' '}
+                  {Math.ceil(camp[mandate].until - camp.simulationSeconds)}s
+                </span>
+                <button onClick={() => update(takeOver)}>
+                  Take back control
+                </button>
+              </div>
+            )}
             <div className="village-tools">
               <Chronicle
                 camp={camp}

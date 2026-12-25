@@ -1,3 +1,5 @@
+import { mandate } from './campaign';
+import { dispatchMandate, takeOver } from './delegation';
 import { horizon, recordCall } from './council';
 import {
   remember,
@@ -1099,7 +1101,8 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
         : observed;
     next = advanceCampEvents(next, campCapacity(next));
     const beforeWorkshop = next.resources.wood;
-    if (
+    if (next[mandate]) next = dispatchMandate(next);
+    else if (
       next.workshop &&
       (!next.manufacturing || sectorIds.some((s) => next.buildings[site(s)]))
     )
@@ -2188,7 +2191,7 @@ export function startManufacturing(
   if (preview.reason) return camp;
   return activity(
     setOrder(
-      { ...camp, resources: payMaterials(camp, preview.cost) },
+      { ...takeOver(camp), resources: payMaterials(camp, preview.cost) },
       product,
       {
         version: 1,
@@ -2495,7 +2498,7 @@ export function queueOrder(
     return c;
   const copies = fill ? queueLimit - w.queue.length : 1;
   return {
-    ...c,
+    ...takeOver(c),
     workshop: {
       ...w,
       queue: [...w.queue, ...Array.from({ length: copies }, () => ({ ...j }))],
@@ -2541,11 +2544,11 @@ export function setStockRule(c: HumanCamp, rule: StockRule): HumanCamp {
     if (rule.robotic) rules.unshift(rule);
     else rules.push(rule);
   }
-  return { ...c, workshop: { ...w, rules } };
+  return { ...takeOver(c), workshop: { ...w, rules } };
 }
 export function toggleWorkshop(c: HumanCamp): HumanCamp {
   const w = workshop(c);
-  return { ...c, workshop: { ...w, paused: !w.paused } };
+  return { ...takeOver(c), workshop: { ...w, paused: !w.paused } };
 }
 // Targets are reorder points. Use shared setup for large deficits, then
 // single batches. A reserve protects one standard recipe, even on bulk runs.

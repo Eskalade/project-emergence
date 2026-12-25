@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[L4 delegation](L4_DELEGATION.md) — Compare the first divergent order and measured trade-offs. Only an explicitly reviewed fixed schedule can run for one stock goal. Standing targets pause, paid work remains and manual takeover ends permission. Learned advice stays separate.
+
+## L3 context
+
 [L3 Artisan Guild](L3_GUILD.md) — Production Planning unlocks optional goal rehearsals in the Workshop. Train a local two-stage policy, compare a range of fixed schedules and inspect a first run. Retain manual spending and per-rule guards. Matching a strong fixed schedule is a visible outcome.
 
 ## L2 context
