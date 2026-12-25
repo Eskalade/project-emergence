@@ -1,3 +1,5 @@
+import { schedule, prioritise } from './authority';
+import { random } from './guild';
 import { it, expect } from 'vitest';
 import {
   createHumanCamp,
@@ -225,4 +227,92 @@ it('compares ten minutes of factory and research priority with the same lumber t
   console.log({ production, research });
   expect(production.lumber).toBeGreaterThan(research.lumber);
   expect(research.knowledge).toBeGreaterThan(production.knowledge);
+});
+
+it(
+  'checks constrained priorities against real grid outcomes',
+  { timeout: 30000 },
+  () => {
+    let moved = 0,
+      gain = 0,
+      blocked = 0;
+    for (let i = 0; i < 32; i++) {
+      const draw = random((943200 + i) * 7919);
+      let c = city();
+      c.grid = {
+        version: 1,
+        priority: ['motors', 'cooling', 'industry', 'homes', 'labs'],
+        auxiliary: draw() < 0.35,
+      };
+      c.resources.electricalPower = draw() * 8;
+      c.resources.briquettes = draw() * 3;
+      if (draw() < 0.35) c.buildings['human.semiconductor_fab'] = 1;
+      if (draw() < 0.6) c = startManufacturing(c, 'motors', 1, false);
+      const before = structuredClone(c);
+      const result = schedule(c, 'knowledge');
+      expect(c).toEqual(before);
+      blocked += result.alternatives.filter(
+        (a) =>
+          a.reason === 'Food risk' ||
+          a.reason === 'Fab loss' ||
+          a.reason === 'Extra fuel',
+      ).length;
+      const best = result.best;
+      const trial = best ? prioritise(c, 'knowledge', best.id) : c;
+      const expected = best?.result ?? result.current;
+      const live = advanceCamp(trial, 30000);
+      expect(live.resources.knowledge).toBeCloseTo(expected.knowledge);
+      expect(live.resources.electricalPower).toBeCloseTo(expected.battery);
+      expect(live.resources.food).toBeCloseTo(expected.food);
+      expect(live.resources.briquettes).toBeCloseTo(
+        c.resources.briquettes! - expected.burn,
+      );
+      expect(expected.food).toBeGreaterThanOrEqual(result.current.food - 1e-8);
+      expect(expected.fab).toBeGreaterThanOrEqual(result.current.fab - 1e-8);
+      expect(expected.burn).toBeLessThanOrEqual(result.current.burn + 1e-8);
+      if (best) {
+        moved++;
+        gain += best.result.knowledge - result.current.knowledge;
+      }
+    }
+    console.log('Power', { moved, gain, blocked });
+    expect(moved).toBe(30);
+    expect(blocked).toBeGreaterThan(0);
+    expect(gain).toBeGreaterThan(0);
+  },
+);
+
+it('requires a matching priority preview and protects food across all objectives', () => {
+  let c = city();
+  for (const id of ['motors', 'cooling', 'labs', 'industry', 'homes'] as const)
+    c = switchGrid(c, id);
+  const offer = schedule(c, 'knowledge').best!;
+  expect(offer.id).toBe('labs');
+  expect(prioritise(c, 'knowledge', offer.id, ['labs'])).toBe(c);
+  for (const focus of ['food', 'mechanical', 'work'] as const) {
+    const { current, best } = schedule(c, focus);
+    if (best) {
+      expect(best.result[focus]).toBeGreaterThan(current[focus]);
+      expect(
+        best.result.trace.every(
+          (v, i) =>
+            v.food + 1e-8 >= current.trace[i]!.food &&
+            v.fab + 1e-8 >= current.trace[i]!.fab,
+        ),
+      ).toBe(true);
+    }
+  }
+  const busy = city();
+  busy.grid = {
+    version: 1,
+    priority: ['motors', 'industry'],
+    auxiliary: false,
+  };
+  Object.assign(busy.resources, { parts: 10, bearings: 10, iron: 10 });
+  const paid = startManufacturing(busy, 'motors', 5, false);
+  const report = schedule(paid, 'work');
+  expect(report.best?.id).toBe('industry');
+  const faster = advanceCamp(prioritise(paid, 'work', 'industry'), 30000);
+  expect(faster.resources.motors).toBe(15);
+  expect(advanceCamp(paid, 30000).manufacturing).toBeDefined();
 });

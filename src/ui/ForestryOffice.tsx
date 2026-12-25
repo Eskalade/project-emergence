@@ -1,3 +1,4 @@
+import { LabourTrial } from './Institutions';
 import { useMemo } from 'react';
 import type { HumanCamp } from '../engine/campaign';
 import {
@@ -114,6 +115,7 @@ export function ForestryOffice({
         fuel · {Math.round(frames.reduce((n, f) => n + f.busy * 6, 0))}s on
         other jobs
       </p>
+      <LabourTrial key={goal} goal={goal} stand={stand} frames={frames} />
       {remaining ? (
         <p>
           {trained ? 'Retrain' : 'Learn from this village'} in {remaining * 6}s

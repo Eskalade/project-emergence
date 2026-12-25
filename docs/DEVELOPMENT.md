@@ -1,5 +1,9 @@
 # Development guide
 
+[L5 institutions](L5_INSTITUTIONS.md) — See engine/merchant.ts, forestry.ts, authority.ts and settlement.ts, with ui/Institutions.tsx. Preserve delayed trade feedback, every switch penalty, paid jobs and grid protections. Use new holdouts after this report. Run merchant, forestry, grid, institutions browser and full regression checks.
+
+## L4 context
+
 [L4 delegation](L4_DELEGATION.md) — See engine/delegation.ts for session-only approval, settlement.ts for active dispatch and manual precedence, and ui/ArtisanGuild.tsx for review. Preserve L3 and forestry gates. Rerun guild.test.ts, guild.spec.ts and both full suites. The L4 report lists spent seeds.
 
 ## L3 context

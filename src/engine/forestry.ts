@@ -131,6 +131,7 @@ function play(w: World, goal: Goal, player: Player) {
     last: Cut = 0,
     short = 0,
     ready = 0,
+    forced = 0,
     switches = 0,
     served = 0,
     reserve = 0,
@@ -157,7 +158,22 @@ function play(w: World, goal: Goal, player: Player) {
               ? 1
               : 0
             : decide(state, goal, player === 'fixed' ? undefined : player);
-        if (cut !== last) switches++;
+        if (cut !== last) {
+          switches++;
+          // Attribute a forced stop only when returning one hand would allow a cut.
+          if (
+            !shift.crew &&
+            !cut &&
+            (player === 'manual'
+              ? wood < 55
+              : decide(
+                  { ...state, crew: 1 },
+                  goal,
+                  player === 'fixed' ? undefined : player,
+                ) > 0)
+          )
+            forced++;
+        }
         last = cut;
         work = cut * 12;
       }
@@ -191,7 +207,7 @@ function play(w: World, goal: Goal, player: Player) {
     reserve * { Yield: 0, Reserve: 0.45, Fuel: 0 }[goal] -
     short * (goal === 'Fuel' ? 6 : 2) -
     switches;
-  return { score, output, short, ready, switches, end: wood };
+  return { score, output, short, ready, switches, forced, end: wood };
 }
 type Result = ReturnType<typeof play>;
 function worlds(first: number, n = 12) {
@@ -206,6 +222,7 @@ function mean(rows: Result[]) {
     short: avg('short'),
     ready: avg('ready'),
     switches: avg('switches'),
+    forced: avg('forced'),
     end: avg('end'),
   };
 }
@@ -390,4 +407,32 @@ export function validOffice(value: unknown): value is Office {
         ),
     )
   );
+}
+
+// Counterfactual: reserve a worker during observed busy windows and short
+// recurring work shifts. Fit on earlier frames, never on the final replay.
+export function labourTrial(goal: Goal, frames: Frame[]) {
+  if (frames.length < minimumFrames + 10) return;
+  const past = frames.slice(0, -10);
+  const held = frames.slice(-10);
+  const squeeze = (f: Frame, i: number) => ({
+    ...f,
+    crew: Math.max(0, f.crew - (f.busy > 0 || i % 5 === 0 ? 1 : 0)),
+  });
+  const regular = fitHistory(goal, past).targets;
+  const constrained = fitHistory(goal, past.map(squeeze)).targets;
+  function replay(trace: Frame[]) {
+    const w = localWorld(trace, 0);
+    return {
+      fixed: play(w, goal, 'fixed'),
+      regular: play(w, goal, regular),
+      constrained: play(w, goal, constrained),
+    };
+  }
+  return {
+    regular,
+    constrained,
+    normal: replay(held),
+    busy: replay(held.map(squeeze)),
+  };
 }

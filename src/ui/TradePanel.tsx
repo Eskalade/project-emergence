@@ -1,3 +1,4 @@
+import { MerchantGuild } from './Institutions';
 import { destination, routes, type Partner } from '../content/trade';
 import { materialName } from './ManufacturingPanel';
 import { useState, type ComponentProps } from 'react';
@@ -145,6 +146,12 @@ export function TradePanel({
               ))}
             </select>
           </p>
+          <MerchantGuild
+            camp={camp}
+            river={river}
+            express={express}
+            inspect={setChoice}
+          />
           {p.markets ? (
             <div className="trade-standing">
               <strong>{['New', 'Trusted', 'Preferred'][p.tier]}</strong>

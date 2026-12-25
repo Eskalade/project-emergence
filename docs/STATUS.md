@@ -1,5 +1,9 @@
 # Current status
 
+[L5 institutions](L5_INSTITUTIONS.md) — On codex/l5-institutions from 24699e6 (#72 merged). Merchant advice beat immediate demand on ordinary traces but lost when interrupted. Forestry Reserve passed ordinary checks only. No new autonomous control. Grid forecasts improved 30/32 Knowledge cases. Development exposed misplaced indirect cargo priority and cooling loss, addressed before final holdouts. npm run check passed including 396 tests and production build. Isolated Chromium passed 101/101 in 1.2m. Reviewed phone and desktop captures. No unresolved local test failures. Merge approved after green head CI. No deployment. All reported seeds spent. Next proposed L6 is Institutional Memory. Human enjoyment and physical devices remain unverified.
+
+## L4 context
+
 [L4 delegation](L4_DELEGATION.md) on codex/l4-delegation from 4dfd0d3 (#71 merged). Added first-order comparisons, explicit one-stock-goal fixed schedules and immediate manual takeover. Both fresh 96-start evaluations rejected learned delegation. Extra power, changes, surplus and worst delays remain blockers. All 16 live interrupted schedules completed. Seeds spent. Initial UI prop and comparison label type errors corrected. npm run check passed with 390 tests and production build. Isolated Chromium passed 99/99 in 1.1m including hidden time, reload and revocation. Reviewed 320 and 1440 captures. No outstanding local test failures. Merge approved after green head CI. No deployment. Next proposed L5 begins with Merchant Guild route comparisons. Human enjoyment and device feedback remain open.
 
 ## L3 context
