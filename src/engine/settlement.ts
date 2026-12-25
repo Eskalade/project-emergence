@@ -1056,6 +1056,36 @@ function stepCamp(camp: HumanCamp, supply = campSupply(camp)): HumanCamp {
   }
   return refreshCampProgress(next);
 }
+function stepProduction(
+  previous: HumanCamp,
+  supply: ReturnType<typeof campSupply>,
+) {
+  let next = stepCamp(previous, supply);
+  next = advanceFiring(previous, next);
+  next = advancePreserve(previous, next);
+  next = advanceFibre(previous, next);
+  next = advanceWoodland(previous, next);
+  next = advanceCharcoal(previous, next);
+  next = advanceLime(previous, next);
+  for (const j of activeOrders(previous))
+    next = advanceManufacturing(previous, next, j, supply);
+  const boost = previous.works?.boost;
+  if (
+    boost &&
+    supply.fulfillment &&
+    activeOrders(previous).some(
+      (j) =>
+        !!j.robotic === (boost.id === 'control') &&
+        manufacturingCrew(previous, j) > 0,
+    )
+  ) {
+    const works = { version: 1 as const, ...next.works };
+    if (boost.ticks === 1) delete works.boost;
+    else works.boost = { ...boost, ticks: boost.ticks - 1 };
+    next = { ...next, works };
+  }
+  return next;
+}
 export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
   if (!Number.isSafeInteger(elapsedMs) || elapsedMs < 0)
     throw new RangeError('Invalid settlement duration');
@@ -1066,30 +1096,7 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
   for (let i = 0; i < Math.floor(total / CAMP.stepMs); i++) {
     const previous = next;
     const supply = campSupply(previous);
-    next = stepCamp(next, supply);
-    next = advanceFiring(previous, next);
-    next = advancePreserve(previous, next);
-    next = advanceFibre(previous, next);
-    next = advanceWoodland(previous, next);
-    next = advanceCharcoal(previous, next);
-    next = advanceLime(previous, next);
-    for (const j of activeOrders(previous))
-      next = advanceManufacturing(previous, next, j, supply);
-    const boost = previous.works?.boost;
-    if (
-      boost &&
-      supply.fulfillment &&
-      activeOrders(previous).some(
-        (j) =>
-          !!j.robotic === (boost.id === 'control') &&
-          manufacturingCrew(previous, j) > 0,
-      )
-    ) {
-      const works = { version: 1 as const, ...next.works };
-      if (boost.ticks === 1) delete works.boost;
-      else works.boost = { ...boost, ticks: boost.ticks - 1 };
-      next = { ...next, works };
-    }
+    next = stepProduction(previous, supply);
     if (previous.caravan)
       next = advanceTrade(next, previous.caravan, 'caravan');
     if (previous.orbit?.flight) next = advanceOrbit(next);
@@ -2791,5 +2798,47 @@ export function forecastCamp(c: HumanCamp) {
     loss,
     shortage,
     net: campSupply(next).foodNet,
+  };
+}
+
+// Thirty active seconds with today's paid work. No future draws, purchases,
+// route arrivals, new orders or policy decisions enter this projection.
+export function projectGrid(start: HumanCamp) {
+  const dt = CAMP.stepMs / 1000;
+  const trace: { food: number; fab: number }[] = [];
+  let c = start,
+    work = 0,
+    fab = 0,
+    burn = 0,
+    short = 0,
+    hungry = 0;
+  for (let ms = 0; ms < 30000; ms += CAMP.stepMs) {
+    const supply = campSupply(c);
+    const grid = supply.grid;
+    fab += grid.fab * dt;
+    burn += grid.burn * dt;
+    if (grid.short > 1e-8) short += dt;
+    if (supply.starving) hungry += dt;
+    const next = stepProduction(c, supply);
+    for (const j of activeOrders(c)) {
+      work += j.workLeft - (laneJob(next, j.product)?.workLeft ?? 0);
+    }
+    c = next;
+    trace.push({
+      food: c.resources.food + campStock(c, 'preserved'),
+      fab: grid.fab,
+    });
+  }
+  return {
+    trace,
+    work,
+    fab,
+    burn,
+    short,
+    hungry,
+    food: c.resources.food + campStock(c, 'preserved'),
+    knowledge: c.resources.knowledge,
+    mechanical: campStock(c, 'mechanicalPower'),
+    battery: campStock(c, 'electricalPower'),
   };
 }

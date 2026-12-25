@@ -1,3 +1,4 @@
+import { EnergyAuthority } from './Institutions';
 import type { HumanCamp } from '../engine/campaign';
 import {
   circuits,
@@ -36,6 +37,7 @@ export function GridPanel({
         Supply {fmt(grid.generation)}/s · draw {fmt(grid.draw + grid.fab)}/s ·{' '}
         {fmt(camp.resources.electricalPower ?? 0)} stored
       </p>
+      <EnergyAuthority camp={camp} update={update} />
       {generators > 0 && (
         <div className="firing-actions">
           <button

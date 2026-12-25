@@ -301,3 +301,7 @@ Owner requested manufacturing priority learning, fixed comparisons, playtesting,
 ## L4 — Policy explanations and delegation
 
 Owner requested explanations, comparisons, reversible delegation, manual overrides, fresh tests without weaker checks, handoff and merge. [L4 evidence](L4_DELEGATION.md) records the chosen scope and failed learned safety screen. Fixed schedules require explicit player approval. No deployment approved.
+
+## L5 — Trade, forestry and energy
+
+Owner requested the Merchant Guild, Forestry Office and Energy Authority, fresh playtests, unchanged adoption checks, context updates and merge. [L5 results](L5_INSTITUTIONS.md) record the chosen comparisons and limitations. No new delegated authority or deployment.

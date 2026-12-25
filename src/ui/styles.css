@@ -2930,3 +2930,31 @@ details li + li {
   border-radius: 5px;
   padding: 6px;
 }
+.institution {
+  font-size: 13px;
+  line-height: 1.45;
+  padding: 6px 8px;
+  margin-block: 6px;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.institution summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+}
+.institution p {
+  margin: 5px 0;
+}
+.institution small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+}
+.institution select {
+  max-width: 100%;
+  background: var(--panel);
+  color: var(--fg);
+}

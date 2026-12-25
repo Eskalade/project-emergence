@@ -1,3 +1,4 @@
+import { labourTrial } from './forestry';
 import { expect, it } from 'vitest';
 import {
   createHumanCamp,
@@ -295,3 +296,39 @@ it('starts an empty ledger on legacy office saves without discarding practice mo
   expect(first.forestry?.models.Yield).toEqual(practice);
   expect(first.forestry?.trainedAt).toBeUndefined();
 });
+
+it(
+  'scores forced labour pauses without removing any switch penalty',
+  { timeout: 30000 },
+  () => {
+    for (const busy of [false, true]) {
+      const frames = recordSession(busy);
+      for (const goal of goals) {
+        const trial = labourTrial(goal, frames)!;
+        for (const [seed, stress] of [
+          [942200, false],
+          [942300, true],
+        ] as const) {
+          const r = compare(goal, trial.constrained, seed, stress);
+          const ordinary = compare(goal, trial.regular, seed, stress);
+          console.log(
+            'Woods',
+            busy,
+            goal,
+            stress,
+            r.learned.score.toFixed(1),
+            ordinary.learned.score.toFixed(1),
+            r.learned.switches,
+            r.learned.forced,
+            r.reasons,
+          );
+          expect(r.learned.switches).toBeGreaterThanOrEqual(r.learned.forced);
+          if (stress) {
+            expect(r.reasons.length).toBeGreaterThan(0);
+            expect(r.learned.forced).toBeGreaterThan(0);
+          } else if (goal === 'Reserve') expect(r.reasons).toEqual([]);
+        }
+      }
+    }
+  },
+);

@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[L5 institutions](L5_INSTITUTIONS.md) — Trade replays shortages for route advice. Forestry rehearses competing labour while counting forced stops. Energy compares 30 seconds of paid work, protects food and Fab service and lets players restore the last manual priority. No learned control granted.
+
+## L4 context
+
 [L4 delegation](L4_DELEGATION.md) — Compare the first divergent order and measured trade-offs. Only an explicitly reviewed fixed schedule can run for one stock goal. Standing targets pause, paid work remains and manual takeover ends permission. Learned advice stays separate.
 
 ## L3 context
