@@ -81,6 +81,20 @@ export function Heritage({
           {h.crafts.map((id) => evidence('industrial', id)).join(' → ')}
         </p>
       )}
+      <details>
+        <summary>How memories help</summary>
+        <p>
+          Repeat a barge route or a delivered recipe with the same crew type, or
+          let a harvested grove regrow again. Look for Council ready in the
+          Chronicle while work is underway.
+        </p>
+        <p>
+          A forecast miss unlocks help with preserving. A grid shortage unlocks
+          a quick charge with an auxiliary generator. Recovering delayed cargo,
+          mastering woodland care or retrying a failed stock mandate raises the
+          matching limit.
+        </p>
+      </details>
       <div className="heritage-paths">
         {pathsList.map((p) => {
           const s = paths[p],

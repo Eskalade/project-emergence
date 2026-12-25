@@ -1,5 +1,9 @@
 # Backlog
 
+[L6.1 council decisions](L61_COUNSEL.md) — L6.1 implemented. Next proposed playtest is whether opportunities reward planning without creating a recurring click chore. Observe players in independent settlements. Keep all learner gates intact.
+
+## L6 context
+
 [L6 memory](L6_MEMORY.md) — L6 implemented. Next proposed work is independent-start playtesting of identity diversity and lesson discovery. Optional successor settlements and local re-evaluation need their own scope decision. All outstanding learner adoption gates still apply.
 
 ## L5 context

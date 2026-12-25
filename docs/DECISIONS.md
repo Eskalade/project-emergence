@@ -309,3 +309,7 @@ Owner requested the Merchant Guild, Forestry Office and Energy Authority, fresh 
 ## L6 — Institutional memory
 
 Owner requested institutional memory, Chronicle achievements, emergent civilisations, playtests, context updates and merge. [L6 memory](L6_MEMORY.md) records the selected thresholds and optional tradition switches as implementation choices. No successor campaign, reset, additional policy authority or deployment approved.
+
+## L6.1 — Decisions from experience
+
+Owner requested deeper strategic use of memories, varied settlement playtests, context updates and merge. The manual interventions and shared wait in [Council decisions](L61_COUNSEL.md) are implementation choices. No new policy authority or deployment.

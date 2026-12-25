@@ -1,5 +1,9 @@
 # Current status
 
+[L6.1 council decisions](L61_COUNSEL.md) — codex/l61-counsel from ee0c59d (#74 merged). Memories unlock six manual actions with one 90-second active wait. Assisted deliveries stay out of ordinary Artisan duration fitting. Reserve the meeting for a bulk iron order and the tested sequence finishes six seconds earlier. npm run check passed including 408 tests and production build. Isolated Chromium passed 105/105 in 1.1m. All four Chronicle journeys passed again after adding screenshots. Reviewed [phone](../output/counsel/320.png) and [desktop](../output/counsel/1440.png). No unresolved local failures. Merge approved after green head CI. No deployment. Next proposed task is observing whether the cadence rewards planning without repetitive clicks. Human feedback and physical devices remain unverified.
+
+## L6 context
+
 [L6 memory](L6_MEMORY.md) — codex/l6-memory from bfc5785 (#73 merged). Six paths, twelve achievements, durable incident notes, optional lessons and specialist identities. Twelve Mars routes initially converged. Actual specialist deliveries now distinguish eight variants. Early type errors and an overlapping build during signature edits resolved. npm run check passed with 401 tests and production build. Isolated Chromium passed 103/103 in 1.1m. Reviewed 320 and 1440 captures and reran both journeys successfully after compacting progress fractions. No outstanding local failures. Merge approved after green head CI. No deployment. Next proposed task is independent-start testing with human feedback on lesson discovery and identity variety. Successors remain optional and unapproved.
 
 ## L5 context

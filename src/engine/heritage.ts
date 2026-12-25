@@ -86,7 +86,17 @@ interface Note extends Moment {
   food: number;
   value: number;
 }
+export const practices = {
+  pilots: 'River pilots',
+  grove: 'Seed bank',
+  crew: 'Master templates',
+  robots: 'Saved tooling',
+  power: 'Black start',
+  pantry: 'Preserving rota',
+};
+export type Practice = keyof typeof practices;
 export interface Heritage {
+  decision?: { at: number; practice: Practice; gain: number };
   version: 1;
   deeds: Partial<Record<Path, Deed[]>>;
   notes: Partial<Record<Incident, Note>>;
@@ -266,6 +276,15 @@ export function validHeritage(value: unknown, now: number) {
   if (
     !map(h) ||
     h.version !== 1 ||
+    (h.decision !== undefined &&
+      (!map(h.decision) ||
+        !amount(h.decision.at) ||
+        h.decision.at > now ||
+        typeof h.decision.practice !== 'string' ||
+        !Object.hasOwn(practices, h.decision.practice) ||
+        !amount(h.decision.gain) ||
+        h.decision.gain <= 0 ||
+        h.decision.gain > 24)) ||
     (h.reviewed !== undefined && h.reviewed !== true) ||
     (h.crafts !== undefined &&
       (!Array.isArray(h.crafts) ||
