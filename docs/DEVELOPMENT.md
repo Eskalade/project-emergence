@@ -1,5 +1,9 @@
 # Development guide
 
+[L6.4 intermittent production](L64_CADENCE.md) — Check productionWait and idleReason in counsel.ts. Session timings come from actual repeat uses. Use counsel.test.ts and heritage.spec.ts to compare intermittent work and genuine blockages.
+
+## L6.3 context
+
 [L6.3 changing priorities](L63_REPEATS.md) — See counsel.ts idleReason and redirect. Retargeting during recovery must never call decide. Retain the session-only focus, saved wait and explicit fuel action. Cover with counsel.test.ts and heritage.spec.ts.
 
 ## L6.2 context

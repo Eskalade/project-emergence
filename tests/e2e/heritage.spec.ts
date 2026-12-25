@@ -33,7 +33,12 @@ async function start(page: Page, human: HumanCamp) {
   );
   await page.goto('/');
 }
-import { advanceCamp, sendCaravan } from '../../src/engine/settlement';
+import {
+  advanceCamp,
+  sendCaravan,
+  startManufacturing,
+  setStockRule,
+} from '../../src/engine/settlement';
 for (const width of [320, 1440])
   test(
     'River League earns and spends one lesson ' + width,
@@ -238,4 +243,56 @@ for (const width of [320, 1440])
     ).toBeLessThanOrEqual(width);
     await panel.getByRole('button', { name: 'Stop repeating' }).click();
     await expect(summary).not.toContainText('Seed bank');
+  });
+
+for (const [width, target] of [
+  [320, 30],
+  [1440, 20],
+] as const)
+  test('Council checks booster demand at ' + width, async ({ page }) => {
+    test.setTimeout(90000);
+    await page.setViewportSize({ width, height: 900 });
+    let c = createHumanCamp();
+    c.settlementProgress = {
+      populationPeak: 6,
+      villageEstablished: true,
+      revealedDiscoveries: {},
+    };
+    c.buildings = {
+      'human.meeting_hall': 1,
+      'human.rocket_works': 1,
+      'human.storeyard': 5,
+    };
+    for (const id of ['written_records', 'rocketry', 'production_planning'])
+      c.discoveries['human.' + id] = true;
+    Object.assign(c.resources, { food: 120, steel: 30, motors: 10, parts: 20 });
+    c = advanceCamp(startManufacturing(c, 'boosters', 5, false), 90000);
+    c = startManufacturing(c, 'boosters', 5, false);
+    await start(
+      page,
+      setStockRule(c, { product: 'boosters', target, reserve: false }),
+    );
+    const summary = page.locator('.chronicle > summary');
+    await expect(summary).toContainText('Council ready');
+    await summary.click();
+    const panel = page.getByRole('region', { name: 'Council decisions' });
+    await panel.getByRole('button', { name: /Use & repeat Boosters/ }).click();
+    await summary.click();
+    await page.clock.runFor(134000);
+    await expect(summary).not.toContainText('idle');
+    await page.clock.runFor(3000);
+    if (target === 30) {
+      await expect(summary).toContainText('Boosters idle');
+      await summary.click();
+      await expect(panel).toContainText('More steel needed');
+      await panel.screenshot({ path: 'output/cadence/blocked.png' });
+    } else {
+      await page.clock.runFor(120000);
+      await expect(summary).toContainText('Boosters ×1');
+      await expect(summary).not.toContainText('idle');
+    }
+    expect((await camp(page)).resources.boosters).toBe(20);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
   });

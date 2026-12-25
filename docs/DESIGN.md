@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[L6.4 intermittent production](L64_CADENCE.md) — For intermittent workshop jobs the existing idle cue accounts for recent repeat intervals and the current queue or stock target. Keep 90 seconds of recovery and the 45-second minimum grace. A fulfilled target can stay quiet.
+
+## L6.3 context
+
 [L6.3 changing priorities](L63_REPEATS.md) — After recovery plus 45 active seconds without a match, the existing Chronicle label explains an idle repeat. Switch when ready or queue another eligible preference during recovery. No automatic priority changes.
 
 ## L6.2 context

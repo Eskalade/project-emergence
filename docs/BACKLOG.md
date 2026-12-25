@@ -1,5 +1,9 @@
 # Backlog
 
+[L6.4 intermittent production](L64_CADENCE.md) — L6.4 implemented. Next proposed playtest is whether players notice alternative priorities when a fulfilled line is quiet. No additional policy authority or deployment.
+
+## L6.3 context
+
 [L6.3 changing priorities](L63_REPEATS.md) — L6.3 implemented. Next proposed observation is the grace period on intermittent late-game production lines. Keep further deployments separately scoped.
 
 ## L6.2 context
