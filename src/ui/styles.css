@@ -3003,3 +3003,10 @@ details li + li {
   justify-content: center;
   min-height: 40px;
 }
+.chronicle .idle-repeat {
+  color: var(--cannot);
+}
+.counsel details button {
+  margin: 4px 10px;
+  max-width: calc(100% - 20px);
+}

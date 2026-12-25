@@ -1,5 +1,9 @@
 # Backlog
 
+[L6.3 changing priorities](L63_REPEATS.md) — L6.3 implemented. Next proposed observation is the grace period on intermittent late-game production lines. Keep further deployments separately scoped.
+
+## L6.2 context
+
 [L6.2 Council focus](L62_FOCUS.md) — L6.2 implemented. Next proposed test is whether players notice idle repeat preferences when their priorities change. Keep future deployment and additional policy authority separately scoped.
 
 ## L6.1 context

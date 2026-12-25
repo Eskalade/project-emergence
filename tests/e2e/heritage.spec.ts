@@ -159,3 +159,83 @@ for (const width of [320, 1440])
       ).toBeLessThanOrEqual(width);
     },
   );
+
+for (const width of [320, 1440])
+  test('redirect a river repeat to woodland ' + width, async ({ page }) => {
+    test.setTimeout(90000);
+    await page.setViewportSize({ width, height: 900 });
+    let c = createHumanCamp();
+    c.settlementProgress = {
+      populationPeak: 6,
+      villageEstablished: true,
+      revealedDiscoveries: {},
+    };
+    c.buildings = {
+      'human.trading_post': 2,
+      'human.market': 1,
+      'human.river_dock': 1,
+      'human.meeting_hall': 1,
+      'human.wood_camp': 1,
+    };
+    for (const id of [
+      'pack_trains',
+      'market_days',
+      'river_navigation',
+      'written_records',
+      'coppicing',
+    ])
+      c.discoveries['human.' + id] = true;
+    Object.assign(c.resources, { food: 120, stone: 100 });
+    c.woodland = {
+      version: 1,
+      harvest: 1,
+      woodGained: 20,
+      workLeft: 0,
+      stored: true,
+      regrowLeft: 12,
+    };
+    c = advanceCamp(sendCaravan(c, 2, 'forest', 'barge'), 36000);
+    c.resources.stone = 100;
+    c.woodland = {
+      version: 1,
+      harvest: 25,
+      woodGained: 500,
+      workLeft: 0,
+      stored: true,
+      regrowLeft: 500,
+    };
+    await start(page, sendCaravan(c, 2, 'forest', 'barge'));
+    const summary = page.locator('.chronicle > summary');
+    await expect(summary).toContainText('Council ready');
+    await summary.click();
+    const panel = page.getByRole('region', { name: 'Council decisions' });
+    await panel
+      .getByRole('button', { name: /Use & repeat Kiln Woods/ })
+      .click();
+    const before = await camp(page);
+    if (width === 1440) {
+      await panel.getByText('Change next repeat').click();
+      await panel.getByRole('button', { name: /Queue Seed bank/ }).click();
+      await expect(summary).toContainText('Seed bank queued');
+      expect((await camp(page)).heritage?.decision).toEqual(
+        before.heritage?.decision,
+      );
+    } else {
+      await summary.click();
+      await page.clock.runFor(136000);
+      await expect(summary).toContainText('Kiln Woods idle');
+      await summary.click();
+      await expect(panel).toContainText('No voyage');
+      await panel.screenshot({ path: 'output/retarget/idle.png' });
+      await panel
+        .getByRole('button', { name: /Switch repeat to Woodland/ })
+        .click();
+      await expect(summary).toContainText('Seed bank ×1');
+      expect((await camp(page)).heritage?.decision?.practice).toBe('grove');
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await panel.getByRole('button', { name: 'Stop repeating' }).click();
+    await expect(summary).not.toContainText('Seed bank');
+  });

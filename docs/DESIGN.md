@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[L6.3 changing priorities](L63_REPEATS.md) — After recovery plus 45 active seconds without a match, the existing Chronicle label explains an idle repeat. Switch when ready or queue another eligible preference during recovery. No automatic priority changes.
+
+## L6.2 context
+
 [L6.2 Council focus](L62_FOCUS.md) — Use & repeat reserves future meetings for matching paid work with minimum size and benefit. It keeps the shared 90-second limit and never spends fuel or initiates an order. Manual choices and cancellation remain available.
 
 ## L6.1 context

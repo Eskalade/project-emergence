@@ -1,5 +1,9 @@
 # Development guide
 
+[L6.3 changing priorities](L63_REPEATS.md) — See counsel.ts idleReason and redirect. Retargeting during recovery must never call decide. Retain the session-only focus, saved wait and explicit fuel action. Cover with counsel.test.ts and heritage.spec.ts.
+
+## L6.2 context
+
 [L6.2 Council focus](L62_FOCUS.md) — Use councilFocus only in live settlement steps. Check counsel.test.ts and heritage.spec.ts. Session permission must never survive reload. Keep the last saved decision and exclude assisted timings from Guild estimates.
 
 ## L6.1 context

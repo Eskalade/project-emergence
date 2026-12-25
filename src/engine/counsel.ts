@@ -194,18 +194,22 @@ function choices(c: HumanCamp) {
   return options;
 }
 export function counsel(c: HumanCamp) {
-  return choices(c).map(({ practice, key, gain, source, at, estimate }) => ({
-    practice,
-    key,
-    gain,
-    source,
-    estimate,
-    at,
-  }));
+  return choices(c).map(
+    ({ practice, key, gain, source, at, estimate, subject }) => ({
+      label: subject ?? practices[practice],
+      practice,
+      key,
+      gain,
+      source,
+      estimate,
+      at,
+    }),
+  );
 }
 export interface Focus {
   key: string;
   name: string;
+  label: string;
   minimum: number;
   batches: number;
   count: number;
@@ -217,7 +221,10 @@ export function stopFocus(c: HumanCamp) {
   return next;
 }
 function size(c: HumanCamp, key: string) {
-  if (key.startsWith('port-')) return c.barge?.loads ?? 0;
+  if (key.startsWith('port-'))
+    return c.barge && key === 'port-' + destination(c.barge)
+      ? c.barge.loads
+      : 0;
   if (key === 'grove') return c.woodland?.harvest ?? 0;
   if (key === 'pantry') return c.preserving?.batches ?? 0;
   return (
@@ -238,18 +245,68 @@ export function convene(c: HumanCamp, key: string, repeat = false): HumanCamp {
   if (!c.heritage || remaining(c)) return c;
   const option = choices(c).find((o) => o.key === key);
   if (!option || (repeat && option.practice === 'power')) return c;
-  const focus = repeat
-    ? {
-        key,
-        name:
-          practices[option.practice] +
-          (option.subject ? ' · ' + option.subject : ''),
-        minimum: option.gain,
-        batches: size(c, key),
-        count: 1,
-      }
-    : undefined;
-  return decide(c, option, focus);
+  return decide(c, option, repeat ? makeFocus(c, option, 1) : undefined);
+}
+function makeFocus(c: HumanCamp, o: Option, count: number): Focus {
+  return {
+    key: o.key,
+    name: practices[o.practice] + (o.subject ? ' · ' + o.subject : ''),
+    label: o.subject ?? practices[o.practice],
+    minimum: o.gain,
+    batches: size(c, o.key),
+    count,
+  };
+}
+// Redirect consent only. Never execute a decision from a stale recovery control.
+export function redirect(c: HumanCamp, key: string): HumanCamp {
+  const f = c[councilFocus];
+  if (!f || !remaining(c) || f.key === key) return c;
+  const option = choices(c).find((o) => o.key === key);
+  if (!option || option.practice === 'power') return c;
+  return { ...c, [councilFocus]: makeFocus(c, option, 0) };
+}
+const grace = 45;
+export function idleReason(c: HumanCamp, options = counsel(c)) {
+  const f = c[councilFocus],
+    last = c.heritage?.decision;
+  if (!f || !last || c.simulationSeconds - last.at < interval + grace) return;
+  const n = size(c, f.key);
+  if (!n) {
+    if (f.key.startsWith('port-'))
+      return c.barge ? 'Barge on another route' : 'No voyage underway';
+    if (f.key === 'grove') return 'No woodland recovering';
+    if (f.key === 'pantry') return 'No food being preserved';
+    return (
+      'No matching ' +
+      (f.key.startsWith('robot-') ? 'robot' : 'crew') +
+      ' order'
+    );
+  }
+  if (n < f.batches) return 'Size ' + n + ' below ' + f.batches;
+  const o = options.find((o) => o.key === f.key);
+  if (!o) {
+    const job = activeOrders(c).find(
+      (j) => f.key === (j.robotic ? 'robot-' : 'crew-') + j.product,
+    );
+    if (job && (!manufacturingCrew(c, job) || !campSupply(c).fulfillment))
+      return 'Production stalled';
+    if (
+      job &&
+      campCapacity(c)[job.product] - campStock(c, job.product) <
+        orderTerms(job.product, job.batches, job.powered).output
+    )
+      return 'Output storage full';
+    if (f.key.startsWith('port-') && c.barge) {
+      const route = routes[destination(c.barge)];
+      if (
+        campCapacity(c)[route.output] - campStock(c, route.output) <
+        route.yield * c.barge.loads
+      )
+        return 'Cargo needs storage';
+    }
+    return 'Waiting for eligible work';
+  }
+  if (o.gain < f.minimum) return 'Saving ' + o.gain + ' below ' + f.minimum;
 }
 function decide(c: HumanCamp, option: Option, focus?: Focus): HumanCamp {
   if (!c.heritage) return c;

@@ -1,5 +1,9 @@
 # Current status
 
+[L6.3 changing priorities](L63_REPEATS.md) — codex/l63-retarget from 49f5976 (#77 merged). Idle cue in existing summary after 45 ready seconds, on-demand explanation, direct switch and optional redirection during recovery. In two half-hour shifts the cue appeared at 11m51s. One switch finished with 120 more lumber. npm run check passed with 414 tests and production build. Isolated Chromium passed 107/107 in 1.2m including both new widths. Reviewed phone capture. No outstanding local failures. Merge approved after green head CI. No new deployment. Next proposed test is human feedback on idle cues for intermittent late-game lines.
+
+## L6.2 context
+
 [L6.2 Council focus](L62_FOCUS.md) — codex/l62-council from 2033a77 (#75 merged). In half-hour simulations one repeat choice matched 20 manual single-order interventions or 17 well-timed bulk decisions. Fuel stays manual. Initial decision typing corrected. npm run check passed with 411 tests and production build. Isolated Chromium passed 105/105 in 1.1m. Phone and desktop captures reviewed. No unresolved local failures. [PR #76](https://github.com/Eskalade/project-emergence/pull/76) passed [CI](https://github.com/Eskalade/project-emergence/actions/runs/51762385233) at 3ed2248 and merged as 720fa2f. Published the approved [Pages release](https://eskalade.github.io/project-emergence/) from clean main. Pages reported built at gh-pages fd3e026. Confirmed index-ByPVllMC.js, runtime-CitzPld0.js and index-DSTqYXCp.css on HTTPS. All four isolated Chromium live checks passed in 9.1s covering both Council widths, purchase/save/reload and the learning worker through a complete comparison. Release handoff on codex/l62-release. No outstanding release action or further deployment approval. Next proposed task is observing idle repeat preferences with human players.
 
 ## L6.1 context
