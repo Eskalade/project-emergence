@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { Heritage, Title } from './Heritage';
+import { credits } from '../engine/heritage';
 import {
   adopt,
   earned,
@@ -44,7 +47,10 @@ export function Chronicle({
   const visible = traditionIds.filter((id) =>
     traditions[id].tech.some((k) => camp.discoveries[k]),
   );
-  const cost = camp.tradition ? switchCost : 0;
+  const [free, setFree] = useState(false);
+  const available = credits(camp.heritage);
+  const redeem = free && !!camp.tradition && available > 0;
+  const cost = camp.tradition && !redeem ? switchCost : 0;
   return (
     <details className="chronicle">
       <summary>
@@ -63,15 +69,29 @@ export function Chronicle({
         {m?.records.river !== undefined && !river && (
           <strong> · River choice</strong>
         )}
+        <Title h={camp.heritage} />
       </summary>
+      <Heritage camp={camp} update={update} />
       {!!visible.length && (
         <section aria-label="Settlement traditions">
           <h4>Traditions · one active</h4>
           <p>
             {cost
               ? 'Switch for ' + cost + ' Knowledge'
-              : 'First choice is free'}
+              : redeem
+                ? 'Switch for one lesson'
+                : 'First choice is free'}
           </p>
+          {camp.tradition && available > 0 && (
+            <label>
+              <input
+                type="checkbox"
+                checked={redeem}
+                onChange={(e) => setFree(e.target.checked)}
+              />{' '}
+              Use a lesson instead of {switchCost} Knowledge ({available} left)
+            </label>
+          )}
           <div className="river-choices">
             {visible.map((id) => {
               const t = traditions[id],
@@ -91,7 +111,10 @@ export function Chronicle({
                     camp.tradition === id ||
                     camp.resources.knowledge < cost
                   }
-                  onClick={() => update((c) => adopt(c, id))}
+                  onClick={() => {
+                    update((c) => adopt(c, id, redeem));
+                    setFree(false);
+                  }}
                 >
                   <strong>
                     {t.name}

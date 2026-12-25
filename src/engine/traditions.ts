@@ -1,3 +1,4 @@
+import { credits } from './heritage';
 import type { HumanCamp } from './campaign';
 import type { DiscoveryId } from '../content/settlement';
 
@@ -66,8 +67,13 @@ export function earned(c: HumanCamp, id: TraditionId) {
   );
 }
 export const switchCost = 12;
-export function adopt(c: HumanCamp, id: TraditionId): HumanCamp {
-  const cost = c.tradition ? switchCost : 0;
+export function adopt(
+  c: HumanCamp,
+  id: TraditionId,
+  redeem = false,
+): HumanCamp {
+  if (redeem && (!c.tradition || credits(c.heritage) < 1)) return c;
+  const cost = c.tradition && !redeem ? switchCost : 0;
   if (
     !Object.hasOwn(traditions, id) ||
     !earned(c, id) ||
@@ -77,6 +83,9 @@ export function adopt(c: HumanCamp, id: TraditionId): HumanCamp {
     return c;
   return {
     ...c,
+    ...(redeem && c.heritage
+      ? { heritage: { ...c.heritage, spent: c.heritage.spent + 1 } }
+      : {}),
     tradition: id,
     resources: { ...c.resources, knowledge: c.resources.knowledge - cost },
     history: [

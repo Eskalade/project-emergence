@@ -1,3 +1,4 @@
+import { signature } from './heritage';
 import { observations } from './memory';
 import { adopt, earned } from './traditions';
 import { commission, networkIds, surveyIds } from './projects';
@@ -326,6 +327,7 @@ it('compares twelve unseeded cell-to-Mars routes', routeBudget, () => {
   expect(c.resources.parts).toBeGreaterThan(parts);
   expect(validHumanCamp(c)).toBe(true);
 
+  const titles = new Set<string>();
   const checkpoint = c;
   const times: number[] = [];
   for (const specialist of [
@@ -481,6 +483,11 @@ it('compares twelve unseeded cell-to-Mars routes', routeBudget, () => {
     expect(c.simulationSeconds - start).toBeLessThan(750);
     expect(objectivePlan(c)?.done).toBe(true);
     expect(c.orbit?.mars).toBe(1);
+    expect(c.heritage?.deeds.orbital).toHaveLength(4);
+    titles.add(signature(c.heritage));
+    expect(c.heritage?.deeds.industrial).toHaveLength(6);
+    expect(c.heritage?.deeds.scholarly).toHaveLength(10);
+    expect(c.heritage?.deeds.automated).toHaveLength(1);
     expect(c.memory?.samples).toHaveLength(60);
     expect(c.memory?.samples.some((s) => s.goal?.id === 'mars')).toBe(true);
     expect(c.memory?.deliveries.some((d) => d.product === 'boosters')).toBe(
@@ -495,6 +502,7 @@ it('compares twelve unseeded cell-to-Mars routes', routeBudget, () => {
       );
     expect(validHumanCamp(c)).toBe(true);
   }
+  expect(titles.size).toBe(8);
   expect(times.at(-1)).toBeLessThan(times.at(-2)!);
   expect(times.at(-1)).toBeLessThan(times.at(-3)! + 60);
   expect(times.slice(1, -3).every((seconds) => seconds < times[0]!)).toBe(true);

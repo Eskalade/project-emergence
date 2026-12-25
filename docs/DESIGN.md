@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[L6 memory](L6_MEMORY.md) — Six civilisation paths, twelve achievements and specialist crafts emerge from witnessed history. Each mastery can fund one manual switch between earned traditions. Following a path leaves production goals alone. Archives retain institutional setbacks and outcomes.
+
+## L5 context
+
 [L5 institutions](L5_INSTITUTIONS.md) — Trade replays shortages for route advice. Forestry rehearses competing labour while counting forced stops. Energy compares 30 seconds of paid work, protects food and Fab service and lets players restore the last manual priority. No learned control granted.
 
 ## L4 context
