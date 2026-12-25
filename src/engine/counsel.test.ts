@@ -9,7 +9,14 @@ import {
   campCapacity,
 } from './settlement';
 import { archive } from './heritage';
-import { counsel, remaining, convene, stopFocus } from './counsel';
+import {
+  counsel,
+  remaining,
+  convene,
+  stopFocus,
+  idleReason,
+  redirect,
+} from './counsel';
 import { discoveries } from '../content/settlement';
 function village() {
   const c = createHumanCamp();
@@ -248,4 +255,94 @@ it('reserves a repeat for the right route, respects cancellation and forgets con
   expect(advanceCamp(match, 1000)).toEqual(
     advanceCamp(advanceCamp(match, 125), 875),
   );
+});
+function evolving() {
+  let c = village();
+  c.buildings['human.storeyard'] = 15;
+  c.buildings['human.granary'] = 12;
+  c.buildings['human.sawmill'] = 1;
+  Object.assign(c.resources, {
+    food: 5000,
+    stone: 6000,
+    charcoal: 600,
+    wood: 6000,
+  });
+  c = advanceCamp(startManufacturing(c, 'iron', 1, false), 12000);
+  return convene(startManufacturing(c, 'iron', 5, false), 'crew-iron', true);
+}
+
+it('redirects a half-hour shift from bulk iron to lumber without false idle cues during steady production', () => {
+  function run(switchOnIdle: boolean) {
+    let c = evolving(),
+      firstIdle = 0;
+    for (let i = 0; i < 1800; i++) {
+      if (!c.manufacturing)
+        c = startManufacturing(c, i < 600 ? 'iron' : 'lumber', 5, false);
+      if (idleReason(c)) {
+        firstIdle ||= i;
+        if (switchOnIdle) c = convene(c, 'crew-lumber', true);
+      }
+      c = advanceCamp(c, 1000);
+    }
+    return { firstIdle, focus: c[councilFocus], stock: c.resources.lumber };
+  }
+  const before = run(false),
+    after = run(true);
+
+  expect(before.firstIdle).toBeGreaterThan(600);
+  expect(before.firstIdle).toBeLessThan(735);
+  expect(before.focus?.key).toBe('crew-iron');
+  expect(after.focus?.key).toBe('crew-lumber');
+  expect(after.stock!).toBeGreaterThan(before.stock!);
+}, 30000);
+it('holds through short gaps, explains undersized work and clears automatically when the target returns', () => {
+  const start = evolving();
+  const justBefore = advanceCamp(start, 134750);
+  expect(idleReason(justBefore)).toBeUndefined();
+  const ready = advanceCamp(justBefore, 250);
+  expect(idleReason(ready)).toMatch(/No matching/);
+  const small = startManufacturing(ready, 'iron', 1, false);
+  expect(idleReason(small)).toContain('below 5');
+  const matching = startManufacturing(ready, 'iron', 5, false);
+  expect(idleReason(matching)).toBeUndefined();
+  const full = {
+    ...matching,
+    resources: { ...matching.resources, iron: campCapacity(matching).iron },
+  };
+  expect(idleReason(full)).toBe('Output storage full');
+  expect(idleReason(advanceCamp(full, 1000))).toBe('Output storage full');
+  const resumed = advanceCamp(matching, 250);
+  expect(resumed[councilFocus]?.count).toBe(2);
+  expect(idleReason(resumed)).toBeUndefined();
+});
+it('redirecting during recovery changes permission only and never funds fuel', () => {
+  const c = evolving();
+  c.buildings['human.aux_generator'] = 1;
+  c.resources.briquettes = 1;
+  const active = archive(advanceCamp(c, 24000), 'shortage', 1);
+  expect(redirect(active, 'power')).toBe(active);
+  expect(redirect(active, 'crew-lumber')).toBe(active);
+  const trained = advanceCamp(
+    startManufacturing(active, 'lumber', 1, false),
+    12000,
+  );
+  const run = startManufacturing(trained, 'lumber', 5, false);
+  const switched = redirect(run, 'crew-lumber');
+  expect(switched[councilFocus]).toMatchObject({
+    key: 'crew-lumber',
+    count: 0,
+    batches: 5,
+  });
+  expect(JSON.stringify(switched)).toBe(JSON.stringify(run));
+  expect(remaining(switched)).toBe(54);
+  expect(
+    redirect(advanceCamp(switched, 54000), 'crew-iron')[councilFocus]?.key,
+  ).toBe('crew-lumber');
+  const again = startManufacturing(
+    advanceCamp(switched, 54000),
+    'lumber',
+    5,
+    false,
+  );
+  expect(advanceCamp(again, 250)[councilFocus]?.count).toBe(1);
 });

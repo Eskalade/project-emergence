@@ -317,3 +317,7 @@ Owner requested deeper strategic use of memories, varied settlement playtests, c
 ## L6.2 — Council attention and release
 
 Owner requested longer Council playtests, less repetitive decisions, context updates, merge and deployment. [Council focus](L62_FOCUS.md) records the selected matching rules and measurements. The deployment approval covers this release on the existing GitHub Pages site.
+
+## L6.3 — Changing priorities
+
+Owner requested evolving settlement tests, unobtrusive idle cues, easier switching, updated context and merge. [Changing priorities](L63_REPEATS.md) records the 45-second grace and session controls as implementation choices. No deployment or new policy authority.

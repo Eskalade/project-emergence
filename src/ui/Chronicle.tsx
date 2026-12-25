@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Heritage, Title } from './Heritage';
 import {
   counsel,
+  redirect,
+  idleReason,
   stopFocus,
   convene,
   remaining,
@@ -43,7 +45,14 @@ export function Chronicle({
 }) {
   const focus = camp[councilFocus],
     wait = remaining(camp),
-    options = wait ? [] : counsel(camp),
+    options = wait
+      ? focus
+        ? counsel(camp).filter(
+            (o) => o.practice !== 'power' && o.key !== focus.key,
+          )
+        : []
+      : counsel(camp),
+    idle = idleReason(camp, options),
     decision = camp.heritage?.decision;
   const m = camp.chronicle;
   const entries = (Object.entries(m?.records ?? {}) as [Cause, number][]).sort(
@@ -82,8 +91,14 @@ export function Chronicle({
           <strong> · River choice</strong>
         )}
         <Title h={camp.heritage} />
-        {focus ? (
-          ' · ' + focus.name + ' ×' + focus.count
+        {focus && idle ? (
+          <strong className="idle-repeat">
+            {' '}
+            · {focus.label} idle
+            {options.some((o) => o.practice !== 'power') ? ' · Switch' : ''}
+          </strong>
+        ) : focus ? (
+          ' · ' + focus.name + (focus.count ? ' ×' + focus.count : ' queued')
         ) : wait > 0 ? (
           ' · Council ' + wait + 's'
         ) : options.length > 0 ? (
@@ -92,31 +107,54 @@ export function Chronicle({
       </summary>
       {(options.length > 0 || !!decision) && (
         <section className="counsel" aria-label="Council decisions">
-          <h4>Put experience to work</h4>
+          <h4>{idle ?? 'Put experience to work'}</h4>
           {focus && (
             <p>
-              Repeating {focus.name} · size ≥ {focus.batches} · minimum{' '}
-              {focus.minimum}{' '}
+              {idle ? 'Idle' : focus.count ? 'Repeating' : 'Queued'} ·{' '}
+              {focus.name} · size ≥ {focus.batches} · minimum {focus.minimum}{' '}
               {focus.key === 'grove' || focus.key.startsWith('port-')
                 ? 'seconds'
                 : 'work'}{' '}
-              · {focus.count} uses{' '}
+              {focus.count > 0 &&
+                '· ' +
+                  focus.count +
+                  (focus.count === 1 ? ' use' : ' uses')}{' '}
               <button onClick={() => update(stopFocus)}>Stop repeating</button>
             </p>
           )}
-          {decision && (
+          {decision && !focus && (
             <p>
               Last · {practices[decision.practice]} ·{' '}
               {effect(decision.practice, decision.gain)} at {stamp(decision.at)}
             </p>
           )}
           {wait > 0 ? (
-            <p>Next decision in {wait}s</p>
+            <>
+              <p>Next decision in {wait}s</p>
+              {options.length > 0 && (
+                <details>
+                  <summary>Change next repeat</summary>
+                  {options.map((o) => (
+                    <button
+                      type="button"
+                      key={o.key}
+                      onClick={() => update((c) => redirect(c, o.key))}
+                    >
+                      Queue {o.label} · min {o.gain}{' '}
+                      {o.practice === 'pilots' || o.practice === 'grove'
+                        ? 'seconds'
+                        : 'work'}
+                    </button>
+                  ))}
+                </details>
+              )}
+            </>
           ) : options.length ? (
             <>
               <p>
-                Choose one or wait · {interval}s shared recovery.{' '}
-                {focus ? 'A new choice replaces the repeat.' : ''}
+                {focus
+                  ? 'One use ends the repeat. Switch to keep repeating.'
+                  : 'Choose one or wait · ' + interval + 's shared recovery.'}
               </p>
               <div className="heritage-paths">
                 {options.map((o) => (
@@ -135,16 +173,19 @@ export function Chronicle({
                     </button>
                     {o.practice !== 'power' && (
                       <button
-                        aria-label={'Use & repeat ' + o.source}
+                        aria-label={
+                          (focus ? 'Switch repeat to ' : 'Use & repeat ') +
+                          o.source
+                        }
                         onClick={() => update((c) => convene(c, o.key, true))}
                       >
-                        Use &amp; repeat
+                        {focus ? 'Switch repeat' : 'Use & repeat'}
                       </button>
                     )}
                   </div>
                 ))}
               </div>
-              {options.some((o) => o.practice !== 'power') && (
+              {!focus && options.some((o) => o.practice !== 'power') && (
                 <p>
                   Repeat helps the same work at this size or larger, only for
                   equal or greater savings. Never starts orders or spends fuel.
@@ -153,7 +194,11 @@ export function Chronicle({
               )}
             </>
           ) : (
-            <p>Ready for a familiar job, voyage or recovery.</p>
+            <p>
+              {focus
+                ? 'Matching work resumes automatically.'
+                : 'Ready for a familiar job, voyage or recovery.'}
+            </p>
           )}
         </section>
       )}
