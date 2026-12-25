@@ -2958,3 +2958,28 @@ details li + li {
   background: var(--panel);
   color: var(--fg);
 }
+.heritage {
+  border-block: 1px solid var(--border-soft);
+}
+.heritage-paths {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 6px;
+  padding: 8px;
+}
+.heritage-paths section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid var(--border-soft);
+  padding: 8px;
+  border-radius: 6px;
+}
+.heritage-paths button {
+  margin-top: auto;
+  min-height: 38px;
+  white-space: normal;
+}
+.heritage-paths strong {
+  color: var(--accent);
+}

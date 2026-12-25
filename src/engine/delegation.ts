@@ -1,3 +1,4 @@
+import { archive } from './heritage';
 import { mandate, type HumanCamp } from './campaign';
 import { activeOrders } from './lines';
 import {
@@ -36,7 +37,17 @@ function without(c: HumanCamp) {
   delete next[mandate];
   return next;
 }
-function stop(c: HumanCamp, message: string): HumanCamp {
+function stop(
+  c: HumanCamp,
+  message: string,
+  outcome?: 'expired' | 'blocked' | 'reached',
+): HumanCamp {
+  const goal = c[mandate]?.goal;
+  if (outcome && goal)
+    c = archive(c, outcome, campStock(c, goal.id), {
+      product: goal.id,
+      target: goal.target,
+    });
   const entry = {
     time: c.simulationSeconds,
     kind: 'construction' as const,
@@ -106,9 +117,9 @@ export function dispatchMandate(c: HumanCamp): HumanCamp {
   )
     return takeOver(c);
   if (c.simulationSeconds >= until)
-    return stop(c, 'Delegation expired. Paid work continues.');
+    return stop(c, 'Delegation expired. Paid work continues.', 'expired');
   if (campStock(c, goal.id) >= goal.target)
-    return stop(c, 'Stock goal reached. Delegation ended.');
+    return stop(c, 'Stock goal reached. Delegation ended.', 'reached');
   if (activeOrders(c).length) return c;
   const m = remaining[0];
   if (!m) return stop(c, 'Reviewed orders finished. Delegation ended.');
@@ -122,6 +133,7 @@ export function dispatchMandate(c: HumanCamp): HumanCamp {
     return stop(
       c,
       'Delegation stopped. Check inputs, staff, storage and reserves.',
+      'blocked',
     );
   const base = without(c);
   const next = startManufacturing(
@@ -131,6 +143,7 @@ export function dispatchMandate(c: HumanCamp): HumanCamp {
     m.powered,
     m.robotic,
   );
-  if (next === base) return stop(c, 'Delegation stopped. Order unavailable.');
+  if (next === base)
+    return stop(c, 'Delegation stopped. Order unavailable.', 'blocked');
   return { ...next, [mandate]: { ...grant, remaining: remaining.slice(1) } };
 }

@@ -305,3 +305,7 @@ Owner requested explanations, comparisons, reversible delegation, manual overrid
 ## L5 — Trade, forestry and energy
 
 Owner requested the Merchant Guild, Forestry Office and Energy Authority, fresh playtests, unchanged adoption checks, context updates and merge. [L5 results](L5_INSTITUTIONS.md) record the chosen comparisons and limitations. No new delegated authority or deployment.
+
+## L6 — Institutional memory
+
+Owner requested institutional memory, Chronicle achievements, emergent civilisations, playtests, context updates and merge. [L6 memory](L6_MEMORY.md) records the selected thresholds and optional tradition switches as implementation choices. No successor campaign, reset, additional policy authority or deployment approved.

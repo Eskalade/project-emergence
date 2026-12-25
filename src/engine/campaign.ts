@@ -1,3 +1,4 @@
+import { validHeritage, type Heritage } from './heritage';
 import { validCouncil, type Council } from './council';
 import { validMemory, type Memory } from './memory';
 import { earned, traditionIds, type TraditionId } from './traditions';
@@ -29,6 +30,7 @@ export const mandate = Symbol('workshop mandate');
 export interface HumanCamp {
   [mandate]?: import('./delegation').Mandate;
   memory?: Memory;
+  heritage?: Heritage;
   council?: Council;
   tradition?: TraditionId;
   works?: Works;
@@ -281,6 +283,8 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
     !integer(value.housing) ||
     value.housing < resources.population ||
     !finite(value.simulationSeconds) ||
+    (value.heritage !== undefined &&
+      !validHeritage(value.heritage, value.simulationSeconds)) ||
     (value.council !== undefined &&
       !validCouncil(value.council, value.simulationSeconds)) ||
     (value.memory !== undefined &&

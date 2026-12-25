@@ -1,5 +1,9 @@
 # Current status
 
+[L6 memory](L6_MEMORY.md) — codex/l6-memory from bfc5785 (#73 merged). Six paths, twelve achievements, durable incident notes, optional lessons and specialist identities. Twelve Mars routes initially converged. Actual specialist deliveries now distinguish eight variants. Early type errors and an overlapping build during signature edits resolved. npm run check passed with 401 tests and production build. Isolated Chromium passed 103/103 in 1.1m. Reviewed 320 and 1440 captures and reran both journeys successfully after compacting progress fractions. No outstanding local failures. Merge approved after green head CI. No deployment. Next proposed task is independent-start testing with human feedback on lesson discovery and identity variety. Successors remain optional and unapproved.
+
+## L5 context
+
 [L5 institutions](L5_INSTITUTIONS.md) — On codex/l5-institutions from 24699e6 (#72 merged). Merchant advice beat immediate demand on ordinary traces but lost when interrupted. Forestry Reserve passed ordinary checks only. No new autonomous control. Grid forecasts improved 30/32 Knowledge cases. Development exposed misplaced indirect cargo priority and cooling loss, addressed before final holdouts. npm run check passed including 396 tests and production build. Isolated Chromium passed 101/101 in 1.2m. Reviewed phone and desktop captures. No unresolved local test failures. Merge approved after green head CI. No deployment. All reported seeds spent. Next proposed L6 is Institutional Memory. Human enjoyment and physical devices remain unverified.
 
 ## L4 context

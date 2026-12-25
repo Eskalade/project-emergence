@@ -1,5 +1,9 @@
 # Backlog
 
+[L6 memory](L6_MEMORY.md) — L6 implemented. Next proposed work is independent-start playtesting of identity diversity and lesson discovery. Optional successor settlements and local re-evaluation need their own scope decision. All outstanding learner adoption gates still apply.
+
+## L5 context
+
 [L5 institutions](L5_INSTITUTIONS.md) — L5 implemented. Test volatile trade and interrupted forestry on new seeds before further adoption work. Next proposed L6 is Institutional Memory, Chronicle achievements and emergent civilisations.
 
 ## L4 context

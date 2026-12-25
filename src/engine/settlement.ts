@@ -1,3 +1,4 @@
+import { mark, reviewStudies, archive, observeHeritage } from './heritage';
 import { mandate } from './campaign';
 import { dispatchMandate, takeOver } from './delegation';
 import { horizon, recordCall } from './council';
@@ -859,7 +860,11 @@ export function discoverCamp(
   if (!canDiscover(camp, id)) return { success: false, camp };
   const definition = discoveries.find((d) => d.id === id)!;
   const withDiscovery: HumanCamp = {
-    ...camp,
+    ...(camp.settlementProgress?.villageEstablished &&
+    studyWorkers(camp) > 0 &&
+    campSupply(camp).fulfillment > 0
+      ? mark(reviewStudies(camp), 'scholarly', id)
+      : camp),
     resources: {
       ...camp.resources,
       knowledge: camp.resources.knowledge - definition.knowledge,
@@ -1106,6 +1111,7 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
       observed.history !== next.history
         ? refreshCampProgress(observed)
         : observed;
+    next = observeHeritage(previous, next, supply.grid.short);
     next = advanceCampEvents(next, campCapacity(next));
     const beforeWorkshop = next.resources.wood;
     if (next[mandate]) next = dispatchMandate(next);
@@ -1130,6 +1136,9 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
       if (sample.at % horizon === 0) {
         const { food, people } = forecastCamp(next);
         next = recordCall(next, { at: sample.at, food, people });
+        const result = next.council?.history.at(-1);
+        if (result && Math.abs(result.food - result.actualFood) > 0.01)
+          next = archive(next, 'miss', result.food);
       }
     }
   }
