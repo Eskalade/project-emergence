@@ -1,5 +1,9 @@
 # Backlog
 
+[L6.2 Council focus](L62_FOCUS.md) — L6.2 implemented. Next proposed test is whether players notice idle repeat preferences when their priorities change. Keep future deployment and additional policy authority separately scoped.
+
+## L6.1 context
+
 [L6.1 council decisions](L61_COUNSEL.md) — L6.1 implemented. Next proposed playtest is whether opportunities reward planning without creating a recurring click chore. Observe players in independent settlements. Keep all learner gates intact.
 
 ## L6 context

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Heritage, Title } from './Heritage';
 import {
   counsel,
+  stopFocus,
   convene,
   remaining,
   effect,
@@ -24,7 +25,7 @@ import {
   type River,
 } from '../content/chronicle';
 import { discoveries, type DiscoveryId } from '../content/settlement';
-import type { HumanCamp } from '../engine/campaign';
+import { councilFocus, type HumanCamp } from '../engine/campaign';
 import { campSupply } from '../engine/settlement';
 import { chooseRiver } from '../engine/chronicle';
 
@@ -40,7 +41,8 @@ export function Chronicle({
   update: (fn: (c: HumanCamp) => HumanCamp) => void;
   research: (id: DiscoveryId) => void;
 }) {
-  const wait = remaining(camp),
+  const focus = camp[councilFocus],
+    wait = remaining(camp),
     options = wait ? [] : counsel(camp),
     decision = camp.heritage?.decision;
   const m = camp.chronicle;
@@ -80,7 +82,9 @@ export function Chronicle({
           <strong> · River choice</strong>
         )}
         <Title h={camp.heritage} />
-        {wait > 0 ? (
+        {focus ? (
+          ' · ' + focus.name + ' ×' + focus.count
+        ) : wait > 0 ? (
           ' · Council ' + wait + 's'
         ) : options.length > 0 ? (
           <strong> · Council ready</strong>
@@ -89,6 +93,17 @@ export function Chronicle({
       {(options.length > 0 || !!decision) && (
         <section className="counsel" aria-label="Council decisions">
           <h4>Put experience to work</h4>
+          {focus && (
+            <p>
+              Repeating {focus.name} · size ≥ {focus.batches} · minimum{' '}
+              {focus.minimum}{' '}
+              {focus.key === 'grove' || focus.key.startsWith('port-')
+                ? 'seconds'
+                : 'work'}{' '}
+              · {focus.count} uses{' '}
+              <button onClick={() => update(stopFocus)}>Stop repeating</button>
+            </p>
+          )}
           {decision && (
             <p>
               Last · {practices[decision.practice]} ·{' '}
@@ -100,25 +115,42 @@ export function Chronicle({
           ) : options.length ? (
             <>
               <p>
-                Choose one or wait. All options share a {interval}s recovery.
+                Choose one or wait · {interval}s shared recovery.{' '}
+                {focus ? 'A new choice replaces the repeat.' : ''}
               </p>
               <div className="heritage-paths">
                 {options.map((o) => (
-                  <button
-                    type="button"
-                    key={o.key}
-                    onClick={() => update((c) => convene(c, o.key))}
-                  >
-                    <strong>
-                      {practices[o.practice]} · {effect(o.practice, o.gain)}
-                    </strong>
-                    {o.estimate && <small>{o.estimate}</small>}
-                    <small>
-                      {o.source} at {stamp(o.at)}
-                    </small>
-                  </button>
+                  <div className="council-choice" key={o.key}>
+                    <button
+                      type="button"
+                      onClick={() => update((c) => convene(c, o.key))}
+                    >
+                      <strong>
+                        {practices[o.practice]} · {effect(o.practice, o.gain)}
+                      </strong>
+                      {o.estimate && <small>{o.estimate}</small>}
+                      <small>
+                        {o.source} at {stamp(o.at)}
+                      </small>
+                    </button>
+                    {o.practice !== 'power' && (
+                      <button
+                        aria-label={'Use & repeat ' + o.source}
+                        onClick={() => update((c) => convene(c, o.key, true))}
+                      >
+                        Use &amp; repeat
+                      </button>
+                    )}
+                  </div>
                 ))}
               </div>
+              {options.some((o) => o.practice !== 'power') && (
+                <p>
+                  Repeat helps the same work at this size or larger, only for
+                  equal or greater savings. Never starts orders or spends fuel.
+                  Ends on reload.
+                </p>
+              )}
             </>
           ) : (
             <p>Ready for a familiar job, voyage or recovery.</p>

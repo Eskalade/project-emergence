@@ -313,3 +313,7 @@ Owner requested institutional memory, Chronicle achievements, emergent civilisat
 ## L6.1 — Decisions from experience
 
 Owner requested deeper strategic use of memories, varied settlement playtests, context updates and merge. The manual interventions and shared wait in [Council decisions](L61_COUNSEL.md) are implementation choices. No new policy authority or deployment.
+
+## L6.2 — Council attention and release
+
+Owner requested longer Council playtests, less repetitive decisions, context updates, merge and deployment. [Council focus](L62_FOCUS.md) records the selected matching rules and measurements. The deployment approval covers this release on the existing GitHub Pages site.

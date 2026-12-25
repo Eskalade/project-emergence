@@ -1,5 +1,6 @@
 import { mark, reviewStudies, archive, observeHeritage } from './heritage';
-import { mandate } from './campaign';
+import { mandate, councilFocus } from './campaign';
+import { applyFocus } from './counsel';
 import { dispatchMandate, takeOver } from './delegation';
 import { horizon, recordCall } from './council';
 import {
@@ -1099,7 +1100,7 @@ export function advanceCamp(camp: HumanCamp, elapsedMs: number): HumanCamp {
     throw new RangeError('Settlement duration overflow');
   let next = camp;
   for (let i = 0; i < Math.floor(total / CAMP.stepMs); i++) {
-    const previous = next;
+    const previous = next[councilFocus] ? applyFocus(next) : next;
     const supply = campSupply(previous);
     next = stepProduction(previous, supply);
     if (previous.caravan)

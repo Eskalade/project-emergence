@@ -1,5 +1,9 @@
 # Current status
 
+[L6.2 Council focus](L62_FOCUS.md) — codex/l62-council from 2033a77 (#75 merged). In half-hour simulations one repeat choice matched 20 manual single-order interventions or 17 well-timed bulk decisions. Fuel stays manual. Initial decision typing corrected. npm run check passed with 411 tests and production build. Isolated Chromium passed 105/105 in 1.1m. Phone and desktop captures reviewed. No unresolved local failures. Owner approved merge after green head CI and this Pages deployment. Verify published assets, reload, Council and simulated learning. Next proposed task is observing idle repeat preferences with human players.
+
+## L6.1 context
+
 [L6.1 council decisions](L61_COUNSEL.md) — codex/l61-counsel from ee0c59d (#74 merged). Memories unlock six manual actions with one 90-second active wait. Assisted deliveries stay out of ordinary Artisan duration fitting. Reserve the meeting for a bulk iron order and the tested sequence finishes six seconds earlier. npm run check passed including 408 tests and production build. Isolated Chromium passed 105/105 in 1.1m. All four Chronicle journeys passed again after adding screenshots. Reviewed [phone](../output/counsel/320.png) and [desktop](../output/counsel/1440.png). No unresolved local failures. Merge approved after green head CI. No deployment. Next proposed task is observing whether the cadence rewards planning without repetitive clicks. Human feedback and physical devices remain unverified.
 
 ## L6 context

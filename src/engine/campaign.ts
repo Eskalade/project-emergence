@@ -27,7 +27,9 @@ import type { EconomyState, ActivityEntry } from './economy';
 export type Chapter = 'origins' | 'human';
 // Session consent survives immutable updates but never JSON, imports or worker snapshots.
 export const mandate = Symbol('workshop mandate');
+export const councilFocus = Symbol('council focus');
 export interface HumanCamp {
+  [councilFocus]?: import('./counsel').Focus;
   [mandate]?: import('./delegation').Mandate;
   memory?: Memory;
   heritage?: Heritage;

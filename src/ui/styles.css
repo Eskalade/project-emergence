@@ -2993,3 +2993,13 @@ details li + li {
 .counsel small {
   color: var(--accent-soft);
 }
+.council-choice {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+}
+.council-choice button + button {
+  justify-content: center;
+  min-height: 40px;
+}
