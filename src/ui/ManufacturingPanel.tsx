@@ -175,6 +175,7 @@ export function ManufacturingPanel({
       )}
       {camp.discoveries['human.production_planning'] && (
         <ArtisanGuild
+          update={update}
           key={JSON.stringify(camp.objective)}
           camp={camp}
           inspect={(p, b) => {

@@ -1,5 +1,9 @@
 # Backlog
 
+[L4 delegation](L4_DELEGATION.md) — L4 implemented. Learned dispatch failed fresh power, switching, surplus and worst-delay checks. Keep it advisory. L5 proposes Merchant Guild, Forestry Office and Energy Authority. Use fresh holdouts for any follow-up.
+
+## L3 context
+
 [L3 Artisan Guild](L3_GUILD.md) — L3 implemented as an experiment. Measure value on longer competing chains with fresh seeds. L4 proposes explanations, comparisons, explicit delegation and override. Keep control manual pending evidence about power, switching and worst losses.
 
 ## L2 context

@@ -1,6 +1,13 @@
-import { startManufacturing, advanceCamp } from './settlement';
+import { takeOver, delegate } from './delegation';
+import {
+  toggleWorkshop,
+  setStockRule,
+  queueOrder,
+  startManufacturing,
+  advanceCamp,
+} from './settlement';
 import { test, expect } from 'vitest';
-import { createHumanCamp } from './campaign';
+import { validHumanCamp, mandate, createHumanCamp } from './campaign';
 import {
   controls,
   legal,
@@ -252,5 +259,179 @@ test(
     );
     expect(totals[3]).toBeLessThan(totals[1]!);
     expect(totals[0]).toBeLessThan(totals[2]!);
+  },
+);
+
+test('L4 independent delegation safety screen', { timeout: 60000 }, () => {
+  const q: Guild = new Map();
+  for (let i = 0; i < 3200; i++) train(q, workload(i, i % 2 === 0));
+  for (const interrupted of [false, true]) {
+    const cases = Array.from({ length: 96 }, (_, i) =>
+      workload(913500 + i, interrupted),
+    );
+    const rows = compare(cases, q);
+    const best = rows
+      .filter((r) => r.name !== 'Guild' && r.name !== 'Untrained')
+      .sort((a, b) => a.time - b.time)[0]!;
+    const guild = rows.at(-1)!;
+    const control = best.name;
+    if (control === 'Guild') throw Error('Expected fixed strategy');
+    const loss = cases.map(
+      (w) => evaluate(w, q).time - evaluate(w, control).time,
+    );
+    const safe =
+      guild.done === cases.length &&
+      guild.time < best.time - 0.1 &&
+      guild.idle <= best.idle + 0.01 &&
+      guild.shortages <= best.shortages &&
+      guild.power <= best.power &&
+      guild.changes <= best.changes &&
+      guild.waste <= best.waste &&
+      Math.max(...loss) <= 0;
+    console.log({
+      interrupted,
+      best,
+      guild,
+      safe,
+      worst: Math.max(...loss),
+      losses: loss.filter((n) => n > 0).length,
+    });
+    expect(safe).toBe(false);
+    expect(guild.power).toBeGreaterThan(best.power);
+    expect(guild.changes).toBeGreaterThan(best.changes);
+    expect(Math.max(...loss)).toBeGreaterThan(0);
+  }
+});
+
+test('fixed delegation completes once, survives time partitions and never restores permission from a save', () => {
+  const c = workshop();
+  const report = experiment(c)!;
+  const active = delegate(c, report);
+  expect(active[mandate]?.remaining).toEqual(report.fixedPath);
+  expect(active.resources).toEqual(c.resources);
+  expect(takeOver(active)[mandate]).toBeUndefined();
+  const paid = advanceCamp(active, 250);
+  const reload = JSON.parse(JSON.stringify(paid));
+  expect(validHumanCamp(reload)).toBe(true);
+  expect(reload[mandate]).toBeUndefined();
+  expect(reload.manufacturing).toEqual(paid.manufacturing);
+  const manual = advanceCamp(takeOver(paid), 30000);
+  expect(manual.manufacturing).toBeUndefined();
+  expect(manual.resources).toEqual(advanceCamp(reload, 30000).resources);
+  const end = advanceCamp(active, 300000);
+  expect(end[mandate]).toBeUndefined();
+  expect(end.resources.parts).toBeGreaterThanOrEqual(16);
+  expect(end.memory?.deliveries.map((d) => d.product)).toEqual(
+    report.fixedPath.map((m) => m.product),
+  );
+  expect(advanceCamp(advanceCamp(active, 37317), 262683)).toEqual(end);
+});
+test('manual orders, pauses, edits and stale approvals have priority over fixed execution', () => {
+  const c = workshop(),
+    report = experiment(c)!;
+  expect(delegate(c, { ...report, fixedPath: [] })).toBe(c);
+  expect(delegate(c, { ...report, at: -300 })).toBe(c);
+  const active = delegate(c, report);
+  expect(active[mandate]).toBeTruthy();
+  expect(toggleWorkshop(active)[mandate]).toBeUndefined();
+  expect(
+    setStockRule(active, { product: 'lumber', target: 8, reserve: true })[
+      mandate
+    ],
+  ).toBeUndefined();
+  const manual = startManufacturing(active, 'paper', 1, false);
+  expect(manual[mandate]).toBeUndefined();
+  expect(manual.manufacturing?.product).toBe('paper');
+  const queued = queueOrder(active, {
+    product: 'paper',
+    powered: false,
+    batches: 1,
+  });
+  expect(queued[mandate]).toBeUndefined();
+  expect(advanceCamp(queued, 250).manufacturing?.product).toBe('paper');
+  const replaced = advanceCamp(
+    { ...active, objective: { kind: 'stock', id: 'lumber', target: 8 } },
+    250,
+  );
+  expect(replaced[mandate]).toBeUndefined();
+  expect(replaced.manufacturing).toBeUndefined();
+  const starved = advanceCamp(
+    { ...active, workers: { ...c.workers, woodcutting: 4 } },
+    250,
+  );
+  expect(starved[mandate]).toBeUndefined();
+  expect(starved.manufacturing).toBeUndefined();
+  const paid = advanceCamp(active, 250);
+  const stalled = advanceCamp(
+    { ...paid, workers: { ...paid.workers, woodcutting: 4 } },
+    300000,
+  );
+  expect(stalled[mandate]).toBeUndefined();
+  expect(stalled.manufacturing?.workLeft).toBe(paid.manufacturing?.workLeft);
+});
+test('late reserve pressure stops the approved plan before spending', () => {
+  const c = workshop();
+  c.objective = { kind: 'stock', id: 'lumber', target: 16 };
+  c.workshop = {
+    version: 1,
+    rules: [{ product: 'lumber', target: 16, reserve: true }],
+    queue: [],
+    paused: false,
+  };
+  const active = delegate(c, experiment(c)!);
+  const paid = advanceCamp(active, 250);
+  expect(paid[mandate]).toBeTruthy();
+  expect(paid.resources.wood).toBeCloseTo(68.0625);
+  const short = advanceCamp(
+    { ...paid, resources: { ...paid.resources, wood: 13 } },
+    12000,
+  );
+  expect(short.resources.lumber).toBe(8);
+  expect(short.resources.wood).toBeCloseTo(16);
+  expect(short[mandate]).toBeUndefined();
+});
+
+test(
+  'fresh fixed schedules under live labour interruptions stay within consent',
+  { timeout: 30000 },
+  () => {
+    let approved = 0,
+      completed = 0;
+    for (let i = 0; i < 16; i++) {
+      const { c } = fixture(924842 + i);
+      const report = experiment(c)!;
+      const grant = delegate(c, report);
+      if (!grant[mandate]) continue;
+      approved++;
+      const paid = advanceCamp(grant, 250);
+      expect(paid.manufacturing).toBeDefined();
+      const paused = advanceCamp(
+        { ...paid, workers: { ...paid.workers, woodcutting: 4 } },
+        15000,
+      );
+      expect(paused.manufacturing?.workLeft).toBe(paid.manufacturing?.workLeft);
+      const end = advanceCamp({ ...paused, workers: paid.workers }, 285000);
+      expect(end[mandate]).toBeUndefined();
+      const made = end.memory?.deliveries ?? [];
+      expect(made.map((d) => [d.product, d.batches, d.mechanical])).toEqual(
+        report.fixedPath
+          .slice(0, made.length)
+          .map((m) => [
+            m.product,
+            m.batches,
+            m.powered
+              ? recipes[m.product].power * (m.batches === 5 ? 3 : 1)
+              : 0,
+          ]),
+      );
+      if (
+        c.objective?.kind === 'stock' &&
+        (end.resources[c.objective.id] ?? 0) >= c.objective.target
+      )
+        completed++;
+    }
+    console.log('Live interruption trials', { approved, completed });
+    expect(approved).toBe(16);
+    expect(completed).toBe(approved);
   },
 );

@@ -2908,3 +2908,25 @@ details li + li {
   border-top: 1px solid var(--border-soft);
   padding-top: 5px;
 }
+.guild-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 6px 9px;
+  gap: 6px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.guild-status button,
+.delegate-review button {
+  color: var(--accent);
+  min-height: 36px;
+}
+.guild .delegate-review {
+  border: 1px solid var(--border-soft);
+  border-radius: 5px;
+  padding: 6px;
+}

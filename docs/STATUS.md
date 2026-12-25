@@ -1,5 +1,9 @@
 # Current status
 
+[L4 delegation](L4_DELEGATION.md) on codex/l4-delegation from 4dfd0d3 (#71 merged). Added first-order comparisons, explicit one-stock-goal fixed schedules and immediate manual takeover. Both fresh 96-start evaluations rejected learned delegation. Extra power, changes, surplus and worst delays remain blockers. All 16 live interrupted schedules completed. Seeds spent. Initial UI prop and comparison label type errors corrected. npm run check passed with 390 tests and production build. Isolated Chromium passed 99/99 in 1.1m including hidden time, reload and revocation. Reviewed 320 and 1440 captures. No outstanding local test failures. Merge approved after green head CI. No deployment. Next proposed L5 begins with Merchant Guild route comparisons. Human enjoyment and device feedback remain open.
+
+## L3 context
+
 [L3 Artisan Guild](L3_GUILD.md) on codex/l3-guild from ae5eccd (#70 merged). Worker-based production rehearsal with manual inspection. Initial development lost to dependencies. Frozen policy subsequently beat all fixed mean times in 96 paired holdouts, with more power and switches than setup aware. Local fits kept fixed advice across 24 additional camps, while an actual Bearings replay won by one second. All seeds spent. npm run check passed with 385 tests and production build. Isolated Chromium passed 97/97 in 1.1m. Reviewed mobile and desktop captures. No outstanding local failures. Merge approved after green head CI. No deployment. Next proposed L4 work is explanation and override design, contingent on fresh safety evidence before delegation. Human enjoyment remains unverified.
 
 ## L2 context

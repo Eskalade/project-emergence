@@ -6,6 +6,7 @@ import {
 } from '../content/settlement';
 import { recipes, products, type Product } from '../content/manufacturing';
 import { missionIds, missions } from '../engine/orbit';
+import { takeOver } from '../engine/delegation';
 import type { Objective } from '../engine/objective';
 import { objectivePlan, type Need } from '../engine/objectivePlan';
 import {
@@ -101,7 +102,7 @@ export function ObjectivePanel({
       : 0;
   function save(goal?: Objective) {
     update((c) => {
-      const next = { ...c };
+      const next = { ...takeOver(c) };
       if (goal) next.objective = goal;
       else delete next.objective;
       return next;

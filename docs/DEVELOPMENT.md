@@ -1,5 +1,9 @@
 # Development guide
 
+[L4 delegation](L4_DELEGATION.md) — See engine/delegation.ts for session-only approval, settlement.ts for active dispatch and manual precedence, and ui/ArtisanGuild.tsx for review. Preserve L3 and forestry gates. Rerun guild.test.ts, guild.spec.ts and both full suites. The L4 report lists spent seeds.
+
+## L3 context
+
 [L3 Artisan Guild](L3_GUILD.md) — See engine/guild.ts for isolated rehearsals, guild.worker.ts for the local worker and ui/ArtisanGuild.tsx for manual inspection. Run guild.test.ts and guild.spec.ts. Preserve comparison controls, use fresh seeds before retuning, check active-only execution and never bypass actual purchase checks.
 
 ## L2 context

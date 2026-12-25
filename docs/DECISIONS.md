@@ -297,3 +297,7 @@ Owner requested the Council, food and population forecasts, playtesting, context
 ## L3 — Artisan Guild
 
 Owner requested manufacturing priority learning, fixed comparisons, playtesting, context updates and merge. [L3 report](L3_GUILD.md) records the implementation choices, independent tests and trade-offs. Goal tracking itself never starts an experiment. No automatic purchasing, rule changes, deployment or L4 delegation approved here.
+
+## L4 — Policy explanations and delegation
+
+Owner requested explanations, comparisons, reversible delegation, manual overrides, fresh tests without weaker checks, handoff and merge. [L4 evidence](L4_DELEGATION.md) records the chosen scope and failed learned safety screen. Fixed schedules require explicit player approval. No deployment approved.
