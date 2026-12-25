@@ -533,6 +533,7 @@ export function experiment(c: HumanCamp) {
           const last = c.memory?.deliveries.findLast(
             (d) =>
               d.product === shop.product &&
+              !d.assisted &&
               d.at <= s.at &&
               d.batches === 1 &&
               d.seconds > 0 &&

@@ -2983,3 +2983,13 @@ details li + li {
 .heritage-paths strong {
   color: var(--accent);
 }
+.counsel button {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: 9px;
+  overflow-wrap: anywhere;
+}
+.counsel small {
+  color: var(--accent-soft);
+}

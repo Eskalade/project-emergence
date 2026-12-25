@@ -80,7 +80,7 @@ for (const width of [320, 1440])
       await expect(summary).toContainText('River League');
       await summary.click();
       const panel = page.locator('.heritage');
-      await panel.locator('summary').click();
+      await panel.locator(':scope > summary').click();
       await expect(panel).toContainText('1/12');
       await page.clock.runFor(2000);
       await expect(panel).toContainText('2/12');
@@ -104,5 +104,52 @@ for (const width of [320, 1440])
         spent: 1,
         pinned: 'industrial',
       });
+    },
+  );
+for (const width of [320, 1440])
+  test(
+    'apply experience and remember the shared wait ' + width,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      let c = createHumanCamp();
+      c.settlementProgress = {
+        populationPeak: 6,
+        villageEstablished: true,
+        revealedDiscoveries: {},
+      };
+      c.buildings = {
+        'human.trading_post': 2,
+        'human.market': 1,
+        'human.river_dock': 1,
+        'human.meeting_hall': 1,
+      };
+      for (const id of [
+        'pack_trains',
+        'market_days',
+        'river_navigation',
+        'written_records',
+      ])
+        c.discoveries['human.' + id] = true;
+      Object.assign(c.resources, { food: 120, stone: 100 });
+      c = advanceCamp(sendCaravan(c, 2, 'forest', 'barge'), 36000);
+      c.resources.stone = 100;
+      await start(page, sendCaravan(c, 2, 'forest', 'barge'));
+      const summary = page.locator('.chronicle > summary');
+      await expect(summary).toContainText('Council ready');
+      await summary.click();
+      const panel = page.getByRole('region', { name: 'Council decisions' });
+      await panel.screenshot({ path: 'output/counsel/' + width + '.png' });
+      await panel.getByRole('button', { name: /River pilots/ }).click();
+      await expect(panel).toContainText('Next decision');
+      const saved = await camp(page);
+      expect(saved.barge?.remainingMs).toBe(20000);
+      expect(saved.heritage?.decision?.gain).toBe(16);
+      await page.reload();
+      await expect(summary).toContainText('Council 90s');
+      await page.clock.runFor(2000);
+      await expect(summary).toContainText('Council 88s');
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
     },
   );

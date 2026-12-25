@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { Heritage, Title } from './Heritage';
-import { credits } from '../engine/heritage';
+import {
+  counsel,
+  convene,
+  remaining,
+  effect,
+  interval,
+} from '../engine/counsel';
+import { credits, practices } from '../engine/heritage';
 import {
   adopt,
   earned,
@@ -33,6 +40,9 @@ export function Chronicle({
   update: (fn: (c: HumanCamp) => HumanCamp) => void;
   research: (id: DiscoveryId) => void;
 }) {
+  const wait = remaining(camp),
+    options = wait ? [] : counsel(camp),
+    decision = camp.heritage?.decision;
   const m = camp.chronicle;
   const entries = (Object.entries(m?.records ?? {}) as [Cause, number][]).sort(
     (a, b) => b[1] - a[1],
@@ -70,7 +80,51 @@ export function Chronicle({
           <strong> · River choice</strong>
         )}
         <Title h={camp.heritage} />
+        {wait > 0 ? (
+          ' · Council ' + wait + 's'
+        ) : options.length > 0 ? (
+          <strong> · Council ready</strong>
+        ) : null}
       </summary>
+      {(options.length > 0 || !!decision) && (
+        <section className="counsel" aria-label="Council decisions">
+          <h4>Put experience to work</h4>
+          {decision && (
+            <p>
+              Last · {practices[decision.practice]} ·{' '}
+              {effect(decision.practice, decision.gain)} at {stamp(decision.at)}
+            </p>
+          )}
+          {wait > 0 ? (
+            <p>Next decision in {wait}s</p>
+          ) : options.length ? (
+            <>
+              <p>
+                Choose one or wait. All options share a {interval}s recovery.
+              </p>
+              <div className="heritage-paths">
+                {options.map((o) => (
+                  <button
+                    type="button"
+                    key={o.key}
+                    onClick={() => update((c) => convene(c, o.key))}
+                  >
+                    <strong>
+                      {practices[o.practice]} · {effect(o.practice, o.gain)}
+                    </strong>
+                    {o.estimate && <small>{o.estimate}</small>}
+                    <small>
+                      {o.source} at {stamp(o.at)}
+                    </small>
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p>Ready for a familiar job, voyage or recovery.</p>
+          )}
+        </section>
+      )}
       <Heritage camp={camp} update={update} />
       {!!visible.length && (
         <section aria-label="Settlement traditions">

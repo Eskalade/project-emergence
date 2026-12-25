@@ -479,6 +479,7 @@ export function validHumanCamp(value: unknown): value is HumanCamp {
     if (
       !record(j) ||
       j.version !== 1 ||
+      (j.assisted !== undefined && j.assisted !== true) ||
       (j.startedAt !== undefined &&
         (!finite(j.startedAt) || j.startedAt > value.simulationSeconds)) ||
       !products.includes(j.product as Product) ||

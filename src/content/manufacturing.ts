@@ -27,6 +27,7 @@ export interface ManufacturingOrder {
   powered: boolean;
   workLeft: number;
   startedAt?: number;
+  assisted?: true;
   robotic?: true;
 }
 interface Recipe {

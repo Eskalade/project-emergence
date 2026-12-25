@@ -1,5 +1,9 @@
 # Development guide
 
+[L6.1 council decisions](L61_COUNSEL.md) — Engine counsel.ts builds contextual options and rechecks the chosen key on use. Keep assisted orders marked through delivery and excluded from Guild duration fitting. Run counsel.test.ts and heritage.spec.ts.
+
+## L6 context
+
 [L6 memory](L6_MEMORY.md) — Engine heritage.ts observes completed work after production and before dispatch. Record Council misses after resolution and Artisan results before removing permission. Keep preview projections isolated. Run heritage.test.ts, manufacturingRoute.test.ts and tests/e2e/heritage.spec.ts.
 
 ## L5 context

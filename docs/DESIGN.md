@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[L6.1 council decisions](L61_COUNSEL.md) — Past landings, deliveries, recovered stands, forecast errors and grid shortages can unlock competing manual interventions. The shared 90-second active wait makes saving a meeting for bulk work viable. No change to policy authority.
+
+## L6 context
+
 [L6 memory](L6_MEMORY.md) — Six civilisation paths, twelve achievements and specialist crafts emerge from witnessed history. Each mastery can fund one manual switch between earned traditions. Following a path leaves production goals alone. Archives retain institutional setbacks and outcomes.
 
 ## L5 context

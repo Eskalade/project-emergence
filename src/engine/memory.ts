@@ -57,6 +57,7 @@ export interface Sample {
   gaps: Quantities;
 }
 interface Delivery {
+  assisted?: true;
   at: number;
   product: Product;
   batches: number;
@@ -92,6 +93,7 @@ export function delivered(c: HumanCamp, j: ManufacturingOrder): HumanCamp {
   const terms = orderTerms(product, batches, powered, robotic);
   const power = terms.cost.find(([id]) => id === 'electricalPower')?.[1] ?? 0;
   const delivery = {
+    ...(j.assisted ? { assisted: true as const } : {}),
     product,
     batches,
     at,
@@ -192,6 +194,7 @@ export function validMemory(x: unknown, now: number) {
       ![1, 5, 25].includes(d.batches) ||
       !positive(d.seconds) ||
       d.seconds > d.at ||
+      (d.assisted !== undefined && d.assisted !== true) ||
       typeof d.robotic !== 'boolean' ||
       !count(d.power) ||
       !count(d.mechanical)
