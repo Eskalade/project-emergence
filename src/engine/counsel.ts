@@ -1,6 +1,6 @@
 import { councilFocus, type HumanCamp } from './campaign';
 import { paths, practices, type Practice } from './heritage';
-import { activeOrders, setOrder } from './lines';
+import { activeOrders, setOrder, laneJob } from './lines';
 import { destination, routes } from '../content/trade';
 import { orderTerms, recipes } from '../content/manufacturing';
 import {
@@ -10,6 +10,8 @@ import {
   campSupply,
   preservingPreview,
   workshopSpeed,
+  stockPlan,
+  manufacturingPreview,
 } from './settlement';
 
 export const interval = 90;
@@ -213,6 +215,7 @@ export interface Focus {
   minimum: number;
   batches: number;
   count: number;
+  gaps: number[];
 }
 export function stopFocus(c: HumanCamp) {
   if (!c[councilFocus]) return c;
@@ -239,7 +242,11 @@ export function applyFocus(c: HumanCamp) {
   const option = choices(c).find((o) => o.key === f.key);
   if (!option || option.practice === 'power' || option.gain < f.minimum)
     return c;
-  return decide(c, option, { ...f, count: f.count + 1 });
+  // A redirect is permission only. Count intervals between actual uses of this focus.
+  const last = c.heritage?.decision;
+  const gaps =
+    f.count && last ? [...f.gaps, c.simulationSeconds - last.at].slice(-3) : [];
+  return decide(c, option, { ...f, count: f.count + 1, gaps });
 }
 export function convene(c: HumanCamp, key: string, repeat = false): HumanCamp {
   if (!c.heritage || remaining(c)) return c;
@@ -254,6 +261,7 @@ function makeFocus(c: HumanCamp, o: Option, count: number): Focus {
     label: o.subject ?? practices[o.practice],
     minimum: o.gain,
     batches: size(c, o.key),
+    gaps: [],
     count,
   };
 }
@@ -266,6 +274,45 @@ export function redirect(c: HumanCamp, key: string): HumanCamp {
   return { ...c, [councilFocus]: makeFocus(c, option, 0) };
 }
 const grace = 45;
+const maxGap = 240;
+// Keep routine pauses quiet. An abandoned line cannot teach an unlimited delay.
+function productionWait(c: HumanCamp, f: Focus, elapsed: number) {
+  const robotic = f.key.startsWith('robot-');
+  const queue = c.workshop?.queue.find(
+    (j) => !robotic && 'crew-' + j.product === f.key && j.batches >= f.batches,
+  );
+  const rule = c.workshop?.rules.find(
+    (r) =>
+      !!r.robotic === robotic &&
+      (robotic ? 'robot-' : 'crew-') + r.product === f.key,
+  );
+  if (!queue && rule && campStock(c, rule.product) >= rule.target) return;
+  if ((queue || rule) && c.workshop?.paused) return 'Workshop paused';
+  if (queue) {
+    if (!laneJob(c, queue.product)) {
+      const reason = manufacturingPreview(
+        c,
+        queue.product,
+        queue.batches,
+        queue.powered,
+      ).reason;
+      if (reason) return 'Queue · ' + reason;
+    }
+    return elapsed >= maxGap ? 'Check the production queue' : undefined;
+  }
+  if (rule) {
+    if (!laneJob(c, rule.product)) {
+      const plan = stockPlan(c, rule);
+      if (plan.reason) return 'Target · ' + plan.reason;
+      if (plan.batches < f.batches) return 'Target needs a smaller batch';
+    }
+    return elapsed >= maxGap ? 'Check the stock target' : undefined;
+  }
+  const recent = f.gaps.filter((n) => n <= maxGap);
+  if (recent.length && elapsed < Math.min(maxGap, Math.max(...recent) + 20))
+    return;
+  return robotic ? 'No matching robot order' : 'No matching crew order';
+}
 export function idleReason(c: HumanCamp, options = counsel(c)) {
   const f = c[councilFocus],
     last = c.heritage?.decision;
@@ -276,26 +323,23 @@ export function idleReason(c: HumanCamp, options = counsel(c)) {
       return c.barge ? 'Barge on another route' : 'No voyage underway';
     if (f.key === 'grove') return 'No woodland recovering';
     if (f.key === 'pantry') return 'No food being preserved';
-    return (
-      'No matching ' +
-      (f.key.startsWith('robot-') ? 'robot' : 'crew') +
-      ' order'
-    );
+    return productionWait(c, f, c.simulationSeconds - last.at);
   }
   if (n < f.batches) return 'Size ' + n + ' below ' + f.batches;
   const o = options.find((o) => o.key === f.key);
+  const job = activeOrders(c).find(
+    (j) => f.key === (j.robotic ? 'robot-' : 'crew-') + j.product,
+  );
   if (!o) {
-    const job = activeOrders(c).find(
-      (j) => f.key === (j.robotic ? 'robot-' : 'crew-') + j.product,
-    );
-    if (job && (!manufacturingCrew(c, job) || !campSupply(c).fulfillment))
-      return 'Production stalled';
     if (
       job &&
       campCapacity(c)[job.product] - campStock(c, job.product) <
         orderTerms(job.product, job.batches, job.powered).output
     )
       return 'Output storage full';
+    if (job && (!manufacturingCrew(c, job) || !campSupply(c).fulfillment))
+      return 'Production stalled';
+    if (job?.assisted && job.workLeft > 0) return;
     if (f.key.startsWith('port-') && c.barge) {
       const route = routes[destination(c.barge)];
       if (
@@ -306,6 +350,7 @@ export function idleReason(c: HumanCamp, options = counsel(c)) {
     }
     return 'Waiting for eligible work';
   }
+  if (job?.assisted) return;
   if (o.gain < f.minimum) return 'Saving ' + o.gain + ' below ' + f.minimum;
 }
 function decide(c: HumanCamp, option: Option, focus?: Focus): HumanCamp {

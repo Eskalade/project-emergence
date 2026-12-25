@@ -1,5 +1,9 @@
 # Current status
 
+[L6.4 intermittent production](L64_CADENCE.md) — codex/l64-cadence from 325df4b (#78 merged). The two main schedules went from 21 flagged gaps to two. A more irregular run still flagged three of ten gaps. Fixed a blocked delivery being mistaken for a staffing stall after correcting the test timing for repeated assistance. npm run check passed including 418 tests and production build. Isolated Chromium passed 109/109 in 1.2m before the storage message fix. All eight Chronicle journeys passed again afterwards. Reviewed the narrow capture. No outstanding local failures. Merge approved after green head CI. No deployment. Next proposed check is human reaction to quiet stock targets when other priorities emerge.
+
+## L6.3 context
+
 [L6.3 changing priorities](L63_REPEATS.md) — codex/l63-retarget from 49f5976 (#77 merged). Idle cue in existing summary after 45 ready seconds, on-demand explanation, direct switch and optional redirection during recovery. In two half-hour shifts the cue appeared at 11m51s. One switch finished with 120 more lumber. npm run check passed with 414 tests and production build. Isolated Chromium passed 107/107 in 1.2m including both new widths. Reviewed phone capture. No outstanding local failures. Merge approved after green head CI. No new deployment. Next proposed test is human feedback on idle cues for intermittent late-game lines.
 
 ## L6.2 context

@@ -321,3 +321,7 @@ Owner requested longer Council playtests, less repetitive decisions, context upd
 ## L6.3 — Changing priorities
 
 Owner requested evolving settlement tests, unobtrusive idle cues, easier switching, updated context and merge. [Changing priorities](L63_REPEATS.md) records the 45-second grace and session controls as implementation choices. No deployment or new policy authority.
+
+## L6.4 — Intermittent production
+
+Owner requested testing and refining Council idle alerts across intermittent late-game production, context updates and merge. [Timing evidence](L64_CADENCE.md) records implementation choices and limitations. No deployment or additional policy authority.

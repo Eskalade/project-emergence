@@ -2,6 +2,9 @@ import { it, expect } from 'vitest';
 import { councilFocus, createHumanCamp, validHumanCamp } from './campaign';
 import {
   advanceCamp,
+  queueOrder,
+  setStockRule,
+  toggleWorkshop,
   sendCaravan,
   startCoppice,
   startManufacturing,
@@ -345,4 +348,124 @@ it('redirecting during recovery changes permission only and never funds fuel', (
     false,
   );
   expect(advanceCamp(again, 250)[councilFocus]?.count).toBe(1);
+});
+
+function factory(product: 'boosters' | 'circuits') {
+  let c = village();
+  Object.assign(c.buildings, {
+    'human.rocket_works': 1,
+    'human.electronics_works': 1,
+    'human.storeyard': 16,
+    'human.granary': 12,
+  });
+  Object.assign(c.resources, {
+    food: 5000,
+    relays: 500,
+    instruments: 500,
+    steel: 500,
+    parts: 500,
+    motors: 500,
+  });
+  c = advanceCamp(startManufacturing(c, product, 5, false), 90000);
+  return convene(
+    startManufacturing(c, product, 5, false),
+    'crew-' + product,
+    true,
+  );
+}
+function intermittent(product: 'boosters' | 'circuits', gaps: number[]) {
+  let c = factory(product),
+    alerts = 0,
+    seconds = 0;
+  for (const gap of gaps) {
+    let seen = false;
+    for (let i = 0; i < gap; i++) {
+      if (idleReason(c)) {
+        seen = true;
+        seconds++;
+      }
+      c = advanceCamp(c, 1000);
+    }
+    if (seen) alerts++;
+    c = startManufacturing(c, product, 5, false);
+    expect(c.manufacturing?.product).toBe(product);
+  }
+  return { alerts, seconds, uses: c[councilFocus]?.count };
+}
+
+it('keeps recurrent booster and circuit gaps quiet after the first interval', () => {
+  expect(intermittent('boosters', Array(10).fill(180))).toEqual({
+    alerts: 1,
+    seconds: 45,
+    uses: 10,
+  });
+  expect(
+    intermittent(
+      'circuits',
+      [150, 165, 180, 155, 170, 190, 155, 175, 185, 165, 150],
+    ),
+  ).toEqual({ alerts: 1, seconds: 15, uses: 11 });
+  expect(
+    intermittent(
+      'boosters',
+      [142, 197, 183, 223, 167, 158, 191, 201, 156, 182],
+    ),
+  ).toEqual({ alerts: 3, seconds: 48, uses: 10 });
+}, 30000);
+it('keeps the wait bounded and exposes blocked work even after a slow repeat', () => {
+  const first = advanceCamp(factory('boosters'), 230000);
+  const second = advanceCamp(
+    startManufacturing(first, 'boosters', 5, false),
+    135000,
+  );
+  expect(second[councilFocus]?.count).toBe(2);
+  expect(idleReason(second)).toBeUndefined();
+  expect(idleReason(advanceCamp(second, 104750))).toBeUndefined();
+  expect(idleReason(advanceCamp(second, 105000))).toMatch(/No matching/);
+  second.resources.steel = 0;
+  const queued = queueOrder(second, {
+    product: 'boosters',
+    batches: 5,
+    powered: false,
+  });
+  expect(idleReason(queued)).toContain('steel');
+  expect(idleReason(toggleWorkshop(queued))).toBe('Workshop paused');
+  const taught = advanceCamp(
+    startManufacturing(second, 'circuits', 5, false),
+    60000,
+  );
+  const switched = convene(
+    startManufacturing(taught, 'circuits', 5, false),
+    'crew-circuits',
+    true,
+  );
+  expect(switched[councilFocus]?.key).toBe('crew-circuits');
+  expect(idleReason(advanceCamp(switched, 135000))).toMatch(/No matching/);
+});
+it('keeps stocked lines quiet and surfaces a real shortage when demand returns', () => {
+  const c = setStockRule(factory('boosters'), {
+    product: 'boosters',
+    target: 20,
+    reserve: false,
+  });
+  const ready = advanceCamp(c, 360000);
+  expect(ready.resources.boosters).toBe(20);
+  expect(idleReason(ready)).toBeUndefined();
+  ready.resources.boosters = 0;
+  ready.resources.steel = 0;
+  expect(idleReason(ready)).toContain('steel');
+  ready.resources.steel = 100;
+  expect(advanceCamp(ready, 500)[councilFocus]?.count).toBe(2);
+});
+it('distinguishes a long working rocket line from a finished run blocked by storage', () => {
+  const c = advanceCamp(factory('boosters'), 150000);
+  const active = startManufacturing(c, 'boosters', 25, false);
+  const run = advanceCamp(active, 161000);
+
+  expect(run.manufacturing?.assisted).toBe(true);
+  expect(idleReason(run)).toBeUndefined();
+  run.resources.boosters = campCapacity(run).boosters;
+  const blocked = advanceCamp(run, 80000);
+  expect(blocked.manufacturing?.workLeft).toBe(0);
+  expect(idleReason(blocked)).toBe('Output storage full');
 });
