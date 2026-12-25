@@ -1,5 +1,9 @@
 # Development guide
 
+[L6.2 Council focus](L62_FOCUS.md) — Use councilFocus only in live settlement steps. Check counsel.test.ts and heritage.spec.ts. Session permission must never survive reload. Keep the last saved decision and exclude assisted timings from Guild estimates.
+
+## L6.1 context
+
 [L6.1 council decisions](L61_COUNSEL.md) — Engine counsel.ts builds contextual options and rechecks the chosen key on use. Keep assisted orders marked through delivery and excluded from Guild duration fitting. Run counsel.test.ts and heritage.spec.ts.
 
 ## L6 context

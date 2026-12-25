@@ -139,7 +139,13 @@ for (const width of [320, 1440])
       await summary.click();
       const panel = page.getByRole('region', { name: 'Council decisions' });
       await panel.screenshot({ path: 'output/counsel/' + width + '.png' });
-      await panel.getByRole('button', { name: /River pilots/ }).click();
+      if (width === 320) {
+        await panel.getByRole('button', { name: /Use & repeat/ }).click();
+        await expect(
+          panel.getByRole('button', { name: 'Stop repeating' }),
+        ).toBeVisible();
+        await expect(summary).toContainText('×1');
+      } else await panel.getByRole('button', { name: /River pilots/ }).click();
       await expect(panel).toContainText('Next decision');
       const saved = await camp(page);
       expect(saved.barge?.remainingMs).toBe(20000);

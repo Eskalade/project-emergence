@@ -1,5 +1,9 @@
 # Project Emergence — game design
 
+[L6.2 Council focus](L62_FOCUS.md) — Use & repeat reserves future meetings for matching paid work with minimum size and benefit. It keeps the shared 90-second limit and never spends fuel or initiates an order. Manual choices and cancellation remain available.
+
+## L6.1 context
+
 [L6.1 council decisions](L61_COUNSEL.md) — Past landings, deliveries, recovered stands, forecast errors and grid shortages can unlock competing manual interventions. The shared 90-second active wait makes saving a meeting for bulk work viable. No change to policy authority.
 
 ## L6 context

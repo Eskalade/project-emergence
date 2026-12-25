@@ -1,4 +1,4 @@
-import type { HumanCamp } from './campaign';
+import { councilFocus, type HumanCamp } from './campaign';
 import { paths, practices, type Practice } from './heritage';
 import { activeOrders, setOrder } from './lines';
 import { destination, routes } from '../content/trade';
@@ -34,6 +34,7 @@ interface Option {
   key: string;
   practice: Practice;
   source: string;
+  subject?: string;
   at: number;
   gain: number;
   estimate?: string;
@@ -66,6 +67,7 @@ function choices(c: HumanCamp) {
       options.push({
         practice: 'pilots',
         key: 'port-' + port,
+        subject: route.name,
         source:
           route.name +
           (notes.landed
@@ -127,6 +129,7 @@ function choices(c: HumanCamp) {
     options.push({
       practice: j.robotic ? 'robots' : 'crew',
       key: (j.robotic ? 'robot-' : 'crew-') + p,
+      subject: recipes[p].name,
       source:
         recipes[p].name +
         (retry ? ' · Failed mandate' : ' · Previous delivery'),
@@ -200,23 +203,78 @@ export function counsel(c: HumanCamp) {
     at,
   }));
 }
-export function convene(c: HumanCamp, key: string): HumanCamp {
+export interface Focus {
+  key: string;
+  name: string;
+  minimum: number;
+  batches: number;
+  count: number;
+}
+export function stopFocus(c: HumanCamp) {
+  if (!c[councilFocus]) return c;
+  const next = { ...c };
+  delete next[councilFocus];
+  return next;
+}
+function size(c: HumanCamp, key: string) {
+  if (key.startsWith('port-')) return c.barge?.loads ?? 0;
+  if (key === 'grove') return c.woodland?.harvest ?? 0;
+  if (key === 'pantry') return c.preserving?.batches ?? 0;
+  return (
+    activeOrders(c).find(
+      (j) => key === (j.robotic ? 'robot-' : 'crew-') + j.product,
+    )?.batches ?? 0
+  );
+}
+export function applyFocus(c: HumanCamp) {
+  const f = c[councilFocus];
+  if (!f || remaining(c) || size(c, f.key) < f.batches) return c;
+  const option = choices(c).find((o) => o.key === f.key);
+  if (!option || option.practice === 'power' || option.gain < f.minimum)
+    return c;
+  return decide(c, option, { ...f, count: f.count + 1 });
+}
+export function convene(c: HumanCamp, key: string, repeat = false): HumanCamp {
   if (!c.heritage || remaining(c)) return c;
   const option = choices(c).find((o) => o.key === key);
-  if (!option) return c;
+  if (!option || (repeat && option.practice === 'power')) return c;
+  const focus = repeat
+    ? {
+        key,
+        name:
+          practices[option.practice] +
+          (option.subject ? ' · ' + option.subject : ''),
+        minimum: option.gain,
+        batches: size(c, key),
+        count: 1,
+      }
+    : undefined;
+  return decide(c, option, focus);
+}
+function decide(c: HumanCamp, option: Option, focus?: Focus): HumanCamp {
+  if (!c.heritage) return c;
   const { practice, gain, source } = option;
   const at = c.simulationSeconds;
   return {
-    ...option.apply(),
+    ...stopFocus(option.apply()),
+    ...(focus ? { [councilFocus]: focus } : {}),
     heritage: { ...c.heritage, decision: { at, practice, gain } },
-    history: [
-      ...(c.history ?? []),
-      {
-        kind: 'milestone' as const,
-        time: at,
-        message:
-          practices[practice] + ' · ' + source + ' · ' + effect(practice, gain),
-      },
-    ].slice(-60),
+    ...(focus && focus.count > 1
+      ? {}
+      : {
+          history: [
+            ...(c.history ?? []),
+            {
+              kind: 'milestone' as const,
+              time: at,
+              message:
+                practices[practice] +
+                ' · ' +
+                source +
+                ' · ' +
+                effect(practice, gain),
+            },
+          ].slice(-60),
+        }),
   };
 }
